@@ -2,6 +2,7 @@ import { Colxx } from '@Components/common/CustomBootstrap'
 import DateCalendar from '@Components/dateCalendar'
 import { InputField } from '@Components/inputFields'
 import { Checkbox } from '@Components/checkbox'
+import { TaxPercentSelect } from '@Components/taxPercentSelect'
 import { IntlMessages, formatNumber, validFloat } from '@Helpers/Utils'
 import { useState } from 'react'
 import { calculateLine, validateLine, cleanExpiration } from './purchaseOrderRules'
@@ -113,7 +114,7 @@ const ModalEditItem = ({ data, setOpen }) => {
                 <InputField name="discount" label="page.purchaseOrders.input.discount" value={formatNumber(discount)} type="text" disabled />
               </Colxx>
               <Colxx xxs="6">
-                <InputField name="percentTax" label="page.purchaseOrders.input.percentTax" value={percentTax} onChange={onTaxChange} type="text" invalid={!!errors.percentTax} feedbackText={errors.percentTax || null} />
+                <TaxPercentSelect name="percentTax" value={percentTax} onChange={onTaxChange} invalid={!!errors.percentTax} feedbackText={errors.percentTax || null} />
               </Colxx>
               <Colxx xxs="6">
                 <InputField name="tax" label="page.purchaseOrders.input.tax" value={formatNumber(tax)} type="text" disabled />

@@ -3,6 +3,7 @@ import { InputField } from '@Components/inputFields'
 import { Checkbox } from '@Components/checkbox'
 import DateCalendar from '@Components/dateCalendar'
 import { Button, ModalBody, ModalFooter, Row } from 'reactstrap'
+import { TaxPercentSelect } from '@Components/taxPercentSelect'
 import { formatNumber, IntlMessages } from '@Helpers/Utils'
 import { useDetailProduct } from './useDetailProduct'
 import { packFactor, toBaseUnits } from './purchaseRules'
@@ -55,7 +56,7 @@ const ModalPurchaseLine = ({ data, setOpen }) => {
                 <InputField name="discount" label="page.purchaseOrders.input.discount" value={formatNumber(discount)} type="text" disabled />
               </Colxx>
               <Colxx xxs="6">
-                <InputField name="taxPercent" label="page.purchaseOrders.input.percentTax" value={taxPercent} onChange={onTaxChange} type="text" disabled={isExonerated === true || isExonerated === 1} invalid={sendFormDeta && !!taxPercentValid} feedbackText={sendFormDeta && (taxPercentValid || null)} />
+                <TaxPercentSelect name="taxPercent" value={taxPercent} onChange={onTaxChange} disabled={isExonerated === true || isExonerated === 1} invalid={sendFormDeta && !!taxPercentValid} feedbackText={sendFormDeta && (taxPercentValid || null)} />
               </Colxx>
               <Colxx xxs="6">
                 <InputField name="taxValue" label="page.purchaseOrders.input.tax" value={formatNumber(taxValue)} type="text" disabled />
