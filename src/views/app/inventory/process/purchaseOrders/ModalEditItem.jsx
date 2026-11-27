@@ -84,10 +84,10 @@ const ModalEditItem = ({ data, setOpen }) => {
     <>
       <ModalBody>
         <Row>
-          <Colxx xxs="12" sm="6">
+          <Colxx xxs="12" sm="3">
             <InputField name="productCode" label="page.purchaseOrders.input.productCode" value={productCode} type="text" disabled />
           </Colxx>
-          <Colxx xxs="12" sm="6">
+          <Colxx xxs="12" sm="9">
             <InputField name="nameProduct" label="page.purchaseOrders.input.nameProduct" value={nameProduct} type="text" disabled />
           </Colxx>
           <Colxx xxs="12" xs="6" sm="4">
