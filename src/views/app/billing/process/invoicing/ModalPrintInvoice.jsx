@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button, ModalBody, ModalFooter, Row, } from "reactstrap";
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages } from "@Helpers/Utils";
-import { printDocument } from '@Helpers/printDocument';
 import { RadioGroup } from "@Components/radioGroup";
 import { invoicePrintOptions } from './invoicePrintRules';
 
@@ -10,7 +9,7 @@ import { invoicePrintOptions } from './invoicePrintRules';
 // (la de la factura por defecto; en Dólares el back usa el tipo de cambio guardado y rechaza si falta, con su mensaje).
 const ModalPrintInvoice = (props) => {
   const { data, setOpen } = props;
-  const { id, setLoading } = data;
+  const { id, previewPdf, shownNumber } = data;
 
   const [typePrint, setTypePrint] = useState("1");
   const [currency, setCurrency] = useState("0");
@@ -25,7 +24,9 @@ const ModalPrintInvoice = (props) => {
   }
 
   const fnPrintInvoice = () => {
-    printDocument({ ...invoicePrintOptions({ id, format: typePrint === "3" ? 'byType' : 'detailed', currency }), setLoading });
+    // El PDF se muestra en pantalla (visor) antes de descargarlo; si no hay factura guardada el visor avisa y este diálogo sigue abierto.
+    const started = previewPdf({ ...invoicePrintOptions({ id, format: typePrint === "3" ? 'byType' : 'detailed', currency }), title: 'modal.viewDocument.invoice', valueTitle: shownNumber });
+    if (started) setOpen(false);
   }
 
   return (

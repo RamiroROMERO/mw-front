@@ -94,13 +94,13 @@ const InvoicingTable = (props) => {
                     </thead>
                     <tbody>
                       <tr>
-                        <td align='right'>{formatNumber(subTotalValue)}</td>
-                        <td className='d-sm-none-table-cell' align='right'>{formatNumber(discount)}</td>
-                        <td className='d-md-none-table-cell' align='right'>{formatNumber(subTotExeValue)}</td>
-                        <td className='d-md-none-table-cell' align='right'>{formatNumber(subTotExoValue)}</td>
-                        <td className='d-md-none-table-cell' align='right'>{formatNumber(subtotTaxValue)}</td>
-                        <td align='right'>{formatNumber(taxValueInvoice)}</td>
-                        <td align='right'>{formatNumber(total, "L.")}</td>
+                        <td align='right'>{formatNumber(subTotalValue, 'L. ')}</td>
+                        <td className='d-sm-none-table-cell' align='right'>{formatNumber(discount, 'L. ')}</td>
+                        <td className='d-md-none-table-cell' align='right'>{formatNumber(subTotExeValue, 'L. ')}</td>
+                        <td className='d-md-none-table-cell' align='right'>{formatNumber(subTotExoValue, 'L. ')}</td>
+                        <td className='d-md-none-table-cell' align='right'>{formatNumber(subtotTaxValue, 'L. ')}</td>
+                        <td align='right'>{formatNumber(taxValueInvoice, 'L. ')}</td>
+                        <td align='right'><strong>{formatNumber(total, 'L. ')}</strong></td>
                       </tr>
                     </tbody>
                   </Table>

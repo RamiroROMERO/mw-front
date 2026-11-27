@@ -4,7 +4,7 @@ import { validFloat, formatNumber, validInt, IntlMessagesFn, IntlMessages } from
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import { request, buildUrl, notifyError } from '@Helpers/core';
 import { getErrorCode } from '@Helpers/errorMessage';
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import ControlPanel from '@Components/controlPanel';
 import TableButton from "@Components/tableButtons";
 import notification from '@Containers/ui/Notifications';
@@ -18,7 +18,6 @@ import ModalChangePrice from './ModalChangePrice';
 import ModalPrintInvoice from './ModalPrintInvoice';
 import ModalGenerateInvoice from './ModalGenerateInvoice';
 import ModalSeekQuotes from '../quotes/ModalSeekQuotes';
-import { printDocument } from '@Helpers/printDocument';
 import { proformaPrintOptions, deliveryPrintOptions, canDeliver, emailUrl } from './invoicePrintRules';
 import ModalVoidInvoice from '../pointSales/ModalVoidInvoice';
 import ModalCreditStatus from './ModalCreditStatus';
@@ -73,6 +72,7 @@ const Invoicing = (props) => {
   const [selectedChangeLine, setSelectedChangeLine] = useState(null);
   const [openModalEditInfo, setOpenModalEditInfo] = useState(false);
   const [openSendEmail, setOpenSendEmail] = useState(false);
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.invoice' });
 
   const [recordSelected, setRecordSelected] = useState({});
 
@@ -520,7 +520,7 @@ const Invoicing = (props) => {
   // Documento de entrega (SPEC v2-74-sr): el back lo arma de lo guardado y exige documento fiscal, teléfono y dirección del cliente (su mensaje llega a pantalla).
   const fnDeliver = () => {
     if (canDeliver({ id, documentId })) {
-      printDocument({ ...deliveryPrintOptions({ id }), setLoading });
+      previewPdf({ ...deliveryPrintOptions({ id }), title: 'modal.viewDocument.delivery', valueTitle: numcai || id });
     } else if (id > 0) {
       notification('warning', 'msg.deliveryDoc', 'alert.warning.title');
     }
@@ -555,7 +555,7 @@ const Invoicing = (props) => {
   // que normalmente todavía no existen en este punto) — igual que el legacy, que
   // permite (y espera) usar esto ANTES de generar el documento fiscal.
   const fnPrintProforma = () => {
-    printDocument({ ...proformaPrintOptions({ id }), setLoading });
+    previewPdf({ ...proformaPrintOptions({ id }), title: 'modal.viewDocument.proforma', valueTitle: id });
   }
 
   // Solo aplica a una factura con documento fiscal ya generado — antes de eso no hay
@@ -987,7 +987,9 @@ const Invoicing = (props) => {
     maxWidth: 'sm',
     data: {
       id,
-      setLoading
+      setLoading,
+      previewPdf,
+      shownNumber: numcai || id
     }
   }
 
@@ -1214,6 +1216,7 @@ const Invoicing = (props) => {
       <Modal {...propsToModalInvoices} />
       <Modal {...propsToModalPrices} />
       <Modal {...propsToModalPrint} />
+      <Modal {...propsToModalViewPdf} />
       <Modal {...propsToModalGenerate} />
       <Modal {...propsToModalSeekQuotes} />
       <Modal {...propsToModalGlobalDiscount} />
