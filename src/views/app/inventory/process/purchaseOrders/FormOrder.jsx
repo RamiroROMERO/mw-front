@@ -3,6 +3,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import { Form, Row } from 'reactstrap'
 import { Colxx } from '@Components/common/CustomBootstrap'
 import { InputField } from '@Components/inputFields'
+import { ContainerWithLabel } from '@Components/containerWithLabel'
 
 const FormOrder = ({date, providerId, number, paymentTypeId, address, creditDays, expectedDate, listProviders, listPaymenTypes,
   onInputChange, setBulkForm, errors}) => {
@@ -22,79 +23,86 @@ const FormOrder = ({date, providerId, number, paymentTypeId, address, creditDays
   return (
     <Form className='mt-3'>
       <Row>
-        <Colxx xxs="12" xs="6" md="4">
-          <DateCalendar
-            name="date"
-            label="page.purchaseOrders.input.dateRequired"
-            value={date}
-            onChange={onInputChange}
-            invalid={!!errors.date}
-            feedbackText={errors.date || null}
-          />
+        <Colxx xxs="12" lg="8">
+          <Row>
+            <Colxx xxs="12" md="7">
+              <SearchSelect
+                label='page.purchaseOrders.select.providerRequired'
+                inputValue={providerId}
+                name="providerId"
+                options={listProviders}
+                onChange={onProviderChange}
+                invalid={!!errors.providerId}
+                feedbackText={errors.providerId || null}
+              />
+            </Colxx>
+            <Colxx xxs="12" md="5">
+              <SearchSelect
+                label='page.purchaseOrders.select.paymentTypeIdRequired'
+                inputValue={paymentTypeId}
+                name='paymentTypeId'
+                options={listPaymenTypes}
+                onChange={onInputChange}
+                invalid={!!errors.paymentTypeId}
+                feedbackText={errors.paymentTypeId || null}
+              />
+            </Colxx>
+            <Colxx xxs="12" md="9">
+              <InputField
+                name="address"
+                label='page.purchaseOrders.input.address'
+                value={address}
+                onChange={onInputChange}
+                type="text"
+                disabled
+              />
+            </Colxx>
+            <Colxx xxs="12" md="3">
+              <InputField
+                name="creditDays"
+                label='page.purchaseOrders.input.creditDays'
+                value={creditDays}
+                onChange={onInputChange}
+                type="text"
+                invalid={!!errors.creditDays}
+                feedbackText={errors.creditDays || null}
+              />
+            </Colxx>
+          </Row>
         </Colxx>
-        <Colxx xxs="12" xs="2" md="6"> </Colxx>
-        <Colxx xxs="12" xs="4" md="2">
-          <InputField
-            name="number"
-            label='page.purchaseOrders.input.number'
-            value={number}
-            onChange={onInputChange}
-            type="text"
-            disabled
-          />
-        </Colxx>
-      </Row>
-      <Row>
-        <Colxx xxs="12" sm="6" md="7" lg="7" xl="6">
-          <SearchSelect
-            label='page.purchaseOrders.select.providerRequired'
-            inputValue={providerId}
-            name="providerId"
-            options={listProviders}
-            onChange={onProviderChange}
-            invalid={!!errors.providerId}
-            feedbackText={errors.providerId || null}
-          />
-        </Colxx>
-        <Colxx xxs="12" sm="6" md="5" lg="5" xl="4">
-          <SearchSelect
-            label='page.purchaseOrders.select.paymentTypeIdRequired'
-            inputValue={paymentTypeId}
-            name='paymentTypeId'
-            options={listPaymenTypes}
-            onChange={onInputChange}
-            invalid={!!errors.paymentTypeId}
-            feedbackText={errors.paymentTypeId || null}
-          />
-        </Colxx>
-        <Colxx xxs="12" sm="12" lg="6">
-          <InputField
-            name="address"
-            label='page.purchaseOrders.input.address'
-            value={address}
-            onChange={onInputChange}
-            type="text"
-            disabled
-          />
-        </Colxx>
-        <Colxx xxs="12" xs="5" md="3" lg="2">
-          <InputField
-            name="creditDays"
-            label='page.purchaseOrders.input.creditDays'
-            value={creditDays}
-            onChange={onInputChange}
-            type="text"
-            invalid={!!errors.creditDays}
-            feedbackText={errors.creditDays || null}
-          />
-        </Colxx>
-        <Colxx xxs="12" xs="7" md="4" lg="4">
-          <DateCalendar
-            name="expectedDate"
-            label="page.purchaseOrders.input.expectedDate"
-            value={expectedDate}
-            onChange={onInputChange}
-          />
+        <Colxx xxs="12" lg="4">
+          <ContainerWithLabel label="page.purchaseOrders.title.orderData">
+            <Row>
+              <Colxx xxs="12">
+                <InputField
+                  name="number"
+                  label='page.purchaseOrders.input.number'
+                  value={number}
+                  onChange={onInputChange}
+                  type="text"
+                  disabled
+                />
+              </Colxx>
+              <Colxx xxs="12">
+                <DateCalendar
+                  name="date"
+                  label="page.purchaseOrders.input.dateRequired"
+                  value={date}
+                  onChange={onInputChange}
+                  invalid={!!errors.date}
+                  feedbackText={errors.date || null}
+                />
+              </Colxx>
+              <Colxx xxs="12">
+                <DateCalendar
+                  name="expectedDate"
+                  label="page.purchaseOrders.input.expectedDate"
+                  value={expectedDate}
+                  onChange={onInputChange}
+                />
+              </Colxx>
+            </Row>
+          </ContainerWithLabel>
         </Colxx>
       </Row>
     </Form>
