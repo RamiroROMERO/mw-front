@@ -11,56 +11,72 @@ const HeaderReport = ({ formState, errors, sendForm, onInputChange, downloading,
   return (
     <>
       <Row>
-        <Colxx xxs="12" xs="6" md="3">
-          <DateCalendar
-            name="startDate"
-            label='select.dateStart'
-            value={startDate}
-            onChange={onInputChange}
-            feedbackText={sendForm ? errors.startDate : undefined}
-          />
+        <Colxx xxs="12" md="8" xl="9">
+          <Row>
+            <Colxx xxs="12">
+              <RadioGroup
+                display="flex"
+                label="page.summaryByProduct.title.itemType"
+                name="itemType"
+                value={itemType}
+                onChange={onInputChange}
+                options={
+                  [
+                    { id: 0, label: "radio.all" },
+                    { id: 1, label: "page.summaryByProduct.radio.products" },
+                    { id: 2, label: "page.summaryByProduct.radio.services" }
+                  ]
+                }
+              />
+            </Colxx>
+            {hasDualCurrency && (
+              <Colxx xxs="12">
+                <RadioGroup
+                  display="flex"
+                  label="page.invoicing.title.currency"
+                  name="currency"
+                  value={currency}
+                  onChange={onInputChange}
+                  options={
+                    [
+                      { id: 1, label: "page.invoicing.radio.lempira" },
+                      { id: 2, label: "page.invoicing.radio.dollar" }
+                    ]
+                  }
+                />
+              </Colxx>
+            )}
+          </Row>
         </Colxx>
-        <Colxx xxs="12" xs="6" md="3">
-          <DateCalendar
-            name="endDate"
-            label='select.dateEnd'
-            value={endDate}
-            onChange={onInputChange}
-            feedbackText={sendForm ? errors.endDate : undefined}
-          />
+        <Colxx xxs="12" md="4" xl="3">
+          <Row>
+            <Colxx xxs="12" xs="6" md="12">
+              <DateCalendar
+                name="startDate"
+                label='select.dateStart'
+                value={startDate}
+                onChange={onInputChange}
+                feedbackText={sendForm ? errors.startDate : undefined}
+              />
+            </Colxx>
+            <Colxx xxs="12" xs="6" md="12">
+              <DateCalendar
+                name="endDate"
+                label='select.dateEnd'
+                value={endDate}
+                onChange={onInputChange}
+                feedbackText={sendForm ? errors.endDate : undefined}
+              />
+            </Colxx>
+            <Colxx xxs="12" className="mt-3">
+              <Button color="primary" size="lg" block onClick={() => { fnSearchReport() }}>
+                <i className='bi bi-search' /> {IntlMessages("button.search")}
+              </Button>
+            </Colxx>
+          </Row>
         </Colxx>
-        <Colxx xxs="12" xs="6" md="3">
-          <RadioGroup
-            label="page.summaryByProduct.title.itemType"
-            name="itemType"
-            value={itemType}
-            onChange={onInputChange}
-            options={
-              [
-                { id: 0, label: "radio.all" },
-                { id: 1, label: "page.summaryByProduct.radio.products" },
-                { id: 2, label: "page.summaryByProduct.radio.services" }
-              ]
-            }
-          />
-        </Colxx>
-        {hasDualCurrency && (
-          <Colxx xxs="12" xs="6" md="3">
-            <RadioGroup
-              label="page.invoicing.title.currency"
-              name="currency"
-              value={currency}
-              onChange={onInputChange}
-              options={
-                [
-                  { id: 1, label: "page.invoicing.radio.lempira" },
-                  { id: 2, label: "page.invoicing.radio.dollar" }
-                ]
-              }
-            />
-          </Colxx>
-        )}
       </Row>
+      <hr className="mt-2 mb-3" />
       <Row className='mb-3'>
         <Colxx xxs="12" className="div-action-button-container">
           <Button color="secondary" disabled={downloading} onClick={() => { fnExport() }}>
@@ -68,9 +84,6 @@ const HeaderReport = ({ formState, errors, sendForm, onInputChange, downloading,
           </Button>
           <Button color="info" disabled={downloading} onClick={() => { fnPrint() }}>
             <i className='bi bi-printer' /> {IntlMessages("button.print")}
-          </Button>
-          <Button color="primary" onClick={() => { fnSearchReport() }}>
-            <i className='bi bi-search' /> {IntlMessages("button.search")}
           </Button>
         </Colxx>
       </Row>
