@@ -20,7 +20,7 @@ const Content = (props) => {
   // IntlMessages es un hook: se pide siempre arriba, nunca dentro de una condición.
   const lockedText = IntlMessages('page.billingPurchaseOrders.msg.locked');
 
-  const { propsToControlPanel, formState, errors, totals, isLocked, onInputChange, propsToMsgDelete, propsToMsgLoadQuote, propsToMsgDeleteItem, columnDetails, dataDetails, fnAddItem, propsToModalSeekCustomers, propsToModalNewCustomer, propsToModalSeekProducts, propsToModalEditCurrentProduct, propsToModalSeekQuoteToLoad, sellerList, storeList, paymentTypeList, sendForm, propsToModalSeekDocuments, propsToModalSendEmail } = usePurchaseOrders({ setLoading, setActiveTab, screenControl, canDelete });
+  const { propsToControlPanel, formState, errors, totals, isLocked, onInputChange, propsToMsgDelete, propsToMsgLoadQuote, propsToMsgDeleteItem, columnDetails, dataDetails, fnAddItem, propsToModalSeekCustomers, propsToModalNewCustomer, propsToModalSeekProducts, propsToModalEditCurrentProduct, propsToModalSeekQuoteToLoad, sellerList, storeList, paymentTypeList, sendForm, propsToModalSeekDocuments, propsToModalSendEmail, propsToModalViewPdf } = usePurchaseOrders({ setLoading, setActiveTab, screenControl, canDelete });
 
   const { id, date, customerId, customerCode, customerName, customerPhone, customerEmail, customerAddress, sellerId, storeId, paymentTypeId, notes, deliveryTime, isExonerated, exonerationNumber } = formState;
   const { subtotal, discountValue, exoneratedValue, exemptValue, taxedValue, taxValue, total } = totals;
@@ -329,6 +329,7 @@ const Content = (props) => {
       <Modal {...propsToModalSeekProducts} />
       <Modal {...propsToModalEditCurrentProduct} />
       <Modal {...propsToModalSendEmail} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDeleteItem} />
       <Confirmation {...propsToMsgDelete} />
       <Confirmation {...propsToMsgLoadQuote} />

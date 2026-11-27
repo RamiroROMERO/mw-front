@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useForm } from '@Hooks';
 import { Button } from 'reactstrap';
 import { IntlMessagesFn, validInt } from '@Helpers/Utils';
-import { request } from '@Helpers/core';
+import { request, notifyError } from '@Helpers/core';
 import { RandomCodeGenerator } from '@Helpers/UuIdGenerator';
-import { printDocument } from '@Helpers/printDocument';
+import { buildPrintRequest, canPrint } from '@Helpers/printDocument';
+import ViewPdf from '@Components/ViewPDF/ViewPdf';
 import notification from '@Containers/ui/Notifications';
 import ModalViewCust from '../customers/ModalViewCust';
 import ModalProducts from '../invoicing/ModalProducts';
@@ -37,6 +38,8 @@ export const usePurchaseOrders = ({ setLoading, setActiveTab, screenControl = {}
   const [openSeekDocument, setOpenSeekDocument] = useState(false);
   const [openSeekQuote, setOpenSeekQuote] = useState(false);
   const [openSendEmail, setOpenSendEmail] = useState(false);
+  const [openViewPdf, setOpenViewPdf] = useState(false);
+  const [pdfPath, setPdfPath] = useState('');
   const [sellerList, setSellerList] = useState([]);
   const [storeList, setStoreList] = useState([]);
   const [paymentTypeList, setPaymentTypeList] = useState([]);
@@ -137,8 +140,30 @@ export const usePurchaseOrders = ({ setLoading, setActiveTab, screenControl = {}
     }
   };
 
+  // La orden guardada se pide al back (PDF armado en memoria) y se muestra en pantalla; desde el visor se imprime o se descarga.
   const fnPrintDocument = () => {
-    printDocument({ path: ORDERS_URL, id, fileName: 'Orden de Compra.pdf', setLoading });
+    if (!canPrint(id)) {
+      notification('warning', 'msg.print.saveFirst', 'alert.warning.title');
+      return;
+    }
+    const { url, params } = buildPrintRequest({ path: ORDERS_URL, id });
+    setLoading(true);
+    request.GETPdfUrl(url, params, (objectUrl) => {
+      setPdfPath(objectUrl);
+      setOpenViewPdf(true);
+      setLoading(false);
+    }, (err) => {
+      notifyError(err, 'msg.print.error');
+      setLoading(false);
+    }, 'GET');
+  }
+
+  const fnCloseViewPdf = (value) => {
+    setOpenViewPdf(value);
+    if (!value && pdfPath) {
+      URL.revokeObjectURL(pdfPath);
+      setPdfPath('');
+    }
   }
 
   const fnDeleteDocument = () => {
@@ -428,6 +453,16 @@ export const usePurchaseOrders = ({ setLoading, setActiveTab, screenControl = {}
     fnOnNo: fnCancelDeleteItem
   };
 
+  const propsToModalViewPdf = {
+    ModalContent: ViewPdf,
+    title: 'modal.viewDocument.purchaseOrder',
+    valueTitle: id,
+    open: openViewPdf,
+    setOpen: fnCloseViewPdf,
+    maxWidth: 'xl',
+    data: { documentPath: pdfPath }
+  };
+
   const propsToModalSendEmail = {
     ModalContent: ModalSendEmail,
     title: "button.sendEmail",
@@ -476,6 +511,7 @@ export const usePurchaseOrders = ({ setLoading, setActiveTab, screenControl = {}
     propsToModalSeekProducts,
     propsToModalEditCurrentProduct,
     propsToMsgDeleteItem,
-    propsToModalSendEmail
+    propsToModalSendEmail,
+    propsToModalViewPdf
   }
 }
