@@ -14,7 +14,7 @@ const BoxesReport = ({ setLoading }) => {
 
   const {
     table, totals, formState, errors, sendForm, onInputChange, downloading, summary, closes, tips, fnReadSummary, fnDownload,
-    openModalSummary, setOpenModalSummary, openModalCashClose, setOpenModalCashClose, openModalTips, setOpenModalTips, propsToHeaderReport
+    openModalSummary, setOpenModalSummary, openModalCashClose, setOpenModalCashClose, openModalTips, setOpenModalTips, propsToHeaderReport, propsToModalViewPdf
   } = useBoxesReport({ setLoading });
 
   const propsToModalSummary = {
@@ -85,6 +85,7 @@ const BoxesReport = ({ setLoading }) => {
       <Modal {...propsToModalSummary} />
       <Modal {...propsToModalCashClose} />
       <Modal {...propsToModalTips} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

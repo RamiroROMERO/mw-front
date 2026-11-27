@@ -1,4 +1,5 @@
 import { Card, CardBody, Row } from 'reactstrap';
+import Modal from '@Components/modal';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable'
 import { useSummaryByProduct } from './useSummaryByProduct'
@@ -7,7 +8,7 @@ import TotalsReport from '@Views/app/inventory/reports/purchaseReport/TotalsRepo
 
 const Content = ({ setLoading }) => {
 
-  const {table, totals, propsToHeaderReport} = useSummaryByProduct({setLoading});
+  const {table, totals, propsToHeaderReport, propsToModalViewPdf} = useSummaryByProduct({setLoading});
 
   return (
     <>
@@ -30,6 +31,7 @@ const Content = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   )
 }

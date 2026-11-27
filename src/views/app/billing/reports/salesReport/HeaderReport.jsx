@@ -16,7 +16,7 @@ const HeaderReport = ({
       <Row>
         <Colxx xxs="12" md="8" xl="9">
           <Row>
-            <Colxx xxs="12" xl="8">
+            <Colxx xxs="12">
               <SearchSelect
                 label='select.customer'
                 name='customerId'
@@ -26,7 +26,7 @@ const HeaderReport = ({
                 onInputChange={onCustomerSearch}
               />
             </Colxx>
-            <Colxx xxs="12" xl="4">
+            <Colxx xxs="12">
               <SearchSelect
                 label='select.storeId'
                 name='storeId'
@@ -35,7 +35,7 @@ const HeaderReport = ({
                 options={listStores}
               />
             </Colxx>
-            <Colxx xxs="12" xl="7">
+            <Colxx xxs="12">
               <SearchSelect
                 label='select.productId'
                 name='productCode'
@@ -45,7 +45,7 @@ const HeaderReport = ({
                 onInputChange={onProductSearch}
               />
             </Colxx>
-            <Colxx xxs="12" xl="5">
+            <Colxx xxs="12">
               <SearchSelect
                 label='page.salesReport.select.sellerId'
                 name='sellerCode'
@@ -76,8 +76,9 @@ const HeaderReport = ({
                 feedbackText={sendForm ? errors.endDate : undefined}
               />
             </Colxx>
-            <Colxx xxs="12" xs="6" lg="12">
+            <Colxx xxs="12" xs="6" md="12">
               <RadioGroup
+                display="flex"
                 label="page.invoicing.title.salesType"
                 name="documentType"
                 value={documentType}

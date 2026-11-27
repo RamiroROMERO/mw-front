@@ -15,7 +15,7 @@ const Content = ({ setLoading }) => {
 
   const {
     table, totals, dataSummary, dataNewCustomers, downloading, fnDownload, openModalViewSummary, openModalNewCustomers, setOpenModalViewSummary, setOpenModalNewCustomers,
-    propsToHeaderReport
+    propsToHeaderReport, propsToModalViewPdf
   } = useSalesBySalesperson({ setLoading });
 
   const propsToModalSummary = {
@@ -82,6 +82,7 @@ const Content = ({ setLoading }) => {
       </Row>
       <Modal {...propsToModalSummary} />
       <Modal {...propsToModalNewCustomers} />
+      <Modal {...propsToModalViewPdf} />
     </>
   )
 }

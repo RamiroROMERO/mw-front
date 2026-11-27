@@ -915,6 +915,7 @@ const esLang = {
   "check.isIhss": "IHSS",
   "check.isRap": "RAP",
   "modal.viewDocument.title": "Documento",
+  "modal.viewDocument.report": "Reporte",
   "modal.viewDocument.invoice": "Factura #",
   "modal.viewDocument.creditNote": "Nota de Crédito #",
   "page.custCreditNotes.title.dateValues": "Fecha y Valores",

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { request, notifyError } from '@Helpers/core';
+import { useReportPdfPreview } from '@Hooks';
 import { useForm } from '@Hooks';
 import { buildSalesColumns } from '@Views/app/billing/reports/salesReport/reportTable';
 import {
@@ -66,10 +67,14 @@ export const useBoxesReport = ({ setLoading }) => {
   const fnViewCashClose = () => fnRead(ROUTE_CLOSES, setCloses, () => setOpenModalCashClose(true));
   const fnViewTips = () => fnRead(ROUTE_TIPS, setTips, () => setOpenModalTips(true));
 
+  // El PDF se ve en pantalla antes de descargarlo (visor); el Excel es descarga directa.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setDownloading, errorId: 'page.boxesReport.msg.reportError' });
+
   // PDF o Excel del reporte con los filtros de pantalla: el back lo arma (no se manda ninguna columna ni dato desde aquí).
   const fnDownload = (route, format) => {
     if (!check(route)) return;
     const { url, params } = buildCashRequest(route, formState, format);
+    if (format === 'pdf') { previewReport(url, params); return; }
     setDownloading(true);
     request.GETPdf(url, params, reportFileName(route, formState, format), (err) => {
       setDownloading(false);
@@ -98,6 +103,7 @@ export const useBoxesReport = ({ setLoading }) => {
   return {
     table,
     totals: payments.totals,
+    propsToModalViewPdf,
     formState,
     errors,
     sendForm,

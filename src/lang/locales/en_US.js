@@ -907,6 +907,7 @@ const enLang = {
   "check.isIhss": "IHSS",
   "check.isRap": "RAP",
   "modal.viewDocument.title": "Document",
+  "modal.viewDocument.report": "Report",
   "modal.viewDocument.invoice": "Invoice #",
   "modal.viewDocument.creditNote": "Credit Note #",
   "page.custCreditNotes.title.dateValues": "Date and Values",

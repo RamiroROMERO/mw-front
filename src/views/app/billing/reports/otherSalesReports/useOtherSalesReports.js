@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { request, notifyError } from '@Helpers/core';
+import { useReportPdfPreview } from '@Hooks';
 import { useForm } from '@Hooks';
 import { formatNumber } from '@Helpers/Utils';
 import { buildSalesColumns } from '@Views/app/billing/reports/salesReport/reportTable';
@@ -61,10 +62,14 @@ export const useOtherSalesReports = ({ setLoading }) => {
     });
   };
 
+  // El PDF se ve en pantalla antes de descargarlo (visor); el Excel es descarga directa.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setDownloading, errorId: 'page.otherSalesReports.msg.reportError' });
+
   // PDF o Excel del reporte con los filtros de pantalla: el back lo arma (no se manda ninguna columna ni dato desde aquí).
   const fnDownload = (format) => {
     if (!check()) return;
     const { url, params } = buildOtherRequest(currentConfig.key, form, format, typeIds);
+    if (format === 'pdf') { previewReport(url, params); return; }
     setDownloading(true);
     request.GETPdf(url, params, reportFileName(currentConfig.key, format), (err) => {
       setDownloading(false);
@@ -121,5 +126,5 @@ export const useOtherSalesReports = ({ setLoading }) => {
     fnSearchReport, fnPrint: () => fnDownload('pdf'), fnExport: () => fnDownload('xlsx')
   };
 
-  return { table, totals: report.totals, propsToHeaderReport };
+  return { table, totals: report.totals, propsToHeaderReport, propsToModalViewPdf };
 };

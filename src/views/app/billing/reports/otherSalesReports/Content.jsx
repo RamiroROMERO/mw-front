@@ -1,4 +1,5 @@
 import { Card, CardBody, Row } from 'reactstrap';
+import Modal from '@Components/modal';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable'
 import { InputField } from '@Components/inputFields';
@@ -8,10 +9,11 @@ import HeaderReport from './HeaderReport';
 import { grandTotal } from './otherSalesRules';
 
 const OtherSalesReports = ({ setLoading }) => {
-  const { table, totals, propsToHeaderReport } = useOtherSalesReports({ setLoading });
+  const { table, totals, propsToHeaderReport, propsToModalViewPdf } = useOtherSalesReports({ setLoading });
   const total = grandTotal(totals);
 
   return (
+    <>
     <Row>
       <Colxx xxs="12">
         <Card className='mb-3'>
@@ -37,6 +39,8 @@ const OtherSalesReports = ({ setLoading }) => {
         )}
       </Colxx>
     </Row>
+    <Modal {...propsToModalViewPdf} />
+    </>
   );
 }
 export default OtherSalesReports;

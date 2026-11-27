@@ -1,5 +1,6 @@
 import { useGeneralInvoice } from './useGeneralInvoice'
 import { Card, CardBody, Row } from 'reactstrap';
+import Modal from '@Components/modal';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable'
 import HeaderReport from './HeaderReport';
@@ -7,7 +8,7 @@ import TotalsReport from '@Views/app/inventory/reports/purchaseReport/TotalsRepo
 
 const Content = ({ setLoading }) => {
 
-  const {table, totals, propsToHeaderReport} = useGeneralInvoice({setLoading});
+  const {table, totals, propsToHeaderReport, propsToModalViewPdf} = useGeneralInvoice({setLoading});
 
   return (
     <>
@@ -30,6 +31,7 @@ const Content = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   )
 }

@@ -1,4 +1,5 @@
 import { Card, CardBody, Row } from 'reactstrap';
+import Modal from '@Components/modal';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable'
 import { useMonthlySalesCustomer } from './useMonthlySalesCustomer';
@@ -7,7 +8,7 @@ import TotalsReport from '@Views/app/inventory/reports/purchaseReport/TotalsRepo
 
 const Content = ({ setLoading }) => {
 
-  const {totals, table, propsToHeaderReport} = useMonthlySalesCustomer({setLoading});
+  const {totals, table, propsToHeaderReport, propsToModalViewPdf} = useMonthlySalesCustomer({setLoading});
 
   return (
     <>
@@ -30,6 +31,7 @@ const Content = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   )
 }
