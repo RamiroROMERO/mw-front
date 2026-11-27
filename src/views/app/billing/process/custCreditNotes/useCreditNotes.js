@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { request, buildUrl, notifyError } from '@Helpers/core';
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import DateHelper from '@Helpers/DateHelper';
 import { validFloat, validInt } from '@Helpers/Utils';
 import notification from '@Containers/ui/Notifications';
-import { printDocument } from '@Helpers/printDocument';
-import { findHeaderProblem, findDetailProblem, buildNotePayload, isNoteLocked, calculateReturnLine, PRINT_PATH, PRINT_FILE_NAME } from './creditNoteRules';
+import { findHeaderProblem, findDetailProblem, buildNotePayload, isNoteLocked, calculateReturnLine, PRINT_PATH } from './creditNoteRules';
 
 export const TYPE_DISCOUNT = 1;
 export const TYPE_CANCEL = 2;
@@ -22,6 +21,7 @@ export const useCreditNotes = ({ setLoading, screenControl }) => {
   const [listTypeDocuments, setListTypeDocuments] = useState([]);
   const [listCustomers, setListCustomers] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
+  const [hasDualCurrency, setHasDualCurrency] = useState(false); // por defecto una sola moneda (Lempiras) hasta que la empresa diga lo contrario
   const [detail1, setDetail1] = useState([]); // facturas aplicadas (tipos 1/2/4)
   const [detail2, setDetail2] = useState([]); // productos devueltos (tipo 3)
   const [originInvoice, setOriginInvoice] = useState(null); // factura origen (tipo 3)
@@ -57,6 +57,7 @@ export const useCreditNotes = ({ setLoading, screenControl }) => {
   }, creditNoteValid);
 
   const { id, customerId, typeId, pdaNumber, status, numberCAI } = formState;
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.creditNote' });
 
   const isProcessed = validInt(pdaNumber) > 0;
   // Con número fiscal o partida la nota no se edita ni se elimina (se anula): el back responde creditNote.locked.fiscal.
@@ -67,6 +68,8 @@ export const useCreditNotes = ({ setLoading, screenControl }) => {
 
   useEffect(() => {
     setLoading(true);
+    // Solo con facturación en dos monedas la pantalla muestra el valor en dólares, el tipo de cambio y la moneda.
+    request.GET('billing/process/creditNotes/settings', (resp) => setHasDualCurrency(resp.data?.hasDualCurrency === true), () => { });
     request.GET('admin/documents?status=1&useBill=1&useTaxDocument=1', (resp) => {
       const documents = resp.data.map((item) => ({
         id: item.code,
@@ -459,9 +462,9 @@ export const useCreditNotes = ({ setLoading, screenControl }) => {
     }, false);
   }
 
-  // SPEC v2-97-sr: el PDF sale de lo GUARDADO (GET /:id/print); una nota sin guardar avisa que hay que guardar primero.
+  // SPEC v2-97-sr: el PDF sale de lo GUARDADO (GET /:id/print), armado en memoria, y se muestra en pantalla antes de descargarlo; una nota sin guardar avisa que hay que guardar primero.
   const fnPrintCreditNote = () => {
-    printDocument({ path: PRINT_PATH, id, fileName: PRINT_FILE_NAME, setLoading });
+    previewPdf({ path: PRINT_PATH, id, valueTitle: numberCAI || id });
   }
 
   const propsToControlPanel = {
@@ -497,6 +500,8 @@ export const useCreditNotes = ({ setLoading, screenControl }) => {
     openModalVoid, setOpenModalVoid, fnVoidCreditNote,
     openMsgProcess, setOpenMsgProcess, fnProcessCreditNote,
     openMsgDelete, setOpenMsgDelete, fnDeleteCreditNote,
-    propsToControlPanel
+    hasDualCurrency,
+    propsToControlPanel,
+    propsToModalViewPdf
   }
 }

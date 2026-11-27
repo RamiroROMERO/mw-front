@@ -7,19 +7,20 @@ import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
 import { IntlMessages } from '@Helpers/Utils';
-import { TYPE_OTHER, TYPE_RETURN } from './useCreditNotes';
+import { TYPE_OTHER } from './useCreditNotes';
 
 const CreditNoteForm = (props) => {
   const {
     documentCode, documentId, numberCAI, date, customerId, clientRtn, clientName, typeId, typeOther, description,
-    valueLps, valueUsd, exchangeRate, incomeCtaCode, currencyId, pdaNumber,
-    listTypeDocuments, listCustomers, listAccounts,
+    valueLps, valueUsd, exchangeRate, currencyId, pdaNumber, hasDualCurrency,
+    listTypeDocuments, listCustomers,
     onInputChange, onCustomerChange, onTypeChange,
     formValidation, sendForm, disabled, isVoided
   } = props;
 
   const { documentCodeValid, customerIdValid } = formValidation;
-  const isReturn = typeId === TYPE_RETURN;
+  // El valor en dólares, el tipo de cambio y la moneda solo se ofrecen si la empresa factura en Lempiras y Dólares (una nota ya guardada en dólares los conserva a la vista).
+  const showDollars = hasDualCurrency === true || Number(currencyId) === 2;
   // IntlMessages es un hook: se piden aquí arriba, no dentro de una condición (orden de hooks).
   const textVoided = IntlMessages('page.custCreditNotes.status.voided');
   const textProcessed = IntlMessages('page.custCreditNotes.status.processed');
@@ -127,70 +128,70 @@ const CreditNoteForm = (props) => {
                 />
               </Colxx>
             )}
-            {!isReturn && (
+            {showDollars && (
               <Colxx xxs="12">
-                <SimpleSelect
-                  name="incomeCtaCode"
-                  label="page.custCreditNotes.select.account"
-                  value={incomeCtaCode}
+                <RadioGroup
+                  label="page.custCreditNotes.title.currency"
+                  name="currencyId"
+                  value={currencyId}
                   onChange={onInputChange}
-                  options={listAccounts}
-                  disabled={disabled}
+                  options={[
+                    { id: 1, label: "page.invoicing.radio.lempira" },
+                    { id: 2, label: "page.invoicing.radio.dollar" }
+                  ]}
                 />
               </Colxx>
             )}
-            <Colxx xxs="12">
-              <RadioGroup
-                label="page.custCreditNotes.title.currency"
-                name="currencyId"
-                value={currencyId}
-                onChange={onInputChange}
-                options={[
-                  { id: 1, label: "page.invoicing.radio.lempira" },
-                  { id: 2, label: "page.invoicing.radio.dollar" }
-                ]}
-              />
-            </Colxx>
           </Row>
         </Colxx>
         <Colxx xxs="12" xs="12" sm="12" md="12" lg="4">
           <Row>
-            <Colxx xxs="12" sm="6" md="6" lg="12">
-              <DateCalendar
-                value={date}
-                disabled={disabled}
-                name="date"
-                label="page.custCreditNotes.input.date"
-                onChange={onInputChange}
-              />
-            </Colxx>
-            <Colxx xxs="12" sm="6" md="6" lg="6">
-              <InputField
-                value={valueLps}
-                name="valueLps"
-                type="text"
-                disabled
-                label="page.custCreditNotes.input.valueLps"
-              />
-            </Colxx>
-            <Colxx xxs="12" sm="6" md="6" lg="6">
-              <InputField
-                value={valueUsd}
-                name="valueUsd"
-                type="text"
-                disabled
-                label="page.custCreditNotes.input.valueUsd"
-              />
-            </Colxx>
-            <Colxx xxs="12" sm="6" md="6" lg="12">
-              <InputField
-                value={exchangeRate}
-                name="exchangeRate"
-                onChange={onInputChange}
-                type="text"
-                disabled={disabled}
-                label="page.custCreditNotes.input.exchangeRate"
-              />
+            <Colxx xxs="12">
+              <ContainerWithLabel label="page.custCreditNotes.title.dateValues">
+                <Row>
+                  <Colxx xxs="12">
+                    <DateCalendar
+                      value={date}
+                      disabled={disabled}
+                      name="date"
+                      label="page.custCreditNotes.input.date"
+                      onChange={onInputChange}
+                    />
+                  </Colxx>
+                  <Colxx xxs="12">
+                    <InputField
+                      value={valueLps}
+                      name="valueLps"
+                      type="text"
+                      disabled
+                      label="page.custCreditNotes.input.valueLps"
+                    />
+                  </Colxx>
+                  {showDollars && (
+                    <>
+                      <Colxx xxs="12">
+                        <InputField
+                          value={valueUsd}
+                          name="valueUsd"
+                          type="text"
+                          disabled
+                          label="page.custCreditNotes.input.valueUsd"
+                        />
+                      </Colxx>
+                      <Colxx xxs="12">
+                        <InputField
+                          value={exchangeRate}
+                          name="exchangeRate"
+                          onChange={onInputChange}
+                          type="text"
+                          disabled={disabled}
+                          label="page.custCreditNotes.input.exchangeRate"
+                        />
+                      </Colxx>
+                    </>
+                  )}
+                </Row>
+              </ContainerWithLabel>
             </Colxx>
             {isVoided && (
               <Colxx xxs="12">

@@ -3,6 +3,8 @@ import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import ControlPanel from '@Components/controlPanel';
 import Modal from '@Components/modal';
 import Confirmation from '@Containers/ui/confirmationMsg';
+import { ContainerWithLabel } from '@Components/containerWithLabel';
+import { SimpleSelect } from '@Components/simpleSelect';
 import ModalVoidInvoice from '../pointSales/ModalVoidInvoice';
 import CreditNoteForm from './CreditNoteForm';
 import CreditNoteInvoicesTable from './CreditNoteInvoicesTable';
@@ -27,7 +29,7 @@ const CustCreditNotes = ({ setLoading, screenControl }) => {
     openModalVoid, setOpenModalVoid, fnVoidCreditNote,
     openMsgProcess, setOpenMsgProcess, fnProcessCreditNote,
     openMsgDelete, setOpenMsgDelete, fnDeleteCreditNote,
-    propsToControlPanel
+    hasDualCurrency, propsToControlPanel, propsToModalViewPdf
   } = useCreditNotes({ setLoading, screenControl });
 
   const { documentCode, documentId, numberCAI } = formState;
@@ -37,7 +39,7 @@ const CustCreditNotes = ({ setLoading, screenControl }) => {
     ...formState,
     listTypeDocuments,
     listCustomers,
-    listAccounts,
+    hasDualCurrency,
     onInputChange,
     onCustomerChange,
     onTypeChange,
@@ -142,6 +144,23 @@ const CustCreditNotes = ({ setLoading, screenControl }) => {
               {isReturn
                 ? <CreditNoteProductsTable {...propsToCreditNoteProductsTable} />
                 : <CreditNoteInvoicesTable {...propsToCreditNoteInvoicesTable} />}
+              {/* Descuento, anulación y otros: la cuenta que se debita al contabilizar (la devolución usa las cuentas del almacén). Va debajo de la tabla para que no se confunda con el cliente. */}
+              {!isReturn && (
+                <Row className="mt-3">
+                  <Colxx xxs="12" md="8" lg="5">
+                    <ContainerWithLabel label="page.custCreditNotes.title.debitAccount">
+                      <SimpleSelect
+                        name="incomeCtaCode"
+                        label="page.custCreditNotes.select.account"
+                        value={formState.incomeCtaCode}
+                        onChange={onInputChange}
+                        options={listAccounts}
+                        disabled={disabled}
+                      />
+                    </ContainerWithLabel>
+                  </Colxx>
+                </Row>
+              )}
             </CardBody>
           </Card>
         </Colxx>
@@ -150,6 +169,7 @@ const CustCreditNotes = ({ setLoading, screenControl }) => {
       <Modal {...propsToModalSeekOrigin} />
       <Modal {...propsToModalSeekCreditNotes} />
       <Modal {...propsToModalVoid} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgProcess} />
       <Confirmation {...propsToMsgDelete} />
     </>

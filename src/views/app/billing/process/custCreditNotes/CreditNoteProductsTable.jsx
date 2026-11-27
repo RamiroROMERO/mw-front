@@ -9,6 +9,7 @@ const CreditNoteProductsTable = (props) => {
   // IntlMessages es un hook: todos los textos se piden aquí arriba, nunca dentro de una condición ni de un map (orden de hooks).
   const textSelectInvoice = IntlMessages('button.selectInvoice');
   const textOriginInvoice = IntlMessages('page.custCreditNotes.input.originInvoice');
+  const textFiscalNumber = IntlMessages('page.custCreditNotes.input.fiscalNumber');
   const textCode = IntlMessages('page.invoicing.table.code');
   const textDescription = IntlMessages('page.invoicing.input.descriptionProd');
   const textQtyInvoiced = IntlMessages('page.custCreditNotes.table.qtyInvoiced');
@@ -36,7 +37,7 @@ const CreditNoteProductsTable = (props) => {
           {originInvoice && (
             <span>
               <strong>{textOriginInvoice}:</strong> {originInvoice.invoiceNumber}
-              {originInvoice.numcai ? ` (CAI: ${originInvoice.numcai})` : ''}
+              {originInvoice.numcai ? ` (${textFiscalNumber}: ${originInvoice.numcai})` : ''}
             </span>
           )}
         </Colxx>
