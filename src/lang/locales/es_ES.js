@@ -924,6 +924,7 @@ const esLang = {
   "modal.viewDocument.proofPayment": "Comprobante de Pago",
   "modal.viewDocument.inclusionSheet": "Documento",
   "modal.viewDocument.quote": "Cotizacion #",
+  "modal.viewDocument.purchaseOrderReceipt": "Recepción de Orden de Compra #",
   "modal.viewDocument.purchaseOrder": "Orden de Compra #",
   "modal.viewDocument.incapacity": "Constancia de Incapacidad",
   "modal.viewDocument.admonition": "Amonestacion",

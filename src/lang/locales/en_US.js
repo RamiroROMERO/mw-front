@@ -916,6 +916,7 @@ const enLang = {
   "modal.viewDocument.proofPayment": "Proof of Payment",
   "modal.viewDocument.inclusionSheet": "Document",
   "modal.viewDocument.quote": "Quote #",
+  "modal.viewDocument.purchaseOrderReceipt": "Purchase Order Receipt #",
   "modal.viewDocument.purchaseOrder": "Purchase Order #",
   "modal.viewDocument.incapacity": "Certificate of Incapacity",
   "modal.viewDocument.admonition": "Admonition",

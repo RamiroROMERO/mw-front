@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import { request, buildUrl } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
 import { formatDate, formatNumber, validFloat, validInt } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import notification from '@Containers/ui/Notifications';
@@ -154,8 +153,11 @@ const PurchaseOrders = (props) => {
   }
 
   // El back imprime lo GUARDADO por GET (la orden: `print`; la hoja de recepción: `receipt`).
-  const fnPrintDocument = (orderId, fileName, suffix) => printDocument({
-    path: 'inventory/process/purchaseOrders', id: orderId, fileName, suffix, setLoading
+  // El PDF se ve en pantalla antes de descargarlo (visor); se arma en memoria en el back.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.purchaseOrder' });
+  const fnPrintDocument = (orderId, fileName, suffix) => previewPdf({
+    path: 'inventory/process/purchaseOrders', id: orderId, suffix, valueTitle: orderId,
+    title: suffix === 'receipt' ? 'modal.viewDocument.purchaseOrderReceipt' : 'modal.viewDocument.purchaseOrder'
   });
 
   const fnPrintPurchaseOrder = () => fnPrintDocument(id, 'Orden de Compra.pdf');
@@ -634,6 +636,7 @@ const PurchaseOrders = (props) => {
       <Modal {...propsToModalDiscount} />
       <Modal {...propsToModalProcess} />
       <Modal {...propsToModalViewDoctos} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgProcess} />
       <Confirmation {...propsToMsgDelete} />
     </>
