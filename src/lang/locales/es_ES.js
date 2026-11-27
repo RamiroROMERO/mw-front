@@ -2823,6 +2823,7 @@ const esLang = {
   "page.purchaseOrders.input.valueOthers": "Otros Recargos",
   "page.purchaseOrders.input.valueTotal": "TOTAL",
   "page.purchaseOrders.input.descriptionOthers": "Descripción Otros Recargos",
+  "page.purchaseOrders.modal.addItem.title": "Agregar Item",
   "page.purchaseOrders.modal.editItem.title": "Editar Item",
   "page.purchaseOrders.modal.viewOrder.title": "Ordenes de Compra",
   "page.purchaseOrders.modal.viewOrder.table.title": "Ordenes de Compra",

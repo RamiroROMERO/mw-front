@@ -2791,6 +2791,7 @@ const enLang = {
   "page.purchaseOrders.input.valueOthers": "Other Charges",
   "page.purchaseOrders.input.valueTotal": "TOTAL",
   "page.purchaseOrders.input.descriptionOthers": "Others Charges Description",
+  "page.purchaseOrders.modal.addItem.title": "Add Item",
   "page.purchaseOrders.modal.editItem.title": "Edit Item",
   "page.purchaseOrders.modal.viewOrder.title": "Purchase Orders",
   "page.purchaseOrders.modal.viewOrder.table.title": "Purchase Orders",

@@ -3,13 +3,14 @@ import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import { useForm, usePdfPreview } from '@Hooks';
 import { request, buildUrl } from '@Helpers/core';
-import { formatDate, formatNumber, validFloat, validInt } from '@Helpers/Utils';
+import { formatDate, formatNumber, validFloat } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import notification from '@Containers/ui/Notifications';
 import ControlPanel from '@Components/controlPanel';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from "@Components/modal";
 import ModalViewProd from '../../settings/productsCatalog/ModalViewProd';
+import ModalEditItem from './ModalEditItem';
 import ModalSearchOrders from './ModalSearchOrders';
 import ModalDiscounts from './ModalDiscounts';
 import ModalProcessOrder from './ModalProcessOrder';
@@ -19,7 +20,7 @@ import DetailProduct from './DetailProduct';
 import DetailTable from './DetailTable';
 import FooterOrder from './FooterOrder';
 import {
-  calculateLine, calculateTotals, validateOrder, validateLine, buildOrderPayload, displayExpectedDate, lineFromServer
+  calculateLine, calculateTotals, validateOrder, buildOrderPayload, displayExpectedDate, lineFromServer
 } from './purchaseOrderRules';
 
 const PurchaseOrders = (props) => {
@@ -32,6 +33,9 @@ const PurchaseOrders = (props) => {
   const [listTypeDocument, setListTypeDocument] = useState([]);
   const [listLedgerAccounts, setListLedgerAccounts] = useState([]);
   const [openModalProducts, setOpenModalProducts] = useState(false);
+  // Línea que se está por agregar: se arma al elegir el producto y se captura en la modal (ModalEditItem con `isNew`).
+  const [newLine, setNewLine] = useState({});
+  const [openModalLine, setOpenModalLine] = useState(false);
   const [openModalViewOrders, setOpenModalViewOrders] = useState(false);
   const [openModalDiscount, setOpenModalDiscount] = useState(false);
   const [openModalProcess, setOpenModalProcess] = useState(false);
@@ -39,7 +43,6 @@ const PurchaseOrders = (props) => {
   const [openModalViewDoctos, setOpenModalViewDoctos] = useState(false);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
   const [sendForm, setSendForm] = useState(false);
-  const [sendFormDeta, setSendFormDeta] = useState(false);
 
   const { formState, onInputChange, onResetForm, setBulkForm } = useForm({
     id: 0,
@@ -62,32 +65,9 @@ const PurchaseOrders = (props) => {
     descriptionOthers: ''
   });
 
-  const { formState: formStateDeta, onInputChange: onInputChangeDeta, onResetForm: onResetFormDeta, setBulkForm: setBulkFormDeta } = useForm({
-      productCode: '',
-      nameProduct: '',
-      marca: '',
-      qty: 1,
-      price: 0,
-      subTotal: 0,
-      percentDiscount: 0,
-      discount: 0,
-      percentTax: 0,
-      tax: 0,
-      total: 0,
-      nameUM: '',
-      undId: 0,
-      conversionFactor: 1,
-      unitOptions: [],
-      isExonerated: false
-    });
-
   const { id, date, providerId, paymentTypeId, address, creditDays, expectedDate, applicantName, workOrderId, notes,
     valueExonerated, valueExempt, valueTaxed, valueDiscount, valueTax, valueOthers, valueTotal, descriptionOthers } = formState;
-  const { productCode, nameProduct, marca, qty, price, subTotal, percentDiscount, discount, percentTax, tax, total, nameUM,
-    undId, conversionFactor, unitOptions, isExonerated } = formStateDeta;
-
   const errors = sendForm ? validateOrder(formState, orderDetail) : {};
-  const errorsDeta = sendFormDeta ? validateLine(formStateDeta) : {};
 
   // `othersValue`: otros recargos de la orden que se está cargando (el estado del formulario aún trae los de la anterior).
   const fnViewOrderDetail = (orderId, othersValue) => {
@@ -105,11 +85,9 @@ const PurchaseOrders = (props) => {
 
   const fnNewPurchaseOrder = () => {
     onResetForm();
-    onResetFormDeta();
     setOrderDetail([]);
     setDataPurchases([]);
     setSendForm(false);
-    setSendFormDeta(false);
   }
 
   // El buscador (ModalSearchOrders) pide las órdenes por páginas con búsqueda en el servidor.
@@ -231,12 +209,14 @@ const PurchaseOrders = (props) => {
     // línea. El precio sugerido es el precio local medio del producto (como la lista anterior de esta pantalla); el legacy lo
     // dejaba en blanco para digitarlo.
     const price = validFloat(item.priceLocalMid);
-    const lineValues = calculateLine({ qty, price, percentDiscount, percentTax: item.percentTax, isExonerated: false });
-    setBulkFormDeta({
+    const lineValues = calculateLine({ qty: 1, price, percentDiscount: 0, percentTax: item.percentTax, isExonerated: false });
+    setNewLine({
       productCode: item.code,
       nameProduct: item.name,
       marca: item.tradeMark,
+      qty: 1,
       price,
+      percentDiscount: 0,
       percentTax: lineValues.percentTax,
       subTotal: lineValues.subTotal,
       discount: lineValues.discount,
@@ -249,28 +229,7 @@ const PurchaseOrders = (props) => {
       conversionFactor: item.packQty || 1
     });
     setOpenModalProducts(false);
-  }
-
-  const onUnitChange = (e) => {
-    const selectedId = validInt(e.target.value);
-    const selectedOption = unitOptions.find((opt) => opt.id === selectedId);
-    setBulkFormDeta({
-      undId: selectedId,
-      nameUM: selectedOption?.name || ''
-    });
-  }
-
-  // Legacy (Checkbox_hw1.Click, "Exonerado"): al marcarlo pone en cero el % de Impuesto y
-  // el Impuesto de la línea que se está por agregar (no restaura nada al desmarcarlo,
-  // igual que legacy).
-  const onExoneratedChange = (e) => {
-    const checked = e.target.checked;
-    if (checked) {
-      const newTotal = validFloat(subTotal) - validFloat(discount);
-      setBulkFormDeta({ isExonerated: true, percentTax: 0, tax: 0, total: newTotal });
-    } else {
-      setBulkFormDeta({ isExonerated: false });
-    }
+    setOpenModalLine(true);
   }
 
   // Legacy (fnCalculateTotals): suma el detalle completo cada vez (no acumula deltas). Es una vista previa: el back recalcula
@@ -470,34 +429,7 @@ const PurchaseOrders = (props) => {
     errors
   }
 
-  const propsToDetailProduct = {
-    productCode,
-    nameProduct,
-    marca,
-    qty,
-    price,
-    subTotal,
-    percentDiscount,
-    discount,
-    percentTax,
-    tax,
-    total,
-    nameUM,
-    undId,
-    conversionFactor,
-    unitOptions,
-    isExonerated,
-    onUnitChange,
-    onExoneratedChange,
-    onInputChangeDeta,
-    fnViewProducts,
-    setBulkFormDeta,
-    orderDetail,
-    setOrderDetail,
-    fnRecalculateTotals,
-    errorsDeta,
-    setSendFormDeta
-  }
+  const propsToDetailProduct = { fnViewProducts }
 
   const propsToDetailTable = {
     orderDetail,
@@ -523,6 +455,15 @@ const PurchaseOrders = (props) => {
     setBulkForm,
     fnRecalculateTotals,
     errors
+  }
+
+  const propsToModalLine = {
+    ModalContent: ModalEditItem,
+    title: "page.purchaseOrders.modal.addItem.title",
+    open: openModalLine,
+    setOpen: setOpenModalLine,
+    maxWidth: "md",
+    data: { item: newLine, isNew: true, orderDetail, setOrderDetail, fnRecalculateTotals }
   }
 
   const propsToModalViewProd = {
@@ -632,6 +573,7 @@ const PurchaseOrders = (props) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalViewProd} />
+      <Modal {...propsToModalLine} />
       <Modal {...propsToModalViewOrders} />
       <Modal {...propsToModalDiscount} />
       <Modal {...propsToModalProcess} />
