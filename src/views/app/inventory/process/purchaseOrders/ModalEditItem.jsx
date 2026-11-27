@@ -1,9 +1,10 @@
 import { Colxx } from '@Components/common/CustomBootstrap'
+import DateCalendar from '@Components/dateCalendar'
 import { InputField } from '@Components/inputFields'
 import { Checkbox } from '@Components/checkbox'
 import { IntlMessages, formatNumber, validFloat } from '@Helpers/Utils'
 import { useState } from 'react'
-import { calculateLine, validateLine } from './purchaseOrderRules'
+import { calculateLine, validateLine, cleanExpiration } from './purchaseOrderRules'
 import { useForm } from '@Hooks'
 import { Button, ModalBody, ModalFooter, Row } from 'reactstrap'
 
@@ -24,11 +25,13 @@ const ModalEditItem = ({ data, setOpen }) => {
     percentTax: item.percentTax,
     tax: item.tax,
     total: item.total,
-    isExonerated: !!item.isExonerated
+    isExonerated: !!item.isExonerated,
+    lotCode: item.lotCode || '',
+    expirationDate: cleanExpiration(item.expirationDate)
   });
   const [sendForm, setSendForm] = useState(false);
 
-  const { productCode, nameProduct, qty, price, subTotal, percentDiscount, discount, percentTax, tax, total, isExonerated } = formState;
+  const { productCode, nameProduct, qty, price, subTotal, percentDiscount, discount, percentTax, tax, total, isExonerated, lotCode, expirationDate } = formState;
 
   // Mismas reglas del back (purchaseOrderRules.js): el exonerado no paga impuesto.
   const fnRefresh = (values) => {
@@ -71,7 +74,9 @@ const ModalEditItem = ({ data, setOpen }) => {
         price: validFloat(price),
         percentDiscount: validFloat(percentDiscount),
         ...values,
-        isExonerated: !!isExonerated
+        isExonerated: !!isExonerated,
+        lotCode: String(lotCode || '').trim(),
+        expirationDate: expirationDate || ''
       };
     });
 
@@ -90,32 +95,46 @@ const ModalEditItem = ({ data, setOpen }) => {
           <Colxx xxs="12" sm="9">
             <InputField name="nameProduct" label="page.purchaseOrders.input.nameProduct" value={nameProduct} type="text" disabled />
           </Colxx>
-          <Colxx xxs="12" xs="6" sm="4">
-            <InputField name="qty" label="page.purchaseOrders.input.qtyRequired" value={qty} onChange={onQtyChange} type="text" invalid={!!errors.qty} feedbackText={errors.qty || null} />
+          <Colxx xxs="12" sm="7">
+            <Row>
+              <Colxx xxs="12">
+                <InputField name="qty" label="page.purchaseOrders.input.qtyRequired" value={qty} onChange={onQtyChange} type="text" invalid={!!errors.qty} feedbackText={errors.qty || null} />
+              </Colxx>
+              <Colxx xxs="12">
+                <InputField name="price" label="page.purchaseOrders.input.priceRequired" value={price} onChange={onPriceChange} type="text" invalid={!!errors.price} feedbackText={errors.price || null} />
+              </Colxx>
+              <Colxx xxs="12">
+                <InputField name="subTotal" label="page.purchaseOrders.input.subTotal" value={formatNumber(subTotal)} type="text" disabled />
+              </Colxx>
+              <Colxx xxs="6">
+                <InputField name="percentDiscount" label="page.purchaseOrders.input.percentDiscount" value={percentDiscount} onChange={onDiscountChange} type="text" invalid={!!errors.percentDiscount} feedbackText={errors.percentDiscount || null} />
+              </Colxx>
+              <Colxx xxs="6">
+                <InputField name="discount" label="page.purchaseOrders.input.discount" value={formatNumber(discount)} type="text" disabled />
+              </Colxx>
+              <Colxx xxs="6">
+                <InputField name="percentTax" label="page.purchaseOrders.input.percentTax" value={percentTax} onChange={onTaxChange} type="text" invalid={!!errors.percentTax} feedbackText={errors.percentTax || null} />
+              </Colxx>
+              <Colxx xxs="6">
+                <InputField name="tax" label="page.purchaseOrders.input.tax" value={formatNumber(tax)} type="text" disabled />
+              </Colxx>
+              <Colxx xxs="12">
+                <InputField name="total" label="page.purchaseOrders.input.total" value={formatNumber(total)} type="text" disabled />
+              </Colxx>
+            </Row>
           </Colxx>
-          <Colxx xxs="12" xs="6" sm="4">
-            <InputField name="price" label="page.purchaseOrders.input.priceRequired" value={price} onChange={onPriceChange} type="text" invalid={!!errors.price} feedbackText={errors.price || null} />
-          </Colxx>
-          <Colxx xxs="12" xs="6" sm="4">
-            <InputField name="subTotal" label="page.purchaseOrders.input.subTotal" value={formatNumber(subTotal)} type="text" disabled />
-          </Colxx>
-          <Colxx xxs="12" xs="6" sm="4">
-            <InputField name="percentDiscount" label="page.purchaseOrders.input.percentDiscount" value={percentDiscount} onChange={onDiscountChange} type="text" invalid={!!errors.percentDiscount} feedbackText={errors.percentDiscount || null} />
-          </Colxx>
-          <Colxx xxs="12" xs="6" sm="4">
-            <InputField name="discount" label="page.purchaseOrders.input.discount" value={formatNumber(discount)} type="text" disabled />
-          </Colxx>
-          <Colxx xxs="12" xs="6" sm="4">
-            <InputField name="percentTax" label="page.purchaseOrders.input.percentTax" value={percentTax} onChange={onTaxChange} type="text" invalid={!!errors.percentTax} feedbackText={errors.percentTax || null} />
-          </Colxx>
-          <Colxx xxs="12" xs="6" sm="4">
-            <InputField name="tax" label="page.purchaseOrders.input.tax" value={formatNumber(tax)} type="text" disabled />
-          </Colxx>
-          <Colxx xxs="12" xs="6" sm="4" className="d-flex align-items-end">
-            <Checkbox name="isExonerated" label="page.purchaseOrders.checkbox.exonerated" value={isExonerated} onChange={onExoneratedChange} />
-          </Colxx>
-          <Colxx xxs="12" xs="6" sm="4">
-            <InputField name="total" label="page.purchaseOrders.input.total" value={formatNumber(total)} type="text" disabled />
+          <Colxx xxs="12" sm="5">
+            <Row>
+              <Colxx xxs="12" className="mb-3">
+                <Checkbox name="isExonerated" label="page.purchaseOrders.checkbox.exonerated" value={isExonerated} onChange={onExoneratedChange} />
+              </Colxx>
+              <Colxx xxs="12">
+                <InputField name="lotCode" label="page.purchaseOrders.input.lotCode" value={lotCode} onChange={(e) => setBulkForm({ lotCode: e.target.value })} type="text" maxLength={50} />
+              </Colxx>
+              <Colxx xxs="12">
+                <DateCalendar name="expirationDate" label="page.purchaseOrders.input.expirationDate" value={expirationDate} onChange={(e) => setBulkForm({ expirationDate: e.target.value })} />
+              </Colxx>
+            </Row>
           </Colxx>
         </Row>
       </ModalBody>

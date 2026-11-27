@@ -2751,6 +2751,8 @@ const enLang = {
   "page.purchaseOrders.select.provider": "Provider",
   "page.purchaseOrders.select.providerRequired": "Provider *",
   "page.purchaseOrders.title.orderData": "Order Data",
+  "page.purchaseOrders.input.lotCode": "Lot",
+  "page.purchaseOrders.input.expirationDate": "Expiration Date",
   "page.purchaseOrders.input.number": "Number",
   "page.purchaseOrders.select.paymentTypeId": "Payment Types",
   "page.purchaseOrders.select.paymentTypeIdRequired": "Payment Types *",

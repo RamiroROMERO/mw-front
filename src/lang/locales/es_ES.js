@@ -2783,6 +2783,8 @@ const esLang = {
   "page.purchaseOrders.select.provider": "Proveedor",
   "page.purchaseOrders.select.providerRequired": "Proveedor *",
   "page.purchaseOrders.title.orderData": "Datos de la Orden",
+  "page.purchaseOrders.input.lotCode": "Lote",
+  "page.purchaseOrders.input.expirationDate": "Fecha de Vencimiento",
   "page.purchaseOrders.input.number": "No.",
   "page.purchaseOrders.select.paymentTypeId": "Forma de Pago",
   "page.purchaseOrders.select.paymentTypeIdRequired": "Forma de Pago *",

@@ -205,9 +205,18 @@ describe('buildOrderPayload', () => {
       date: '2026-10-20', providerId: 7, paymentTypeId: 2, applicantName: 'Elena Cruz', notes: 'Entregar', expectedDate: '1900-01-01',
       creditDays: 30, workOrderId: 4, valueOthers: 12.5, descriptionOthers: '',
       details: [{
-        productCode: 'HPL-00001', undId: 3, qty: 10, price: 100, percentDiscount: 10, percentTax: 15, isExonerated: 0, conversionFactor: 12
+        productCode: 'HPL-00001', undId: 3, qty: 10, price: 100, percentDiscount: 10, percentTax: 15, isExonerated: 0, conversionFactor: 12, lotCode: '', expirationDate: ''
       }]
     });
+  });
+
+  test('lote y vencimiento: se recorta el lote y el 1900-01-01 del legacy se envía vacío', () => {
+    const payload = buildOrderPayload(FORM, [
+      { ...LINE, lotCode: '  L-7 ', expirationDate: '2027-10-22' },
+      { ...LINE, lotCode: null, expirationDate: '1900-01-01' },
+      { ...LINE }
+    ]);
+    expect(payload.details.map((line) => [line.lotCode, line.expirationDate])).toEqual([['L-7', '2027-10-22'], ['', ''], ['', '']]);
   });
 
   test('isExonerated se envía como 0 o 1 y el factor de conversión vacío como 1', () => {

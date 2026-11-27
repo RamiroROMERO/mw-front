@@ -134,6 +134,12 @@ export const validateOrder = (form, details) => {
   return errors;
 };
 
+// Vencimiento de una línea: vacío o '1900-01-01' (sin vencimiento del legacy) se envía vacío; el back lo guarda como 1900-01-01.
+export const cleanExpiration = (value) => {
+  const day = text(value).slice(0, 10);
+  return day === '1900-01-01' || day === '0000-00-00' ? '' : day;
+};
+
 // Cuerpo del POST/PUT: encabezado y líneas SIN totales ni valores calculados (los calcula el back). Sin ids locales.
 export const buildOrderPayload = (form, details) => ({
   date: form.date,
@@ -154,7 +160,9 @@ export const buildOrderPayload = (form, details) => ({
     percentDiscount: num(line.percentDiscount),
     percentTax: num(line.percentTax),
     isExonerated: isFlag(line.isExonerated) ? 1 : 0,
-    conversionFactor: num(line.conversionFactor) > 0 ? num(line.conversionFactor) : 1
+    conversionFactor: num(line.conversionFactor) > 0 ? num(line.conversionFactor) : 1,
+    lotCode: text(line.lotCode),
+    expirationDate: cleanExpiration(line.expirationDate)
   }))
 });
 
