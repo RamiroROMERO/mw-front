@@ -92,6 +92,11 @@ const HeaderReport = ({
                 }
               />
             </Colxx>
+            <Colxx xxs="12" xs="6" md="12" className="mt-3">
+              <Button color="primary" size="lg" block onClick={() => { fnSearchReport() }}>
+                <i className='bi bi-search' /> {IntlMessages("button.search")}
+              </Button>
+            </Colxx>
           </Row>
         </Colxx>
       </Row>
@@ -102,9 +107,6 @@ const HeaderReport = ({
           </Button>
           <Button color="info" onClick={() => { fnSummary() }}>
             <i className='bi bi-list-task' /> {IntlMessages("button.summary")}
-          </Button>
-          <Button color="primary" onClick={() => { fnSearchReport() }}>
-            <i className='bi bi-search' /> {IntlMessages("button.search")}
           </Button>
         </Colxx>
       </Row>
