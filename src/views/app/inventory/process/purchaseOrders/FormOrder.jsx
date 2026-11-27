@@ -47,7 +47,7 @@ const FormOrder = ({date, providerId, number, paymentTypeId, address, creditDays
                 feedbackText={errors.paymentTypeId || null}
               />
             </Colxx>
-            <Colxx xxs="12">
+            <Colxx xxs="12" md="9">
               <InputField
                 name="address"
                 label='page.purchaseOrders.input.address'
@@ -55,6 +55,17 @@ const FormOrder = ({date, providerId, number, paymentTypeId, address, creditDays
                 onChange={onInputChange}
                 type="text"
                 disabled
+              />
+            </Colxx>
+            <Colxx xxs="12" md="3">
+              <InputField
+                name="creditDays"
+                label='page.purchaseOrders.input.creditDays'
+                value={creditDays}
+                onChange={onInputChange}
+                type="text"
+                invalid={!!errors.creditDays}
+                feedbackText={errors.creditDays || null}
               />
             </Colxx>
           </Row>
@@ -70,17 +81,6 @@ const FormOrder = ({date, providerId, number, paymentTypeId, address, creditDays
                   onChange={onInputChange}
                   type="text"
                   disabled
-                />
-              </Colxx>
-              <Colxx xxs="12">
-                <InputField
-                  name="creditDays"
-                  label='page.purchaseOrders.input.creditDays'
-                  value={creditDays}
-                  onChange={onInputChange}
-                  type="text"
-                  invalid={!!errors.creditDays}
-                  feedbackText={errors.creditDays || null}
                 />
               </Colxx>
               <Colxx xxs="12">
