@@ -23,6 +23,22 @@ const HeaderReport = ({ formState, errors, sendForm, onInputChange, listCustomer
                 onInputChange={onCustomerSearch}
               />
             </Colxx>
+            <Colxx xxs="12">
+              <RadioGroup
+                display="flex"
+                label="page.invoicing.title.salesType"
+                name="typeDocto"
+                value={typeDocto}
+                onChange={onInputChange}
+                options={
+                  [
+                    { id: 1, label: "page.invoicing.radio.cash" },
+                    { id: 2, label: "page.invoicing.radio.credit" },
+                    { id: 3, label: "radio.all" }
+                  ]
+                }
+              />
+            </Colxx>
             {hasDualCurrency && (
               <Colxx xxs="12">
                 <RadioGroup
@@ -60,22 +76,6 @@ const HeaderReport = ({ formState, errors, sendForm, onInputChange, listCustomer
                 value={endDate}
                 onChange={onInputChange}
                 feedbackText={sendForm ? errors.endDate : undefined}
-              />
-            </Colxx>
-            <Colxx xxs="12" xs="6" md="12">
-              <RadioGroup
-                display="flex"
-                label="page.invoicing.title.salesType"
-                name="typeDocto"
-                value={typeDocto}
-                onChange={onInputChange}
-                options={
-                  [
-                    { id: 1, label: "page.invoicing.radio.cash" },
-                    { id: 2, label: "page.invoicing.radio.credit" },
-                    { id: 3, label: "radio.all" }
-                  ]
-                }
               />
             </Colxx>
             <Colxx xxs="12" xs="6" md="12" className="mt-3">
