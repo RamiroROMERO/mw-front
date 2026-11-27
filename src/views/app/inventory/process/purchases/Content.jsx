@@ -36,6 +36,7 @@ const Purchases = (props) => {
     dateOut: dateOutDeta, isExonerated, isBonus, previousCost, currentExistence } = formStateDeta;
 
   const propsToFormPurchase = {
+    documentId: formState.documentId > 0 ? formState.documentId : '',
     documentCode,
     storeId,
     providerId,
