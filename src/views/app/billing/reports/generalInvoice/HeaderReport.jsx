@@ -86,6 +86,7 @@ const HeaderReport = ({ formState, errors, sendForm, onInputChange, listCustomer
           </Row>
         </Colxx>
       </Row>
+      <hr className="mt-2 mb-3" />
       <Row className='mb-3'>
         <Colxx xxs="12" className="div-action-button-container">
           <Button color="secondary" disabled={downloading} onClick={() => { fnExport() }}>
