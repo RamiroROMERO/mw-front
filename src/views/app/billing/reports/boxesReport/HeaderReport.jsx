@@ -15,7 +15,7 @@ const HeaderReport = ({
   return (
     <>
       <Row>
-        <Colxx xxs="12" sm="7" xl="6">
+        <Colxx xxs="12" md="8" xl="9">
           <Row>
             <Colxx xxs="12">
               <SearchSelect label='select.cashId' name='cashId' inputValue={cashId} onChange={onInputChange} options={filters.cashes} />
@@ -28,9 +28,9 @@ const HeaderReport = ({
             </Colxx>
           </Row>
         </Colxx>
-        <Colxx xxs="12" sm="5" xl="6">
+        <Colxx xxs="12" md="4" xl="3">
           <Row>
-            <Colxx xxs="12" xs="6" sm="12" lg="6">
+            <Colxx xxs="12" xs="6" md="12">
               <DateCalendar
                 name="startDate"
                 label='select.dateStart'
@@ -39,7 +39,7 @@ const HeaderReport = ({
                 feedbackText={sendForm ? errors.startDate : undefined}
               />
             </Colxx>
-            <Colxx xxs="12" xs="6" sm="12" lg="6">
+            <Colxx xxs="12" xs="6" md="12">
               <DateCalendar
                 name="endDate"
                 label='select.dateEnd'
@@ -50,6 +50,7 @@ const HeaderReport = ({
             </Colxx>
             <Colxx xxs="12">
               <RadioGroup
+                display="flex"
                 label="page.boxesReport.radio.groupBy"
                 name="groupBy"
                 value={groupBy}
@@ -63,19 +64,22 @@ const HeaderReport = ({
                 }
               />
             </Colxx>
+            <Colxx xxs="12" className="mt-3">
+              <Button color="primary" size="lg" block onClick={() => { fnSearchReport() }}>
+                <i className='bi bi-search' /> {IntlMessages("button.search")}
+              </Button>
+            </Colxx>
           </Row>
         </Colxx>
       </Row>
-      <Row>
+      <hr className="mt-2 mb-3" />
+      <Row className='mb-3'>
         <Colxx xxs="12" className="div-action-button-container">
           <Button color="secondary" disabled={downloading} onClick={() => { fnExport() }}>
             <i className='bi bi-file-earmark-excel' /> {IntlMessages("button.export")}
           </Button>
           <Button color="info" disabled={downloading} onClick={() => { fnPrint() }}>
             <i className='bi bi-printer' /> {IntlMessages("button.print")}
-          </Button>
-          <Button color="primary" onClick={() => { fnSearchReport() }}>
-            <i className='bi bi-search' /> {IntlMessages("button.search")}
           </Button>
           <Button color="secondary" onClick={() => { fnViewSummary() }}>
             <i className='bi bi-list' /> {IntlMessages("button.summary")}

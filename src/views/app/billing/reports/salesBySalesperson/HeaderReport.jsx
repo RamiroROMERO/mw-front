@@ -17,7 +17,7 @@ const HeaderReport = ({
       <Row>
         <Colxx xxs="12" md="8" xl="9">
           <Row>
-            <Colxx xxs="12" xl="6">
+            <Colxx xxs="12">
               <SearchSelect
                 label='page.salesReport.select.sellerId'
                 name='sellerCode'
@@ -27,8 +27,9 @@ const HeaderReport = ({
               />
             </Colxx>
             {hasDualCurrency && (
-              <Colxx xxs="12" xs="6" xl="3">
+              <Colxx xxs="12">
                 <RadioGroup
+                  display="flex"
                   label="page.invoicing.title.currency"
                   name="currency"
                   value={currency}
@@ -42,7 +43,7 @@ const HeaderReport = ({
                 />
               </Colxx>
             )}
-            <Colxx xxs="12" xs="6" xl="3" className="d-flex align-items-center">
+            <Colxx xxs="12" className="d-flex align-items-center">
               <Checkbox
                 label="page.salesBySeller.check.partnersOnly"
                 name="partnersOnly"
@@ -72,9 +73,15 @@ const HeaderReport = ({
                 feedbackText={sendForm ? errors.endDate : undefined}
               />
             </Colxx>
+            <Colxx xxs="12" className="mt-3">
+              <Button color="primary" size="lg" block onClick={() => { fnSearchReport() }}>
+                <i className='bi bi-search' /> {IntlMessages("button.search")}
+              </Button>
+            </Colxx>
           </Row>
         </Colxx>
       </Row>
+      <hr className="mt-2 mb-3" />
       <Row className='mb-3'>
         <Colxx xxs="12" className="div-action-button-container">
           <Button color="secondary" disabled={downloading} onClick={() => { fnExport() }}>
@@ -88,9 +95,6 @@ const HeaderReport = ({
           </Button>
           <Button color="secondary" onClick={() => { fnViewSummary() }}>
             <i className='bi bi-list' /> {IntlMessages("button.summary")}
-          </Button>
-          <Button color="primary" onClick={() => { fnSearchReport() }}>
-            <i className='bi bi-search' /> {IntlMessages("button.search")}
           </Button>
         </Colxx>
       </Row>

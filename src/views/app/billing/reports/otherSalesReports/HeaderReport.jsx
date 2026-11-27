@@ -23,45 +23,23 @@ const HeaderReport = ({
   return (
     <>
       <Row>
-        <Colxx xxs="12" sm="6" lg="4">
+        <Colxx xxs="12" md="8" xl="9">
+        <Row>
+        <Colxx xxs="12">
           <SimpleSelect name="reportType" label="page.otherSalesReports.select.reportType" value={reportType} onChange={onReportTypeChange} options={reportOptions} />
         </Colxx>
-        {!currentConfig.noDates && (
-          <>
-            <Colxx xxs="12" xs="6" sm="3" lg="2">
-              <DateCalendar name="startDate" label="select.dateStart" value={startDate} onChange={onInputChange} feedbackText={sendForm ? errors.startDate : undefined} />
-            </Colxx>
-            <Colxx xxs="12" xs="6" sm="3" lg="2">
-              <DateCalendar name="endDate" label="select.dateEnd" value={endDate} onChange={onInputChange} feedbackText={sendForm ? errors.endDate : undefined} />
-            </Colxx>
-          </>
-        )}
-        {currentConfig.hasCurrency && hasDualCurrency && (
-          <Colxx xxs="12" sm="6" lg="3">
-            <RadioGroup
-              label="page.invoicing.title.currency"
-              name="currency"
-              value={currency}
-              onChange={onInputChange}
-              display="flex"
-              options={[{ id: 1, label: 'page.invoicing.radio.lempira' }, { id: 2, label: 'page.invoicing.radio.dollar' }]}
-            />
-          </Colxx>
-        )}
-      </Row>
-      <Row className="mb-2">
         {has('customerId') && (
-          <Colxx xxs="12" sm="6" lg="4">
+          <Colxx xxs="12" md="8" xl="9">
             <SearchSelect label="select.customer" name="customerId" inputValue={customerId} onChange={onInputChange} options={listCustomers} onInputChange={onCustomerSearch} />
           </Colxx>
         )}
         {has('cashierId') && (
-          <Colxx xxs="12" sm="6" lg="4">
+          <Colxx xxs="12" md="8" xl="9">
             <SearchSelect label="page.boxesReport.select.cashierId" name="cashierId" inputValue={cashierId} onChange={onInputChange} options={listCashiers} />
           </Colxx>
         )}
         {has('minDays') && (
-          <Colxx xxs="12" xs="6" sm="3" lg="2">
+          <Colxx xxs="12" md="4">
             <InputField
               name="minDays"
               label="page.otherSalesReports.input.minDays"
@@ -73,12 +51,12 @@ const HeaderReport = ({
           </Colxx>
         )}
         {has('isPartner') && (
-          <Colxx xxs="12" sm="6" lg="3" className="d-flex align-items-center">
+          <Colxx xxs="12" md="8" xl="9" className="d-flex align-items-center">
             <Checkbox label="page.otherSalesReports.check.isPartner" name="isPartner" value={isPartner} onChange={onInputChange} />
           </Colxx>
         )}
         {has('classification') && productTypes.length > 0 && (
-          <Colxx xxs="12" lg="6">
+          <Colxx xxs="12" md="8" xl="9">
             <div className="shadow-sm div-label-border">
               <span>{intl.formatMessage({ id: 'page.otherSalesReports.select.classification' })}</span>
               <div className="d-flex flex-wrap">
@@ -94,32 +72,63 @@ const HeaderReport = ({
         )}
         {has('average') && (
           <>
-            <Colxx xxs="12" sm="6" lg="3">
+            <Colxx xxs="12" md="8" xl="9">
               <SearchSelect label="page.otherSalesReports.select.avgOp" name="avgOp" inputValue={avgOp} onChange={onInputChange} options={avgOptions} />
             </Colxx>
             {avgOp !== '' && (
-              <Colxx xxs="6" lg="2">
+              <Colxx xxs="6" md="4">
                 <InputField name="avgValue" label="page.otherSalesReports.input.avgValue" value={avgValue} onChange={onInputChange} type="text" feedbackText={sendForm ? errors.avgValue : undefined} />
               </Colxx>
             )}
             {showAvgTwo && (
-              <Colxx xxs="6" lg="2">
+              <Colxx xxs="6" md="4">
                 <InputField name="avgValue2" label="page.otherSalesReports.input.avgValue2" value={avgValue2} onChange={onInputChange} type="text" feedbackText={sendForm ? errors.avgValue2 : undefined} />
               </Colxx>
             )}
           </>
         )}
+        </Row>
+        </Colxx>
+        <Colxx xxs="12" md="4" xl="3">
+          <Row>
+        {!currentConfig.noDates && (
+          <>
+            <Colxx xxs="12" xs="6" md="12">
+              <DateCalendar name="startDate" label="select.dateStart" value={startDate} onChange={onInputChange} feedbackText={sendForm ? errors.startDate : undefined} />
+            </Colxx>
+            <Colxx xxs="12" xs="6" md="12">
+              <DateCalendar name="endDate" label="select.dateEnd" value={endDate} onChange={onInputChange} feedbackText={sendForm ? errors.endDate : undefined} />
+            </Colxx>
+          </>
+        )}
+        {currentConfig.hasCurrency && hasDualCurrency && (
+          <Colxx xxs="12" xs="6" md="12">
+            <RadioGroup
+              label="page.invoicing.title.currency"
+              name="currency"
+              value={currency}
+              onChange={onInputChange}
+              display="flex"
+              options={[{ id: 1, label: 'page.invoicing.radio.lempira' }, { id: 2, label: 'page.invoicing.radio.dollar' }]}
+            />
+          </Colxx>
+        )}
+            <Colxx xxs="12" className="mt-3">
+              <Button color="primary" size="lg" block onClick={() => { fnSearchReport() }}>
+                <i className='bi bi-search' /> {IntlMessages("button.search")}
+              </Button>
+            </Colxx>
+          </Row>
+        </Colxx>
       </Row>
-      <Row>
+      <hr className="mt-2 mb-3" />
+      <Row className='mb-3'>
         <Colxx xxs="12" className="div-action-button-container">
           <Button color="secondary" disabled={downloading} onClick={() => { fnExport() }}>
             <i className='bi bi-file-earmark-excel' /> {IntlMessages('button.export')}
           </Button>
           <Button color="info" disabled={downloading} onClick={() => { fnPrint() }}>
             <i className='bi bi-printer' /> {IntlMessages('button.print')}
-          </Button>
-          <Button color="primary" onClick={() => { fnSearchReport() }}>
-            <i className='bi bi-search' /> {IntlMessages('button.search')}
           </Button>
         </Colxx>
       </Row>
