@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useForm } from '@Hooks';
 import { Button } from 'reactstrap';
 import { IntlMessagesFn, validInt } from '@Helpers/Utils';
-import { request } from '@Helpers/core';
+import { request, notifyError } from '@Helpers/core';
 import { RandomCodeGenerator } from '@Helpers/UuIdGenerator';
-import { printDocument } from '@Helpers/printDocument';
+import { buildPrintRequest, canPrint } from '@Helpers/printDocument';
+import ViewPdf from '@Components/ViewPDF/ViewPdf';
 import notification from '@Containers/ui/Notifications';
 import ModalViewCust from '../customers/ModalViewCust';
 import ModalProducts from '../invoicing/ModalProducts';
@@ -27,6 +28,8 @@ export const useQuotes = ({ setLoading, setActiveTab, screenControl = {}, canDel
   const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
   const [openMsgDeleteItem, setOpenMsgDeleteItem] = useState(false);
   const [openSeekCustomer, setOpenSeekCustomer] = useState(false);
+  const [openViewPdf, setOpenViewPdf] = useState(false);
+  const [pdfPath, setPdfPath] = useState('');
   const [openNewCustomer, setOpenNewCustomer] = useState(false);
   const [openSeekProducts, setOpenSeekProducts] = useState(false);
   const [openEditCurrentProduct, setOpenEditCurrentProduct] = useState(false);
@@ -135,8 +138,30 @@ export const useQuotes = ({ setLoading, setActiveTab, screenControl = {}, canDel
     }
   };
 
+  // La cotización guardada se pide al back (PDF armado en memoria) y se muestra en pantalla; desde el visor se imprime o se descarga.
   const fnPrintDocument = () => {
-    printDocument({ path: QUOTES_URL, id, fileName: 'Cotizacion.pdf', setLoading });
+    if (!canPrint(id)) {
+      notification('warning', 'msg.print.saveFirst', 'alert.warning.title');
+      return;
+    }
+    const { url, params } = buildPrintRequest({ path: QUOTES_URL, id });
+    setLoading(true);
+    request.GETPdfUrl(url, params, (objectUrl) => {
+      setPdfPath(objectUrl);
+      setOpenViewPdf(true);
+      setLoading(false);
+    }, (err) => {
+      notifyError(err, 'msg.print.error');
+      setLoading(false);
+    }, 'GET');
+  }
+
+  const fnCloseViewPdf = (value) => {
+    setOpenViewPdf(value);
+    if (!value && pdfPath) {
+      URL.revokeObjectURL(pdfPath);
+      setPdfPath('');
+    }
   }
 
   const fnDeleteDocument = () => {
@@ -355,6 +380,16 @@ export const useQuotes = ({ setLoading, setActiveTab, screenControl = {}, canDel
     fnOnNo: fnCancelDeleteItem
   };
 
+  const propsToModalViewPdf = {
+    ModalContent: ViewPdf,
+    title: 'modal.viewDocument.quote',
+    valueTitle: id,
+    open: openViewPdf,
+    setOpen: fnCloseViewPdf,
+    maxWidth: 'xl',
+    data: { documentPath: pdfPath }
+  };
+
   const propsToModalSendEmail = {
     ModalContent: ModalSendEmail,
     title: "button.sendEmail",
@@ -401,6 +436,7 @@ export const useQuotes = ({ setLoading, setActiveTab, screenControl = {}, canDel
     propsToModalSeekProducts,
     propsToModalEditCurrentProduct,
     propsToMsgDeleteItem,
-    propsToModalSendEmail
+    propsToModalSendEmail,
+    propsToModalViewPdf
   }
 }
