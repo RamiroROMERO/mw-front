@@ -13,7 +13,7 @@ const HeaderReport = ({ formState, errors, sendForm, onInputChange, listCustomer
       <Row>
         <Colxx xxs="12" md="8" xl="9">
           <Row>
-            <Colxx xxs="12" lg="6">
+            <Colxx xxs="12">
               <SearchSelect
                 label='select.customer'
                 name='customerId'
@@ -23,24 +23,10 @@ const HeaderReport = ({ formState, errors, sendForm, onInputChange, listCustomer
                 onInputChange={onCustomerSearch}
               />
             </Colxx>
-            <Colxx xxs="12" xs="6" lg="3">
-              <RadioGroup
-                label="page.invoicing.title.salesType"
-                name="typeDocto"
-                value={typeDocto}
-                onChange={onInputChange}
-                options={
-                  [
-                    { id: 1, label: "page.invoicing.radio.cash" },
-                    { id: 2, label: "page.invoicing.radio.credit" },
-                    { id: 3, label: "radio.all" }
-                  ]
-                }
-              />
-            </Colxx>
             {hasDualCurrency && (
-              <Colxx xxs="12" xs="6" lg="3">
+              <Colxx xxs="12">
                 <RadioGroup
+                  display="flex"
                   label="page.invoicing.title.currency"
                   name="currency"
                   value={currency}
@@ -76,6 +62,27 @@ const HeaderReport = ({ formState, errors, sendForm, onInputChange, listCustomer
                 feedbackText={sendForm ? errors.endDate : undefined}
               />
             </Colxx>
+            <Colxx xxs="12" xs="6" md="12">
+              <RadioGroup
+                display="flex"
+                label="page.invoicing.title.salesType"
+                name="typeDocto"
+                value={typeDocto}
+                onChange={onInputChange}
+                options={
+                  [
+                    { id: 1, label: "page.invoicing.radio.cash" },
+                    { id: 2, label: "page.invoicing.radio.credit" },
+                    { id: 3, label: "radio.all" }
+                  ]
+                }
+              />
+            </Colxx>
+            <Colxx xxs="12" xs="6" md="12" className="mt-3">
+              <Button color="primary" size="lg" block onClick={() => { fnSearchReport() }}>
+                <i className='bi bi-search' /> {IntlMessages("button.search")}
+              </Button>
+            </Colxx>
           </Row>
         </Colxx>
       </Row>
@@ -86,9 +93,6 @@ const HeaderReport = ({ formState, errors, sendForm, onInputChange, listCustomer
           </Button>
           <Button color="info" disabled={downloading} onClick={() => { fnPrint() }}>
             <i className='bi bi-printer' /> {IntlMessages("button.print")}
-          </Button>
-          <Button color="primary" onClick={() => { fnSearchReport() }}>
-            <i className='bi bi-search' /> {IntlMessages("button.search")}
           </Button>
         </Colxx>
       </Row>
