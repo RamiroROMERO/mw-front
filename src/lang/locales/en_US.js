@@ -3863,6 +3863,8 @@ const enLang = {
   "page.purchases.input.documentNumber": "Document No.",
   "page.purchases.input.orderNumber": "PO #",
   "page.purchases.select.paymentMethodRequired": "Payment Method *",
+  "page.purchases.modal.line.titleAdd": "Add Product",
+  "page.purchases.modal.line.titleEdit": "Edit Product",
   "page.purchases.input.cai": "CAI",
   "page.purchases.input.numCai": "Invoice Num.",
   "page.purchases.input.date": "Date",

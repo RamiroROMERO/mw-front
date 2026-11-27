@@ -4,9 +4,9 @@ import { formatNumber, IntlMessages } from '@Helpers/Utils'
 import Confirmation from '@Containers/ui/confirmationMsg';
 import useDetailTable from './useDetailTable';
 
-const DetailTable = ({purchaseDetail, setPurchaseDetail, setBulkForm, setBulkFormDeta, locked = false}) => {
+const DetailTable = ({purchaseDetail, setPurchaseDetail, setBulkForm, setBulkFormDeta, setOpenModalLine, locked = false}) => {
 
-  const {openMsgDelete, setOpenMsgDelete, fnEditProduct, fnDeleteProduct, fnDeleteOkProduct} = useDetailTable({purchaseDetail, setPurchaseDetail, setBulkForm, setBulkFormDeta});
+  const {openMsgDelete, setOpenMsgDelete, fnEditProduct, fnDeleteProduct, fnDeleteOkProduct} = useDetailTable({purchaseDetail, setPurchaseDetail, setBulkForm, setBulkFormDeta, setOpenModalLine});
 
   const propsToMsgDeleteProd = {
     open: openMsgDelete,

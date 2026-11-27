@@ -56,7 +56,7 @@ export const useDetailProduct = ({ idProd, productCode, nameProduct, qty, price,
     setSendFormDeta(true);
     const form = { productCode, qty, price, discountPercent, taxPercent, lotCode, isBonus, isExonerated };
     if (Object.keys(validateLine(form)).length > 0) {
-      return;
+      return false;
     }
 
     const line = {
@@ -88,6 +88,7 @@ export const useDetailProduct = ({ idProd, productCode, nameProduct, qty, price,
     // limpiar inputs para agregar otro producto
     setBulkFormDeta(CLEAN_LINE);
     setSendFormDeta(false);
+    return true;
   };
 
   return (

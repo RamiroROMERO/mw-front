@@ -9,6 +9,7 @@ import ModalViewPurchases from './ModalViewPurchases';
 import FormPurchase from './FormPurchase';
 import DetailProduct from './DetailProduct';
 import DetailTable from './DetailTable';
+import ModalPurchaseLine from './ModalPurchaseLine';
 import Totals from './Totals';
 import { usePurchases } from './usePurchases';
 import { usePurchaseDeta } from './usePurchaseDeta';
@@ -24,7 +25,7 @@ const Purchases = (props) => {
   const { setLoading } = props;
   const [purchaseDetail, setPurchaseDetail] = useState([]);
 
-  const { formStateDeta, formValidationDeta, isFormValidDeta, onInputChangeDeta, onResetFormDeta, setBulkFormDeta, openModalProducts, fnGetDataDetail, setOpenModalProducts, fnViewProducts, fnSelectProduct } = usePurchaseDeta({ setLoading, setPurchaseDetail })
+  const { formStateDeta, formValidationDeta, onInputChangeDeta, onResetFormDeta, setBulkFormDeta, openModalProducts, openModalLine, setOpenModalLine, fnGetDataDetail, setOpenModalProducts, fnViewProducts, fnSelectProduct } = usePurchaseDeta({ setLoading, setPurchaseDetail })
 
   const { listDocuments, listPaymentTypes, listProviders, listStores, propsToControlPanel, openModalPurchases, setOpenModalPurchases, openMsgCancelPurchase, setOpenMsgCancelPurchase, fnOkCancelPurchase, sendForm, formState, formValidation, onInputChange, setBulkForm, dataPurchases, sendFormDeta, setSendFormDeta, dataOrders, openModalViewOrders, setOpenModalViewOrders, fnViewOrder, openMsgReplaceDetail, setOpenMsgReplaceDetail, fnOkReplaceDetail, openModalApplyInventory, setOpenModalApplyInventory, applyInventoryRows, fnUpdateApplyInventoryRow, fnConfirmApplyInventory, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, openModalExonerated, setOpenModalExonerated, openModalImportation, setOpenModalImportation, propsToComplementary, propsToAdvances, processing } = usePurchases({ setLoading, onResetFormDeta, purchaseDetail, setPurchaseDetail })
 
@@ -32,7 +33,7 @@ const Purchases = (props) => {
     typeFp, valueSubtotal, valueDiscount, valueExempt, valueExonerated, valueTaxable, valueTax, freight, otherCharges, valueTotal, bonification,
     exemptedCertificate, exemptedNumber, exemptedRecord, importNumberDua, importTicket, importCif, importDai, importSelectiveTax } = formState;
 
-  const { idProd, productCode, nameProduct, qty, price, subTotal, discountPercent, discount, taxPercent, taxValue, total, nameUM, packQty, lotCode,
+  const { idProd, productCode, nameProduct, qty, price, subTotal, discountPercent, discount, taxPercent, taxValue, total, packQty, lotCode,
     dateOut: dateOutDeta, isExonerated, isBonus, previousCost, currentExistence } = formStateDeta;
 
   const propsToFormPurchase = {
@@ -59,40 +60,6 @@ const Purchases = (props) => {
     processing
   }
 
-  const propsToDetailProduct = {
-    idProd,
-    productCode,
-    nameProduct,
-    qty,
-    price,
-    subTotal,
-    discountPercent,
-    discount,
-    taxPercent,
-    taxValue,
-    total,
-    nameUM,
-    packQty,
-    lotCode,
-    dateOut: dateOutDeta,
-    isExonerated,
-    isBonus,
-    previousCost,
-    currentExistence,
-    storeId,
-    onInputChangeDeta,
-    fnViewProducts,
-    setBulkFormDeta,
-    purchaseDetail,
-    setPurchaseDetail,
-    setBulkForm,
-    formValidationDeta,
-    isFormValidDeta,
-    sendFormDeta,
-    setSendFormDeta,
-    isProcessed: processing.isProcessed
-  }
-
   const propsToTotals = {
     valueSubtotal,
     valueDiscount,
@@ -111,7 +78,32 @@ const Purchases = (props) => {
     setPurchaseDetail,
     setBulkForm,
     setBulkFormDeta,
+    setOpenModalLine,
     locked: processing.isProcessed
+  }
+
+  // Un borrador de línea sin aceptar se descarta al cerrar la modal (X, Salir o clic fuera).
+  const propsToDetailProduct = {
+    storeId,
+    fnViewProducts,
+    sendFormDeta,
+    formValidationDeta,
+    isProcessed: processing.isProcessed
+  }
+
+  const propsToModalLine = {
+    ModalContent: ModalPurchaseLine,
+    title: idProd > 0 ? 'page.purchases.modal.line.titleEdit' : 'page.purchases.modal.line.titleAdd',
+    open: openModalLine,
+    setOpen: (value) => {
+      setOpenModalLine(value);
+      if (!value) { onResetFormDeta(); setSendFormDeta(false); }
+    },
+    maxWidth: 'md',
+    data: {
+      line: { idProd, productCode, nameProduct, qty, price, subTotal, discountPercent, discount, taxPercent, taxValue, total, lotCode, dateOut: dateOutDeta, isExonerated, isBonus, packQty, previousCost, currentExistence },
+      onInputChangeDeta, setBulkFormDeta, setPurchaseDetail, setSendFormDeta, formValidationDeta, sendFormDeta
+    }
   }
 
   const propsToModalViewProd = {
@@ -269,6 +261,7 @@ const Purchases = (props) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalViewProd} />
+      <Modal {...propsToModalLine} />
       <Modal {...propsToModalPurchases} />
       <Modal {...propsToModalViewOrders} />
       <Modal {...propsToModalApplyInventory} />

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 
-const useDetailTable = ({ purchaseDetail, setPurchaseDetail, setBulkFormDeta }) => {
+const useDetailTable = ({ purchaseDetail, setPurchaseDetail, setBulkFormDeta, setOpenModalLine }) => {
 
   const [dataItem, setDataItem] = useState({});
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
 
   const fnEditProduct = (itemProd) => {
     setBulkFormDeta({ ...itemProd, idProd: itemProd.id ? itemProd.id : itemProd.idTemp });
+    if (typeof setOpenModalLine === 'function') setOpenModalLine(true);
   }
 
   const fnDeleteProduct = (itemProd) => {

@@ -3895,6 +3895,8 @@ const esLang = {
   "page.purchases.input.documentNumber": "No. de Documento",
   "page.purchases.input.orderNumber": "# de OC",
   "page.purchases.select.paymentMethodRequired": "Forma de Pago *",
+  "page.purchases.modal.line.titleAdd": "Agregar Producto",
+  "page.purchases.modal.line.titleEdit": "Editar Producto",
   "page.purchases.input.cai": "CAI",
   "page.purchases.input.numCai": "No. Factura",
   "page.purchases.input.date": "Fecha",

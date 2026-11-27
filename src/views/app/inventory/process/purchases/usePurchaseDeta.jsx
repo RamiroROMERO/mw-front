@@ -6,6 +6,8 @@ import { calculatePurchaseLine, existenceInStore, lineFromProduct, lineFromServe
 export const usePurchaseDeta = ({ setLoading, setPurchaseDetail }) => {
 
   const [openModalProducts, setOpenModalProducts] = useState(false);
+  // Modal con los valores de la línea (cantidad, precio, descuento...): se abre al elegir un producto y al editar una línea de la tabla.
+  const [openModalLine, setOpenModalLine] = useState(false);
   // Almacén de la compra al abrir el modal: la existencia que se muestra es la de ese almacén.
   const [productsStoreId, setProductsStoreId] = useState(0);
 
@@ -53,6 +55,7 @@ export const usePurchaseDeta = ({ setLoading, setPurchaseDetail }) => {
     const line = lineFromProduct(item);
     setBulkFormDeta({ ...line, ...calculatePurchaseLine(line) });
     setOpenModalProducts(false);
+    setOpenModalLine(true);
     // La existencia del almacén se pide aparte (una sola consulta por el producto elegido).
     request.GET(`inventory/settings/products/getStock/${encodeURIComponent(item.code)}`, (resp) => {
       setBulkFormDeta({ currentExistence: existenceInStore(resp.data, productsStoreId) });
@@ -65,6 +68,6 @@ export const usePurchaseDeta = ({ setLoading, setPurchaseDetail }) => {
   }
 
   return {
-    formStateDeta, formValidationDeta, isFormValidDeta, onInputChangeDeta, onResetFormDeta, setBulkFormDeta, fnSelectProduct, openModalProducts, setOpenModalProducts, fnViewProducts, fnGetDataDetail
+    formStateDeta, formValidationDeta, isFormValidDeta, onInputChangeDeta, onResetFormDeta, setBulkFormDeta, fnSelectProduct, openModalProducts, setOpenModalProducts, openModalLine, setOpenModalLine, fnViewProducts, fnGetDataDetail
   }
 }
