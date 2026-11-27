@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Badge, Card, CardBody, Row } from 'reactstrap';
+import { Badge, Button, Card, CardBody, Row } from 'reactstrap';
 import { validFloat, validInt, IntlMessages, getPrivilegeData } from "@Helpers/Utils";
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import { request, buildUrl, notifyError } from '@Helpers/core';
@@ -19,8 +19,8 @@ import ModalAdvances from './ModalAdvances';
 import ModalHonorariumEvents from './ModalHonorariumEvents';
 import ModalHonorariums from './ModalHonorariums';
 import { isHospitalEnabled, SETTINGS_PATH, hospitalPrintRequest, canPrintHospital } from './posHospitalRules';
-import { fromSearchRow } from './posCaptureRules';
-import ModalChangePrice from '../invoicing/ModalChangePrice';
+import ModalPosLine from './ModalPosLine';
+import { buildDetail, lineFromProductRow, totalsWithLine } from './posLineRules';
 import ModalCashOpening from './ModalCashOpening';
 import { PAYMENT_METHODS_PATH } from './posPaymentRules';
 import ModalCashclose from './ModalCashClose';
@@ -34,7 +34,6 @@ import ModalPayment from './ModalPayment';
 import ModalVoidInvoice from './ModalVoidInvoice';
 import ModalGlobalDiscount from './ModalGlobalDiscount';
 import InvoicingForm from '../invoicing/InvoicingForm';
-import InvoicingDetail from '../invoicing/InvoicingDetail';
 import InvoicingTable from '../invoicing/InvoicingTableProd';
 import ModalEditInvoiceInfo from '../invoicing/ModalEditInvoiceInfo';
 import ModalEditCostDist from '../invoicing/ModalEditCostDist';
@@ -65,7 +64,8 @@ const PointSales = (props) => {
   const [openModalImport, setOpenModalImport] = useState(false);
   const [openModalImportPayment, setOpenModalImportPayment] = useState(false);
   const [importInvoice, setImportInvoice] = useState(null);
-  const [openModalPrice, setOpenModalPrice] = useState(false);
+  const [openModalLine, setOpenModalLine] = useState(false);
+  const [currentLine, setCurrentLine] = useState(null);
   const [openModalCashOpening, setOpenModalCashOpening] = useState(false);
   const [openModalVoidInvoice, setOpenModalVoidInvoice] = useState(false);
   const [openModalCashClose, setOpenModalCashClose] = useState(false);
@@ -93,7 +93,6 @@ const PointSales = (props) => {
   const [openModalHonorariums, setOpenModalHonorariums] = useState(false);
   const [honorariumEvent, setHonorariumEvent] = useState(null);
   const [sendFormIndex, setSendFormIndex] = useState(false);
-  const [sendFormDetail, setSendFormDetail] = useState(false);
 
   //print invoice
   const [openViewFile, setOpenViewFile] = useState(false);
@@ -142,7 +141,7 @@ const PointSales = (props) => {
     valueRestore: 0
   }, invoicingValid);
 
-  const { formState: formDetail, formValidation: formValidationDetail, isFormValid: isFormValidDetail, onInputChange: onInputDetaChange, onResetForm: onResetFormDetail, setBulkForm: setBulkFormDetail } = useForm({
+  const { formState: formDetail, onResetForm: onResetFormDetail, setBulkForm: setBulkFormDetail } = useForm({
     productCode: '',
     description: '',
     areaId: dataCashBox ? dataCashBox.areaId : 0,
@@ -176,7 +175,7 @@ const PointSales = (props) => {
   // modificar la cabecera de la venta ni el detalle, solo consultarla/imprimirla.
   const isInvoiceSaved = validInt(id) > 0;
 
-  const { productCode, description, unitProd, qty, price, subtotal, discountPercent, discountId, discountValue, taxPercent, taxValue, total: totalProd, typePrice, priceLocalMin, priceLocalMid, priceLocalMax, otherPriceProd, unitedCoste, unitedOut, qtyDist, haveComiss, areaId, storeId, productType } = formDetail;
+  const { typePrice, areaId, storeId } = formDetail;
 
   const handleAreaChange = e => {
     let valueStore = "0";
@@ -230,76 +229,6 @@ const PointSales = (props) => {
     setBulkFormIndex(addProduct);
   }
 
-  const handleQtyChange = e => {
-    const subtotal1 = validFloat(e.target.value * price);
-    const discount2 = validFloat((discountPercent * subtotal1) / 100);
-    const tax1 = validFloat((taxPercent * (subtotal1 - discount2)) / 100);
-    const total1 = validFloat((subtotal1 - discount2) + tax1);
-    const newQty = {
-      subtotal: subtotal1,
-      discountValue: discount2,
-      taxValue: tax1,
-      total: total1,
-      qty: e.target.value
-    }
-    setBulkFormDetail(newQty);
-  }
-
-  const handlePriceChange = e => {
-    const subtotal2 = validFloat(e.target.value * qty);
-    const discount3 = validFloat((discountPercent * subtotal2) / 100);
-    const tax2 = validFloat((taxPercent * (subtotal2 - discount3)) / 100);
-    const total2 = validFloat((subtotal2 - discount3) + tax2);
-    const newPrice = {
-      subtotal: subtotal2,
-      discountValue: discount3,
-      taxValue: tax2,
-      total: total2,
-      price: e.target.value
-    }
-    setBulkFormDetail(newPrice);
-  }
-
-  const handleDiscPercentChange = e => {
-    const discount1 = validFloat((e.target.value * subtotal) / 100);
-    const tax3 = validFloat((taxPercent * (subtotal - discount1)) / 100);
-    const total3 = validFloat((subtotal - discount1) + taxValue);
-    const newDiscount = {
-      total: total3,
-      discountValue: discount1,
-      taxValue: tax3,
-      discountPercent: e.target.value,
-      discountId: 0 // un porcentaje digitado a mano ya no es el de un descuento del catálogo
-    }
-    setBulkFormDetail(newDiscount);
-  }
-
-  // Descuento del catálogo (fac_desc): carga su porcentaje y guarda su id en la línea (como F1 en el legacy).
-  const handleDiscountSelect = e => {
-    const chosen = discountOptions.find((item) => String(item.id) === String(e.target.value));
-    const percent = chosen ? Number(chosen.percentValue) : 0;
-    const discount1 = validFloat((percent * subtotal) / 100);
-    const tax3 = validFloat((taxPercent * (subtotal - discount1)) / 100);
-    setBulkFormDetail({
-      discountId: chosen ? chosen.id : 0,
-      discountPercent: percent,
-      discountValue: discount1,
-      taxValue: tax3,
-      total: validFloat((subtotal - discount1) + tax3)
-    });
-  }
-
-  const handleTaxPercentChange = e => {
-    const tax = validFloat((e.target.value * (subtotal - discountValue)) / 100);
-    const total4 = validFloat((subtotal - discountValue) + tax);
-    const newTax = {
-      total: total4,
-      taxValue: tax,
-      taxPercent: e.target.value
-    }
-    setBulkFormDetail(newTax);
-  }
-
   const fnNewInvoicing = () => {
     if (!dataCashBox?.cashId) {
       return;
@@ -308,7 +237,6 @@ const PointSales = (props) => {
     onResetFormIndex();
     onResetFormDetail();
     setSendFormIndex(false);
-    setSendFormDetail(false);
   }
 
   // Listado de facturas del POS (SPEC v2-80-sr): el modal pide las páginas al servidor (día de la sesión; el cajero ve solo las suyas).
@@ -620,50 +548,11 @@ const PointSales = (props) => {
     setPendingLoad(null);
   }
 
+  // Después de elegir el producto en el buscador se abre el modal de la línea (cantidad, precio, descuento), como en las Cotizaciones.
   const fnSelectProduct = (searchRow) => {
-    const item = fromSearchRow(searchRow);
-    // No se usa onResetFormDetail() acá: reseteaba TODO el formulario de detalle,
-    // incluyendo areaId/storeId/typePrice — el usuario los elige una vez y agrega
-    // varios productos contra esa misma área/almacén, así que no deben perderse al
-    // seleccionar cada producto. Solo se limpia lo propio del producto anterior.
-    const newProduct = {
-      productCode: item.productCode,
-      description: item.productName,
-      unitProd: item.undoutName,
-      taxPercent: validFloat(item.taxPercent),
-      qty: 1,
-      discountPercent: 0,
-      discountId: 0,
-      discountValue: 0,
-      priceLocalMin: item.min,
-      priceLocalMid: item.med,
-      priceLocalMax: item.max,
-      unitedCoste: item.costValue,
-      unitedOut: item.undoutName,
-      // El factor de conversión de unidad (ej. Caja=5 unidades) — el kardex se rebaja
-      // multiplicando qty * qtyDist, así que un valor incorrecto acá descuadra el
-      // inventario real de lo vendido.
-      qtyDist: validFloat(item.valChange) > 0 ? validFloat(item.valChange) : 1,
-      haveComiss: item.paymentComiss,
-      productType: validInt(item.typeId)
-    }
-    if (validInt(typePrice) === 1) {
-      newProduct.price = validFloat(item.min);
-      newProduct.subtotal = validFloat(item.min);
-    } else if (validInt(typePrice) === 2) {
-      newProduct.price = validFloat(item.med);
-      newProduct.subtotal = validFloat(item.med);
-    } else if (validInt(typePrice) === 3) {
-      newProduct.price = validFloat(item.max);
-      newProduct.subtotal = validFloat(item.max);
-    } else {
-      newProduct.price = 0;
-      newProduct.subtotal = 0;
-    }
-    newProduct.taxValue = newProduct.subtotal * (newProduct.taxPercent > 0 ? newProduct.taxPercent / 100 : 0);
-    newProduct.total = newProduct.subtotal + newProduct.taxValue;
-    setBulkFormDetail(newProduct);
+    setCurrentLine(lineFromProductRow(searchRow, typePrice));
     setOpenModalProducts(false);
+    setOpenModalLine(true);
   }
 
   // Buscador de productos (SPEC v2-80-sr): paginado en el servidor con el almacén de la sesión; ya no se baja el catálogo del almacén.
@@ -674,118 +563,17 @@ const PointSales = (props) => {
     setOpenModalProducts(true);
   }
 
-  const fnChangePrice = () => {
-    if (!dataCashBox?.cashId) {
-      return;
-    }
-    setOpenModalPrice(true);
-  }
-
-  const fnAddProduct = () => {
-    if (!dataCashBox?.cashId) {
-      return;
-    }
-    setSendFormDetail(true);
-    if (!isFormValidDetail) {
-      return;
-    }
-
+  // Agrega la línea del modal al detalle de la venta y actualiza los totales en pantalla (informativos: el back recalcula todo al cobrar).
+  const fnSaveLine = (line) => {
     if (hasSellerControl && validInt(cashierId) === 0) {
       notification('warning', 'msg.required.select.seller', 'alert.warning.title');
       return;
     }
-
-    const taxedValue = taxValue > 0 ? subtotal : 0;
-    const exemptValue = taxValue === 0 ? subtotal : 0;
-
-    // Cambiar codigo de vendedor
-    const filterSellers = listSellers.filter((item) => {
-      return item.value === validInt(cashierId);
-    });
-
-    const detail = {
-      id: new Date().getTime(),
-      productCode,
-      description,
-      qty: validFloat(qty),
-      price: validFloat(price),
-      subtotal: validFloat(subtotal),
-      discountPercent: validFloat(discountPercent),
-      discountId: validInt(discountId),
-      discountValue: validFloat(discountValue),
-      subtotTaxValue: validFloat(taxedValue),
-      subTotExeValue: validFloat(exemptValue),
-      taxPercent: validFloat(taxPercent),
-      taxValue: validFloat(taxValue),
-      total: validFloat(totalProd),
-      areaId: validInt(areaId),
-      storeId: validInt(storeId),
-      unitedCoste: validFloat(unitedCoste),
-      typePrice: validInt(typePrice),
-      sellerCode: filterSellers ? filterSellers.code : "",
-      qtyDist: validFloat(qtyDist),
-      unitedOut,
-      haveComiss: validInt(haveComiss),
-      productType: validInt(productType)
-    }
-
-    const sumSubtotal = invoiceDetail.map(item => validFloat(item.subtotal)).reduce((prev, curr) => prev + curr, 0);
-    const sumDiscount = invoiceDetail.map(item => validFloat(item.discountValue)).reduce((prev, curr) => prev + curr, 0);
-    const sumExempt = invoiceDetail.map(item => validFloat(item.subTotExeValue)).reduce((prev, curr) => prev + curr, 0);
-
-    const sumTaxes = invoiceDetail.map(item => validFloat(item.taxValue)).reduce((prev, curr) => prev + curr, 0);
-    const sumTaxed = invoiceDetail.map(item => validFloat(item.subtotTaxValue)).reduce((prev, curr) => prev + curr, 0);
-    const sumTotal = invoiceDetail.map(item => validFloat(item.total)).reduce((prev, curr) => prev + curr, 0);
-
-    let valueExonerated = 0;
-    let valueTaxed = 0;
-    let valueTaxes = 0;
-    let totalInvoice = 0;
-    if (documentExo === true || documentExo === 1) {
-      valueExonerated = validFloat(taxedValue) + sumTaxed;
-      valueTaxed = 0;
-      valueTaxes = 0;
-      totalInvoice = (validFloat(totalProd) + sumTotal) - (sumTaxes + taxValue);
-    } else {
-      valueExonerated = 0;
-      valueTaxed = validFloat(taxedValue) + sumTaxed;
-      valueTaxes = validFloat(taxValue) + sumTaxes;
-      totalInvoice = validFloat(totalProd) + sumTotal;
-    }
-
-    const addProduct = {
-      subTotalValue: validFloat(subtotal) + sumSubtotal,
-      discountValue: validFloat(discountValue) + sumDiscount,
-      subTotExeValue: validFloat(exemptValue) + sumExempt,
-      subTotExoValue: valueExonerated,
-      subtotTaxValue: valueTaxed,
-      taxValue: valueTaxes,
-      total: totalInvoice
-    }
-    setBulkFormIndex(addProduct);
-
+    const seller = listSellers.find((item) => item.value === validInt(cashierId));
+    const detail = buildDetail(line, { id: new Date().getTime(), areaId, storeId, typePrice, sellerCode: seller?.code || '' });
+    setBulkFormIndex(totalsWithLine(invoiceDetail, detail, documentExo));
     setInvoiceDetail(current => [...current, detail]);
-    // limpiar inputs para agregar otro producto
-    const cleanProd = {
-      productCode: "",
-      description: "",
-      qty: 0,
-      price: 0,
-      subtotal: 0,
-      discountPercent: 0,
-      discountId: 0,
-      discountValue: 0,
-      taxPercent: 0,
-      taxValue: 0,
-      total: 0,
-      unitedCoste: 0,
-      qtyDist: 0,
-      unitedOut: "",
-      unitProd: "",
-      productType: 0
-    }
-    setBulkFormDetail(cleanProd);
-    setSendFormDetail(false);
+    setOpenModalLine(false);
   }
 
   const fnDeleteProduct = (itemProd) => {
@@ -1169,23 +957,20 @@ const PointSales = (props) => {
     }
   }
 
-  const propsToModalPrices = {
-    ModalContent: ModalChangePrice,
-    title: "page.invoicing.modal.changePrice.title",
-    open: openModalPrice,
-    setOpen: setOpenModalPrice,
-    maxWidth: 'sm',
+  const propsToModalLine = {
+    ModalContent: ModalPosLine,
+    title: 'button.addProduct',
+    open: openModalLine,
+    setOpen: setOpenModalLine,
+    maxWidth: 'md',
     data: {
-      typePrice,
-      priceLocalMin,
-      priceLocalMid,
-      priceLocalMax,
-      otherPriceProd,
-      qty,
-      discountPercent,
-      taxPercent,
-      onInputDetaChange,
-      setBulkFormDetail
+      currentLine,
+      fnSave: fnSaveLine,
+      canEditPrice: Boolean(dataCashBox?.permissions?.canEditPrice),
+      canSeeStock: dataCashBox?.permissions?.canSeeStock !== false,
+      controlStock: Boolean(dataCashBox?.settings?.controlStock),
+      dateOutControl: Boolean(dataCashBox?.settings?.dateOutControl),
+      discountOptions
     }
   }
 
@@ -1198,7 +983,10 @@ const PointSales = (props) => {
     classNames: "modal-fullscreen-lg-down",
     data: {
       sessionId: dataCashBox ? dataCashBox.sessionId : 0,
-      fnSelect: fnViewInvoice
+      fnSelect: fnViewInvoice,
+      // Supervisor de Cajas: ve y reimprime las facturas de todos los cajeros (el servidor lo decide por el perfil del cajero de la sesión).
+      isSupervisor: Boolean(dataCashBox?.permissions?.seesAllInvoices),
+      cashiers: listCashiers
     }
   }
 
@@ -1474,12 +1262,6 @@ const PointSales = (props) => {
     recordSelected, onInputChangeIndex, formValidationIndex, sendFormIndex, setBulkFormIndex, hasSellerControl, isInvoiceSaved
   }
 
-  const propsToInvoicingDetail = {
-    productCode, description, unitProd, qty, price, subtotal, discountPercent, discountValue, taxPercent, taxValue,
-    totalProd, onInputDetaChange, handleQtyChange, handlePriceChange, handleDiscPercentChange, handleTaxPercentChange, discountId, discountOptions, handleDiscountSelect,
-    fnViewProducts, fnChangePrice, fnAddProduct, formValidationDetail, sendFormDetail, isInvoiceSaved
-  }
-
   const propsToInvoicingTable = {
     invoiceDetail, subTotalValue, discount, subTotExeValue, subTotExoValue, subtotTaxValue, taxValueInvoice, total, onInputChangeIndex,
     fnDeleteProduct, isInvoiceSaved, fnOpenChangeProduct, canChangeProduct: Boolean(changeProductControl.fnUpdate) && canEditPosted
@@ -1535,7 +1317,16 @@ const PointSales = (props) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-5" />
               <InvoicingForm {...propsToInvoicingForm} />
-              <InvoicingDetail {...propsToInvoicingDetail} />
+              {!isInvoiceSaved && (
+                <Row className="mb-3">
+                  <Colxx xxs="12">
+                    <Button color="primary" onClick={fnViewProducts} disabled={!isCashOpen}>
+                      <i className="bi bi-plus-lg" /> {IntlMessages('button.addProduct')}
+                    </Button>
+                    <span className="text-muted ms-3 small">{IntlMessages('page.pointSales.addProduct.hint')}</span>
+                  </Colxx>
+                </Row>
+              )}
               <InvoicingTable {...propsToInvoicingTable} />
             </CardBody>
           </Card>
@@ -1553,7 +1344,7 @@ const PointSales = (props) => {
         )}
       </div>
       <Modal {...propsToModalProducts} />
-      <Modal {...propsToModalPrices} />
+      <Modal {...propsToModalLine} />
       <Modal {...propsToModalInvoices} />
       <Modal {...propsToModalImport} />
       <Modal {...propsToImportPayment} />

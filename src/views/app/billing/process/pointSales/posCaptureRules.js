@@ -35,11 +35,12 @@ export const invoiceState = (row) => {
   return 'issued';
 };
 
-// Parámetros del listado: el servidor decide el día por defecto y el alcance del cajero; el supervisor puede filtrar por cajero.
-export const buildInvoiceParams = ({ sessionId, dateStart, dateEnd, cashierId }) => {
+// Parámetros del listado: el servidor decide el día por defecto (el de la sesión) y el alcance del cajero (el cajero ve solo sus facturas; el Supervisor de Cajas ve las de
+// todos los cajeros). Solo el supervisor puede filtrar por cajero: para un cajero normal ese filtro ni se envía (el servidor igual lo ignoraría).
+export const buildInvoiceParams = ({ sessionId, dateStart, dateEnd, cashierId, canFilterCashier = false }) => {
   const params = { sessionId };
   if (dateStart) params.dateStart = dateStart;
   if (dateEnd) params.dateEnd = dateEnd;
-  if (Number(cashierId) > 0) params.cashierId = Number(cashierId);
+  if (canFilterCashier && Number(cashierId) > 0) params.cashierId = Number(cashierId);
   return params;
 };

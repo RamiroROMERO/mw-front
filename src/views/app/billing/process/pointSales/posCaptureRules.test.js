@@ -32,7 +32,13 @@ describe('posCaptureRules', () => {
 
   test('buildInvoiceParams solo manda lo que hay', () => {
     expect(buildInvoiceParams({ sessionId: 9 })).toEqual({ sessionId: 9 });
-    expect(buildInvoiceParams({ sessionId: 9, dateStart: '2026-11-01', dateEnd: '2026-11-30', cashierId: '7' })).toEqual({ sessionId: 9, dateStart: '2026-11-01', dateEnd: '2026-11-30', cashierId: 7 });
-    expect(buildInvoiceParams({ sessionId: 9, cashierId: 0 })).toEqual({ sessionId: 9 });
+    expect(buildInvoiceParams({ sessionId: 9, dateStart: '2026-11-01', dateEnd: '2026-11-30', cashierId: '7', canFilterCashier: true })).toEqual({ sessionId: 9, dateStart: '2026-11-01', dateEnd: '2026-11-30', cashierId: 7 });
+    expect(buildInvoiceParams({ sessionId: 9, cashierId: 0, canFilterCashier: true })).toEqual({ sessionId: 9 });
+  });
+
+  test('buildInvoiceParams: solo el Supervisor de Cajas filtra por cajero; un cajero normal nunca manda ese filtro', () => {
+    expect(buildInvoiceParams({ sessionId: 9, cashierId: 7 })).toEqual({ sessionId: 9 });
+    expect(buildInvoiceParams({ sessionId: 9, cashierId: 7, canFilterCashier: false })).toEqual({ sessionId: 9 });
+    expect(buildInvoiceParams({ sessionId: 9, dateStart: '2026-11-01', cashierId: 7 })).toEqual({ sessionId: 9, dateStart: '2026-11-01' });
   });
 });
