@@ -7,7 +7,7 @@ import ReactTable from '@Components/reactTable'
 const ModalViewTickets = ({ data, setOpen }) => {
   const { dataTickets, fnViewTicket } = data;
 
-  const [table, setTable] = useState({
+  const [table] = useState({
     title: '',
     columns: [
       {

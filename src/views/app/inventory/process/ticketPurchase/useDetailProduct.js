@@ -16,7 +16,8 @@ export const useDetailProduct = ({
 
   const onToInventoryChange = (e) => {
     const checked = e.target.checked;
-    onBulkFormDeta({ toInventory: checked, ...(checked ? {} : { storeId: 0 }) });
+    // Sin "Al Inventario" la línea es solo texto (descripción y valores): no lleva producto ni almacén.
+    onBulkFormDeta({ toInventory: checked, ...(checked ? {} : { storeId: 0, productCode: '' }) });
   }
 
   // "Aplicar a todos los items": sobreescribe la cuenta contable seleccionada en TODAS las líneas ya agregadas al grid (en memoria, sin
@@ -31,7 +32,7 @@ export const useDetailProduct = ({
   const fnAddProduct = () => {
     setSendFormDeta(true);
     if (!isFormValidDeta) {
-      return;
+      return false;
     }
 
     const quantity = asNumber(qty);
@@ -58,6 +59,7 @@ export const useDetailProduct = ({
     // limpiar inputs para agregar otro producto
     onResetFormDeta();
     setSendFormDeta(false);
+    return true;
   }
 
   return (

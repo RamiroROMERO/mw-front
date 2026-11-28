@@ -487,11 +487,6 @@ const data = [
             to: `${adminRoot}/inventory/process/ticketPurchase`,
           },
           {
-            icon: 'iconsminds-checkout-basket',
-            label: 'menu.stock',
-            to: `${adminRoot}/inventory/process/stock`,
-          },
-          {
             icon: 'simple-icon-docs',
             label: 'menu.creditNotesProv',
             to: `${adminRoot}/inventory/process/creditNotesProv`,
@@ -568,6 +563,11 @@ const data = [
             icon: 'bi bi-bar-chart',
             label: 'menu.inventoryMemo',
             to: `${adminRoot}/inventory/reports/inventoryMemo`,
+          },
+          {
+            icon: 'iconsminds-checkout-basket',
+            label: 'menu.stock',
+            to: `${adminRoot}/inventory/process/stock`,
           },
           {
             icon: 'simple-icon-chart',

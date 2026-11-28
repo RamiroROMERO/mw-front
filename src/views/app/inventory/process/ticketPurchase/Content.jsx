@@ -11,6 +11,7 @@ import { useAccountingActive } from './useAccountingActive';
 import { useTicketPurchase } from './useTicketPurchase';
 import { useTicketDetail } from './useTicketDetail';
 import DetailProduct from './DetailProduct';
+import ModalTicketLine from './ModalTicketLine';
 import FormTicket from './FormTicket';
 import DetailTable from './DetailTable';
 import ModalViewTickets from './ModalViewTickets';
@@ -24,7 +25,7 @@ const TicketPurchase = ({ setLoading }) => {
   const accountingActive = useAccountingActive();
 
   const {
-    formStateDeta, onInputChangeDeta, openModalProducts, setOpenModalProducts, fnViewProducts, fnSelectProduct, fnClearProduct, onBulkFormDeta,
+    formStateDeta, onInputChangeDeta, openModalProducts, setOpenModalProducts, fnViewProducts, fnAddLine, openModalLine, setOpenModalLine, fnSelectProduct, onBulkFormDeta,
     sendFormDeta, setSendFormDeta, formValidationDeta, isFormValidDeta, onResetFormDeta
   } = useTicketDetail({ accountingActive });
 
@@ -33,7 +34,7 @@ const TicketPurchase = ({ setLoading }) => {
     onBulkForm, sendForm, formValidation, processed, openModalViewTicket, setOpenModalViewTickets, dataOrders, dataTickets,
     openModalViewOrders, setOpenModalViewOrders, fnViewOrder, fnViewTicket, openMsgAccountDocument, setOpenMsgAccountDocument,
     fnOkAccountDocument, openMsgGenCai, setOpenMsgGenCai, fnOkGenCai, openMsgCancelDocument, setOpenMsgCancelDocument, fnOkCancelDocument, openModalSettings,
-    setOpenModalSettings, openModalReport, setOpenModalReport, openModalBulkLoad, setOpenModalBulkLoad, fnConfirmBulkLoad
+    propsToModalViewPdf, setOpenModalSettings, openModalReport, setOpenModalReport, openModalBulkLoad, setOpenModalBulkLoad, fnConfirmBulkLoad
   } = useTicketPurchase({ setLoading, setTicketDetail, ticketDetail, onResetFormDeta, accountingActive });
 
   const propToFormTicket = {
@@ -47,24 +48,36 @@ const TicketPurchase = ({ setLoading }) => {
     processed
   }
 
-  const propsToDetailProduct = {
-    ...formStateDeta,
-    onInputChangeDeta,
-    listAccounts,
-    listStores,
-    fnViewProducts,
-    fnClearProduct,
-    onBulkFormDeta,
-    onResetFormDeta,
-    onBulkForm,
-    ticketDetail,
-    setTicketDetail,
-    sendFormDeta,
-    setSendFormDeta,
-    formValidationDeta,
-    isFormValidDeta,
-    accountingActive,
-    processed
+  // La captura de la línea es una modal: la pantalla principal solo tiene el botón, la tabla y los totales.
+  const propsToDetailProduct = { fnAddLine, processed }
+
+  // Un borrador de línea sin aceptar se descarta al cerrar la modal (X, Salir o clic fuera).
+  const propsToModalLine = {
+    ModalContent: ModalTicketLine,
+    title: formStateDeta.idProd > 0 ? 'page.ticketPurchase.modal.line.titleEdit' : 'page.ticketPurchase.modal.line.titleAdd',
+    open: openModalLine,
+    setOpen: (value) => {
+      setOpenModalLine(value);
+      if (!value) { onResetFormDeta(); setSendFormDeta(false); }
+    },
+    maxWidth: 'md',
+    data: {
+      line: formStateDeta,
+      listAccounts,
+      listStores,
+      onInputChangeDeta,
+      fnViewProducts,
+      onBulkFormDeta,
+      onResetFormDeta,
+      onBulkForm,
+      ticketDetail,
+      setTicketDetail,
+      sendFormDeta,
+      setSendFormDeta,
+      formValidationDeta,
+      isFormValidDeta,
+      accountingActive
+    }
   }
 
   const propsToDetailTable = {
@@ -74,6 +87,7 @@ const TicketPurchase = ({ setLoading }) => {
     setTicketDetail,
     onBulkForm,
     onBulkFormDeta,
+    setOpenModalLine,
     processed
   }
 
@@ -180,12 +194,14 @@ const TicketPurchase = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalLine} />
       <Modal {...propsToModalViewProd} />
       <Modal {...propsToModalViewTickets} />
       <Modal {...propsToModalViewOrders} />
       <Modal {...propsToModalSettings} />
       <Modal {...propsToModalReport} />
       <Modal {...propsToModalBulkLoad} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgGenCai} />
       <Confirmation {...propsToMsgAccountDocument} />
       <Confirmation {...propsToMsgCancelDocument} />

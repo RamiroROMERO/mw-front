@@ -5,9 +5,9 @@ import { formatNumber, IntlMessages } from '@Helpers/Utils'
 import { InputField } from '@Components/inputFields'
 import { useDetailTable } from './useDetailTable'
 
-const DetailTable = ({ valueTotal, notes, onInputChange, ticketDetail, setTicketDetail, onBulkForm, onBulkFormDeta, processed }) => {
+const DetailTable = ({ valueTotal, notes, onInputChange, ticketDetail, setTicketDetail, onBulkForm, onBulkFormDeta, setOpenModalLine, processed }) => {
 
-  const { openMsgDelete, setOpenMsgDelete, fnEditProduct, fnDeleteProduct, fnDeleteOkProduct } = useDetailTable({ ticketDetail, setTicketDetail, onBulkForm, onBulkFormDeta });
+  const { openMsgDelete, setOpenMsgDelete, fnEditProduct, fnDeleteProduct, fnDeleteOkProduct } = useDetailTable({ ticketDetail, setTicketDetail, onBulkForm, onBulkFormDeta, setOpenModalLine });
 
   const propsToMsgDeleteProd = {
     open: openMsgDelete,

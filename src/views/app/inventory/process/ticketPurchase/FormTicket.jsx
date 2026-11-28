@@ -16,7 +16,7 @@ const FormTicket = ({ id, documentCode, documentId, providerId, paymentTypeId, d
     <Row>
       <Colxx xxs="12" sm="8" lg="9" xl="10">
         <Row>
-          <Colxx xxs="12" lg="6" xl="4">
+          <Colxx xxs="12" sm="8">
             <SearchSelect
               label='page.ticketPurchase.label.documentRequired'
               name='documentCode'
@@ -28,7 +28,15 @@ const FormTicket = ({ id, documentCode, documentId, providerId, paymentTypeId, d
               feedbackText={sendForm && (documentCodeValid || null)}
             />
           </Colxx>
-          <Colxx xxs="12" lg="6" xl="5">
+          <Colxx xxs="12" sm="4">
+            <InputField
+              name="documentId"
+              label='pages.input.documentId'
+              value={documentId}
+              disabled
+            />
+          </Colxx>
+          <Colxx xxs="12">
             <SearchSelect
               label='page.ticketPurchase.label.providerRequired'
               name='providerId'
@@ -40,7 +48,7 @@ const FormTicket = ({ id, documentCode, documentId, providerId, paymentTypeId, d
               feedbackText={sendForm && (providerIdValid || null)}
             />
           </Colxx>
-          <Colxx xxs="12" lg="6" xl="3">
+          <Colxx xxs="12">
             <SearchSelect
               label='page.ticketPurchase.label.paymentRequired'
               name='paymentTypeId'
@@ -75,14 +83,6 @@ const FormTicket = ({ id, documentCode, documentId, providerId, paymentTypeId, d
               value={purchaseOrderId}
               onChange={onInputChange}
               type="text"
-              disabled
-            />
-          </Colxx>
-          <Colxx xxs="12" sm="12">
-            <InputField
-              name="documentId"
-              label='pages.input.documentId'
-              value={documentId}
               disabled
             />
           </Colxx>

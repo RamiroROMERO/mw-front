@@ -3,11 +3,10 @@ import { useIntl } from "react-intl";
 import createNotification from "@Containers/ui/Notifications";
 import { request, buildUrl, notifyError } from "@Helpers/core";
 import { formatDate, validInt } from "@Helpers/Utils";
-import { useForm } from "@Hooks"
+import { useForm, usePdfPreview } from "@Hooks"
 import {
   buildPayload, emptyForm, formFromTicket, isProcessed, lineFromOrder, lineFromServer, sumTotals, toFormValidation, validateHeader, validateLines
 } from "./ticketPurchaseRules";
-import { printDocument } from "@Helpers/printDocument";
 import { accountAction, caiFormPatch, genCaiAction } from "./ticketCaiRules";
 import { printOptions } from "./ticketPrintRules";
 
@@ -130,7 +129,13 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
 
   // Impresión (SPEC v2-40-sr): boleta, proforma y boleta vacía por GET, siempre de lo guardado. Sin boleta guardada avisa "guarde primero"
   // sin llamar al back; un rechazo (la vacía de una boleta ya contabilizada) muestra su mensaje real. Reporte y Exportar: otra spec.
-  const fnPrintKind = (kind) => () => { printDocument({ ...printOptions(id, kind), setLoading }); };
+  // El PDF se arma en memoria en el back y se ve en el visor antes de imprimirlo o descargarlo (boleta, proforma o boleta vacía).
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.ticketPurchase' });
+  const TITLES = { ticket: 'modal.viewDocument.ticketPurchase', proforma: 'modal.viewDocument.ticketProforma', empty: 'modal.viewDocument.ticketEmpty' };
+  const fnPrintKind = (kind) => () => {
+    const { path, suffix } = printOptions(id, kind);
+    previewPdf({ path, id, suffix, valueTitle: formState.documentId || id, title: TITLES[kind] });
+  };
   const fnPrintDocument = fnPrintKind('ticket');
   const fnPrintProforma = fnPrintKind('proforma');
   const fnPrintEmpty = fnPrintKind('empty');
@@ -403,6 +408,7 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
   return (
     {
       propsToControlPanel,
+      propsToModalViewPdf,
       formState,
       onInputChange,
       listDocuments,

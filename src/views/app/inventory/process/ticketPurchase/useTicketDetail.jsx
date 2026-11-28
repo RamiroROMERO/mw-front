@@ -7,6 +7,8 @@ import { emptyLine, toFormValidation, validateLine } from './ticketPurchaseRules
 // descarga todo el stock para abrir el buscador.
 export const useTicketDetail = ({ accountingActive }) => {
   const [openModalProducts, setOpenModalProducts] = useState(false);
+  // Modal con los valores de la línea: se abre con "Agregar Producto" y al editar una línea de la tabla.
+  const [openModalLine, setOpenModalLine] = useState(false);
   const [sendFormDeta, setSendFormDeta] = useState(false);
 
   const { formState: formStateDeta, onInputChange: onInputChangeDeta, onResetForm: onResetFormDeta, onBulkForm: onBulkFormDeta } = useForm(emptyLine());
@@ -17,21 +19,28 @@ export const useTicketDetail = ({ accountingActive }) => {
 
   const fnViewProducts = () => setOpenModalProducts(true);
 
-  // La fila es la del catálogo (`code`, `name`): se llena el código y el nombre; el nombre sigue editable (hay boletas de texto libre).
+  // "Agregar Producto": línea nueva y vacía en la modal.
+  const fnAddLine = () => {
+    onResetFormDeta();
+    setSendFormDeta(false);
+    setOpenModalLine(true);
+  }
+
+  // La fila es la del catálogo (`code`, `name`): se llena el código y el nombre y se vuelve a la modal de la línea; el nombre sigue editable.
   const fnSelectProduct = (item) => {
     onBulkFormDeta({ productCode: item.code ?? '', nameProduct: item.name ?? '' });
     setOpenModalProducts(false);
   }
-
-  const fnClearProduct = () => onBulkFormDeta({ productCode: '' });
 
   return (
     {
       formStateDeta,
       onInputChangeDeta,
       fnViewProducts,
+      fnAddLine,
+      openModalLine,
+      setOpenModalLine,
       fnSelectProduct,
-      fnClearProduct,
       openModalProducts,
       setOpenModalProducts,
       onBulkFormDeta,
