@@ -27,7 +27,7 @@ const Purchases = (props) => {
 
   const { formStateDeta, formValidationDeta, onInputChangeDeta, onResetFormDeta, setBulkFormDeta, openModalProducts, openModalLine, setOpenModalLine, fnGetDataDetail, setOpenModalProducts, fnViewProducts, fnSelectProduct } = usePurchaseDeta({ setLoading, setPurchaseDetail })
 
-  const { listDocuments, listPaymentTypes, listProviders, listStores, propsToControlPanel, openModalPurchases, setOpenModalPurchases, openMsgCancelPurchase, setOpenMsgCancelPurchase, fnOkCancelPurchase, sendForm, formState, formValidation, onInputChange, setBulkForm, dataPurchases, sendFormDeta, setSendFormDeta, dataOrders, openModalViewOrders, setOpenModalViewOrders, fnViewOrder, openMsgReplaceDetail, setOpenMsgReplaceDetail, fnOkReplaceDetail, openModalApplyInventory, setOpenModalApplyInventory, applyInventoryRows, fnUpdateApplyInventoryRow, fnConfirmApplyInventory, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, openModalExonerated, setOpenModalExonerated, openModalImportation, setOpenModalImportation, propsToComplementary, propsToAdvances, processing } = usePurchases({ setLoading, onResetFormDeta, purchaseDetail, setPurchaseDetail })
+  const { listDocuments, listPaymentTypes, listProviders, listStores, propsToControlPanel, propsToModalViewPdf, openModalPurchases, setOpenModalPurchases, openMsgCancelPurchase, setOpenMsgCancelPurchase, fnOkCancelPurchase, sendForm, formState, formValidation, onInputChange, setBulkForm, dataPurchases, sendFormDeta, setSendFormDeta, dataOrders, openModalViewOrders, setOpenModalViewOrders, fnViewOrder, openMsgReplaceDetail, setOpenMsgReplaceDetail, fnOkReplaceDetail, openModalApplyInventory, setOpenModalApplyInventory, applyInventoryRows, fnUpdateApplyInventoryRow, fnConfirmApplyInventory, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, openModalExonerated, setOpenModalExonerated, openModalImportation, setOpenModalImportation, propsToComplementary, propsToAdvances, processing } = usePurchases({ setLoading, onResetFormDeta, purchaseDetail, setPurchaseDetail })
 
   const { documentCode, storeId, providerId, paymentTypeId, cai, invoiceNumber, date, dateOut, requestedBy, purchaseOrderId,
     typeFp, valueSubtotal, valueDiscount, valueExempt, valueExonerated, valueTaxable, valueTax, freight, otherCharges, valueTotal, bonification,
@@ -269,6 +269,7 @@ const Purchases = (props) => {
       <Modal {...propsToModalImportation} />
       <Modal {...propsToModalComplementary} />
       <Modal {...propsToModalDistAdvance} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgCancelPurchase} />
       <Confirmation {...propsToMsgAccountDocument} />
       <Confirmation {...propsToMsgUndoAdvance} />

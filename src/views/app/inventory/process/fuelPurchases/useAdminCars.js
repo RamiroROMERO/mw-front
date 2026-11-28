@@ -123,8 +123,7 @@ export const useAdminCars = ({ setLoading, fnGetDataCars, dataCars }) => {
         fnClearInputs();
         fnGetDataCars();
         setLoading(false);
-      }, (err) => {
-
+      }, () => {
         setLoading(false);
       });
     } else {
@@ -133,8 +132,7 @@ export const useAdminCars = ({ setLoading, fnGetDataCars, dataCars }) => {
         fnClearInputs();
         fnGetDataCars();
         setLoading(false);
-      }, (err) => {
-
+      }, () => {
         setLoading(false);
       });
     }

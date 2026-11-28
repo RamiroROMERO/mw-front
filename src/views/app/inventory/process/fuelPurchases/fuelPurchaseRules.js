@@ -125,6 +125,7 @@ export const formFromPurchase = (row = {}, documents = []) => {
   const document = documents.find((item) => item.code === documentCode);
   return {
     id: row.id,
+    documentId: num(row.documentId),
     documentTypeId: document ? document.value : 0,
     date: day(row.date),
     orderNumber: num(row.orderNumber),

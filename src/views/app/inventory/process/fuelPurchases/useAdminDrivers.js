@@ -112,8 +112,7 @@ export const useAdminDrivers = ({ setLoading, fnGetDataDrivers, dataDrivers }) =
         fnClearInputs();
         fnGetDataDrivers();
         setLoading(false);
-      }, (err) => {
-
+      }, () => {
         setLoading(false);
       });
     } else {
@@ -122,8 +121,7 @@ export const useAdminDrivers = ({ setLoading, fnGetDataDrivers, dataDrivers }) =
         fnClearInputs();
         fnGetDataDrivers();
         setLoading(false);
-      }, (err) => {
-
+      }, () => {
         setLoading(false);
       });
     }

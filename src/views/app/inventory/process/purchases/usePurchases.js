@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import notification from '@Containers/ui/Notifications';
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import { request, buildUrl } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
 import { formatDate, formatNumber, validFloat } from '@Helpers/Utils';
 import { usePurchaseFormLists } from './usePurchaseFormLists';
 import { usePurchaseOrders } from './usePurchaseOrders';
@@ -135,8 +134,7 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
       setdataPurchases(purchases);
       setOpenModalPurchases(true);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
   }
@@ -173,14 +171,9 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
   }
 
   // SPEC v2-28-sr: se imprime lo GUARDADO en DB por GET; sin compra guardada avisa "guarde primero" sin llamar al back.
-  const fnPrintPurchase = () => {
-    printDocument({
-      path: 'inventory/process/purchases',
-      id,
-      fileName: 'Compra de Inventario.pdf',
-      setLoading
-    });
-  }
+  // El PDF se arma en memoria en el back y se ve en pantalla (visor) antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.purchase' });
+  const fnPrintPurchase = () => previewPdf({ path: 'inventory/process/purchases', id, valueTitle: formState.documentId || id });
 
   const fnCancelPurchase = () => {
     if (id > 0) {
@@ -276,6 +269,7 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
     listProviders,
     listStores,
     propsToControlPanel,
+    propsToModalViewPdf,
     openModalPurchases,
     setOpenModalPurchases,
     openMsgCancelPurchase,

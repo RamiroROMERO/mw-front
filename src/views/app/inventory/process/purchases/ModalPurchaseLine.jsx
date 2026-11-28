@@ -62,7 +62,7 @@ const ModalPurchaseLine = ({ data, setOpen }) => {
                 <InputField name="taxValue" label="page.purchaseOrders.input.tax" value={formatNumber(taxValue)} type="text" disabled />
               </Colxx>
               <Colxx xxs="12">
-                <InputField name="total" label="page.purchaseOrders.input.total" value={formatNumber(total)} type="text" disabled />
+                <InputField name="total" label="page.purchaseOrders.input.total" value={formatNumber(total)} type="text" bold disabled />
               </Colxx>
             </Row>
           </Colxx>

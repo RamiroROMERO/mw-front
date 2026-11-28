@@ -22,49 +22,45 @@ const OrderDetail = ({formState, listCars, listDrivers, listStores, listProducts
           <Row>
             <Colxx xxs="12" sm="9">
               <Row>
-                <Colxx xxs="12" xs="8" lg="4">
-                  <DateCalendar
-                    name="date"
-                    label="page.fuelPurchases.label.dateRequired"
-                    value={date}
-                    onChange={onInputChange}
-                    invalid={sendForm && !!dateValid}
-                    feedbackText={sendForm && (dateValid || null)}
-                  />
+                <Colxx xxs="12">
+                  <ContainerWithLabel label="page.fuelPurchases.title.vehicleData">
+                    <Row>
+                      <Colxx xxs="12" md="6">
+                        <SearchSelect
+                          label='page.fuelPurchases.label.carRequired'
+                          name='machineId'
+                          inputValue={machineId}
+                          options={listCars}
+                          onChange={onMachineChange}
+                          invalid={sendForm && !!machineIdValid}
+                          feedbackText={sendForm && (machineIdValid || null)}
+                        />
+                      </Colxx>
+                      <Colxx xxs="6" md="3">
+                        <InputField
+                          name="plate"
+                          label='input.plate'
+                          value={plate}
+                          onChange={onInputChange}
+                          type="text"
+                          disabled
+                        />
+                      </Colxx>
+                      <Colxx xxs="6" md="3">
+                        <InputField
+                          name="kilometers"
+                          label='input.kilometers'
+                          value={kilometers}
+                          onChange={onInputChange}
+                          type="text"
+                          invalid={sendForm && !!kilometersValid}
+                          feedbackText={sendForm && (kilometersValid || null)}
+                        />
+                      </Colxx>
+                    </Row>
+                  </ContainerWithLabel>
                 </Colxx>
-                <Colxx xxs="12" xs="4" lg="3">
-                  <InputField
-                    name="kilometers"
-                    label='input.kilometers'
-                    value={kilometers}
-                    onChange={onInputChange}
-                    type="text"
-                    invalid={sendForm && !!kilometersValid}
-                    feedbackText={sendForm && (kilometersValid || null)}
-                  />
-                </Colxx>
-                <Colxx xxs="12" xs="8" lg="5">
-                  <SearchSelect
-                    label='page.fuelPurchases.label.carRequired'
-                    name='machineId'
-                    inputValue={machineId}
-                    options={listCars}
-                    onChange={onMachineChange}
-                    invalid={sendForm && !!machineIdValid}
-                    feedbackText={sendForm && (machineIdValid || null)}
-                  />
-                </Colxx>
-                <Colxx xxs="12" xs="4" lg="4" xl="3">
-                  <InputField
-                    name="plate"
-                    label='input.plate'
-                    value={plate}
-                    onChange={onInputChange}
-                    type="text"
-                    disabled
-                  />
-                </Colxx>
-                <Colxx xxs="12" xs="12" lg="8" xl="4">
+                <Colxx xxs="12">
                   <SearchSelect
                     label='page.fuelPurchases.label.driverRequired'
                     name='driverId'
@@ -75,7 +71,7 @@ const OrderDetail = ({formState, listCars, listDrivers, listStores, listProducts
                     feedbackText={sendForm && (driverIdValid || null)}
                   />
                 </Colxx>
-                <Colxx xxs="12" xs="12" lg="12" xl="5">
+                <Colxx xxs="12">
                   <InputField
                     name="concept"
                     label='page.fuelPurchases.label.conceptRequired'
@@ -87,7 +83,7 @@ const OrderDetail = ({formState, listCars, listDrivers, listStores, listProducts
                     feedbackText={sendForm && (conceptValid || null)}
                   />
                 </Colxx>
-                <Colxx xxs="12" xs="12" lg="6">
+                <Colxx xxs="12" lg="6">
                   <SearchSelect
                     label='select.storeId'
                     name='storeId'
@@ -96,7 +92,7 @@ const OrderDetail = ({formState, listCars, listDrivers, listStores, listProducts
                     onChange={onStoreChange}
                   />
                 </Colxx>
-                <Colxx xxs="12" xs="12" lg="6">
+                <Colxx xxs="12" lg="6">
                   <SearchSelect
                     label='select.productId'
                     name='productCode'
@@ -111,7 +107,7 @@ const OrderDetail = ({formState, listCars, listDrivers, listStores, listProducts
             </Colxx>
             <Colxx xxs="12" sm="3">
               <Row>
-                <Colxx xxs="12" xs="4" sm="12" xl="6">
+                <Colxx xxs="12" xs="4" sm="12">
                   <InputField
                     name="orderNumber"
                     label='input.number'
@@ -122,53 +118,65 @@ const OrderDetail = ({formState, listCars, listDrivers, listStores, listProducts
                     feedbackText={sendForm && (orderNumberValid || null)}
                   />
                 </Colxx>
-              </Row>
-              <Row>
-                <Colxx xxs="12" xs="4" sm="12" xl="6">
-                  <InputField
-                    name="qtyDiesel"
-                    label='input.diesel'
-                    value={qtyDiesel}
+                <Colxx xxs="12" xs="4" sm="12">
+                  <DateCalendar
+                    name="date"
+                    label="page.fuelPurchases.label.dateRequired"
+                    value={date}
                     onChange={onInputChange}
-                    type="text"
-                    invalid={sendForm && !!qtyDieselValid}
-                    feedbackText={sendForm && (qtyDieselValid || null)}
-                  />
-                </Colxx>
-                <Colxx xxs="12" xs="4" sm="12" xl="6">
-                  <InputField
-                    name="qtyGasoline"
-                    label='input.fuel'
-                    value={qtyGasoline}
-                    onChange={onInputChange}
-                    type="text"
-                    invalid={sendForm && !!qtyGasolineValid}
-                    feedbackText={sendForm && (qtyGasolineValid || null)}
-                  />
-                </Colxx>
-                <Colxx xxs="12" xs="4" sm="12" xl="6">
-                  <InputField
-                    name="qtyOil"
-                    label='input.oil'
-                    value={qtyOil}
-                    onChange={onInputChange}
-                    type="text"
-                    invalid={sendForm && !!qtyOilValid}
-                    feedbackText={sendForm && (qtyOilValid || null)}
-                  />
-                </Colxx>
-                <Colxx xxs="12" xs="4" sm="12" xl="6">
-                  <InputField
-                    name="qtyOthers"
-                    label='input.others'
-                    value={qtyOthers}
-                    onChange={onInputChange}
-                    type="text"
-                    invalid={sendForm && !!qtyOthersValid}
-                    feedbackText={sendForm && (qtyOthersValid || null)}
+                    invalid={sendForm && !!dateValid}
+                    feedbackText={sendForm && (dateValid || null)}
                   />
                 </Colxx>
               </Row>
+              <ContainerWithLabel label="page.fuelPurchases.title.fuelType">
+                <Row>
+                  <Colxx xxs="12" xs="4" sm="12" xl="6">
+                    <InputField
+                      name="qtyDiesel"
+                      label='input.diesel'
+                      value={qtyDiesel}
+                      onChange={onInputChange}
+                      type="text"
+                      invalid={sendForm && !!qtyDieselValid}
+                      feedbackText={sendForm && (qtyDieselValid || null)}
+                    />
+                  </Colxx>
+                  <Colxx xxs="12" xs="4" sm="12" xl="6">
+                    <InputField
+                      name="qtyGasoline"
+                      label='input.fuel'
+                      value={qtyGasoline}
+                      onChange={onInputChange}
+                      type="text"
+                      invalid={sendForm && !!qtyGasolineValid}
+                      feedbackText={sendForm && (qtyGasolineValid || null)}
+                    />
+                  </Colxx>
+                  <Colxx xxs="12" xs="4" sm="12" xl="6">
+                    <InputField
+                      name="qtyOil"
+                      label='input.oil'
+                      value={qtyOil}
+                      onChange={onInputChange}
+                      type="text"
+                      invalid={sendForm && !!qtyOilValid}
+                      feedbackText={sendForm && (qtyOilValid || null)}
+                    />
+                  </Colxx>
+                  <Colxx xxs="12" xs="4" sm="12" xl="6">
+                    <InputField
+                      name="qtyOthers"
+                      label='input.others'
+                      value={qtyOthers}
+                      onChange={onInputChange}
+                      type="text"
+                      invalid={sendForm && !!qtyOthersValid}
+                      feedbackText={sendForm && (qtyOthersValid || null)}
+                    />
+                  </Colxx>
+                </Row>
+              </ContainerWithLabel>
             </Colxx>
           </Row>
         </ContainerWithLabel>

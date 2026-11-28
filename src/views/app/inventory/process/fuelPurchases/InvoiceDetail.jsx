@@ -9,7 +9,7 @@ import { useInvoiceDetail } from './useInvoiceDetail'
 
 const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTypes, listAccounts, onInputChange, onBulkForm, formValidation, sendForm, processed }) => {
 
-  const { documentTypeId, invoiceDate, dueDate, providerId, invoiceNumber, paymentTypeId, expenseCtaCode, subtotal, discount, tax, total, notes } = formState;
+  const { documentId, documentTypeId, invoiceDate, dueDate, providerId, invoiceNumber, paymentTypeId, expenseCtaCode, subtotal, discount, tax, total, notes } = formState;
 
   const { onSubtotalChange, onTaxChange, onDiscountChange } = useInvoiceDetail({ onBulkForm, tax, discount, subtotal });
 
@@ -22,9 +22,9 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
         <Colxx xxs="12">
           <ContainerWithLabel label="page.fuelPurchases.title.invoiceDetail">
             <Row>
-              <Colxx xxs="12" sm="8" lg="7">
+              <Colxx xxs="12" sm="9">
                 <Row>
-                  <Colxx xxs="12" xl="6">
+                  <Colxx xxs="12" sm="8">
                     <SearchSelect
                       label='page.fuelPurchases.label.documentRequired'
                       name='documentTypeId'
@@ -35,7 +35,16 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                       feedbackText={sendForm && (documentTypeIdValid || null)}
                     />
                   </Colxx>
-                  <Colxx xxs="12" xl="6">
+                  <Colxx xxs="12" sm="4">
+                    <InputField
+                      name="documentId"
+                      label='page.fuelPurchases.label.documentNumber'
+                      value={documentId}
+                      type="text"
+                      disabled
+                    />
+                  </Colxx>
+                  <Colxx xxs="12">
                     <SearchSelect
                       label='page.fuelPurchases.label.providerRequired'
                       name='providerId'
@@ -46,7 +55,7 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                       feedbackText={sendForm && (providerIdValid || null)}
                     />
                   </Colxx>
-                  <Colxx xxs="12" xl="6">
+                  <Colxx xxs="12">
                     <InputField
                       name="invoiceNumber"
                       label='page.fuelPurchases.label.numInvoiceRequired'
@@ -61,7 +70,7 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                       feedbackText={sendForm && (invoiceNumberValid || null)}
                     />
                   </Colxx>
-                  <Colxx xxs="12" xl="6">
+                  <Colxx xxs="12">
                     <SearchSelect
                       label='page.fuelPurchases.label.paymentMethodRequired'
                       name='paymentTypeId'
@@ -85,9 +94,9 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                   </Colxx>
                 </Row>
               </Colxx>
-              <Colxx xxs="12" sm="4" lg="5">
+              <Colxx xxs="12" sm="3">
                 <Row>
-                  <Colxx xxs="12" xs="6" sm="12" lg="6">
+                  <Colxx xxs="12">
                     <DateCalendar
                       name="invoiceDate"
                       label="page.fuelPurchases.label.dateInvoiceRequired"
@@ -97,7 +106,7 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                       feedbackText={sendForm && (invoiceDateValid || null)}
                     />
                   </Colxx>
-                  <Colxx xxs="12" xs="6" sm="12" lg="6">
+                  <Colxx xxs="12">
                     <DateCalendar
                       name="dueDate"
                       label="page.fuelPurchases.label.dateExpirationRequired"
@@ -107,7 +116,7 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                       feedbackText={sendForm && (dueDateValid || null)}
                     />
                   </Colxx>
-                  <Colxx xxs="12" xs="6" sm="12" lg="6" xl="4">
+                  <Colxx xxs="12">
                     <InputField
                       name="subtotal"
                       label='input.subtotal'
@@ -118,7 +127,7 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                       feedbackText={sendForm && (subtotalValid || null)}
                     />
                   </Colxx>
-                  <Colxx xxs="12" xs="6" sm="12" lg="6" xl="4">
+                  <Colxx xxs="12">
                     <InputField
                       name="discount"
                       label='input.discount'
@@ -129,7 +138,7 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                       feedbackText={sendForm && (discountValid || null)}
                     />
                   </Colxx>
-                  <Colxx xxs="12" xs="6" sm="12" lg="6" xl="4">
+                  <Colxx xxs="12">
                     <InputField
                       name="tax"
                       label='input.tax'
@@ -140,13 +149,14 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                       feedbackText={sendForm && (taxValid || null)}
                     />
                   </Colxx>
-                  <Colxx xxs="12" xs="6" sm="12" lg="6" xl="4">
+                  <Colxx xxs="12">
                     <InputField
                       name="total"
                       label='input.total'
                       value={total}
                       onChange={onInputChange}
                       type="text"
+                      bold
                       disabled
                       invalid={sendForm && !!totalValid}
                       feedbackText={sendForm && (totalValid || null)}

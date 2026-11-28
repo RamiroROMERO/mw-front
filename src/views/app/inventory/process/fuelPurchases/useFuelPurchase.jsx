@@ -1,8 +1,7 @@
 import createNotification from '@Containers/ui/Notifications';
 import { request, notifyError } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
 import { formatNumber, validInt } from '@Helpers/Utils';
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { useEffect, useMemo, useState } from 'react'
 import { buildSavePayload, isProcessed, printOptions, toFormValidation, validateFuelPurchase } from './fuelPurchaseRules'
 
@@ -53,6 +52,7 @@ export const useFuelPurchase = ({ setLoading }) => {
     tax: 0,
     total: 0,
     pdaNumber: 0,
+    documentId: 0,
     notes: ''
   });
 
@@ -78,8 +78,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       setdataFuelPurchases(purchases);
       setOpenModalFuelPurchases(true);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
   }
@@ -124,8 +123,11 @@ export const useFuelPurchase = ({ setLoading }) => {
   }
 
   // SPEC v2-34-sr: GET sin cuerpo; sin orden guardada avisa "guarde primero" y no llama al back.
+  // El PDF se arma en memoria en el back y se ve en pantalla (visor) antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.fuelPurchase' });
   const fnPrintFuelPurchase = () => {
-    printDocument({ ...printOptions(id), setLoading });
+    const { path } = printOptions(id);
+    previewPdf({ path, id, valueTitle: id });
   }
 
   const fnDeleteFuelPurchase = () => {
@@ -205,8 +207,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       setDataCars(data);
       setListCars(cars);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
   }
@@ -228,8 +229,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       setDataDrivers(data);
       setListDrivers(drivers);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
   }
@@ -245,8 +245,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       });
       setListStores(store);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
 
@@ -265,8 +264,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       });
       setListProducts(products);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
 
@@ -281,8 +279,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       });
       setListDocuments(documents);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
 
@@ -296,8 +293,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       });
       setListProviders(providers);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
 
@@ -311,8 +307,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       });
       setListPaymenTypes(paymentMethod);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
 
@@ -326,8 +321,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       });
       setListAccounts(account);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
 
@@ -376,6 +370,7 @@ export const useFuelPurchase = ({ setLoading }) => {
   return (
     {
       propsToControlPanel,
+      propsToModalViewPdf,
       formState,
       onInputChange,
       listCars,

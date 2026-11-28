@@ -1,9 +1,8 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import { request, notifyError } from '@Helpers/core';
 import notification from '@Containers/ui/Notifications';
 import { validInt } from '@Helpers/Utils';
-import { printDocument } from '@Helpers/printDocument';
 import { useOtherPurchaseAccounting } from './useOtherPurchaseAccounting';
 import {
   AMOUNT_FIELDS, INITIAL_FORM, NOT_LOCKED, buildPayload, calculateTotals, dueDateFor, formFromDocument, hasPendingAccounting,
@@ -159,8 +158,11 @@ export const useOtherPurchases = ({ setLoading }) => {
   }
 
   // SPEC v2-32-sr: se imprime lo GUARDADO en DB por GET; sin factura guardada avisa "guarde primero" sin llamar al back.
+  // El PDF se arma en memoria en el back y se ve en pantalla (visor) antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.otherPurchase' });
   const fnPrintDocument = () => {
-    printDocument({ ...printOptions(id), setLoading });
+    const { path } = printOptions(id);
+    previewPdf({ path, id, valueTitle: formState.documentId || id });
   }
 
   const propsToControlPanel = {
@@ -275,6 +277,7 @@ export const useOtherPurchases = ({ setLoading }) => {
     onInputChange: handleInputChange,
     sendForm,
     propsToControlPanel,
+    propsToModalViewPdf,
     openSearch,
     setOpenSearch,
     fnLoadDocument,

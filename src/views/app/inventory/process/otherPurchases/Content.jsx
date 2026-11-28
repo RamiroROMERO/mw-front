@@ -5,6 +5,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { useOtherPurchases } from './useOtherPurchases';
 import DateCalendar from '@Components/dateCalendar';
 import { RadioGroup } from '@Components/radioGroup';
+import { ContainerWithLabel } from '@Components/containerWithLabel';
 import ControlPanel from '@Components/controlPanel';
 import { Separator } from '@Components/common/CustomBootstrap';
 import Modal from "@Components/modal";
@@ -17,13 +18,13 @@ const OtherPurchases = (props) => {
   const { setLoading } = props;
   const {
     listDocuments, listTaxStatNames, listProviders, listPaymentTypes, listLedgerAccounts, listWorkOrders,
-    formState, formValidation, onInputChange, sendForm, propsToControlPanel, openSearch, setOpenSearch, fnLoadDocument,
+    formState, formValidation, onInputChange, sendForm, propsToControlPanel, propsToModalViewPdf, openSearch, setOpenSearch, fnLoadDocument,
     editLock, locked, paymentStatus, pendingAccounting,
     openMsgCancelDocument, setOpenMsgCancelDocument, fnOkCancelDocument,
     openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, accountConfirmId
   } = useOtherPurchases({ setLoading });
 
-  const { id, documentCode, documentId, typeTax, date, dateOut, typeFp, providerType, purchaseOrderId, workOrderId, providerId, paymentTypeId, cai, invoiceNumber, description, expenseCtaCode, exemptedCertificate, exemptedNumber, exemptedRecord, subtotal, discount, valueExonerated, valueExempt, valueTaxable, tax, freight, otherCharges, total, requestedBy } = formState;
+  const { id, documentCode, documentId, typeTax, date, dateOut, typeFp, workOrderId, providerId, paymentTypeId, cai, invoiceNumber, description, expenseCtaCode, exemptedCertificate, exemptedNumber, exemptedRecord, subtotal, discount, valueExonerated, valueExempt, valueTaxable, tax, freight, otherCharges, total, requestedBy } = formState;
 
   const { documentCodeValid, typeTaxValid, dateValid, dateOutValid, typeFpValid, providerIdValid, paymentTypeIdValid, invoiceNumberValid, expenseCtaCodeValid, descriptionValid, requestedByValid, totalValid } = formValidation;
   // Máximos de los textos (los del DTO del back) y errores por campo, solo tras intentar guardar.
@@ -85,7 +86,7 @@ const OtherPurchases = (props) => {
               <Row>
                 <Colxx xxs={12} md={8} lg={9} className="order-xs-2 order-lg-1">
                   <Row>
-                    <Colxx xxs={12} sm={6} >
+                    <Colxx xxs={12} >
                       <SearchSelect
                         label="page.purchases.modal.complementary.select.typeTax"
                         name="typeTax"
@@ -96,7 +97,9 @@ const OtherPurchases = (props) => {
                         feedbackText={showError(typeTaxValid)}
                       />
                     </Colxx>
-                    <Colxx xxs={12} sm={6} >
+                  </Row>
+                  <Row>
+                    <Colxx xxs={12} sm={8} >
                       <SearchSelect
                         label="pages.select.documentCode"
                         name="documentCode"
@@ -108,9 +111,17 @@ const OtherPurchases = (props) => {
                         feedbackText={showError(documentCodeValid)}
                       />
                     </Colxx>
+                    <Colxx xxs={12} sm={4} >
+                      <InputField
+                        label="pages.input.documentId"
+                        name="documentId"
+                        value={documentId}
+                        disabled
+                      />
+                    </Colxx>
                   </Row>
                   <Row>
-                    <Colxx xxs={12} xl={5} >
+                    <Colxx xxs={12} >
                       <SearchSelect
                         label="page.purchases.input.providerId"
                         name="providerId"
@@ -120,41 +131,6 @@ const OtherPurchases = (props) => {
                         isDisabled={locked('providerId')}
                         invalid={sendForm && !!providerIdValid}
                         feedbackText={showError(providerIdValid)}
-                      />
-                    </Colxx>
-                    <Colxx xxs={12} md={6} xl={5}>
-                      <SearchSelect
-                        label="page.purchases.select.paymentTypeId"
-                        name="paymentTypeId"
-                        inputValue={paymentTypeId}
-                        options={listPaymentTypes}
-                        onChange={onInputChange}
-                        isDisabled={locked('paymentTypeId')}
-                        invalid={sendForm && !!paymentTypeIdValid}
-                        feedbackText={showError(paymentTypeIdValid)}
-                      />
-                    </Colxx>
-                    <Colxx xxs={12} md={6} xl={2}>
-                      <InputField
-                        label="page.purchases.input.orderId"
-                        name="purchaseOrderId"
-                        value={purchaseOrderId}
-                        disabled
-                      />
-                    </Colxx>
-                  </Row>
-                  <Row>
-                    <Colxx xxs={12} md={6}>
-                      <RadioGroup
-                        label="page.otherPurchases.providerType"
-                        name="providerType"
-                        value={providerType}
-                        onChange={onInputChange}
-                        options={[
-                          { id: 1, label: 'page.otherPurchases.providerType.supplier', disabled: locked('providerId') },
-                          { id: 2, label: 'page.otherPurchases.providerType.creditor', disabled: locked('providerId') }
-                        ]}
-                        display='flex'
                       />
                     </Colxx>
                   </Row>
@@ -184,6 +160,20 @@ const OtherPurchases = (props) => {
                         disabled={locked('invoiceNumber')}
                         invalid={sendForm && !!invoiceNumberValid}
                         feedbackText={showError(invoiceNumberValid)}
+                      />
+                    </Colxx>
+                  </Row>
+                  <Row>
+                    <Colxx xxs={12} >
+                      <SearchSelect
+                        label="page.purchases.select.paymentTypeId"
+                        name="paymentTypeId"
+                        inputValue={paymentTypeId}
+                        options={listPaymentTypes}
+                        onChange={onInputChange}
+                        isDisabled={locked('paymentTypeId')}
+                        invalid={sendForm && !!paymentTypeIdValid}
+                        feedbackText={showError(paymentTypeIdValid)}
                       />
                     </Colxx>
                   </Row>
@@ -223,37 +213,11 @@ const OtherPurchases = (props) => {
                       />
                     </Colxx>
                   </Row>
-                  <Row>
-                    <Colxx xxs={12} md={4}>
-                      <InputField
-                        label="page.purchases.input.exemptedNumber"
-                        name="exemptedNumber"
-                        value={exemptedNumber}
-                        onChange={onInputChange}
-                        maxLength={maxOf('exemptedNumber')}
-                      />
-                    </Colxx>
-                    <Colxx xxs={12} md={4}>
-                      <InputField
-                        label="page.purchases.input.exemptedCertificate"
-                        name="exemptedCertificate"
-                        value={exemptedCertificate}
-                        onChange={onInputChange}
-                        maxLength={maxOf('exemptedCertificate')}
-                      />
-                    </Colxx>
-                    <Colxx xxs={12} md={4}>
-                      <InputField
-                        label="page.purchases.input.exemptedRecord"
-                        name="exemptedRecord"
-                        value={exemptedRecord}
-                        onChange={onInputChange}
-                        maxLength={maxOf('exemptedRecord')}
-                      />
-                    </Colxx>
-                  </Row>
                   <hr />
                   <Row>
+                    {amountField('valueExonerated', 'input.valueExonerated', valueExonerated)}
+                    {amountField('valueExempt', 'input.valueExempt', valueExempt)}
+                    {amountField('valueTaxable', 'input.taxed', valueTaxable)}
                     <Colxx xxs={12} xs={6} md={4}>
                       <InputField
                         label="input.subtotal"
@@ -264,9 +228,6 @@ const OtherPurchases = (props) => {
                       />
                     </Colxx>
                     {amountField('discount', 'input.discount', discount)}
-                    {amountField('valueExonerated', 'input.valueExonerated', valueExonerated)}
-                    {amountField('valueExempt', 'input.valueExempt', valueExempt)}
-                    {amountField('valueTaxable', 'input.taxed', valueTaxable)}
                     {amountField('tax', 'input.tax', tax)}
                     {amountField('freight', 'input.flete', freight)}
                     {amountField('otherCharges', 'input.otherCharges', otherCharges)}
@@ -299,6 +260,21 @@ const OtherPurchases = (props) => {
                 </Colxx>
                 <Colxx xxs={12} lg={3} className="order-xs-1 order-lg-2">
                   <Row>
+                    <Colxx xxs="12" sm={6} lg={12}>
+                      <RadioGroup
+                        label="page.purchases.radio.typePurchase"
+                        name="typeFp"
+                        value={typeFp}
+                        onChange={onInputChange}
+                        options={[
+                          { id: 1, label: 'page.purchases.radio.cash', disabled: locked('typeFp') },
+                          { id: 2, label: 'page.purchases.radio.credit', disabled: locked('typeFp') }
+                        ]}
+                        display='flex'
+                        invalid={sendForm && !!typeFpValid}
+                        feedbackText={showError(typeFpValid)}
+                      />
+                    </Colxx>
                     <Colxx xxs={12} sm={6} lg={12}>
                       <DateCalendar
                         name="date"
@@ -322,28 +298,30 @@ const OtherPurchases = (props) => {
                         feedbackText={showError(dateOutValid)}
                       />
                     </Colxx>
-                    <Colxx xxs="12" sm={6} lg={12}>
-                      <RadioGroup
-                        label="page.purchases.radio.typePurchase"
-                        name="typeFp"
-                        value={typeFp}
-                        onChange={onInputChange}
-                        options={[
-                          { id: 1, label: 'page.purchases.radio.cash', disabled: locked('typeFp') },
-                          { id: 2, label: 'page.purchases.radio.credit', disabled: locked('typeFp') }
-                        ]}
-                        display='flex'
-                        invalid={sendForm && !!typeFpValid}
-                        feedbackText={showError(typeFpValid)}
-                      />
-                    </Colxx>
                     <Colxx xxs={12} sm={6} lg={12}>
-                      <InputField
-                        label="pages.input.documentId"
-                        name="documentId"
-                        value={documentId}
-                        disabled
-                      />
+                      <ContainerWithLabel label="page.otherPurchases.title.additionalFiscalInfo">
+                        <InputField
+                          label="page.purchases.input.exemptedNumber"
+                          name="exemptedNumber"
+                          value={exemptedNumber}
+                          onChange={onInputChange}
+                          maxLength={maxOf('exemptedNumber')}
+                        />
+                        <InputField
+                          label="page.purchases.input.exemptedCertificate"
+                          name="exemptedCertificate"
+                          value={exemptedCertificate}
+                          onChange={onInputChange}
+                          maxLength={maxOf('exemptedCertificate')}
+                        />
+                        <InputField
+                          label="page.purchases.input.exemptedRecord"
+                          name="exemptedRecord"
+                          value={exemptedRecord}
+                          onChange={onInputChange}
+                          maxLength={maxOf('exemptedRecord')}
+                        />
+                      </ContainerWithLabel>
                     </Colxx>
                   </Row>
                 </Colxx>
@@ -355,6 +333,7 @@ const OtherPurchases = (props) => {
       <Modal {...propsToModalPurchases} />
       <Confirmation {...propsToMsgCancelDocument} />
       <Confirmation {...propsToMsgAccountDocument} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }
