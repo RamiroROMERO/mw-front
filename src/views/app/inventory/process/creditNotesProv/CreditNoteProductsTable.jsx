@@ -73,8 +73,8 @@ const CreditNoteProductsTable = (props) => {
               </tbody>
               <tfoot>
                 <tr>
-                  <th colSpan={7} align="right">{t("input.total")}</th>
-                  <th align="right">{formatNumber(total, "L.")}</th>
+                  <th colSpan={7} className="text-end">{t("input.total")}</th>
+                  <th className="text-end">{formatNumber(total, "L.")}</th>
                   {!disabled && <th />}
                 </tr>
               </tfoot>

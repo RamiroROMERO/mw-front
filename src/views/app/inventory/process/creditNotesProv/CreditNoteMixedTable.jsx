@@ -8,15 +8,17 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
 import { sumMixed } from './creditNoteRules';
 
-// Nota de crédito MIXTA (SPEC v2-47-sr): una devolución cuyos productos se digitan (almacén, producto, cantidad, costo, lote y vencimiento)
-// en vez de salir de una compra. El total de cada línea se calcula con las mismas reglas del back (el impuesto es el de la ficha). La compra
-// origen es opcional: solo sirve para elegir la cuenta por pagar a rebajar.
+// Productos de una nota de crédito MIXTA (almacén, producto, cantidad, costo, lote y vencimiento digitados). Dos modos:
+//  - Devolución (`returnMode`, SPEC v2-47-sr): los productos SON la nota. El total de cada línea lleva el impuesto de la ficha (mismas reglas del back)
+//    y la compra origen es opcional: solo sirve para elegir la cuenta por pagar a rebajar.
+//  - Descuento, anulación y otros (sin `returnMode`): la nota se aplica a las compras de arriba y estos productos (opcionales) solo sacan existencia del
+//    almacén: no llevan impuesto, no hay compra origen y su valor (cantidad x costo) es informativo, no el total de la nota.
 const CreditNoteMixedTable = (props) => {
   const intl = useIntl();
   const t = (id) => intl.formatMessage({ id });
   const {
     detail2, draft, listStores, productOptions, onProductSearch, onDraftChange, onDraftProductChange, fnAddMixedLine, onChangeMixedField,
-    fnDeleteMixedRow, originPurchase, fnSeekOriginPurchase, fnClearOrigin, detailError, disabled
+    fnDeleteMixedRow, originPurchase, fnSeekOriginPurchase, fnClearOrigin, detailError, disabled, returnMode = true
   } = props;
 
   const storeName = (storeId) => (listStores.find((item) => Number(item.value) === Number(storeId)) || {}).label || storeId;
@@ -24,27 +26,29 @@ const CreditNoteMixedTable = (props) => {
 
   return (
     <Form>
-      <Row className="mb-2">
-        <Colxx xxs="12" sm="6" lg="4">
-          {!disabled && (
-            <Button color="primary" onClick={fnSeekOriginPurchase}>
-              <i className="bi bi-file-earmark-post" /> {t('button.selectInvoice')}
-            </Button>
-          )}
-        </Colxx>
-        <Colxx xxs="12" sm="6" lg="8">
-          {originPurchase ? (
-            <span>
-              <strong>{t('page.creditNotesProv.input.originPurchase')}:</strong> {originPurchase.invoiceNumber}
-              {!disabled && (
-                <Button type="button" size="xs" color="link" onClick={fnClearOrigin}>{t('page.creditNotesProv.button.clearOrigin')}</Button>
-              )}
-            </span>
-          ) : (
-            <small className="text-muted">{t('page.creditNotesProv.mixed.originHelp')}</small>
-          )}
-        </Colxx>
-      </Row>
+      {returnMode && (
+        <Row className="mb-2">
+          <Colxx xxs="12" sm="6" lg="4">
+            {!disabled && (
+              <Button color="primary" onClick={fnSeekOriginPurchase}>
+                <i className="bi bi-file-earmark-post" /> {t('button.selectInvoice')}
+              </Button>
+            )}
+          </Colxx>
+          <Colxx xxs="12" sm="6" lg="8">
+            {originPurchase ? (
+              <span>
+                <strong>{t('page.creditNotesProv.input.originPurchase')}:</strong> {originPurchase.invoiceNumber}
+                {!disabled && (
+                  <Button type="button" size="xs" color="link" onClick={fnClearOrigin}>{t('page.creditNotesProv.button.clearOrigin')}</Button>
+                )}
+              </span>
+            ) : (
+              <small className="text-muted">{t('page.creditNotesProv.mixed.originHelp')}</small>
+            )}
+          </Colxx>
+        </Row>
+      )}
 
       {!disabled && (
         <Row>
@@ -84,7 +88,7 @@ const CreditNoteMixedTable = (props) => {
 
       <Row>
         <Colxx xxs="12">
-          <ContainerWithLabel label="page.creditNotesProv.title.mixedDetail">
+          <ContainerWithLabel label={returnMode ? 'page.creditNotesProv.title.mixedDetail' : 'page.creditNotesProv.title.mixedOutDetail'}>
             <Table bordered hover size="sm">
               <thead>
                 <tr>
@@ -95,9 +99,9 @@ const CreditNoteMixedTable = (props) => {
                   <th>{t('page.creditNotesProv.input.cost')}</th>
                   <th>{t('page.creditNotesProv.input.lot')}</th>
                   <th>{t('page.creditNotesProv.input.dateExp')}</th>
-                  <th>{t('input.subtotal')}</th>
-                  <th>{t('input.tax')}</th>
-                  <th>{t('table.column.total')}</th>
+                  {returnMode && <th>{t('input.subtotal')}</th>}
+                  {returnMode && <th>{t('input.tax')}</th>}
+                  <th>{returnMode ? t('table.column.total') : t('page.creditNotesProv.mixed.valueColumn')}</th>
                   {!disabled && <th>{t('table.column.options')}</th>}
                 </tr>
               </thead>
@@ -119,8 +123,8 @@ const CreditNoteMixedTable = (props) => {
                     </td>
                     <td>{item.lotCode}</td>
                     <td>{item.dateExp}</td>
-                    <td align="right">{formatNumber(item.subtotal)}</td>
-                    <td align="right">{formatNumber(item.taxValue)}</td>
+                    {returnMode && <td align="right">{formatNumber(item.subtotal)}</td>}
+                    {returnMode && <td align="right">{formatNumber(item.taxValue)}</td>}
                     <td align="right">{formatNumber(item.total)}</td>
                     {!disabled && (
                       <td align="right">
@@ -134,8 +138,8 @@ const CreditNoteMixedTable = (props) => {
               </tbody>
               <tfoot>
                 <tr>
-                  <th colSpan={9} align="right">{t('input.total')}</th>
-                  <th align="right">{formatNumber(total, 'L.')}</th>
+                  <th colSpan={returnMode ? 9 : 7} className="text-end">{returnMode ? t('input.total') : t('page.creditNotesProv.mixed.productsValue')}</th>
+                  <th className="text-end">{formatNumber(total, 'L.')}</th>
                   {!disabled && <th />}
                 </tr>
               </tfoot>

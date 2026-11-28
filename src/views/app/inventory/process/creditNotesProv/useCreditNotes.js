@@ -10,7 +10,7 @@ import { printDocument } from '@Helpers/printDocument';
 import { printOptions } from './creditNotePrintRules';
 import {
   TYPE_DISCOUNT, TYPE_CANCEL, TYPE_RETURN, TYPE_OTHER, validateNote, buildPayload, noteState, normalizeNote, buildInvoiceLine, buildReturnLinesFromPurchase,
-  setReturnQty, sumApplied, sumReturn, appliedFromPercent, percentFromApplied, isReturnType, isMixedNote, emptyMixedDraft, validateMixedDraft, mixedLineFromDraft,
+  setReturnQty, sumApplied, sumReturn, appliedFromPercent, percentFromApplied, isReturnType, isMixedNote, isMixedReturnNote, emptyMixedDraft, validateMixedDraft, mixedLineFromDraft,
   setMixedField, sumMixed
 } from './creditNoteRules';
 
@@ -26,17 +26,12 @@ const INITIAL_FORM = {
   numberCAI: '',
   date: DateHelper.format(new Date()),
   providerId: 0,
-  providerRtn: '',
-  providerName: '',
   typeId: TYPE_DISCOUNT,
   typeOther: '',
   description: '',
   valueLps: 0,
-  docValueUSD: 0,
-  exchangeRate: 1,
   discountPercent: 0,
   accCode: '',
-  currenId: 1,
   originInvoiceNumber: '',
   pdaNumber: 0,
   status: 1,
@@ -75,6 +70,7 @@ export const useCreditNotes = ({ setLoading }) => {
   const state = noteState({ id, pdaNumber, status });
   const isReturn = isReturnType(typeId);
   const isMixed = isMixedNote(formState);
+  const isMixedReturn = isMixedReturnNote(formState);
   const disabled = state.locked;
   const errors = useMemo(() => validateNote(formState, { invoices: detail1, products: detail2 }), [formState, detail1, detail2]);
 
@@ -99,7 +95,7 @@ export const useCreditNotes = ({ setLoading }) => {
     }, () => { });
 
     request.GET('accounting/settings/accountants/getSL', (resp) => {
-      setListAccounts(resp.data.map((item) => ({ id: item.cta, code: item.cta, name: `${item.cta} - ${item.nombre}` })));
+      setListAccounts(resp.data.map((item) => ({ value: item.cta, label: `${item.cta} - ${item.nombre}` })));
     }, () => { });
   }, []);
 
@@ -107,36 +103,43 @@ export const useCreditNotes = ({ setLoading }) => {
 
   const onProviderChange = (e) => {
     const idProv = e.target.value;
-    const found = listProviders.find((item) => item.id === idProv);
     setDetail1([]);
     setDetail2([]);
     setOriginPurchase(null);
-    setBulkForm({ providerId: idProv, providerRtn: found ? found.rtn : '', providerName: found ? found.name : '', originInvoiceNumber: '', valueLps: 0 });
+    setBulkForm({ providerId: idProv, originInvoiceNumber: '', valueLps: 0 });
   }
 
-  // Igual que el legacy: cambiar el tipo descarta el detalle del tipo que deja de aplicar.
+  // Igual que el legacy: cambiar el tipo descarta el detalle del tipo que deja de aplicar. Al cruzar entre devolución y los demás tipos se descartan
+  // también los productos de una nota mixta (en la devolución llevan el impuesto de la ficha y en los otros tipos no).
   const onTypeChange = (e) => {
     const newType = validInt(e.target.value);
-    if (formState.isMixed && newType !== TYPE_RETURN) return; // una nota mixta siempre es una devolución
+    const crossing = isReturnType(newType) !== isReturnType(typeId);
     if (newType === TYPE_RETURN) {
       setDetail1([]);
+      if (crossing) setDetail2([]);
     } else {
-      setDetail2([]);
+      if (crossing) setDetail2([]);
       setOriginPurchase(null);
-      setBulkForm({ originInvoiceNumber: '', isMixed: false });
+      setBulkForm({ originInvoiceNumber: '' });
     }
+    if (crossing) { setDraft(emptyMixedDraft()); setDraftLabel(null); }
     setBulkForm({ typeId: newType, valueLps: 0 });
   }
 
-  // ---- Nota mixta (SPEC v2-47-sr): marcar la casilla fija el tipo en Devolución y descarta el detalle del otro modo ----
+  // ---- Nota mixta: la casilla habilita los productos que salen del inventario. En la devolución cambia todo el detalle (los productos SON la nota);
+  // en los otros tipos solo se agregan o se quitan los productos y las compras aplicadas se conservan.
   const onMixedToggle = (e) => {
     const checked = Boolean(e.target.checked);
-    setDetail1([]);
     setDetail2([]);
-    setOriginPurchase(null);
     setDraft(emptyMixedDraft());
     setDraftLabel(null);
-    setBulkForm({ isMixed: checked, ...(checked ? { typeId: TYPE_RETURN } : {}), originInvoiceNumber: '', valueLps: 0 });
+    if (isReturn) {
+      setDetail1([]);
+      setOriginPurchase(null);
+      setBulkForm({ isMixed: checked, originInvoiceNumber: '', valueLps: 0 });
+    } else {
+      setBulkForm({ isMixed: checked });
+    }
   }
 
   const onDraftChange = ({ target: { name, value } }) => setDraft((prev) => ({ ...prev, [name]: value }));
@@ -155,7 +158,7 @@ export const useCreditNotes = ({ setLoading }) => {
       const product = resp.data || {};
       setDraft((prev) => (prev.productCode !== code ? prev : {
         ...prev,
-        taxPercent: product.chargesTax ? Number(product.percentTax) || 0 : 0,
+        taxPercent: isReturn && product.chargesTax ? Number(product.percentTax) || 0 : 0,
         requireExpLot: Boolean(product.requireExpLot),
         cost: prev.cost === '' && Number(product.costValue) > 0 ? Number(product.costValue) : prev.cost
       }));
@@ -170,7 +173,7 @@ export const useCreditNotes = ({ setLoading }) => {
     }
     const updated = [...detail2, mixedLineFromDraft(draft)];
     setDetail2(updated);
-    setTotal(sumMixed(updated));
+    if (isReturn) setTotal(sumMixed(updated));
     setDraft(emptyMixedDraft(draft.storeId));
     setDraftLabel(null);
   }
@@ -178,13 +181,13 @@ export const useCreditNotes = ({ setLoading }) => {
   const onChangeMixedField = (rowId, field, value) => {
     const updated = detail2.map((item) => (item.id === rowId ? setMixedField(item, field, value) : item));
     setDetail2(updated);
-    setTotal(sumMixed(updated));
+    if (isReturn) setTotal(sumMixed(updated));
   }
 
   const fnDeleteMixedRow = (rowId) => {
     const updated = detail2.filter((item) => item.id !== rowId);
     setDetail2(updated);
-    setTotal(sumMixed(updated));
+    if (isReturn) setTotal(sumMixed(updated));
   }
 
   // La compra origen de la mixta es opcional: solo elige la CxP a rebajar y no trae productos.
@@ -268,7 +271,7 @@ export const useCreditNotes = ({ setLoading }) => {
   }
 
   const fnSelectOriginPurchase = (purchase) => {
-    if (isMixed) {
+    if (isMixedReturn) {
       setOriginPurchase({ id: purchase.id, invoiceNumber: purchase.invoiceNumber, date: purchase.date });
       setBulkForm({ originInvoiceNumber: purchase.invoiceNumber });
       setOpenModalSeekOrigin(false);
@@ -337,17 +340,12 @@ export const useCreditNotes = ({ setLoading }) => {
         numberCAI: note.numberCAI,
         date: note.date,
         providerId: note.providerId,
-        providerRtn: note.providerData ? note.providerData.dni : '',
-        providerName: note.providerData ? note.providerData.name : '',
         typeId: note.typeId,
         typeOther: note.typeOther,
         description: note.description || '',
         valueLps: note.valueLps,
-        docValueUSD: note.docValueUSD,
-        exchangeRate: note.exchangeRate,
         discountPercent: 0,
         accCode: note.accCode,
-        currenId: note.currenId,
         originInvoiceNumber: note.originInvoiceNumber,
         pdaNumber: note.pdaNumber,
         status: note.status,
@@ -355,7 +353,7 @@ export const useCreditNotes = ({ setLoading }) => {
       });
 
       if (isReturnType(note.typeId) && note.isMixed) {
-        // Nota mixta: se muestra lo guardado (las líneas se digitan, no salen de una compra).
+        // Devolución mixta: se muestra lo guardado (las líneas se digitan, no salen de una compra).
         setDetail1([]);
         setDetail2(products);
         setOriginPurchase(note.originInvoiceNumber ? { invoiceNumber: note.originInvoiceNumber } : null);
@@ -386,8 +384,9 @@ export const useCreditNotes = ({ setLoading }) => {
           });
         }, () => { setDetail2(products); setLoading(false); });
       } else {
+        // Descuento, anulación y otros: las compras aplicadas y, si es mixta, los productos que sacó del inventario.
         setDetail1(invoices);
-        setDetail2([]);
+        setDetail2(note.isMixed ? products : []);
         setOriginPurchase(null);
         setLoading(false);
       }
@@ -489,7 +488,7 @@ export const useCreditNotes = ({ setLoading }) => {
     listDocuments, listProviders, listAccounts, listStores,
     detail1, detail2, originPurchase,
     onProviderChange, onTypeChange, onMixedToggle,
-    isMixed, draft, productOptions: withSelectedOption(productOptions, draft.productCode, draftLabel ? [draftLabel] : []), onProductSearch,
+    isMixed, isMixedReturn, draft, productOptions: withSelectedOption(productOptions, draft.productCode, draftLabel ? [draftLabel] : []), onProductSearch,
     onDraftChange, onDraftProductChange, fnAddMixedLine, onChangeMixedField, fnDeleteMixedRow, fnClearOrigin,
     fnAddInvoices, onChangeDetail1Row, fnApplyPercentToAll, fnDeleteDetail1Row,
     fnSeekOriginPurchase, onChangeDetail2Qty, fnDeleteDetail2Row,

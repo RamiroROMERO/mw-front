@@ -17,9 +17,12 @@ const isBlank = (value) => value === undefined || value === null || String(value
 
 export const isReturnType = (typeId) => Number(typeId) === TYPE_RETURN;
 
-// Nota mixta (SPEC v2-47-sr): siempre es una devolución (tipo 3) con los productos digitados a mano. La casilla solo aplica al tipo 3.
-export const isMixedNote = (form) => isReturnType(form?.typeId) && Boolean(form?.isMixed);
-export const canBeMixed = (typeId) => isReturnType(typeId);
+// Nota mixta (inv_creditnotes_mixed.sc2): la casilla la marca el usuario y vale para cualquier tipo de nota. Saca productos del inventario, digitados a mano
+// (almacén, producto, cantidad, costo, lote y vencimiento):
+//  - Devolución (tipo 3, SPEC v2-47-sr): los productos SON la nota; no hay compras aplicadas y la compra origen es opcional.
+//  - Descuento, anulación y otros (tipos 1, 2 y 4): la nota se aplica a compras como siempre y los productos (opcionales) solo mueven el kardex.
+export const isMixedNote = (form) => Boolean(form?.isMixed);
+export const isMixedReturnNote = (form) => isReturnType(form?.typeId) && Boolean(form?.isMixed);
 
 const hasAtMostTwoDecimals = (value) => Math.abs(Math.round(num(value) * 100) - num(value) * 100) < 1e-6;
 const MAX_COST = 999999.99;
@@ -72,10 +75,11 @@ export const setMixedField = (line, field, value) => {
 
 export const sumMixed = (lines) => round2((lines || []).reduce((sum, line) => sum + round2(num(line.quantity) > 0 ? num(line.total) : 0), 0));
 
-// Valida todas las líneas de la tabla antes de guardar: devuelve el primer error o ''.
-export const validateMixedLines = (lines) => {
+// Valida todas las líneas de la tabla antes de guardar: devuelve el primer error o ''. `allowEmpty` (mixta de descuento, anulación u otros) permite no
+// traer ninguna línea.
+export const validateMixedLines = (lines, { allowEmpty = false } = {}) => {
   const list = (lines || []).filter((line) => num(line.quantity) > 0);
-  if (list.length === 0) return 'page.creditNotesProv.error.mixed.empty';
+  if (list.length === 0) return allowEmpty ? '' : 'page.creditNotesProv.error.mixed.empty';
   for (let i = 0; i < list.length; i += 1) {
     const error = validateMixedDraft(list[i], list.slice(0, i));
     if (error) return error;
@@ -147,8 +151,8 @@ export const validateNote = (form, { invoices = [], products = [] } = {}) => {
   if (isBlank(form?.cai)) errors.cai = 'msg.required.input.code';
   if (isBlank(form?.numberCAI)) errors.numberCAI = 'msg.required.input.code';
 
-  if (isMixedNote(form)) {
-    // La compra origen es opcional en la nota mixta: solo se validan las líneas digitadas.
+  if (isMixedReturnNote(form)) {
+    // La compra origen es opcional en la devolución mixta: solo se validan las líneas digitadas.
     const lineError = validateMixedLines(products);
     if (lineError) errors.detail = lineError;
   } else if (isReturnType(form?.typeId)) {
@@ -156,7 +160,13 @@ export const validateNote = (form, { invoices = [], products = [] } = {}) => {
     else if (!products.some((line) => num(line.qtyReturn) > 0)) errors.detail = 'msg.required.select.originInvoice';
   } else {
     if (!invoices.some((row) => num(row.appliedValue) > 0)) errors.detail = 'msg.required.select.invoiceToApply';
-    else if (isBlank(form?.accCode)) errors.accCode = 'msg.required.select.account';
+    // El selector con búsqueda devuelve "0" al limpiar la selección: también cuenta como sin cuenta.
+    else if (isBlank(form?.accCode) || String(form.accCode).trim() === '0') errors.accCode = 'msg.required.select.account';
+    // Mixta de descuento, anulación u otros: los productos son opcionales, pero los que se digitaron deben ser válidos.
+    if (!errors.detail && !errors.accCode && isMixedNote(form)) {
+      const lineError = validateMixedLines(products, { allowEmpty: true });
+      if (lineError) errors.detail = lineError;
+    }
   }
   return errors;
 };
@@ -171,28 +181,27 @@ export const buildPayload = (form, { invoices = [], products = [] } = {}) => {
     typeId: Number(form.typeId),
     typeOther: Number(form.typeId) === TYPE_OTHER ? form.typeOther : '',
     description: form.description,
-    docValueUSD: num(form.docValueUSD),
-    exchangeRate: num(form.exchangeRate) || 1,
     discountPercent: returnNote ? 0 : num(form.discountPercent),
     accCode: returnNote ? '' : form.accCode,
-    currenId: form.currenId,
     cai: form.cai,
     numberCAI: form.numberCAI,
     originInvoiceNumber: returnNote ? form.originInvoiceNumber : '',
-    isMixed: returnNote && Boolean(form.isMixed)
+    isMixed: Boolean(form.isMixed)
   };
+  // Nota mixta: se mandan solo los datos digitados (el back calcula los importes y, en la devolución, toma el impuesto de la ficha del producto).
+  const mixedProducts = () => products.filter((line) => num(line.quantity) > 0).map((line) => ({
+    storeId: Number(line.storeId), productCode: line.productCode, quantity: num(line.quantity), cost: num(line.cost),
+    lotCode: line.lotCode || '', dateExp: line.dateExp || ''
+  }));
   if (returnNote && payload.isMixed) {
-    // Nota mixta: se mandan solo los datos digitados (el back calcula los importes y toma el impuesto de la ficha del producto).
-    payload.products = products.filter((line) => num(line.quantity) > 0).map((line) => ({
-      storeId: Number(line.storeId), productCode: line.productCode, quantity: num(line.quantity), cost: num(line.cost),
-      lotCode: line.lotCode || '', dateExp: line.dateExp || ''
-    }));
+    payload.products = mixedProducts();
   } else if (returnNote) {
     payload.products = products.filter((line) => num(line.qtyReturn) > 0).map((line) => ({ productCode: line.productCode, quantity: num(line.qtyReturn) }));
   } else {
     payload.invoices = invoices.filter((row) => num(row.appliedValue) > 0).map((row) => ({
       invoiceNumber: row.invoiceNumber, appliedValue: num(row.appliedValue), percent: num(row.percent)
     }));
+    if (payload.isMixed) payload.products = mixedProducts();
   }
   return payload;
 };

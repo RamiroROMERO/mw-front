@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  isMixedNote, canBeMixed, calculateMixedLine, emptyMixedDraft, validateMixedDraft, mixedLineFromDraft, setMixedField, sumMixed, validateMixedLines,
+  isMixedNote, isMixedReturnNote, calculateMixedLine, emptyMixedDraft, validateMixedDraft, mixedLineFromDraft, setMixedField, sumMixed, validateMixedLines,
   validateNote, buildPayload, normalizeNote
 } from './creditNoteRules';
 
@@ -9,14 +9,16 @@ const DRAFT = { ...emptyMixedDraft(1), productCode: 'A', description: 'ATOMIZADO
 const NOTE = { documentCode: 'NCP', providerId: 5, cai: 'C', numberCAI: 'N', typeId: 3, isMixed: true, originInvoiceNumber: '' };
 
 describe('nota mixta: tipo y casilla', () => {
-  it('solo es mixta con el tipo 3', () => {
-    expect(isMixedNote({ typeId: 3, isMixed: true })).toBe(true);
-    expect(isMixedNote({ typeId: 3, isMixed: false })).toBe(false);
-    expect(isMixedNote({ typeId: 1, isMixed: true })).toBe(false);
+  it('la casilla marca la nota como mixta en cualquier tipo', () => {
+    expect([1, 2, 3, 4].map((typeId) => isMixedNote({ typeId, isMixed: true }))).toEqual([true, true, true, true]);
+    expect([1, 2, 3, 4].map((typeId) => isMixedNote({ typeId, isMixed: false }))).toEqual([false, false, false, false]);
     expect(isMixedNote(undefined)).toBe(false);
   });
-  it('la casilla solo aplica a la devolución', () => {
-    expect([1, 2, 3, 4].map(canBeMixed)).toEqual([false, false, true, false]);
+  it('la devolución mixta es solo la del tipo 3: los otros tipos conservan sus compras aplicadas', () => {
+    expect(isMixedReturnNote({ typeId: 3, isMixed: true })).toBe(true);
+    expect(isMixedReturnNote({ typeId: 3, isMixed: false })).toBe(false);
+    expect([1, 2, 4].map((typeId) => isMixedReturnNote({ typeId, isMixed: true }))).toEqual([false, false, false]);
+    expect(isMixedReturnNote(undefined)).toBe(false);
   });
 });
 
@@ -112,5 +114,47 @@ describe('normalizeNote de una mixta', () => {
   });
   it('el vencimiento 1900-01-01 sale vacío', () => {
     expect(normalizeNote({ products: [{ productCode: 'A', quantity: 1, dateExp: '1900-01-01', subtotal: 0, taxValue: 0 }] }).products[0].dateExp).toBe('');
+  });
+});
+
+// Mixta de descuento, anulación y otros (como el legacy): compras aplicadas + productos opcionales que sacan existencia.
+describe('mixta de descuento, anulación u otros', () => {
+  const FORM = { documentCode: 'NCP', providerId: 5, cai: 'C', numberCAI: 'N', typeId: 4, typeOther: 'DEVOLUCION', isMixed: true, accCode: '1010501006', originInvoiceNumber: '' };
+  const INVOICES = [{ invoiceNumber: 'F-200', appliedValue: 837.72, percent: 100 }];
+  const LINE = mixedLineFromDraft({ ...DRAFT, taxPercent: 0, quantity: 14, cost: 55.83 });
+
+  it('con compras aplicadas y cuenta es válida, con o sin productos (como las de Dipharma)', () => {
+    expect(validateNote(FORM, { invoices: INVOICES, products: [] })).toEqual({});
+    expect(validateNote(FORM, { invoices: INVOICES, products: [LINE] })).toEqual({});
+  });
+  it('sigue exigiendo una compra con valor y la cuenta contable', () => {
+    expect(validateNote(FORM, { invoices: [], products: [LINE] }).detail).toBe('msg.required.select.invoiceToApply');
+    expect(validateNote({ ...FORM, accCode: '' }, { invoices: INVOICES, products: [LINE] }).accCode).toBe('msg.required.select.account');
+  });
+  it('un producto digitado con un defecto (línea repetida) se marca aunque los productos sean opcionales', () => {
+    expect(validateNote(FORM, { invoices: INVOICES, products: [LINE, { ...LINE, id: 'otro' }] }).detail).toBe('page.creditNotesProv.error.mixed.duplicated');
+  });
+  it('una nota que no es mixta no valida productos', () => {
+    expect(validateNote({ ...FORM, isMixed: false }, { invoices: INVOICES, products: [LINE, LINE] })).toEqual({});
+  });
+  it('validateMixedLines: sin líneas solo se permite con allowEmpty', () => {
+    expect(validateMixedLines([])).toBe('page.creditNotesProv.error.mixed.empty');
+    expect(validateMixedLines([], { allowEmpty: true })).toBe('');
+    expect(validateMixedLines([{ ...LINE, quantity: 0 }], { allowEmpty: true })).toBe('');
+  });
+  it('el cuerpo manda las compras aplicadas Y los productos digitados, con la casilla y la cuenta', () => {
+    const body = buildPayload(FORM, { invoices: INVOICES, products: [LINE, { ...LINE, id: 'x', productCode: 'B', quantity: 0 }] });
+    expect(body).toMatchObject({ typeId: 4, isMixed: true, accCode: '1010501006', typeOther: 'DEVOLUCION', originInvoiceNumber: '' });
+    expect(body.invoices).toEqual([{ invoiceNumber: 'F-200', appliedValue: 837.72, percent: 100 }]);
+    expect(body.products).toEqual([{ storeId: 1, productCode: 'A', quantity: 14, cost: 55.83, lotCode: '', dateExp: '' }]);
+    expect(JSON.stringify(body.products)).not.toMatch(/subtotal|taxValue|total/);
+  });
+  it('sin productos el cuerpo trae la lista vacía; una nota normal no manda productos', () => {
+    expect(buildPayload(FORM, { invoices: INVOICES, products: [] }).products).toEqual([]);
+    expect(buildPayload({ ...FORM, isMixed: false }, { invoices: INVOICES, products: [LINE] }).products).toBeUndefined();
+  });
+  it('una línea guardada por el legacy (subtotal en 0 y sin impuesto) se lee con su cantidad, almacén y costo', () => {
+    const { products } = normalizeNote({ products: [{ id: 610, productCode: '7420001130262', quantity: '14.00', cost: '55.83', subtotal: '0.00', taxValue: '0.00', total: '781.64', storeId: 1, lotCode: '', dateExp: '2026-11-11', productData: { name: 'PRODUCTO' } }] });
+    expect(products[0]).toMatchObject({ storeId: 1, quantity: 14, cost: 55.83, taxPercent: 0, total: 781.64 });
   });
 });

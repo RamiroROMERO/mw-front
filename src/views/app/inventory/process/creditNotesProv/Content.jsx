@@ -19,7 +19,7 @@ const CreditNotesProv = ({ setLoading }) => {
     listDocuments, listProviders, listAccounts, listStores,
     detail1, detail2, originPurchase,
     onProviderChange, onTypeChange, onMixedToggle,
-    isMixed, draft, productOptions, onProductSearch, onDraftChange, onDraftProductChange, fnAddMixedLine, onChangeMixedField, fnDeleteMixedRow, fnClearOrigin,
+    isMixed, isMixedReturn, draft, productOptions, onProductSearch, onDraftChange, onDraftProductChange, fnAddMixedLine, onChangeMixedField, fnDeleteMixedRow, fnClearOrigin,
     fnAddInvoices, onChangeDetail1Row, fnApplyPercentToAll, fnDeleteDetail1Row,
     fnSeekOriginPurchase, onChangeDetail2Qty, fnDeleteDetail2Row,
     isVoided, isReturn, disabled,
@@ -164,11 +164,11 @@ const CreditNotesProv = ({ setLoading }) => {
               <Separator className="mt-2 mb-4" />
               <FormCreditNotes {...propsToFormCreditNotes} />
               <Separator className="mt-2 mb-4" />
-              {isMixed
-                ? <CreditNoteMixedTable {...propsToCreditNoteMixedTable} />
-                : isReturn
-                  ? <CreditNoteProductsTable {...propsToCreditNoteProductsTable} />
-                  : <CreditNoteInvoicesTable {...propsToCreditNoteInvoicesTable} />}
+              {isMixedReturn && <CreditNoteMixedTable {...propsToCreditNoteMixedTable} />}
+              {!isMixedReturn && isReturn && <CreditNoteProductsTable {...propsToCreditNoteProductsTable} />}
+              {!isReturn && <CreditNoteInvoicesTable {...propsToCreditNoteInvoicesTable} />}
+              {/* Mixta de descuento, anulación u otros: además de las compras aplicadas, los productos que salen del inventario. */}
+              {isMixed && !isReturn && <CreditNoteMixedTable {...propsToCreditNoteMixedTable} returnMode={false} />}
             </CardBody>
           </Card>
         </Colxx>

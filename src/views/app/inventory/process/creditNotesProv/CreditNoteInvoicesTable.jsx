@@ -4,7 +4,7 @@ import { formatNumber } from '@Helpers/Utils';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import { InputField } from '@Components/inputFields';
-import { SimpleSelect } from '@Components/simpleSelect';
+import SearchSelect from '@Components/SearchSelect/SearchSelect';
 
 const CreditNoteInvoicesTable = (props) => {
   const intl = useIntl();
@@ -87,8 +87,8 @@ const CreditNoteInvoicesTable = (props) => {
               </tbody>
               <tfoot>
                 <tr>
-                  <th colSpan={4} align="right">{t("input.total")}</th>
-                  <th align="right">{formatNumber(total, "L.")}</th>
+                  <th colSpan={4} className="text-end">{t("input.total")}</th>
+                  <th className="text-end">{formatNumber(total, "L.")}</th>
                   {!disabled && <th />}
                 </tr>
               </tfoot>
@@ -98,13 +98,13 @@ const CreditNoteInvoicesTable = (props) => {
       </Row>
       <Row>
         <Colxx xxs="12" sm="8" lg="6">
-          <SimpleSelect
+          <SearchSelect
             label="select.accountId"
             name="accCode"
-            value={accCode}
+            inputValue={accCode}
             options={listAccounts}
             onChange={onInputChange}
-            disabled={disabled}
+            isDisabled={disabled}
             invalid={!!accCodeError}
             feedbackText={accCodeError || null}
           />

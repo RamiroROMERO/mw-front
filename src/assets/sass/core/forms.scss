@@ -194,6 +194,27 @@ select.form-control:not([size]):not([multiple]) {
   background: $input-background !important;
 }
 
+// Un <select> con las clases `form-select` y `form-control` (así lo arma SimpleSelect: reactstrap pone `form-select` y el componente agrega
+// `form-control` para el estilo del proyecto) perdía la flecha: la regla `.form-control` usa el atajo `background` y pisa el `background-image`
+// de Bootstrap, además de su relleno derecho. Se dibuja el mismo chevron de 15 px y color secundario que el SearchSelect (react-select), con tamaño
+// fijo; va con !important porque `.form-control:disabled` / `:read-only` también usan el atajo `background` con !important.
+select.form-control.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='" + encodecolor($secondary-color) + "' d='M4.516 7.548c0.436-0.446 1.043-0.481 1.576 0l3.908 3.747 3.908-3.747c0.533-0.481 1.141-0.446 1.574 0 0.436 0.445 0.408 1.197 0 1.615-0.406 0.418-4.695 4.502-4.695 4.502-0.217 0.223-0.502 0.335-0.787 0.335s-0.57-0.112-0.789-0.335c0 0-4.287-4.084-4.695-4.502s-0.436-1.17 0-1.615z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 15px 15px !important;
+  padding-right: 2rem;
+}
+
+// Misma altura que un InputField. Medido en pantalla, el InputField mide 38px: la altura estándar de un control de Bootstrap
+// (1.5 × 1rem de interlineado + 0.75rem de relleno vertical + el doble del borde), no la del tamaño pequeño. `select.form-control:not([size])` pone
+// `height: initial` y `.form-select-sm` fija su propio alto mínimo, así que el select quedaba en 31.59px. Se fija la misma altura (y se iguala la
+// especificidad de esa regla para poder hacerlo).
+select.form-control.form-select:not([size]):not([multiple]) {
+  height: calc(1.5rem + 0.75rem + calc(var(--bs-border-width) * 2));
+  min-height: calc(1.5rem + 0.75rem + calc(var(--bs-border-width) * 2));
+}
+
 textarea.form-control {
   line-height: 1.5;
 }

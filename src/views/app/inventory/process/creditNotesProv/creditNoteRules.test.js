@@ -88,6 +88,8 @@ describe('validación de campos (los mismos casos del back)', () => {
     expect(validateNote({ ...FORM, typeId }, { invoices: [] }).detail).toBe('msg.required.select.invoiceToApply');
     expect(validateNote({ ...FORM, typeId }, { invoices: [{ invoiceNumber: 'F', appliedValue: 0 }] }).detail).toBe('msg.required.select.invoiceToApply');
     expect(validateNote({ ...FORM, typeId, accCode: '' }, { invoices: INVOICES }).accCode).toBe('msg.required.select.account');
+    // El selector con búsqueda manda "0" al limpiar la selección.
+    expect(validateNote({ ...FORM, typeId, accCode: '0' }, { invoices: INVOICES }).accCode).toBe('msg.required.select.account');
   });
   it('devolución: exige la compra origen y al menos una cantidad; no pide cuenta ni compras aplicadas', () => {
     const base = { ...FORM, typeId: 3, accCode: '' };
@@ -101,16 +103,17 @@ describe('validación de campos (los mismos casos del back)', () => {
 });
 
 describe('cuerpo del POST y PUT', () => {
-  const FULL = { ...FORM, date: '2026-10-20', typeOther: 'Intereses', description: 'obs', docValueUSD: '0', exchangeRate: '', discountPercent: '5', currenId: 1, isMixed: false, pdaNumber: 99, documentId: 7, valueLps: 1234 };
+  const FULL = { ...FORM, date: '2026-10-20', typeOther: 'Intereses', description: 'obs', docValueUSD: '0', exchangeRate: '', discountPercent: '5', currenId: 2, isMixed: false, pdaNumber: 99, documentId: 7, valueLps: 1234 };
 
   it('una nota de descuento manda las compras con su valor y porcentaje, y no manda importes ni partida ni correlativo', () => {
     const body = buildPayload(FULL, { invoices: [...INVOICES, { invoiceNumber: 'F-2', appliedValue: 0 }], products: PRODUCTS });
     expect(body).toEqual({
-      date: '2026-10-20', documentCode: 'NCP', providerId: 5, typeId: 1, typeOther: '', description: 'obs', docValueUSD: 0, exchangeRate: 1, discountPercent: 5,
-      accCode: '4990101001', currenId: 1, cai: 'CAI', numberCAI: '000-001', originInvoiceNumber: '', isMixed: false,
+      date: '2026-10-20', documentCode: 'NCP', providerId: 5, typeId: 1, typeOther: '', description: 'obs', discountPercent: 5,
+      accCode: '4990101001', cai: 'CAI', numberCAI: '000-001', originInvoiceNumber: '', isMixed: false,
       invoices: [{ invoiceNumber: 'F-1', appliedValue: 50, percent: 10 }]
     });
-    ['pdaNumber', 'documentId', 'valueLps', 'products'].forEach((key) => expect(body[key]).toBeUndefined());
+    // Las notas de proveedor son solo en Lempiras: aunque el formulario traiga estos valores, no se mandan.
+    ['pdaNumber', 'documentId', 'valueLps', 'products', 'docValueUSD', 'exchangeRate', 'currenId'].forEach((key) => expect(body[key]).toBeUndefined());
   });
   it('una devolución manda solo producto y cantidad (el back calcula cada importe) y la compra origen; sin cuenta ni descuento', () => {
     const body = buildPayload({ ...FULL, typeId: 3, originInvoiceNumber: 'F-100' }, { invoices: INVOICES, products: [...PRODUCTS, { productCode: 'B', qtyReturn: 0 }] });
@@ -120,8 +123,9 @@ describe('cuerpo del POST y PUT', () => {
   });
   it('el texto "otros" solo viaja en el tipo 4 y la nota mixta como booleano', () => {
     expect(buildPayload({ ...FULL, typeId: 4 }, { invoices: INVOICES }).typeOther).toBe('Intereses');
-    // La mixta solo existe con el tipo 3 (SPEC v2-47-sr): con otro tipo la casilla no viaja.
-    expect(buildPayload({ ...FULL, isMixed: true }, { invoices: INVOICES }).isMixed).toBe(false);
+    // La mixta vale para cualquier tipo: la casilla viaja con las compras aplicadas (y los productos digitados, si los hay).
+    expect(buildPayload({ ...FULL, isMixed: true }, { invoices: INVOICES }).isMixed).toBe(true);
+    expect(buildPayload(FULL, { invoices: INVOICES }).isMixed).toBe(false);
     expect(buildPayload({ ...FULL, typeId: 3, isMixed: true, originInvoiceNumber: 'F-1' }, { products: [{ productCode: 'A', qtyReturn: 1 }] }).isMixed).toBe(true);
   });
 });
