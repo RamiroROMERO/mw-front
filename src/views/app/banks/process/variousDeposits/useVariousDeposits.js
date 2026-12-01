@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { request, buildUrl } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
-import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 import { isPostedDeposit, resolveSaveAction } from './variousDepositRules';
 
@@ -179,7 +178,9 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
   const propsToMsgDelete = { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDeleteDepositOk, title: "page.variousDeposits.msg.deleteConfirm" }
 
   // Imprime lo guardado en DB (SPEC v2-21).
-  const fnPrint = () => printDocument({ path: 'banks/process/deposits', id, fileName: 'Deposito Vario.pdf', setLoading });
+  // El comprobante se ve en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.variousDeposit' });
+  const fnPrint = () => previewPdf({ path: 'banks/process/deposits', id, valueTitle: id });
 
   const propsToControlPanel = {
     fnNew: fnNewDeposit,
@@ -248,6 +249,7 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
 
   return {
     propsToControlPanel,
+    propsToModalViewPdf,
     formStateIndex,
     onInputChangeIndex,
     listDocto,

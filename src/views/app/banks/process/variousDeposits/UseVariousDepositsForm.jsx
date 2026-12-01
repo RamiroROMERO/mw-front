@@ -42,7 +42,7 @@ export const UseVariousDepositsForm = (props) => {
                 name="documentCode"
                 inputValue={documentCode}
                 onChange={onInputChangeIndex}
-                label="input.document"
+                label="select.documentId"
                 options={listDocto}
                 invalid={sendForm && !!documentCodeValid}
                 feedbackText={sendForm && documentCodeValid || null}

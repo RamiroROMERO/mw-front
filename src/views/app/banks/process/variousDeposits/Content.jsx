@@ -12,7 +12,7 @@ const VariousDeposits = (props) => {
   const { setLoading, canEditPosted } = props;
 
   const {
-    propsToControlPanel, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
+    propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
     listCustomer, formValidationIndex, sendForm, openModalViewDeposits, setOpenModalViewDeposits,
     dataDeposits, fnViewDeposit, openModalAdvance, setOpenModalAdvance, pendingAdvances,
     fnSelectAdvance, fnApplyAdvance, fnRemoveAdvance, isPosted, propsToMsgEditPosted, propsToMsgDelete
@@ -55,6 +55,7 @@ const VariousDeposits = (props) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalViewDeposits} />
+      <Modal {...propsToModalViewPdf} />
       <Modal {...propsToModalAdvance} />
       <Confirmation {...propsToMsgEditPosted} />
       <Confirmation {...propsToMsgDelete} />

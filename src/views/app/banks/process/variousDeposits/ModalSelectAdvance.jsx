@@ -13,10 +13,10 @@ export const ModalSelectAdvance = (props) => {
 
   const [table] = useState({
     columns: [
-      { text: IntlMessages("table.column.date"), dataField: "date", headerStyle: { 'width': '15%' } },
-      { text: IntlMessages("table.column.provider"), dataField: "providerName", headerStyle: { 'width': '35%' } },
+      { text: IntlMessages("table.column.date"), dataField: "date", type: 'date', headerStyle: { 'width': '11%' } },
+      { text: IntlMessages("table.column.provider"), dataField: "providerName", headerStyle: { 'width': '39%' } },
       { text: IntlMessages("page.variousDeposits.input.description"), dataField: "description", headerStyle: { 'width': '30%' } },
-      { text: IntlMessages("table.column.balance"), dataField: "balance", headerStyle: { 'width': '20%' } },
+      { text: IntlMessages("table.column.balance"), dataField: "balance", type: 'number', style: { textAlign: 'right' }, headerStyle: { 'width': '20%', textAlign: 'right' } },
     ],
     data: pendingAdvances || [],
     actions: [{
