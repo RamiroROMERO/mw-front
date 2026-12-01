@@ -27,7 +27,7 @@ const CustDebitNotes = ({ setLoading, screenControl }) => {
     openModalVoid, setOpenModalVoid, fnVoidDebitNote,
     openMsgProcess, setOpenMsgProcess, fnProcessDebitNote,
     openMsgDelete, setOpenMsgDelete, fnDeleteDebitNote,
-    propsToControlPanel
+    propsToControlPanel, propsToModalViewPdf
   } = useDebitNotes({ setLoading, screenControl });
 
   const { documentCode, documentId, numberCAI } = formState;
@@ -151,6 +151,7 @@ const CustDebitNotes = ({ setLoading, screenControl }) => {
       <Modal {...propsToModalSeekOrigin} />
       <Modal {...propsToModalSeekDebitNotes} />
       <Modal {...propsToModalVoid} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgProcess} />
       <Confirmation {...propsToMsgDelete} />
     </>

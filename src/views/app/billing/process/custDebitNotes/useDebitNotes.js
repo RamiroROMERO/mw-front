@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { request, buildUrl, notifyError } from '@Helpers/core';
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import DateHelper from '@Helpers/DateHelper';
 import { validFloat, validInt } from '@Helpers/Utils';
 import notification from '@Containers/ui/Notifications';
-import { printDocument } from '@Helpers/printDocument';
-import { findHeaderProblem, findDetailProblem, buildNotePayload, isNoteLocked, PRINT_PATH, PRINT_FILE_NAME } from './debitNoteRules';
+import { findHeaderProblem, findDetailProblem, buildNotePayload, isNoteLocked, PRINT_PATH } from './debitNoteRules';
 
 export const TYPE_LATE_FEE = 1;
 export const TYPE_OTHER_CHARGE = 2;
@@ -97,6 +96,7 @@ export const useDebitNotes = ({ setLoading, screenControl }) => {
       }));
       setListAccounts(accounts);
     }, () => { });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onCustomerChange = (e) => {
@@ -477,8 +477,10 @@ export const useDebitNotes = ({ setLoading, screenControl }) => {
   }
 
   // SPEC v2-94-sr: el PDF sale de lo GUARDADO (GET /:id/print); una nota sin guardar avisa que hay que guardar primero.
+  // El PDF se arma en memoria y se ve en pantalla antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.debitNote' });
   const fnPrintDebitNote = () => {
-    printDocument({ path: PRINT_PATH, id, fileName: PRINT_FILE_NAME, setLoading });
+    previewPdf({ path: PRINT_PATH, id, valueTitle: id });
   }
 
   const propsToControlPanel = {
@@ -514,6 +516,7 @@ export const useDebitNotes = ({ setLoading, screenControl }) => {
     openModalVoid, setOpenModalVoid, fnVoidDebitNote,
     openMsgProcess, setOpenMsgProcess, fnProcessDebitNote,
     openMsgDelete, setOpenMsgDelete, fnDeleteDebitNote,
-    propsToControlPanel
+    propsToControlPanel,
+    propsToModalViewPdf
   }
 }

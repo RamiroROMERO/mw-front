@@ -20,7 +20,7 @@ const CustDebitNotes = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.custDebitNotes"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/billing/process/custDebitNotes`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>
