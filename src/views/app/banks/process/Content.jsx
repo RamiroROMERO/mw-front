@@ -4,8 +4,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import IconCard from '@Components/cards/IconCard';
 import { adminRoot } from '@Constants/defaultValues';
 
-const Process = (props) => {
-  const { match } = props;
+const Process = () => {
   const history = useNavigate();
   const propsToCard = [{
     id: 1,
@@ -52,17 +51,6 @@ const Process = (props) => {
     }
   },
   {
-    id: 5,
-    icon: "large-icon bi bi-arrow-left-right",
-    title: "menu.transBetweenAffiliates",
-    fnOnclick: () => {
-      history(
-        `${adminRoot}/banks/process/transBetweenAffiliates`,
-        { replace: true }
-      );
-    }
-  },
-  {
     id: 6,
     icon: "large-icon iconsminds-financial",
     title: "menu.customerDeposits",
@@ -91,17 +79,6 @@ const Process = (props) => {
     fnOnclick: () => {
       history(
         `${adminRoot}/banks/process/cashWithdrawal`,
-        { replace: true }
-      );
-    }
-  },
-  {
-    id: 8,
-    icon: "large-icon iconsminds-coins-2",
-    title: "menu.affiliateDeposits",
-    fnOnclick: () => {
-      history(
-        `${adminRoot}/banks/process/affiliateDeposits`,
         { replace: true }
       );
     }

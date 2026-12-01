@@ -90,6 +90,5 @@ export const SHORTCUTS = [
   { id: 'conciliation', icon: 'bi-check2-square', to: banks('reports/bankConciliation') },
   { id: 'book', icon: 'bi-journal-text', to: banks('reports/banksBook') },
   { id: 'payments', icon: 'bi-credit-card', to: banks('reports/payments') },
-  { id: 'littleCash', icon: 'bi-coin', to: banks('process/littleCash') },
   { id: 'accounts', icon: 'bi-bank2', to: banks('settings/banksAccounts') }
 ];

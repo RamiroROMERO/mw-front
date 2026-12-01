@@ -909,11 +909,6 @@ const data = [
             icon: 'bi bi-calendar4-week',
             label: 'menu.scheduling',
             to: `${adminRoot}/banks/settings/scheduling`,
-          },
-          {
-            icon: 'bi bi-cash-coin',
-            label: 'menu.littleCashFunds',
-            to: `${adminRoot}/banks/settings/littleCashFunds`,
           }
         ],
       },
@@ -944,11 +939,6 @@ const data = [
             to: `${adminRoot}/banks/process/transBetweenAccounts`,
           },
           {
-            icon: 'bi bi-arrow-left-right',
-            label: 'menu.transBetweenAffiliates',
-            to: `${adminRoot}/banks/process/transBetweenAffiliates`,
-          },
-          {
             icon: 'iconsminds-financial',
             label: 'menu.customerDeposits',
             to: `${adminRoot}/banks/process/customerDeposits`,
@@ -964,19 +954,9 @@ const data = [
             to: `${adminRoot}/banks/process/cashWithdrawal`,
           },
           {
-            icon: 'iconsminds-coins-2',
-            label: 'menu.affiliateDeposits',
-            to: `${adminRoot}/banks/process/affiliateDeposits`,
-          },
-          {
             icon: 'simple-icon-docs',
             label: 'menu.debCredNotes',
             to: `${adminRoot}/banks/process/debCredNotes`,
-          },
-          {
-            icon: 'bi bi-cash-coin',
-            label: 'menu.littleCash',
-            to: `${adminRoot}/banks/process/littleCash`,
           }
         ],
       },
