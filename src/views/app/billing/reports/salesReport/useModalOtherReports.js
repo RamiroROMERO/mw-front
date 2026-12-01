@@ -3,9 +3,9 @@ import { useForm } from '@Hooks'
 import { useState } from 'react';
 
 const useModalOtherReports = () => {
-  const [dataSales, setDataSales] = useState([]);
+  const [dataSales] = useState([]);
 
-  const { formState, formValidation, isFormValid, onInputChange, onResetForm, onBulkForm } = useForm({
+  const { formState, onInputChange } = useForm({
     customerId: 0,
     storeId: 0,
     productId: 0,
@@ -14,14 +14,14 @@ const useModalOtherReports = () => {
     dateEnd: ''
   });
 
-  const { formState: formStateTotals, formValidation: formValidationTotals, isFormValid: isFormValidTotals, onInputChange: onInputChangeTotals, onResetForm: onResetFormTotals, onBulkForm: onBulkFormTotals } = useForm({
+  const { formState: formStateTotals, onInputChange: onInputChangeTotals } = useForm({
     subtotal: 0,
     discount: 0,
     tax: 0,
     total: 0
   });
 
-  const [table, setTable] = useState({
+  const [table] = useState({
     title: '',
     columns: [
       {
