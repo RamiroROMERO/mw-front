@@ -3,7 +3,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { useIntl } from 'react-intl';
-import { validFloat, formatDate } from '@Helpers/Utils';
+import { validFloat, formatDate, formatNumber } from '@Helpers/Utils';
 
 // Tabla con inputs editables por fila (no ReactTableEdit — ese componente no soporta
 // acciones/celdas formateadas y silencia valores objeto, ver feedback_reacttableedit_no_actions_no_cell).
@@ -33,7 +33,7 @@ export const DepositLinesTable = ({ lines, listAccount, fnUpdateLine, fnRemoveLi
               <tr>
                 <th>{t('table.column.nInvoice')}</th>
                 <th>{t('table.column.date')}</th>
-                <th>{t('page.customerDeposits.table.originalValue')}</th>
+                <th style={{ textAlign: 'right' }}>{t('page.customerDeposits.table.originalValue')}</th>
                 <th>{t('page.customerDeposits.table.appliedValue')}</th>
                 <th>{t('page.customerDeposits.table.deductionValue')}</th>
                 <th>{t('page.customerDeposits.table.deductionReason')}</th>
@@ -46,7 +46,7 @@ export const DepositLinesTable = ({ lines, listAccount, fnUpdateLine, fnRemoveLi
                 <tr key={index}>
                   <td>{line.documentCode}</td>
                   <td>{line.date ? formatDate(String(line.date).slice(0, 10)) : ''}</td>
-                  <td>{validFloat(line.originalValue).toFixed(2)}</td>
+                  <td style={{ textAlign: 'right' }}>{formatNumber(validFloat(line.originalValue))}</td>
                   <td style={{ minWidth: 110 }}>
                     <InputField
                       name="appliedValue"
