@@ -5,10 +5,11 @@ import { EditValuesTable } from "@Components/editValuesTable";
 import { Button, ModalBody, ModalFooter, Row, Table } from "reactstrap";
 import { IntlMessages, formatNumber, formatDate } from "@Helpers/Utils";
 import { request, buildUrl } from "@Helpers/core";
-import { printDocument } from "@Helpers/printDocument";
+import { usePdfPreview, useReportPdfPreview } from "@Hooks";
+import Modal from "@Components/modal";
 import createNotification from "@Containers/ui/Notifications";
 import {
-  ADVANCES_PATH, ADVANCE_PRINT_FILE, ADVANCE_HISTORY_FILE, buildAdvancePayload, emptyRows, pendingParams, validateAdvance, validateVoidReason, voidParams
+  ADVANCES_PATH, buildAdvancePayload, emptyRows, pendingParams, validateAdvance, validateVoidReason, voidParams
 } from "./posAdvanceRules";
 
 // Adelantos de un paciente (SPEC v2-155-sr): los pendientes con su recibo y anulación (con motivo) y el registro de uno nuevo por las formas de pago. El valor es la suma de las formas;
@@ -22,6 +23,9 @@ const ModalAdvances = (props) => {
   const [pending, setPending] = useState([]);
   const [voidId, setVoidId] = useState(0);
   const [reason, setReason] = useState('');
+
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: "modal.viewDocument.advanceReceipt" });
+  const { previewReport, propsToModalViewPdf: propsToModalHistoryPdf } = useReportPdfPreview({ setBusy: setLoading, title: "modal.viewDocument.advanceHistory" });
 
   const load = useCallback(() => {
     request.GET(buildUrl(ADVANCES_PATH, pendingParams(customer.id)), (resp) => setPending(resp.data || []), () => { });
@@ -45,16 +49,13 @@ const ModalAdvances = (props) => {
       setRows(emptyRows(rows));
       setFormKey((current) => current + 1);
       load();
-      printDocument({ path: ADVANCES_PATH, id: resp.data.id, fileName: ADVANCE_PRINT_FILE, setLoading });
+      previewPdf({ path: ADVANCES_PATH, id: resp.data.id, query: { format: "letter" }, valueTitle: resp.data.id });
     }, () => setLoading(false));
   };
 
-  const fnPrint = (id) => printDocument({ path: ADVANCES_PATH, id, fileName: ADVANCE_PRINT_FILE, setLoading });
+  const fnPrint = (id, format = "letter") => previewPdf({ path: ADVANCES_PATH, id, query: { format }, valueTitle: id });
 
-  const fnPrintHistory = () => {
-    setLoading(true);
-    request.GETPdf(`${ADVANCES_PATH}/history`, pendingParams(customer.id), ADVANCE_HISTORY_FILE, () => setLoading(false), 'GET', () => setLoading(false));
-  };
+  const fnPrintHistory = (format = "letter") => previewReport(`${ADVANCES_PATH}/history`, { ...pendingParams(customer.id), format });
 
   const fnVoid = () => {
     const error = validateVoidReason(reason);
@@ -84,6 +85,8 @@ const ModalAdvances = (props) => {
     print: IntlMessages('page.pointSales.advance.button.print'),
     voidIt: IntlMessages('page.pointSales.advance.button.void'),
     history: IntlMessages('page.pointSales.advance.button.history'),
+    ticket: IntlMessages('page.pointSales.modal.cancellations.button.ticket'),
+    historyTicket: IntlMessages('page.pointSales.advance.button.historyTicket'),
     confirmVoid: IntlMessages('page.pointSales.advance.button.confirmVoid'),
     cancel: IntlMessages('button.cancel'),
     close: IntlMessages('button.exit')
@@ -114,6 +117,7 @@ const ModalAdvances = (props) => {
                     <td style={{ textAlign: 'right' }}>{formatNumber(advance.value)}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <Button color="link" size="sm" title={t.print} onClick={() => fnPrint(advance.id)}><i className="bi bi-printer" /></Button>
+                      <Button color="link" size="sm" title={t.ticket} onClick={() => fnPrint(advance.id, "ticket")}><i className="bi bi-receipt" /></Button>
                       {Number(advance.closeId) === 0 && <Button color="link" size="sm" title={t.voidIt} onClick={() => { setVoidId(advance.id); setReason(''); }}><i className="bi bi-x-circle" /></Button>}
                     </td>
                   </tr>
@@ -151,10 +155,13 @@ const ModalAdvances = (props) => {
         </Row>
       </ModalBody>
       <ModalFooter>
-        <Button color="secondary" outline onClick={fnPrintHistory} disabled={pending.length === 0}><i className="bi bi-printer" />{t.history}</Button>
+        <Button color="secondary" outline onClick={() => fnPrintHistory("letter")} disabled={pending.length === 0}><i className="bi bi-printer" />{t.history}</Button>
+        <Button color="secondary" outline onClick={() => fnPrintHistory("ticket")} disabled={pending.length === 0}><i className="bi bi-receipt" />{t.historyTicket}</Button>
         <Button color="primary" onClick={fnSave}><i className="bi bi-check-lg" />{t.save}</Button>
         <Button color="secondary" onClick={() => setOpen(false)}>{t.close}</Button>
       </ModalFooter>
+      <Modal {...propsToModalViewPdf} />
+      <Modal {...propsToModalHistoryPdf} />
     </>
   );
 };

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { request, notifyError } from '@Helpers/core';
-import { useForm } from '@Hooks';
+import { useForm, useReportPdfPreview } from '@Hooks';
 import useProductOptions from '@Views/app/inventory/settings/productsCatalog/useProductOptions';
 import useCustomerOptions from './useCustomerOptions';
 import { buildSalesColumns } from './reportTable';
@@ -23,6 +23,7 @@ export const useSalesReport = ({ setLoading }) => {
   const [sendForm, setSendForm] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [openModalSummary, setOpenModalSummary] = useState(false);
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setDownloading, errorId: 'page.salesReport.msg.reportError' });
   const { options: listCustomers, onInputChange: onCustomerSearch } = useCustomerOptions();
   const { options: listProducts, onInputChange: onProductSearch } = useProductOptions();
 
@@ -66,6 +67,13 @@ export const useSalesReport = ({ setLoading }) => {
     }, 'GET', () => setDownloading(false));
   };
 
+  // PDF del mismo reporte con los filtros de pantalla: se arma en memoria en el back y se ve en el visor antes de imprimirlo o descargarlo.
+  const fnPrintReport = (type = TYPE_DETAIL) => {
+    if (!check()) return;
+    const { url, params } = buildSalesRequest(type, formState, 'pdf');
+    previewReport(url, params);
+  };
+
   const withCosts = hasCosts(detail.totals);
   const table = useMemo(() => ({
     title: '',
@@ -80,6 +88,7 @@ export const useSalesReport = ({ setLoading }) => {
     columns: buildSalesColumns(columnsFor(TYPE_SUMMARY, hasCosts(summary.totals)), intl.formatMessage),
     data: summary.rows,
     actions: [
+      { color: 'secondary', icon: 'printer', onClick: () => fnPrintReport(TYPE_SUMMARY), title: 'Imprimir', isFreeAction: true },
       { color: 'secondary', icon: 'file-earmark-excel', onClick: () => fnExportToExcel(TYPE_SUMMARY), title: 'Exportar', isFreeAction: true }
     ]
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -99,7 +108,7 @@ export const useSalesReport = ({ setLoading }) => {
 
   const propsToHeaderReport = {
     formState, errors, sendForm, onInputChange, listCustomers, listSellers, listStores, listProducts, onCustomerSearch, onProductSearch,
-    downloading, fnSearchReport, fnExport: () => fnExportToExcel(TYPE_DETAIL), fnSummary: fnOpenModalSummary
+    downloading, fnSearchReport, fnPrint: () => fnPrintReport(TYPE_DETAIL), fnExport: () => fnExportToExcel(TYPE_DETAIL), fnSummary: fnOpenModalSummary
   };
 
   // `TotalsReport` y `ModalSummary` muestran "Ingreso Bruto" con `saleDiff`: la utilidad que manda el back.
@@ -112,6 +121,7 @@ export const useSalesReport = ({ setLoading }) => {
     valChangeUsd,
     totalsSummary: withSaleDiff(summary.totals),
     openModalSummary,
-    setOpenModalSummary
+    setOpenModalSummary,
+    propsToModalViewPdf
   };
 };

@@ -39,7 +39,7 @@ export const buildSalesRequest = (type, form = {}, format = 'json') => {
   if (text(form.productCode) !== '' && text(form.productCode) !== '0') params.productCode = text(form.productCode);
   if (text(form.sellerCode) !== '' && text(form.sellerCode) !== '0') params.sellerCode = text(form.sellerCode);
   if (documentType === 1 || documentType === 2) params.documentType = String(documentType);
-  if (format === 'xlsx') params.format = 'xlsx';
+  if (format === 'xlsx' || format === 'pdf') params.format = format;
   return { url: `${REPORT_BASE_URL}/${type}`, params };
 };
 

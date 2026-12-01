@@ -12,7 +12,7 @@ import { hasCosts, toUsd } from './salesReportRules';
 
 const SalesReport = ({ setLoading }) => {
 
-  const { table, tableSummary, propsToHeaderReport, totals, valChangeUsd, totalsSummary, openModalSummary, setOpenModalSummary } = useSalesReport({ setLoading });
+  const { table, tableSummary, propsToHeaderReport, totals, valChangeUsd, totalsSummary, openModalSummary, setOpenModalSummary, propsToModalViewPdf } = useSalesReport({ setLoading });
 
   const propsToModalSummary = {
     ModalContent: ModalSummary,
@@ -98,6 +98,7 @@ const SalesReport = ({ setLoading }) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalSummary} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

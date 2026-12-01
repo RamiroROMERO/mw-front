@@ -8,7 +8,7 @@ import { RadioGroup } from '@Components/radioGroup'
 // SPEC v2-98-sr: clientes y productos con búsqueda en el servidor; el vendedor viaja por su código (`vend_code`); un rango inválido se marca y no llama al back.
 const HeaderReport = ({
   formState, errors, sendForm, onInputChange, listCustomers, listSellers, listStores, listProducts, onCustomerSearch, onProductSearch,
-  downloading, fnSearchReport, fnExport, fnSummary
+  downloading, fnSearchReport, fnPrint, fnExport, fnSummary
 }) => {
   const { customerId, storeId, productCode, sellerCode, documentType, startDate, endDate } = formState;
   return (
@@ -102,6 +102,9 @@ const HeaderReport = ({
       </Row>
       <Row className='mb-3'>
         <Colxx xxs="12" className="div-action-button-container">
+          <Button color="secondary" disabled={downloading} onClick={() => { fnPrint() }}>
+            <i className='bi bi-printer' /> {IntlMessages("button.print")}
+          </Button>
           <Button color="secondary" disabled={downloading} onClick={() => { fnExport() }}>
             <i className='bi bi-file-earmark-excel' /> {IntlMessages("button.export")}
           </Button>

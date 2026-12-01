@@ -6,13 +6,13 @@ import { ContainerWithLabel } from "@Components/containerWithLabel";
 import { SimpleSelect } from "@Components/simpleSelect";
 import { RadioGroup } from "@Components/radioGroup";
 import { request, buildUrl, notifyError } from "@Helpers/core";
-import { printDocument } from "@Helpers/printDocument";
 import { IntlMessages, formatNumber } from "@Helpers/Utils";
-import { useForm } from "@Hooks";
+import { useForm, usePdfPreview } from "@Hooks";
 import { InputField } from "@Components/inputFields";
 import TableButton from "@Components/tableButtons";
 import ReactTable from "@Components/reactTable";
 import DateCalendar from "@Components/dateCalendar";
+import Modal from "@Components/modal";
 import Confirmation from "@Containers/ui/confirmationMsg";
 import notification from "@Containers/ui/Notifications";
 import {
@@ -35,6 +35,7 @@ const ModalCashOut = (props) => {
   const [sendForm, setSendForm] = useState(false);
 
   const { formState, onInputChange, onResetForm, setBulkForm } = useForm({ ...EMPTY, date: dateInProcess }, {});
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: "modal.viewDocument.cashReceipt" });
   const { id, movementType, documentCode, date, beneficDNI, beneficName, description, typeId, value, outCtaCode } = formState;
 
   const errors = useMemo(() => (sendForm ? validateMovement(formState, { types: settings.types }) : {}), [sendForm, formState, settings.types]);
@@ -101,7 +102,7 @@ const ModalCashOut = (props) => {
     else request.PUT(url, buildPayload(formState, { isNew: false }), onSuccess, onError);
   };
 
-  const fnPrint = () => printDocument({ path: CASH_MOVEMENT_PATH, id, fileName: "Recibo de Efectivo.pdf", query: { sessionId }, setLoading });
+  const fnPrint = (format) => previewPdf({ path: CASH_MOVEMENT_PATH, id, query: { sessionId, format }, valueTitle: id });
 
   const fnAskVoid = (movementId) => {
     if (movementId > 0) {
@@ -180,8 +181,11 @@ const ModalCashOut = (props) => {
                 <Button color="primary" disabled={!editable} onClick={fnSave}>
                   <i className="iconsminds-save" />{IntlMessages("button.save")}
                 </Button>
-                <Button color="info" disabled={id === 0} onClick={fnPrint}>
+                <Button color="info" disabled={id === 0} onClick={() => fnPrint("letter")}>
                   <i className="iconsminds-printer" />{IntlMessages("button.print")}
+                </Button>
+                <Button color="info" disabled={id === 0} onClick={() => fnPrint("ticket")}>
+                  <i className="iconsminds-printer" />{IntlMessages("page.pointSales.modal.cancellations.button.ticket")}
                 </Button>
                 <Button color="warning" disabled={id === 0 || !canVoid(current, settings.canVoid)} onClick={() => fnAskVoid(id)}>
                   <i className="bi bi-x-circle" />{IntlMessages("button.cancel2")}
@@ -325,6 +329,7 @@ const ModalCashOut = (props) => {
           </Colxx>
         </Row>
       )}
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgVoid} />
     </>
   );

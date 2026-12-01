@@ -2,13 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Button, ModalBody, ModalFooter, Nav, NavItem, NavLink, Row, TabContent, TabPane } from "reactstrap";
 import classnames from "classnames";
 import { Colxx } from "@Components/common/CustomBootstrap";
-import { useForm } from "@Hooks";
+import { useForm, usePdfPreview } from "@Hooks";
 import { IntlMessages, formatNumber } from "@Helpers/Utils";
 import { ContainerWithLabel } from "@Components/containerWithLabel";
 import { SimpleSelect } from "@Components/simpleSelect";
 import { InputField } from "@Components/inputFields";
 import { request, buildUrl, notifyError } from "@Helpers/core";
-import { printDocument } from "@Helpers/printDocument";
 import SearchSelect from "@Components/SearchSelect/SearchSelect";
 import DateCalendar from "@Components/dateCalendar";
 import ReactTable from "@Components/reactTable";
@@ -39,6 +38,7 @@ const ModalCancellations = (props) => {
   const [sendForm, setSendForm] = useState(false);
 
   const { formState, onInputChange, onResetForm, setBulkForm } = useForm({ ...EMPTY, date: dateInProcess }, {});
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: "modal.viewDocument.cancellationReceipt" });
   const { id, documentCode, customerId, reference, date, description, differenceCtaCode } = formState;
   const isNew = id === 0;
 
@@ -117,11 +117,11 @@ const ModalCancellations = (props) => {
       fnNew();
       setActiveTab("2");
       fnGetCancellations();
-      printDocument({ path: CANCELLATION_PATH, id: resp.data.id, fileName: "Recibo de Cancelacion.pdf", query: { sessionId, format: "letter" }, setLoading });
+      previewPdf({ path: CANCELLATION_PATH, id: resp.data.id, query: { sessionId, format: "letter" }, valueTitle: resp.data.id });
     }, () => setLoading(false));
   };
 
-  const fnPrint = (format) => printDocument({ path: CANCELLATION_PATH, id, fileName: "Recibo de Cancelacion.pdf", query: { sessionId, format }, setLoading });
+  const fnPrint = (format) => previewPdf({ path: CANCELLATION_PATH, id, query: { sessionId, format }, valueTitle: id });
 
   const fnAskVoid = (receiptId) => {
     setVoidReason("");
@@ -336,6 +336,7 @@ const ModalCancellations = (props) => {
         </Row>
       )}
       <Modal {...propsToModalUnpaidBills} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgVoid} />
     </>
   );
