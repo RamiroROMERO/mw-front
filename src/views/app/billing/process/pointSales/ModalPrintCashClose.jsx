@@ -3,7 +3,8 @@ import { Button, ModalBody, ModalFooter, Row } from "reactstrap";
 import { Colxx } from "@Components/common/CustomBootstrap";
 import { IntlMessages } from "@Helpers/Utils";
 import { RadioGroup } from "@Components/radioGroup";
-import { request, notifyError } from "@Helpers/core";
+import Modal from "@Components/modal";
+import { useReportPdfPreview } from "@Hooks";
 import { CASH_CLOSE_PATH } from "./posCashCloseRules";
 import { availableTypes, sheetAllowed, buildPrintRequest } from "./posCashClosePrintRules";
 
@@ -14,13 +15,13 @@ const ModalPrintCashClose = (props) => {
   const [type, setType] = useState("summary");
   const [sheet, setSheet] = useState(Number(printType) === 1 ? "thermal" : "letter");
 
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: "msg.print.error", title: "modal.viewDocument.cashClose" });
+
   const thermalAllowed = sheetAllowed(type, "thermal");
 
   const fnPrint = () => {
-    const { url, params, fileName } = buildPrintRequest({ path: CASH_CLOSE_PATH, id, sessionId, type, sheet, date, cashierId, allCashiers, cashValue });
-    const stop = () => setLoading(false);
-    setLoading(true);
-    request.GETPdf(url, params, fileName, (err) => { stop(); notifyError(err, "msg.print.error"); }, "GET", stop);
+    const { url, params } = buildPrintRequest({ path: CASH_CLOSE_PATH, id, sessionId, type, sheet, date, cashierId, allCashiers, cashValue });
+    previewReport(url, params); // el PDF se arma en memoria y se ve en el visor antes de imprimirlo o descargarlo
   };
 
   return (
@@ -58,6 +59,7 @@ const ModalPrintCashClose = (props) => {
           <i className="bi bi-box-arrow-right" /> {` ${IntlMessages("button.exit")}`}
         </Button>
       </ModalFooter>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 };

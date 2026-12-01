@@ -934,6 +934,7 @@ const esLang = {
   "page.banksBook.msg.printError": "No se pudo imprimir el libro de bancos.",
   "modal.viewDocument.invoice": "Factura #",
   "modal.viewDocument.creditNote": "Nota de Crédito #",
+  "modal.viewDocument.cashClose": "Cierre de Caja",
   "modal.viewDocument.cancellationReceipt": "Recibo de Cancelación #",
   "modal.viewDocument.cashReceipt": "Recibo de Efectivo #",
   "modal.viewDocument.advanceReceipt": "Adelanto de Paciente #",

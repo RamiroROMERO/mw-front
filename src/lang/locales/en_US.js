@@ -926,6 +926,7 @@ const enLang = {
   "page.banksBook.msg.printError": "The banks book could not be printed.",
   "modal.viewDocument.invoice": "Invoice #",
   "modal.viewDocument.creditNote": "Credit Note #",
+  "modal.viewDocument.cashClose": "Cash Close",
   "modal.viewDocument.cancellationReceipt": "Cancellation Receipt #",
   "modal.viewDocument.cashReceipt": "Cash Receipt #",
   "modal.viewDocument.advanceReceipt": "Patient Advance #",
