@@ -926,6 +926,8 @@ const esLang = {
   "modal.viewDocument.debCredNote": "Nota Bancaria #",
   "modal.viewDocument.report": "Reporte",
   "modal.viewDocument.banksBook": "Libro de Bancos",
+  "modal.viewDocument.bankConciliation": "Conciliación Bancaria",
+  "page.bankConciliation.msg.printError": "No se pudo imprimir la conciliación bancaria.",
   "button.printByDocument": "Imprimir por documento",
   "page.banksBook.printByDocument.title": "Imprimir el libro por documento",
   "page.banksBook.printByDocument.all": "Todos los documentos",

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useForm } from '@Hooks';
+import { useForm, useReportPdfPreview } from '@Hooks';
 import { validFloat, formatNumber } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import { request } from '@Helpers/core';
@@ -140,10 +140,18 @@ export const useBankConciliation = ({ setLoading }) => {
 
   // Imprime lo que hay en pantalla, esté o no guardado: el back recibe las marcas y los saldos, los superpone a
   // lo que hay en DB y no escribe nada (SPEC v2-33).
+  // Los dos PDF se ven en el visor antes de imprimirlos o descargarlos; el Excel es descarga directa.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, title: 'modal.viewDocument.bankConciliation', errorId: 'page.bankConciliation.msg.printError' });
+
   const fnPrint = (type, format = 'pdf') => {
     setOpenModalPrint(false);
     const { url, data, fileName } = buildPrintRequest({ id, type, format, lines, valueBank, valueBook });
-    request.GETPdf(url, data, fileName, () => setLoading(false));
+    if (format === 'xlsx') {
+      setLoading(true);
+      request.GETPdf(url, data, fileName, () => setLoading(false));
+      return;
+    }
+    previewReport(url, data, 'POST');
   }
 
   const propsToControlPanel = {
@@ -232,6 +240,7 @@ export const useBankConciliation = ({ setLoading }) => {
     propsToModalNew,
     propsToModalSearch,
     propsToModalPrint,
+    propsToModalViewPdf,
     openModalPrint,
     setOpenModalPrint,
     openModalNew,

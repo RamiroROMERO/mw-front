@@ -14,7 +14,7 @@ const BankConciliation = ({ setLoading }) => {
   const {
     header, onInputChangeHeader, lines, fnToggleConBank, fnToggleConBook, propsToControlPanel,
     propsToModalNew, propsToModalSearch, openModalNew, setOpenModalNew, openModalSearch, setOpenModalSearch,
-    propsToTotals, propsToModalPrint, openModalPrint, setOpenModalPrint
+    propsToTotals, propsToModalPrint, propsToModalViewPdf, openModalPrint, setOpenModalPrint
   } = useBankConciliation({ setLoading });
 
   const propsToModalNewWrapper = {
@@ -74,6 +74,7 @@ const BankConciliation = ({ setLoading }) => {
       <Modal {...propsToModalNewWrapper} />
       <Modal {...propsToModalSearchWrapper} />
       <Modal {...propsToModalPrintWrapper} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

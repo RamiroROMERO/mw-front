@@ -918,6 +918,8 @@ const enLang = {
   "modal.viewDocument.debCredNote": "Bank Note #",
   "modal.viewDocument.report": "Report",
   "modal.viewDocument.banksBook": "Banks Book",
+  "modal.viewDocument.bankConciliation": "Bank Reconciliation",
+  "page.bankConciliation.msg.printError": "The bank reconciliation could not be printed.",
   "button.printByDocument": "Print by document",
   "page.banksBook.printByDocument.title": "Print the book by document",
   "page.banksBook.printByDocument.all": "All documents",
