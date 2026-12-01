@@ -3,7 +3,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { useIntl } from 'react-intl';
-import { validFloat } from '@Helpers/Utils';
+import { validFloat, formatDate } from '@Helpers/Utils';
 
 // Tabla con inputs editables por fila (no ReactTableEdit — ese componente no soporta
 // acciones/celdas formateadas y silencia valores objeto, ver feedback_reacttableedit_no_actions_no_cell).
@@ -45,7 +45,7 @@ export const DepositLinesTable = ({ lines, listAccount, fnUpdateLine, fnRemoveLi
               {lines.map((line, index) => (
                 <tr key={index}>
                   <td>{line.documentCode}</td>
-                  <td>{line.date}</td>
+                  <td>{line.date ? formatDate(String(line.date).slice(0, 10)) : ''}</td>
                   <td>{validFloat(line.originalValue).toFixed(2)}</td>
                   <td style={{ minWidth: 110 }}>
                     <InputField
