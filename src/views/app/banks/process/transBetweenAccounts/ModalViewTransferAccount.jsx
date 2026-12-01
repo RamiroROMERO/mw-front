@@ -10,11 +10,11 @@ export const ModalViewTransferAccount = (props) => {
 
   const [table] = useState({
     columns: [
-      { text: IntlMessages("table.column.date"), dataField: "date", headerStyle: { 'width': '15%' } },
+      { text: IntlMessages("table.column.date"), dataField: "date", type: 'date', headerStyle: { 'width': '11%' } },
       { text: IntlMessages("page.transferAccounts.select.originAccount"), dataField: "bankCodeIn", headerStyle: { 'width': '15%' } },
       { text: IntlMessages("page.transferAccounts.select.destinationAccount"), dataField: "bankCodeOut", headerStyle: { 'width': '15%' } },
-      { text: IntlMessages("page.variousDeposits.input.description"), dataField: "description", headerStyle: { 'width': '35%' } },
-      { text: IntlMessages("table.column.value"), dataField: "value", headerStyle: { 'width': '15%' } },
+      { text: IntlMessages("page.variousDeposits.input.description"), dataField: "description", headerStyle: { 'width': '39%' } },
+      { text: IntlMessages("table.column.value"), dataField: "value", type: 'number', style: { textAlign: 'right' }, headerStyle: { 'width': '15%', textAlign: 'right' } },
     ],
     data: dataList || [],
     actions: [{

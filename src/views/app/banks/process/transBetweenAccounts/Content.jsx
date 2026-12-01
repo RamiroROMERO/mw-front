@@ -11,7 +11,7 @@ const TrasferBetweenAccounts = (props) => {
   const { setLoading } = props;
 
   const {
-    propsToControlPanel, formStateIndex, onInputChangeIndex, listDocIn, listDocOut, listBanks,
+    propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocIn, listDocOut, listBanks,
     formValidationIndex, sendForm, openModalView, setOpenModalView, dataList, fnViewTransfer,
     propsToMsgDelete
   } = useTransferAccounts({ setLoading });
@@ -43,6 +43,7 @@ const TrasferBetweenAccounts = (props) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalView} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDelete} />
     </>
   );

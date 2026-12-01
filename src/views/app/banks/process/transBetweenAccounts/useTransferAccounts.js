@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { request } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 
 export const useTransferAccounts = ({ setLoading }) => {
@@ -129,7 +128,9 @@ export const useTransferAccounts = ({ setLoading }) => {
   const propsToMsgDelete = { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDeleteTransferOk, title: "page.transferAccounts.msg.deleteConfirm" }
 
   // Imprime lo guardado en DB (SPEC v2-21).
-  const fnPrint = () => printDocument({ path: 'banks/process/transferInter', id, fileName: 'Traslado entre Cuentas.pdf', setLoading });
+  // El comprobante se ve en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.transferAccount' });
+  const fnPrint = () => previewPdf({ path: 'banks/process/transferInter', id, valueTitle: id });
 
   const propsToControlPanel = {
     fnNew: fnNewTransfer,
@@ -188,6 +189,7 @@ export const useTransferAccounts = ({ setLoading }) => {
 
   return {
     propsToControlPanel,
+    propsToModalViewPdf,
     formStateIndex,
     onInputChangeIndex,
     listDocIn,
