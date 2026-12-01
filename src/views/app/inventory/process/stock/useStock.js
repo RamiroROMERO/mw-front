@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { request, buildUrl, notifyError } from '@Helpers/core';
-import { useForm } from '@Hooks';
+import { useForm, useReportPdfPreview } from '@Hooks';
 import { useProductOptions } from '@Views/app/inventory/settings/productsCatalog/useProductOptions';
 import { withSelectedOption } from '@Views/app/inventory/settings/productsCatalog/pagingRules';
 import { KARDEX_PATH, EMPTY_KARDEX, todayText, validateKardexFilter, buildKardexParams, normalizeKardex, buildSummary, filterKey, canExportDetail, buildReportRequest } from './kardexRules';
@@ -18,6 +18,8 @@ export const useStock = ({ setLoading }) => {
   const [openModalMovement, setOpenModalMovement] = useState(false);
   const latestRequest = useRef(0);
   const { options: productOptions, onInputChange: onProductSearch } = useProductOptions();
+  // El PDF del detalle se ve en pantalla antes de descargarlo (regla de impresiones del proyecto); el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setDownloading, errorId: 'page.stock.msg.reportError' });
 
   const today = useMemo(() => todayText(), []);
   const { formState, onInputChange, onBulkForm } = useForm({
@@ -87,6 +89,7 @@ export const useStock = ({ setLoading }) => {
     setDownloading(true);
     const stop = () => setDownloading(false);
     const { url, params, fileName } = buildReportRequest(formState, format);
+    if (format === 'pdf') { previewReport(url, params); return; }
     request.GETPdf(url, params, fileName, (err) => {
       stop();
       notifyError(err, 'page.stock.msg.reportError');
@@ -95,11 +98,6 @@ export const useStock = ({ setLoading }) => {
 
   const propsToControlPanel = {
     buttonsHome: [
-      {
-        title: 'button.viewDetail',
-        icon: 'bi bi-search',
-        onClick: fnViewDetail
-      },
       {
         title: 'button.printDetail',
         icon: 'bi bi-printer',
@@ -143,6 +141,8 @@ export const useStock = ({ setLoading }) => {
     setOpenModalReports,
     openModalMovement,
     setOpenModalMovement,
+    propsToModalViewPdf,
+    fnViewDetail,
     onFilterChange,
     onProductChange,
     onProductSearch

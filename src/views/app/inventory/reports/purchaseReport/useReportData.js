@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { request, notifyError } from '@Helpers/core';
+import { useReportPdfPreview } from '@Hooks';
 import { buildReportRequest, normalizeReport, reportFileName, validateReportRange } from './purchaseReportRules';
 
 // Reportes de compras (SPEC v2-57-sr): una sola lectura `GET inventory/reports/purchases/:type` (el back valida, filtra por empresa y suma en
@@ -10,6 +11,8 @@ export const useReportData = ({ setLoading }) => {
   const [errors, setErrors] = useState({});
   const [sendForm, setSendForm] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  // El PDF se muestra en el visor (vista previa) y desde ahí se imprime o descarga; el Excel baja directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setDownloading, errorId: 'page.purchaseReport.msg.reportError' });
 
   const check = (filter) => {
     setSendForm(true);
@@ -35,6 +38,11 @@ export const useReportData = ({ setLoading }) => {
   const fnDownload = (type, filter, format, title, onDone) => {
     if (!check(filter)) return;
     const { url, params } = buildReportRequest(type, filter, format);
+    if (format === 'pdf') {
+      previewReport(url, params);
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
     setDownloading(true);
     request.GETPdf(url, params, reportFileName(title || 'Reporte de Compras', format), (err) => {
       setDownloading(false);
@@ -45,5 +53,5 @@ export const useReportData = ({ setLoading }) => {
     });
   };
 
-  return { report, setReport, errors, sendForm, downloading, fnSearch, fnDownload };
+  return { report, setReport, errors, sendForm, downloading, fnSearch, fnDownload, propsToModalViewPdf };
 };

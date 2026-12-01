@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { request, notifyError } from '@Helpers/core';
+import { useReportPdfPreview } from '@Hooks';
 import { buildMovementRequest, buildTypeOptions, defaultMovementForm, validateMovement } from './stockMovementRules';
 
 // Modal "Movimiento por Producto" (SPEC v2-45-sr): pide el tipo de producto ("Todos" o uno), el rango, el modo (detalle o resumen) y si se
@@ -15,6 +16,8 @@ export const useModalMovement = ({ setOpen }) => {
   const [downloading, setDownloading] = useState(false);
 
   const errors = useMemo(() => validateMovement(form), [form]);
+  // El PDF se ve en pantalla antes de descargarlo (regla de impresiones del proyecto); el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setDownloading, errorId: 'page.stock.msg.movementError' });
   const allLabel = intl.formatMessage({ id: 'page.stock.modal.printMovements.allTypes' });
   const typeOptions = useMemo(() => buildTypeOptions(types, allLabel), [types, allLabel]);
 
@@ -33,6 +36,7 @@ export const useModalMovement = ({ setOpen }) => {
     setDownloading(true);
     const stop = () => setDownloading(false);
     const { url, params, fileName } = buildMovementRequest(form, format);
+    if (format === 'pdf') { previewReport(url, params); return; }
     request.GETPdf(url, params, fileName, (err) => {
       stop();
       notifyError(err, 'page.stock.msg.movementError');
@@ -42,5 +46,5 @@ export const useModalMovement = ({ setOpen }) => {
     });
   };
 
-  return { form, errors, sendForm, downloading, typeOptions, onInputChange, onTypeChange, onExcludeChange, fnDownload };
+  return { form, errors, sendForm, downloading, typeOptions, propsToModalViewPdf, onInputChange, onTypeChange, onExcludeChange, fnDownload };
 };

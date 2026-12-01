@@ -12,7 +12,7 @@ export const useFilteredReport = ({ setLoading, type, filterKey, listUrl }) => {
   const intl = useIntl();
   const [options, setOptions] = useState([]);
   const { formState, onInputChange } = useForm({ [filterKey]: 0, dateStart: '', dateEnd: '' });
-  const { report, errors, sendForm, downloading, fnSearch, fnDownload } = useReportData({ setLoading });
+  const { report, errors, sendForm, downloading, fnSearch, fnDownload, propsToModalViewPdf } = useReportData({ setLoading });
 
   useEffect(() => {
     setLoading(true);
@@ -36,6 +36,7 @@ export const useFilteredReport = ({ setLoading, type, filterKey, listUrl }) => {
   return {
     table,
     dataTotals: report.totals,
+    propsToModalViewPdf,
     propsToHeaderReport: { ...formState, options, errors, sendForm, onInputChange, fnSearchReport: () => fnSearch(type, formState) }
   };
 };

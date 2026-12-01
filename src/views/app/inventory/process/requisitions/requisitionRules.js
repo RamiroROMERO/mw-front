@@ -2,11 +2,11 @@
 // SPEC v2-52-sr): el back es quien decide; esto solo evita una llamada que ya se sabe rechazada. Los números y casos son los de
 // RequisitionDTO.test.js del back. Lo común con Traslados (fecha, estado, avisos) se reutiliza de transferRules.
 import {
-  EMPTY_DATE, MAX, MAX_LINES, APPLY_TO, localToday, warningTexts, transferState, canOpenAddMany
+  EMPTY_DATE, MAX, MAX_LINES, APPLY_TO, localToday, warningTexts, transferState, canOpenAddMany, exceedsStock, isValidLineQty
 } from '../transferToStores/transferRules';
 
 export {
-  EMPTY_DATE, MAX_LINES, APPLY_TO, MAX, localToday, warningTexts, canOpenAddMany
+  EMPTY_DATE, MAX_LINES, APPLY_TO, MAX, localToday, warningTexts, canOpenAddMany, exceedsStock, isValidLineQty
 };
 export const REQUISITION_DOCUMENT = 'REQ';
 export const DEFAULT_APPLY_TO = 'Costo';
@@ -126,6 +126,41 @@ export const lineFromSelection = (product, qty, employee = null) => ({
   employeeId: employee ? Number(employee.id) || 0 : 0,
   employeeName: employee ? employee.name || '' : ''
 });
+
+// Línea de detalle desde el producto elegido en el buscador y lo capturado en la modal de cantidad (cantidad, lote, vencimiento y, con RRHH, el empleado). El costo y la
+// existencia vienen del producto; el back vuelve a calcular costo y total al guardar. `stock` solo sirve para avisar en pantalla.
+export const lineFromProduct = (product = {}, { qty, lotCode = '', expirationDate = '', employeeId = 0, employeeName = '' } = {}) => ({
+  idTemp: `${product.productCode}-${Math.random().toString(36).slice(2, 8)}`,
+  productCode: product.productCode,
+  nameProduct: product.name || product.nameProduct || '',
+  qty: Number(qty),
+  cost: Number(product.cost) || 0,
+  total: round5(Number(qty) * (Number(product.cost) || 0)),
+  stock: product.stock === undefined || product.stock === null ? null : Number(product.stock),
+  lotCode: text(lotCode),
+  expirationDate: text(expirationDate),
+  employeeId: Number(employeeId) || 0,
+  employeeName: employeeName || ''
+});
+
+// Llave de una línea del detalle de pantalla: la del back (`id`) o la temporal.
+const rowId = (line = {}) => (line.id !== undefined && line.id !== null ? `id:${line.id}` : `tmp:${line.idTemp}`);
+
+// Edita una línea ya agregada: reemplaza cantidad, lote, vencimiento y empleado y recalcula el total. Si la nueva llave (producto, lote, vencimiento y empleado) coincide
+// con otra línea, se suman (igual que al agregar). No muta `details`.
+export const replaceLine = (details = [], original = {}, { qty, lotCode = '', expirationDate = '', employeeId, employeeName } = {}) => {
+  const rest = details.filter((item) => rowId(item) !== rowId(original));
+  const updated = {
+    ...original,
+    qty: Number(qty),
+    lotCode: text(lotCode),
+    expirationDate: text(expirationDate),
+    employeeId: employeeId === undefined ? Number(original.employeeId) || 0 : Number(employeeId) || 0,
+    employeeName: employeeName === undefined ? original.employeeName || '' : employeeName || '',
+    total: round5(Number(qty) * Number(original.cost || 0))
+  };
+  return mergeLine(rest, updated);
+};
 
 // Opciones del selector de empleado: { value, label } con el documento y el nombre.
 export const employeeOptions = (employees = []) => (Array.isArray(employees) ? employees : []).map((item) => ({

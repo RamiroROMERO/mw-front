@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   APPLY_TO, DEFAULT_REINT_TYPE, REFUND_DOCUMENT, REINT_PROVIDER, REINT_STORE, buildRefundPayload, canOpenAddMany, ensureSelectedProvider,
-  providerOptions, refundState, resetForType, validateRefund
+  providerOptions, refundState, resetForType, validateRefund, lineFromProduct, replaceLine, mergeLine
 } from './refundRules';
 
 const TODAY = '2026-11-17';
@@ -152,5 +152,25 @@ describe('agregar varios y estado', () => {
     expect(refundState({ id: 5, isApplied: false, pdaNumber: 0, status: true })).toMatchObject({ canProcess: true, canVoid: false, locked: false });
     expect(refundState({ id: 5, isApplied: true, pdaNumber: 9, status: true })).toMatchObject({ canProcess: false, canVoid: true, locked: true });
     expect(refundState({ id: 5, status: false })).toMatchObject({ voided: true, locked: true });
+  });
+});
+
+// Agregar producto (buscador y modal de cantidad): el reintegro reutiliza las reglas de línea de Traslados.
+describe('línea del reintegro (modal de cantidad)', () => {
+  const PRODUCT = { productCode: 'HPL-1', name: 'ATOMIZADOR', cost: '10', stock: '8' };
+
+  test('arma la línea con costo y total, y dos líneas del mismo producto se suman', () => {
+    const a = lineFromProduct(PRODUCT, { qty: 2 });
+    const b = lineFromProduct(PRODUCT, { qty: 3 });
+    expect(a).toMatchObject({ productCode: 'HPL-1', qty: 2, cost: 10, total: 20 });
+    expect(mergeLine([a], b)).toEqual([expect.objectContaining({ qty: 5, total: 50 })]);
+  });
+
+  test('editar una línea cambia cantidad y lote y recalcula el total sin tocar las demás', () => {
+    const a = lineFromProduct(PRODUCT, { qty: 2 });
+    const other = lineFromProduct({ productCode: 'X', name: 'x', cost: 1 }, { qty: 1 });
+    const result = replaceLine([a, other], a, { qty: 4, lotCode: 'L9' });
+    expect(result.find((l) => l.productCode === 'HPL-1')).toMatchObject({ qty: 4, total: 40, lotCode: 'L9' });
+    expect(result.find((l) => l.productCode === 'X')).toEqual(other);
   });
 });

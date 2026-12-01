@@ -13,7 +13,7 @@ const Refunds = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.refunds"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/inventory/process/refunds`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>

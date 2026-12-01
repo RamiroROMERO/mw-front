@@ -100,6 +100,16 @@ export const upsertLine = (details = [], line = {}) => {
   return details.map((item, i) => (i === index ? { ...item, qty: line.qty, total: round5(Number(line.qty) * Number(item.cost || line.cost || 0)) } : item));
 };
 
+// Llave de una línea del detalle de pantalla: la del back (`id`) o la temporal.
+const rowId = (line = {}) => (line.id !== undefined && line.id !== null ? `id:${line.id}` : `tmp:${line.idTemp}`);
+
+// Edita el conteo de una línea ya agregada: reemplaza cantidad contada, lote y vencimiento y recalcula el total. Si la nueva llave (producto, lote y vencimiento en los
+// productos que los exigen) coincide con otra línea, el conteo editado reemplaza al de esa (contar dos veces no suma). No muta `details`.
+export const replaceCount = (details = [], original = {}, { qty, lotCode = '', expirationDate = '' } = {}) => {
+  const rest = details.filter((item) => rowId(item) !== rowId(original));
+  return upsertLine(rest, { ...original, qty: Number(qty), lotCode: text(lotCode), expirationDate: text(expirationDate), total: round5(Number(qty) * Number(original.cost || 0)) });
+};
+
 /**
  * "Agregar Rest.": los productos del almacén que todavía no están en el detalle, con cantidad 0. Omite los de costo 0 en la ficha (el back
  * los rechazaría) y los que exigen lote o vencimiento (necesitan un dato que aquí no hay) y cuenta cuántos omitió de cada tipo.

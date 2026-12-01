@@ -55,8 +55,7 @@ export const useTransfersDeta = ({ setLoading }) => {
       setDataProducts(data);
       setOpenModalProducts(true);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
   }

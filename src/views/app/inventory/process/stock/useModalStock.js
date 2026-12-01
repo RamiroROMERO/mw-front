@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { request, notifyError } from '@Helpers/core';
+import { useReportPdfPreview } from '@Hooks';
 import { buildStockReportRequest, defaultReportForm, needsStore, validateStockReport } from './stockReportRules';
 
 // Modal "Reportes de Existencias" (SPEC v2-44-sr): pide el tipo de reporte, el almacén (no en el general), la fecha y el filtro de valores y
@@ -12,6 +13,8 @@ export const useModalStock = ({ setOpen }) => {
   const [downloading, setDownloading] = useState(false);
 
   const errors = useMemo(() => validateStockReport(form), [form]);
+  // El PDF se ve en pantalla antes de descargarlo (regla de impresiones del proyecto); el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setDownloading, errorId: 'page.stock.msg.reportsError' });
 
   const onInputChange = ({ target: { name, value } }) => setForm((prev) => ({ ...prev, [name]: value }));
   const onStoreChange = ({ target: { value } }) => setForm((prev) => ({ ...prev, storeId: Number(value) || 0 }));
@@ -23,6 +26,7 @@ export const useModalStock = ({ setOpen }) => {
     setDownloading(true);
     const stop = () => setDownloading(false);
     const { url, params, fileName } = buildStockReportRequest(form, format);
+    if (format === 'pdf') { previewReport(url, params); return; }
     request.GETPdf(url, params, fileName, (err) => {
       stop();
       notifyError(err, 'page.stock.msg.reportsError');
@@ -32,5 +36,5 @@ export const useModalStock = ({ setOpen }) => {
     });
   };
 
-  return { form, errors, sendForm, downloading, askStore: needsStore(form.typeId), onInputChange, onStoreChange, fnDownload };
+  return { form, errors, sendForm, downloading, askStore: needsStore(form.typeId), propsToModalViewPdf, onInputChange, onStoreChange, fnDownload };
 };

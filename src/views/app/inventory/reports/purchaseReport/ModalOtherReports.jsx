@@ -6,11 +6,12 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import DateCalendar from '@Components/dateCalendar'
 import { RadioGroup } from '@Components/radioGroup'
 import ReactTable from '@Components/reactTable'
+import Modal from '@Components/modal'
 
 const ModalOtherReports = ({ setOpen, data }) => {
   const { listProviders, listStores, listProducts, onProductSearch, setLoading } = data;
 
-  const { formState, errors, sendForm, downloading, onInputChange, onTypeChange, fnSearchOtherReport, fnDownloadOtherReport, data: reportData, columns } = useModalOtherReports({ setLoading, onProductSearch });
+  const { formState, errors, sendForm, downloading, propsToModalViewPdf, onInputChange, onTypeChange, fnSearchOtherReport, fnDownloadOtherReport, data: reportData, columns } = useModalOtherReports({ setLoading, onProductSearch });
 
   const { providerId, storeId, productId, dateStart, dateEnd, typeReport } = formState;
 
@@ -46,7 +47,7 @@ const ModalOtherReports = ({ setOpen, data }) => {
               onInputChange={onProductSearch}
             />
           </Colxx>
-          <Colxx xxs="12" xs="6">
+          <Colxx xxs="6">
             <DateCalendar
               name="dateStart"
               label='select.dateStart'
@@ -55,7 +56,7 @@ const ModalOtherReports = ({ setOpen, data }) => {
               feedbackText={sendForm ? errors.dateStart : undefined}
             />
           </Colxx>
-          <Colxx xxs="12" xs="6">
+          <Colxx xxs="6">
             <DateCalendar
               name="dateEnd"
               label='select.dateEnd'
@@ -110,6 +111,7 @@ const ModalOtherReports = ({ setOpen, data }) => {
           <i className="bi bi-box-arrow-right" />{` ${IntlMessages('button.exit')}`}
         </Button>
       </ModalFooter>
+      <Modal {...propsToModalViewPdf} />
     </>
   )
 }

@@ -138,6 +138,37 @@ export const linesFromSelection = (selected = {}) => Object.values(selected)
     expirationDate: ''
   }));
 
+// Línea de detalle desde el producto elegido en el buscador y lo capturado en la modal de cantidad (cantidad, lote y vencimiento). El costo y la existencia
+// vienen del producto; el back vuelve a calcular costo y total al guardar. `stock` solo sirve para avisar en pantalla.
+export const lineFromProduct = (product = {}, { qty, lotCode = '', expirationDate = '' } = {}) => ({
+  idTemp: `${product.productCode}-${Math.random().toString(36).slice(2, 8)}`,
+  productCode: product.productCode,
+  nameProduct: product.name || product.nameProduct || '',
+  qty: Number(qty),
+  cost: Number(product.cost) || 0,
+  total: round5(Number(qty) * (Number(product.cost) || 0)),
+  stock: product.stock === undefined || product.stock === null ? null : Number(product.stock),
+  lotCode: text(lotCode),
+  expirationDate: text(expirationDate)
+});
+
+// La cantidad de la modal debe ser un número mayor que cero.
+export const isValidLineQty = (qty) => Number.isFinite(Number(qty)) && Number(qty) > 0 && text(qty) !== '';
+
+// Aviso (no bloquea: el back valida la existencia al contabilizar): la cantidad pedida supera la existencia del almacén origen.
+export const exceedsStock = (qty, stock) => stock !== null && stock !== undefined && Number(qty) > Number(stock);
+
+// Llave de una línea del detalle de pantalla: la del back (`id`) o la temporal.
+const rowId = (line = {}) => (line.id !== undefined && line.id !== null ? `id:${line.id}` : `tmp:${line.idTemp}`);
+
+// Edita una línea ya agregada: reemplaza cantidad, lote y vencimiento y recalcula el total. Si la nueva llave (producto, lote y vencimiento) coincide con otra
+// línea, se suman (igual que al agregar). No muta `details`.
+export const replaceLine = (details = [], original = {}, { qty, lotCode = '', expirationDate = '' } = {}) => {
+  const rest = details.filter((item) => rowId(item) !== rowId(original));
+  const updated = { ...original, qty: Number(qty), lotCode: text(lotCode), expirationDate: text(expirationDate), total: round5(Number(qty) * Number(original.cost || 0)) };
+  return mergeLine(rest, updated);
+};
+
 /**
  * Estado del documento para decidir qué acciones ofrece la pantalla (SPEC v2-50-sr). "Aplicado" es `isApplied` o partida
  * (con Contabilidad apagada se aplica sin partida); "anulado" es `status` falso en un documento guardado.

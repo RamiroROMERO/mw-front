@@ -5,13 +5,14 @@ import { RadioGroup } from '@Components/radioGroup';
 import { Checkbox } from '@Components/checkbox';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
+import Modal from '@Components/modal';
 import { useModalMovement } from './useModalMovement';
 import { MOVEMENT_MODES } from './stockMovementRules';
 import { todayText } from './kardexRules';
 
 // Movimiento por Producto (SPEC v2-45-sr): detalle o resumen de todos los productos de un tipo, en PDF o Excel.
 const ModalPrintMovement = ({ setOpen }) => {
-  const { form, errors, sendForm, downloading, typeOptions, onInputChange, onTypeChange, onExcludeChange, fnDownload } = useModalMovement({ setOpen });
+  const { form, errors, sendForm, downloading, typeOptions, propsToModalViewPdf, onInputChange, onTypeChange, onExcludeChange, fnDownload } = useModalMovement({ setOpen });
   const showError = (field) => (sendForm ? errors[field] : undefined);
   const maxDate = new Date(`${todayText()}T12:00:00`);
 
@@ -79,6 +80,7 @@ const ModalPrintMovement = ({ setOpen }) => {
           <i className="bi bi-box-arrow-right" /> {` ${IntlMessages('button.exit')}`}
         </Button>
       </ModalFooter>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 };

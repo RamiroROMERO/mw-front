@@ -1,3 +1,4 @@
+import Modal from '@Components/modal';
 import ReactTable from '@Components/reactTable'
 import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
@@ -9,7 +10,7 @@ const Content = ({ setLoading }) => {
 
   const type = 'services';
 
-  const {table, dataTotals, propsToHeaderReport} = usePurchaseForProvider({setLoading, type});
+  const {table, dataTotals, propsToHeaderReport, propsToModalViewPdf} = usePurchaseForProvider({setLoading, type});
 
   const propsToTotals = {
     ...dataTotals
@@ -40,6 +41,7 @@ const Content = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   )
 }

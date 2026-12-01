@@ -1,14 +1,13 @@
 import DateHelper from '@Helpers/DateHelper';
 import { request, buildUrl, notifyError } from '@Helpers/core';
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { useEffect, useMemo, useState } from 'react';
 import { validInt } from '@Helpers/Utils';
 import createNotification from '@Containers/ui/Notifications';
-import { printDocument } from '@Helpers/printDocument';
 import { printOptions } from './requisitionPrintRules';
 import useEmployeeOptions from './useEmployeeOptions';
 import {
-  REQUISITION_DOCUMENT, DEFAULT_APPLY_TO, buildRequisitionPayload, canOpenAddMany, detailsFromApi, lineFromSelection, mergeLine,
+  REQUISITION_DOCUMENT, DEFAULT_APPLY_TO, buildRequisitionPayload, canOpenAddMany, detailsFromApi, lineFromProduct, lineFromSelection, mergeLine, replaceLine,
   requisitionState, validateRequisition, warningTexts
 } from './requisitionRules';
 
@@ -19,14 +18,13 @@ const toOption = (item) => ({
   label: item.name, value: item.id, invCtaCode: item.invCtaCode, costCtaCode: item.costCtaCode, expenseCtaCode: item.expenseCtaCode
 });
 
-export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionDetail, onResetFormDeta }) => {
+export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionDetail, onResetFormDeta = () => { } }) => {
   const [listDocuments, setListDocuments] = useState([]);
   const [listStores, setListStores] = useState([]);
   const [listDestinations, setListDestinations] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
   const [dataRequisitions, setDataRequisitions] = useState([]);
   const [rrhhActive, setRrhhActive] = useState(false);
-  const [sendFormDeta, setSendFormDeta] = useState(false);
   const [sendForm, setSendForm] = useState(false);
   const [openModalViewRequisitions, setOpenModalViewRequisitions] = useState(false);
   const [openMsgDeleteDocument, setOpenMsgDeleteDocument] = useState(false);
@@ -42,7 +40,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
     assignStoreId: [(val) => validInt(val) > 0, "msg.required.select.destinationId"]
   }
 
-  const { formState, formValidation: baseValidation, isFormValid, onInputChange, onResetForm, onBulkForm } = useForm({
+  const { formState, formValidation: baseValidation, onInputChange, onResetForm, onBulkForm } = useForm({
     id: 0,
     documentId: 0,
     documentCode: REQUISITION_DOCUMENT,
@@ -79,7 +77,6 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
     onResetForm();
     onResetFormDeta();
     setSendForm(false);
-    setSendFormDeta(false);
     setRequisitionDetail([]);
   }
 
@@ -143,7 +140,9 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
   }
 
   // Imprime lo guardado por GET; sin documento guardado avisa "guarde primero" y no llama al back.
-  const fnPrintDocument = () => { printDocument({ ...printOptions(id), setLoading }); };
+  // Regla de impresiones del proyecto: el PDF se ve en pantalla antes de descargarlo (el back lo arma en memoria y lo envía en línea).
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.inventoryMovement' });
+  const fnPrintDocument = () => { const { path, suffix } = printOptions(id); previewPdf({ path, id, suffix, valueTitle: `${formState.documentCode}-${formState.documentId}` }); };
 
   // Eliminación física: solo antes de Contabilizar. Una vez aplicado se usa Anular.
   const fnDeleteDocument = () => {
@@ -172,6 +171,39 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
       return;
     }
     setOpenModalAddMany(true);
+  }
+
+  // Agregar producto (como Compras y Órdenes de compra): botón -> buscador -> modal de cantidad (con empleado si RRHH está activo). La misma modal edita una línea.
+  const [openModalSearch, setOpenModalSearch] = useState(false);
+  const [openModalLine, setOpenModalLine] = useState(false);
+  const [lineItem, setLineItem] = useState(null);
+  const [editingLine, setEditingLine] = useState(null);
+
+  const fnOpenSearch = () => {
+    if (!canOpenAddMany({ sourceStoreId, assignStoreId, disabled })) {
+      createNotification('warning', 'page.transfersToStores.msg.addManyRequires', 'alert.warning.title');
+      return;
+    }
+    setOpenModalSearch(true);
+  }
+
+  const fnSelectProduct = (row) => {
+    setLineItem({ productCode: row.productCode, nameProduct: row.name, cost: row.cost, stock: row.stock, qty: 1, lotCode: '', expirationDate: '', employeeId: 0, employeeName: '' });
+    setEditingLine(null);
+    setOpenModalSearch(false);
+    setOpenModalLine(true);
+  }
+
+  const fnEditLine = (line) => {
+    setLineItem(line);
+    setEditingLine(line);
+    setOpenModalLine(true);
+  }
+
+  const fnAcceptLine = (values) => {
+    if (editingLine) setRequisitionDetail((current) => replaceLine(current, editingLine, values));
+    else setRequisitionDetail((current) => mergeLine(current, lineFromProduct(lineItem, values)));
+    setOpenModalLine(false);
   }
 
   const fnAddManyLine = (product, qty, employee) => {
@@ -277,7 +309,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
         setRrhhActive(!!settings?.rrhhMenu);
       }, () => { });
     }
-  }, []);
+  }, [setLoading]);
 
   const propsToControlPanel = {
     fnNew: fnNewDocument,
@@ -312,12 +344,9 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
       listDocuments,
       listStores,
       listDestinations,
-      sendFormDeta,
-      setSendFormDeta,
       formValidation,
       sendForm,
       setSendForm,
-      isFormValid,
       dataRequisitions,
       openModalViewRequisitions,
       setOpenModalViewRequisitions,
@@ -339,7 +368,17 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
       fnVoidRequisition,
       openModalAddMany,
       setOpenModalAddMany,
-      fnAddManyLine,
+      fnAddManyLine, propsToModalViewPdf,
+      openModalSearch,
+      setOpenModalSearch,
+      openModalLine,
+      setOpenModalLine,
+      lineItem,
+      editingLine,
+      fnOpenSearch,
+      fnSelectProduct,
+      fnEditLine,
+      fnAcceptLine,
       employees,
       onEmployeeSearch,
       rrhhActive,

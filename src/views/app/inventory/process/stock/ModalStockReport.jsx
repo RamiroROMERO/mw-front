@@ -4,6 +4,7 @@ import { IntlMessages } from '@Helpers/Utils';
 import { RadioGroup } from '@Components/radioGroup';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
+import Modal from '@Components/modal';
 import { useModalStock } from './useModalStock';
 import { REPORT_TYPES, VALUE_FILTERS } from './stockReportRules';
 
@@ -11,7 +12,7 @@ import { REPORT_TYPES, VALUE_FILTERS } from './stockReportRules';
 // fecha y el formato se elige con el botón (PDF o Excel).
 const ModalStockReport = ({ setOpen, data }) => {
   const { listStores } = data;
-  const { form, errors, sendForm, downloading, askStore, onInputChange, onStoreChange, fnDownload } = useModalStock({ setOpen });
+  const { form, errors, sendForm, downloading, askStore, propsToModalViewPdf, onInputChange, onStoreChange, fnDownload } = useModalStock({ setOpen });
   const showError = (field) => (sendForm ? errors[field] : undefined);
 
   return (
@@ -71,6 +72,7 @@ const ModalStockReport = ({ setOpen, data }) => {
           <i className="bi bi-box-arrow-right" /> {` ${IntlMessages('button.exit')}`}
         </Button>
       </ModalFooter>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, CardBody, Row } from 'reactstrap';
+import { Button, Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { useRequisitions } from './useRequisitions';
 import { Separator } from '@Components/common/CustomBootstrap';
@@ -7,39 +7,34 @@ import ControlPanel from '@Components/controlPanel';
 import Modal from "@Components/modal";
 import Confirmation from '@Containers/ui/confirmationMsg';
 import ModalVoidInvoice from '@Views/app/billing/process/pointSales/ModalVoidInvoice';
-import ModalViewProd from '../../settings/productsCatalog/ModalViewProd';
-import { useTransfersDeta } from '../transactions/shared/useTransfersDeta';
 import FormRequisitions from './FormRequisitions';
-import DetailProduct from '../transactions/shared/DetailProduct';
 import DetailTable from '../transactions/shared/DetailTable';
 import ModalViewTransfers from '../transactions/shared/ModalViewTransfers';
-import FooterTransfers from '../transactions/shared/FooterTransfers';
+import FooterTransferForm from '../transferToStores/FooterTransferForm';
+import ModalSearchTransferProduct from '../transferToStores/ModalSearchTransferProduct';
+import ModalTransferLine from '../transferToStores/ModalTransferLine';
+import { IntlMessages } from '@Helpers/Utils';
 import ModalAddManyProducts from '../transactions/shared/ModalAddManyProducts';
 import { ensureSelectedEmployee } from './requisitionRules';
 
 const Requisitions = ({ setLoading }) => {
   const [requisitionDetail, setRequisitionDetail] = useState([]);
 
-  const { formStateDeta, onInputChangeDeta, fnViewProducts, fnSelectProduct, openModalProducts, setOpenModalProducts, dataProducts, setBulkFormDeta, formValidationDeta, isFormValidDeta, onResetFormDeta } = useTransfersDeta({ setLoading });
-
   const {
-    propsToControlPanel, formState, onInputChange, listDocuments, listStores, listDestinations, sendFormDeta, setSendFormDeta,
-    formValidation, sendForm, setSendForm, isFormValid, dataRequisitions, openModalViewRequisitions, setOpenModalViewRequisitions,
+    propsToControlPanel, formState, onInputChange, listDocuments, listStores, listDestinations,
+    formValidation, sendForm, dataRequisitions, openModalViewRequisitions, setOpenModalViewRequisitions,
     onBulkForm, listAccounts, fnGetDataDetail, openMsgDeleteDocument, setOpenMsgDeleteDocument, fnOkDeleteDocument,
     disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess, fnProcessRequisition,
     openModalVoid, setOpenModalVoid, fnVoidRequisition, openModalAddMany, setOpenModalAddMany, fnAddManyLine,
-    employees, onEmployeeSearch
-  } = useRequisitions({ setLoading, requisitionDetail, setRequisitionDetail, onResetFormDeta });
+    employees, onEmployeeSearch,
+    propsToModalViewPdf,
+    openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine
+  } = useRequisitions({ setLoading, requisitionDetail, setRequisitionDetail });
 
-  // El empleado elegido sigue en las opciones aunque la búsqueda del servidor ya no lo traiga.
-  const employeesForDetail = employees ? ensureSelectedEmployee(employees, formStateDeta.employeeId, formStateDeta.employeeName) : null;
-
-  const { notes, senderName, receiverName, sourceStoreId, assignStoreId, originCtaCode, assignCtaCode, documentCode, documentId, pdaNumber } = formState;
+  const { notes, senderName, receiverName, sourceStoreId, documentCode, documentId, pdaNumber } = formState;
 
   const propsToFormRequisitions = {
     ...formState,
-    senderName,
-    receiverName,
     onInputChange,
     listDocuments,
     listStores,
@@ -54,51 +49,51 @@ const Requisitions = ({ setLoading }) => {
     pdaNumber
   }
 
-  const propsToDetailProduct = {
-    ...formStateDeta,
-    sourceStoreId,
-    assignStoreId,
-    originCtaCode,
-    assignCtaCode,
-    onInputChangeDeta,
-    fnViewProducts,
-    setBulkFormDeta,
-    transferDetail: requisitionDetail,
-    setTransferDetail: setRequisitionDetail,
-    sendFormDeta,
-    setSendFormDeta,
-    isFormValidDeta,
-    formValidationDeta,
-    setSendForm,
-    isFormValid,
-    disabled,
-    employees: employeesForDetail,
-    onEmployeeSearch
-  }
-
   const propsToDetailTable = {
     transferDetail: requisitionDetail,
     setTransferDetail: setRequisitionDetail,
-    setBulkFormDeta,
+    // La tabla "edita" entregando la línea: aquí abre la modal de cantidad (no hay formulario en línea).
+    setBulkFormDeta: fnEditLine,
     disabled,
     showEmployee: Array.isArray(employees)
   }
 
   const propsToFooter = {
+    senderName,
+    receiverName,
     notes,
     onInputChange,
+    formValidation,
+    sendForm,
     disabled
   }
 
-  const propsToModalViewProd = {
-    ModalContent: ModalViewProd,
-    title: "page.productsCatalog.modal.viewProduct.title",
-    open: openModalProducts,
-    setOpen: setOpenModalProducts,
+  const propsToModalSearchProduct = {
+    ModalContent: ModalSearchTransferProduct,
+    title: "page.transfersToStores.modal.searchProduct.title",
+    open: openModalSearch,
+    setOpen: setOpenModalSearch,
     maxWidth: 'lg',
     data: {
-      dataProducts,
-      fnSelectItem: fnSelectProduct
+      url: 'inventory/process/requisitions/availableProducts',
+      storeId: sourceStoreId,
+      onSelectProduct: fnSelectProduct
+    }
+  }
+
+  // El empleado de la línea sigue en las opciones aunque la búsqueda del servidor ya no lo traiga.
+  const propsToModalLine = {
+    ModalContent: ModalTransferLine,
+    title: editingLine ? "page.transfersToStores.modal.line.editTitle" : "page.transfersToStores.modal.line.addTitle",
+    open: openModalLine,
+    setOpen: setOpenModalLine,
+    maxWidth: 'md',
+    data: {
+      item: lineItem || {},
+      isEdit: Boolean(editingLine),
+      onAccept: fnAcceptLine,
+      employees: employees ? ensureSelectedEmployee(employees, lineItem?.employeeId, lineItem?.employeeName) : null,
+      onEmployeeSearch
     }
   }
 
@@ -165,16 +160,26 @@ const Requisitions = ({ setLoading }) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
               <FormRequisitions {...propsToFormRequisitions} />
-              <DetailProduct {...propsToDetailProduct} />
+              {!disabled && (
+                <Row className="mb-3">
+                  <Colxx xxs="12">
+                    <Button color="primary" onClick={fnOpenSearch}>
+                      <i className="bi bi-plus-lg" /> {IntlMessages('button.addProduct')}
+                    </Button>
+                  </Colxx>
+                </Row>
+              )}
               <DetailTable {...propsToDetailTable} />
-              <FooterTransfers {...propsToFooter} />
+              <FooterTransferForm {...propsToFooter} />
             </CardBody>
           </Card>
         </Colxx>
       </Row>
-      <Modal {...propsToModalViewProd} />
+      <Modal {...propsToModalSearchProduct} />
+      {openModalLine && <Modal {...propsToModalLine} />}
       <Modal {...propsToModalViewRequisitions} />
       <Modal {...propsToModalVoid} />
+      <Modal {...propsToModalViewPdf} />
       <Modal {...propsToModalAddMany} />
       <Confirmation {...propsToMsgDeleteDocument} />
       <Confirmation {...propsToMsgProcess} />

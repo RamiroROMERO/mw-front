@@ -2,7 +2,7 @@ import { Button, Label, ModalBody, ModalFooter, Row } from 'reactstrap'
 import { IntlMessages } from '@Helpers/Utils'
 import { Colxx } from '@Components/common/CustomBootstrap'
 
-const ModalApplyAccount = ({setOpen, data}) => {
+const ModalApplyAccount = ({data}) => {
   const {fnApplyAll, fnApplyCurrent} = data;
 
   return (

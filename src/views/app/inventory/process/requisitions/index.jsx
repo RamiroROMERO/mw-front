@@ -13,7 +13,7 @@ const Requisitions = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.requisitions"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/inventory/process/requisitions`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>

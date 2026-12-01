@@ -11,7 +11,7 @@ import ModalPrintMovement from './ModalPrintMovement';
 import { useStock } from './useStock';
 
 const Stock = ({ setLoading }) => {
-  const { propsToControlPanel, formState, errors, sendForm, kardex, summary, listStores, listProducts, openModalReports, setOpenModalReports, openModalMovement, setOpenModalMovement, onFilterChange, onProductChange, onProductSearch } = useStock({ setLoading });
+  const { propsToControlPanel, formState, errors, sendForm, kardex, summary, listStores, listProducts, openModalReports, setOpenModalReports, openModalMovement, setOpenModalMovement, propsToModalViewPdf, fnViewDetail, onFilterChange, onProductChange, onProductSearch } = useStock({ setLoading });
 
   const propsToFilterStock = {
     ...formState,
@@ -21,6 +21,7 @@ const Stock = ({ setLoading }) => {
     sendForm,
     listStores,
     listProducts,
+    onViewDetail: fnViewDetail,
     onFilterChange,
     onProductChange,
     onProductSearch
@@ -51,20 +52,15 @@ const Stock = ({ setLoading }) => {
           <CardBody>
             <ControlPanel {...propsToControlPanel} />
             <Separator className="mt-2 mb-4" />
-            <Row>
-              <Colxx xxs="12" sm="6" lg="8" xxl="9">
-                <FilterStock {...propsToFilterStock} />
-              </Colxx>
-              <Colxx xxs="12" sm="6" lg="4" xxl="3">
-                <DetailStock summary={summary} />
-              </Colxx>
-            </Row>
+            <FilterStock {...propsToFilterStock} />
+            <DetailStock summary={summary} />
             <TableStock rows={kardex.rows} />
           </CardBody>
         </Card>
       </Colxx>
       <Modal {...propsToModalReports} />
       <Modal {...propsToModalMovement} />
+      <Modal {...propsToModalViewPdf} />
     </Row>
   );
 }

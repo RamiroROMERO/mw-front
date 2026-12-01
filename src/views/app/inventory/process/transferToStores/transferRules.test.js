@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  buildTransferPayload, canOpenAddMany, detailsFromApi, lineKey, linesFromSelection, mergeLine, transferState, validateTransfer, warningTexts
+  buildTransferPayload, canOpenAddMany, detailsFromApi, exceedsStock, isValidLineQty, lineFromProduct, lineKey, linesFromSelection, mergeLine, replaceLine, transferState, validateTransfer, warningTexts
 } from './transferRules';
 
 const TODAY = '2026-11-17';
@@ -167,5 +167,76 @@ describe('transferState', () => {
 
   test('sin argumentos no falla', () => {
     expect(transferState()).toMatchObject({ saved: false, canProcess: false, canVoid: false });
+  });
+});
+
+// Agregar producto (buscador y modal de cantidad) y editar una línea ya agregada.
+describe('lineFromProduct', () => {
+  const PRODUCT = { productCode: 'HPL-1', name: 'ATOMIZADOR', cost: '10.5', stock: '8' };
+
+  test('arma la línea con costo y total a 5 decimales y la existencia para avisar', () => {
+    const line = lineFromProduct(PRODUCT, { qty: '3', lotCode: ' L1 ', expirationDate: '2027-01-31' });
+    expect(line).toMatchObject({ productCode: 'HPL-1', nameProduct: 'ATOMIZADOR', qty: 3, cost: 10.5, total: 31.5, stock: 8, lotCode: 'L1', expirationDate: '2027-01-31' });
+    expect(String(line.idTemp)).toMatch(/^HPL-1-/);
+  });
+
+  test('el total no arrastra ruido de coma flotante (0.1 x 3)', () => {
+    expect(lineFromProduct({ productCode: 'X', name: 'x', cost: 0.1 }, { qty: 3 }).total).toBe(0.3);
+  });
+
+  test('sin existencia conocida (una línea editada) stock es null y no avisa', () => {
+    const line = lineFromProduct({ productCode: 'X', name: 'x', cost: 1 }, { qty: 2 });
+    expect(line.stock).toBeNull();
+    expect(exceedsStock(2, line.stock)).toBe(false);
+  });
+
+  test('dos líneas del mismo producto y llave se suman al agregarlas', () => {
+    const a = lineFromProduct(PRODUCT, { qty: 2 });
+    const b = lineFromProduct(PRODUCT, { qty: 3 });
+    const merged = mergeLine([a], b);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toMatchObject({ qty: 5, total: 52.5 });
+  });
+});
+
+describe('isValidLineQty y exceedsStock', () => {
+  test.each([['1', true], [0.5, true], ['0', false], ['', false], ['abc', false], [-1, false], [null, false]])('isValidLineQty(%j) = %s', (qty, expected) => {
+    expect(isValidLineQty(qty)).toBe(expected);
+  });
+
+  test.each([[9, 8, true], [8, 8, false], [1, 8, false], [1, 0, true], [5, null, false], [5, undefined, false]])('exceedsStock(%s, %s) = %s', (qty, stock, expected) => {
+    expect(exceedsStock(qty, stock)).toBe(expected);
+  });
+});
+
+describe('replaceLine', () => {
+  const A = { idTemp: 'A-1', productCode: 'A', nameProduct: 'A', qty: 2, cost: 10, total: 20, lotCode: '', expirationDate: '' };
+  const B = { id: 7, productCode: 'B', nameProduct: 'B', qty: 1, cost: 5, total: 5, lotCode: '', expirationDate: '' };
+
+  test('cambia cantidad, lote y vencimiento y recalcula el total (línea temporal o del back)', () => {
+    expect(replaceLine([A, B], A, { qty: 4, lotCode: 'L9', expirationDate: '2027-02-01' }).find((l) => l.productCode === 'A')).toMatchObject({ qty: 4, total: 40, lotCode: 'L9', expirationDate: '2027-02-01' });
+    expect(replaceLine([A, B], B, { qty: 3 }).find((l) => l.productCode === 'B')).toMatchObject({ id: 7, qty: 3, total: 15 });
+  });
+
+  test('no muta el detalle ni cambia las demás líneas', () => {
+    const details = [A, B];
+    const result = replaceLine(details, A, { qty: 9 });
+    expect(details).toEqual([A, B]);
+    expect(result.find((l) => l.productCode === 'B')).toEqual(B);
+  });
+
+  test('si la nueva llave coincide con otra línea, se suman', () => {
+    const A2 = { ...A, idTemp: 'A-2', lotCode: 'L1' };
+    const result = replaceLine([A, A2], A, { qty: 1, lotCode: 'L1' });
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ productCode: 'A', lotCode: 'L1', qty: 3 });
+  });
+
+  test('un id del back y un idTemp con el mismo valor no se confunden', () => {
+    const X = { id: 5, productCode: 'X', qty: 1, cost: 1, total: 1, lotCode: '', expirationDate: '' };
+    const Y = { idTemp: 5, productCode: 'Y', qty: 1, cost: 1, total: 1, lotCode: '', expirationDate: '' };
+    const result = replaceLine([X, Y], Y, { qty: 4 });
+    expect(result.find((l) => l.productCode === 'X').qty).toBe(1);
+    expect(result.find((l) => l.productCode === 'Y').qty).toBe(4);
   });
 });

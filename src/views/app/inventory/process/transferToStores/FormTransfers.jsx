@@ -7,7 +7,7 @@ import { ContainerWithLabel } from '@Components/containerWithLabel'
 import { SimpleSelect } from '@Components/simpleSelect'
 import { IntlMessages } from '@Helpers/Utils'
 import { useFormTransfers } from './useFormTransfers'
-import { localToday, MAX } from './transferRules'
+import { localToday } from './transferRules'
 
 const APPLY_TO_OPTIONS = [
   { id: 'Inventario', name: 'Inventario' },
@@ -15,9 +15,9 @@ const APPLY_TO_OPTIONS = [
   { id: 'Gasto', name: 'Gasto' }
 ]
 
-const FormTransfers = ({senderName, receiverName, documentId, documentCode, sourceStoreId, originCtaCode, assignStoreId, assignCtaCode, applyTo, date, physicalNumber, listDocuments, listStores, onInputChange, formValidation, sendForm, listAccounts, onBulkForm, disabled, isProcessed, isVoided, pdaNumber}) => {
+const FormTransfers = ({documentId, documentCode, sourceStoreId, originCtaCode, assignStoreId, assignCtaCode, applyTo, date, physicalNumber, listDocuments, listStores, onInputChange, formValidation, sendForm, listAccounts, onBulkForm, disabled, isProcessed, isVoided, pdaNumber}) => {
 
-  const {documentCodeValid, sourceStoreIdValid, assignStoreIdValid, dateValid, senderNameValid, receiverNameValid, physicalNumberValid} = formValidation;
+  const {documentCodeValid, sourceStoreIdValid, assignStoreIdValid, dateValid, physicalNumberValid} = formValidation;
 
   const {onStoreChange, onDestinationChange, onApplyToChange} = useFormTransfers({onBulkForm, listStores});
 
@@ -101,42 +101,6 @@ const FormTransfers = ({senderName, receiverName, documentId, documentCode, sour
               </Row>
             </ContainerWithLabel>
           </Colxx>
-          <Colxx xxs="12" md="4">
-            <InputField
-              name="senderName"
-              label="page.transfersToStores.input.senderName"
-              value={senderName}
-              onChange={onInputChange}
-              type="text"
-              maxLength={MAX.senderName}
-              disabled={disabled}
-              invalid={sendForm && !!senderNameValid}
-              feedbackText={sendForm && (senderNameValid || null)}
-            />
-          </Colxx>
-          <Colxx xxs="12" md="4">
-            <InputField
-              name="receiverName"
-              label="page.transfersToStores.input.receiverName"
-              value={receiverName}
-              onChange={onInputChange}
-              type="text"
-              maxLength={MAX.receiverName}
-              disabled={disabled}
-              invalid={sendForm && !!receiverNameValid}
-              feedbackText={sendForm && (receiverNameValid || null)}
-            />
-          </Colxx>
-          <Colxx xxs="12" md="4">
-            <SimpleSelect
-              label="page.transfersToStores.title.applyTo"
-              name="applyTo"
-              value={applyTo}
-              onChange={(e) => onApplyToChange(e, assignStoreId)}
-              options={APPLY_TO_OPTIONS}
-              disabled={disabled}
-            />
-          </Colxx>
         </Row>
       </Colxx>
       <Colxx className="order-xs-1 order-sm-2" xxs="12" sm="4" lg="3">
@@ -163,6 +127,16 @@ const FormTransfers = ({senderName, receiverName, documentId, documentCode, sour
               disabled={disabled}
               invalid={sendForm && !!physicalNumberValid}
               feedbackText={sendForm && (physicalNumberValid || null)}
+            />
+          </Colxx>
+          <Colxx xxs="12" xs="6" sm="12">
+            <SimpleSelect
+              label="page.transfersToStores.title.applyTo"
+              name="applyTo"
+              value={applyTo}
+              onChange={(e) => onApplyToChange(e, assignStoreId)}
+              options={APPLY_TO_OPTIONS}
+              disabled={disabled}
             />
           </Colxx>
           {isVoided && (

@@ -13,7 +13,7 @@ const InventoryAdjustment = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.inventoryAdjustment"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/inventory/process/inventoryAdjustment`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>

@@ -7,7 +7,7 @@ import { SimpleSelect } from '@Components/simpleSelect'
 import { RadioGroup } from '@Components/radioGroup'
 import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import DateCalendar from '@Components/dateCalendar'
-import { localToday, MAX } from './refundRules'
+import { localToday } from './refundRules'
 
 const APPLY_TO_OPTIONS = [
   { id: 'Inventario', name: 'Inventario' },
@@ -19,13 +19,13 @@ const APPLY_TO_OPTIONS = [
 // "Aplicar a". Las cuentas de este formulario son solo informativas (el back calcula las de cada línea).
 const FormRefunds = ({
   documentCode, documentId, sourceStoreId, originCtaCode, assignStoreId, assignCtaCode, providerId, date, physicalNumber, applyTo, expirationDate,
-  reintType, senderName, receiverName, listDocuments, listStores, listDestinations, listAccounts, providerSelectOptions, onInputChange,
+  reintType, listDocuments, listStores, listDestinations, listAccounts, providerSelectOptions, onInputChange,
   onStoreChange, onDestinationChange, onApplyToChange, onProviderChange, onProviderSearch, onTypeChange, isProviderMode, isStoreMode,
   sendForm, formValidation, disabled, isProcessed, isVoided, pdaNumber
 }) => {
   const {
     documentCodeValid, sourceStoreIdValid, assignStoreIdValid, providerIdValid, expirationDateValid, applyToValid, dateValid,
-    physicalNumberValid, senderNameValid, receiverNameValid
+    physicalNumberValid
   } = formValidation;
 
   return (
@@ -126,32 +126,6 @@ const FormRefunds = ({
               </ContainerWithLabel>
             </Colxx>
           )}
-          <Colxx xxs="12" md="6">
-            <InputField
-              name="senderName"
-              label="page.transfersToStores.input.senderName"
-              value={senderName}
-              onChange={onInputChange}
-              type="text"
-              maxLength={MAX.senderName}
-              disabled={disabled}
-              invalid={sendForm && !!senderNameValid}
-              feedbackText={sendForm && (senderNameValid || null)}
-            />
-          </Colxx>
-          <Colxx xxs="12" md="6">
-            <InputField
-              name="receiverName"
-              label="page.transfersToStores.input.receiverName"
-              value={receiverName}
-              onChange={onInputChange}
-              type="text"
-              maxLength={MAX.receiverName}
-              disabled={disabled}
-              invalid={sendForm && !!receiverNameValid}
-              feedbackText={sendForm && (receiverNameValid || null)}
-            />
-          </Colxx>
         </Row>
       </Colxx>
       <Colxx className="order-xs-1 order-sm-2" xxs="12" sm="4" xl="5">

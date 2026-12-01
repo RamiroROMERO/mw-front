@@ -18,7 +18,7 @@ export const usePurchaseReport = ({ setLoading }) => {
 
   const { formState, onInputChange } = useForm({ providerId: 0, storeId: 0, productId: 0, dateStart: '', dateEnd: '', isBonus: 0 });
   const { providerId, storeId, productId, dateStart, dateEnd, isBonus } = formState;
-  const { report, errors, sendForm, downloading, fnSearch, fnDownload } = useReportData({ setLoading });
+  const { report, errors, sendForm, downloading, fnSearch, fnDownload, propsToModalViewPdf } = useReportData({ setLoading });
 
   const type = isBonus === true || isBonus === 1 ? 'bonus' : 'detailByProduct';
   const filter = { providerId, storeId, productCode: productId, dateStart, dateEnd };
@@ -56,5 +56,5 @@ export const usePurchaseReport = ({ setLoading }) => {
     fnOpenOtherReports: () => setOpenModalOtherReport(true)
   };
 
-  return { table, dataTotals: report.totals, propsToHeaderReport, listProviders, listStores, listProducts, onProductSearch, openModalOtherReport, setOpenModalOtherReport };
+  return { table, dataTotals: report.totals, propsToHeaderReport, listProviders, listStores, listProducts, onProductSearch, openModalOtherReport, setOpenModalOtherReport, propsToModalViewPdf };
 };

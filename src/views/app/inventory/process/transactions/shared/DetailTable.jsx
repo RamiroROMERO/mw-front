@@ -3,6 +3,7 @@ import { Colxx } from '@Components/common/CustomBootstrap'
 import { IntlMessages, formatNumber } from '@Helpers/Utils'
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { useDetailTable } from './useDetailTable'
+import { detailColumnCount, sumDetailTotals } from './detailTotals'
 
 const DetailTable = ({transferDetail, setTransferDetail, setBulkFormDeta, disabled, showEmployee, showLot, hideEdit}) => {
 
@@ -12,6 +13,10 @@ const DetailTable = ({transferDetail, setTransferDetail, setBulkFormDeta, disabl
   const textEmployee = IntlMessages("page.requisitions.table.column.employee");
 
   const textLot = IntlMessages("input.lotCode");
+  const textEmpty = IntlMessages("table.detail.empty");
+  const textTotal = IntlMessages("table.column.total");
+  const columns = detailColumnCount({ showEmployee, showLot, disabled });
+  const detailTotal = sumDetailTotals(transferDetail);
 
   const propsToMsgDeleteProd = {
     open: openMsgDelete,
@@ -38,6 +43,11 @@ const DetailTable = ({transferDetail, setTransferDetail, setBulkFormDeta, disabl
             </tr>
           </thead>
           <tbody>
+            {transferDetail.length === 0 && (
+              <tr>
+                <td colSpan={columns} className="text-center text-muted py-3">{textEmpty}</td>
+              </tr>
+            )}
             {transferDetail.map((item,idx) =>{
               return (
                 <tr id={`tr-table-transferDetail-${item.id}`} key={idx}>
@@ -64,6 +74,13 @@ const DetailTable = ({transferDetail, setTransferDetail, setBulkFormDeta, disabl
               );
             })}
           </tbody>
+          <tfoot>
+            <tr>
+              <th colSpan={columns - (disabled ? 1 : 2)} className="text-end">{textTotal}</th>
+              <th className="text-end">{formatNumber(detailTotal)}</th>
+              {!disabled && <th />}
+            </tr>
+          </tfoot>
         </Table>
       </Colxx>
     </Row>

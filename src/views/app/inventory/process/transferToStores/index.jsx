@@ -13,7 +13,7 @@ const TransferToStores = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.transferToStores"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/inventory/process/transferToStores`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>

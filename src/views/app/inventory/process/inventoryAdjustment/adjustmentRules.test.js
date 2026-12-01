@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   ADJUSTMENT_DOCUMENT, APPLY_TO, DEFAULT_APPLY_TO, adjustmentState, buildAdjustmentPayload, isNotToday, isValidCount, lineFromProduct, lineKey,
-  needsLot, restLines, summarizeAdjustments, upsertLine, validateAdjustment
+  needsLot, replaceCount, restLines, summarizeAdjustments, upsertLine, validateAdjustment
 } from './adjustmentRules';
 
 const TODAY = '2026-11-17';
@@ -164,5 +164,35 @@ describe('resumen de Contabilizar y estado', () => {
     expect(adjustmentState({ id: 5, isApplied: false, pdaNumber: 0, status: true })).toMatchObject({ canProcess: true, canVoid: false, locked: false });
     expect(adjustmentState({ id: 5, isApplied: true, pdaNumber: 9, status: true })).toMatchObject({ canProcess: false, canVoid: true, locked: true });
     expect(adjustmentState({ id: 5, status: false })).toMatchObject({ voided: true, locked: true });
+  });
+});
+
+// Editar el conteo de una línea ya agregada (modal de cantidad).
+describe('replaceCount', () => {
+  const A = { idTemp: 'A-1', productCode: 'A', nameProduct: 'A', qty: 5, cost: 10, total: 50, lotCode: '', expirationDate: '', requireExpLot: false };
+  const B = { id: 7, productCode: 'B', nameProduct: 'B', qty: 2, cost: 4, total: 8, lotCode: 'L1', expirationDate: '', requireExpLot: true };
+
+  test('cambia la cantidad contada y recalcula el total (también a 0)', () => {
+    expect(replaceCount([A, B], A, { qty: 3 }).find((l) => l.productCode === 'A')).toMatchObject({ qty: 3, total: 30 });
+    expect(replaceCount([A, B], A, { qty: 0 }).find((l) => l.productCode === 'A')).toMatchObject({ qty: 0, total: 0 });
+  });
+
+  test('en un producto con lote cambia lote y vencimiento (línea del back por id)', () => {
+    const result = replaceCount([A, B], B, { qty: 9, lotCode: 'L2', expirationDate: '2027-03-01' });
+    expect(result.find((l) => l.productCode === 'B')).toMatchObject({ id: 7, qty: 9, lotCode: 'L2', expirationDate: '2027-03-01', total: 36 });
+  });
+
+  test('si el nuevo lote coincide con otra línea del mismo producto, el conteo editado la reemplaza (no suma)', () => {
+    const B2 = { ...B, id: undefined, idTemp: 'B-2', lotCode: 'L2', qty: 1, total: 4 };
+    const result = replaceCount([B, B2], B, { qty: 6, lotCode: 'L2' });
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ productCode: 'B', lotCode: 'L2', qty: 6 });
+  });
+
+  test('no muta el detalle ni cambia las demás líneas', () => {
+    const details = [A, B];
+    const result = replaceCount(details, A, { qty: 1 });
+    expect(details).toEqual([A, B]);
+    expect(result.find((l) => l.productCode === 'B')).toEqual(B);
   });
 });

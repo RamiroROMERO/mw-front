@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, CardBody, Row } from 'reactstrap';
+import { Button, Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { useRefunds } from './useRefunds';
 import { Separator } from '@Components/common/CustomBootstrap';
@@ -7,29 +7,29 @@ import ControlPanel from '@Components/controlPanel';
 import Modal from "@Components/modal";
 import Confirmation from '@Containers/ui/confirmationMsg';
 import ModalVoidInvoice from '@Views/app/billing/process/pointSales/ModalVoidInvoice';
-import ModalViewProd from '../../settings/productsCatalog/ModalViewProd';
-import { useTransfersDeta } from '../transactions/shared/useTransfersDeta';
 import FormRefunds from './FormRefunds';
-import DetailProduct from '../transactions/shared/DetailProduct';
 import DetailTable from '../transactions/shared/DetailTable';
 import ModalViewTransfers from '../transactions/shared/ModalViewTransfers';
-import FooterTransfers from '../transactions/shared/FooterTransfers';
+import FooterTransferForm from '../transferToStores/FooterTransferForm';
+import ModalSearchTransferProduct from '../transferToStores/ModalSearchTransferProduct';
+import ModalTransferLine from '../transferToStores/ModalTransferLine';
+import { IntlMessages } from '@Helpers/Utils';
 import ModalAddManyProducts from '../transactions/shared/ModalAddManyProducts';
 
 const Refunds = ({ setLoading }) => {
   const [refundDetail, setRefundDetail] = useState([]);
 
-  const { formStateDeta, onInputChangeDeta, fnViewProducts, fnSelectProduct, openModalProducts, setOpenModalProducts, dataProducts, setBulkFormDeta, formValidationDeta, isFormValidDeta, onResetFormDeta } = useTransfersDeta({ setLoading });
-
   const {
     propsToControlPanel, formState, onInputChange, listDocuments, listStores, listDestinations, listAccounts, providerSelectOptions, onProviderSearch,
-    onStoreChange, onDestinationChange, onApplyToChange, onProviderChange, onTypeChange, isProviderMode, isStoreMode, sendFormDeta, setSendFormDeta,
-    formValidation, sendForm, setSendForm, isFormValid, dataRefunds, openModalViewRefunds, setOpenModalViewRefunds, onBulkForm, fnGetDataDetail,
+    onStoreChange, onDestinationChange, onApplyToChange, onProviderChange, onTypeChange, isProviderMode, isStoreMode,
+    formValidation, sendForm, dataRefunds, openModalViewRefunds, setOpenModalViewRefunds, onBulkForm, fnGetDataDetail,
     openMsgDeleteDocument, setOpenMsgDeleteDocument, fnOkDeleteDocument, disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess,
-    fnProcessRefund, openModalVoid, setOpenModalVoid, fnVoidRefund, openModalAddMany, setOpenModalAddMany, fnAddManyLine
-  } = useRefunds({ setLoading, refundDetail, setRefundDetail, onResetFormDeta });
+    fnProcessRefund, openModalVoid, setOpenModalVoid, fnVoidRefund, openModalAddMany, setOpenModalAddMany, fnAddManyLine,
+    propsToModalViewPdf,
+    openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine
+  } = useRefunds({ setLoading, refundDetail, setRefundDetail });
 
-  const { notes, sourceStoreId, assignStoreId, originCtaCode, assignCtaCode, documentCode, documentId } = formState;
+  const { notes, senderName, receiverName, sourceStoreId, documentCode, documentId } = formState;
 
   const propsToFormRefunds = {
     ...formState,
@@ -54,49 +54,45 @@ const Refunds = ({ setLoading }) => {
     isVoided
   }
 
-  const propsToDetailProduct = {
-    ...formStateDeta,
-    sourceStoreId,
-    assignStoreId,
-    originCtaCode,
-    assignCtaCode,
-    onInputChangeDeta,
-    fnViewProducts,
-    setBulkFormDeta,
-    transferDetail: refundDetail,
-    setTransferDetail: setRefundDetail,
-    sendFormDeta,
-    setSendFormDeta,
-    isFormValidDeta,
-    formValidationDeta,
-    setSendForm,
-    isFormValid,
-    disabled
-  }
-
   const propsToDetailTable = {
     transferDetail: refundDetail,
     setTransferDetail: setRefundDetail,
-    setBulkFormDeta,
+    // La tabla "edita" entregando la línea: aquí abre la modal de cantidad (no hay formulario en línea).
+    setBulkFormDeta: fnEditLine,
     disabled
   }
 
   const propsToFooter = {
+    senderName,
+    receiverName,
     notes,
     onInputChange,
+    formValidation,
+    sendForm,
     disabled
   }
 
-  const propsToModalViewProd = {
-    ModalContent: ModalViewProd,
-    title: "page.productsCatalog.modal.viewProduct.title",
-    open: openModalProducts,
-    setOpen: setOpenModalProducts,
+  const propsToModalSearchProduct = {
+    ModalContent: ModalSearchTransferProduct,
+    title: "page.transfersToStores.modal.searchProduct.title",
+    open: openModalSearch,
+    setOpen: setOpenModalSearch,
     maxWidth: 'lg',
     data: {
-      dataProducts,
-      fnSelectItem: fnSelectProduct
+      url: 'inventory/process/refunds/availableProducts',
+      storeId: sourceStoreId,
+      onSelectProduct: fnSelectProduct
     }
+  }
+
+  // Un reintegro es una entrada al almacén: la existencia solo se muestra, sin aviso de faltante.
+  const propsToModalLine = {
+    ModalContent: ModalTransferLine,
+    title: editingLine ? "page.transfersToStores.modal.line.editTitle" : "page.transfersToStores.modal.line.addTitle",
+    open: openModalLine,
+    setOpen: setOpenModalLine,
+    maxWidth: 'md',
+    data: { item: lineItem || {}, isEdit: Boolean(editingLine), onAccept: fnAcceptLine, warnStock: false }
   }
 
   const propsToModalViewRefunds = {
@@ -160,16 +156,26 @@ const Refunds = ({ setLoading }) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
               <FormRefunds {...propsToFormRefunds} />
-              <DetailProduct {...propsToDetailProduct} />
+              {!disabled && (
+                <Row className="mb-3">
+                  <Colxx xxs="12">
+                    <Button color="primary" onClick={fnOpenSearch}>
+                      <i className="bi bi-plus-lg" /> {IntlMessages('button.addProduct')}
+                    </Button>
+                  </Colxx>
+                </Row>
+              )}
               <DetailTable {...propsToDetailTable} />
-              <FooterTransfers {...propsToFooter} />
+              <FooterTransferForm {...propsToFooter} />
             </CardBody>
           </Card>
         </Colxx>
       </Row>
-      <Modal {...propsToModalViewProd} />
+      <Modal {...propsToModalSearchProduct} />
+      {openModalLine && <Modal {...propsToModalLine} />}
       <Modal {...propsToModalViewRefunds} />
       <Modal {...propsToModalVoid} />
+      <Modal {...propsToModalViewPdf} />
       <Modal {...propsToModalAddMany} />
       <Confirmation {...propsToMsgDeleteDocument} />
       <Confirmation {...propsToMsgProcess} />

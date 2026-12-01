@@ -22,7 +22,7 @@ const ModalViewTransfers = ({setOpen, data}) => {
     setOpen(false);
   }
 
-  const [table, setTable] = useState({
+  const [table] = useState({
     title: '',
     columns: [
       {

@@ -2,11 +2,11 @@
 // SPEC v2-53-sr): el back es quien decide; esto solo evita una llamada que ya se sabe rechazada. Los números y casos son los de
 // RefundDTO.test.js del back. Lo común con Traslados (fecha, estado, avisos, mezcla de líneas) se reutiliza de transferRules.
 import {
-  EMPTY_DATE, MAX_LINES, APPLY_TO, MAX, localToday, lineKey, warningTexts, transferState, detailsFromApi, mergeLine, linesFromSelection
+  EMPTY_DATE, MAX_LINES, APPLY_TO, MAX, localToday, lineKey, warningTexts, transferState, detailsFromApi, mergeLine, linesFromSelection, lineFromProduct, replaceLine, exceedsStock, isValidLineQty
 } from '../transferToStores/transferRules';
 
 export {
-  EMPTY_DATE, MAX_LINES, APPLY_TO, MAX, localToday, lineKey, warningTexts, detailsFromApi, mergeLine, linesFromSelection
+  EMPTY_DATE, MAX_LINES, APPLY_TO, MAX, localToday, lineKey, warningTexts, detailsFromApi, mergeLine, linesFromSelection, lineFromProduct, replaceLine, exceedsStock, isValidLineQty
 };
 export const REFUND_DOCUMENT = 'REI';
 export const REINT_PROVIDER = 1; // a proveedor (valor inicial): genera una cuenta por pagar con vencimiento

@@ -1,13 +1,14 @@
 import { usePurchaseForStore } from './usePurchaseForStore'
 import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
+import Modal from '@Components/modal';
 import ReactTable from '@Components/reactTable'
 import HeaderReport from './HeaderReport';
 import TotalsReport from '../purchaseReport/TotalsReport';
 
 const Content = ({ setLoading }) => {
 
-  const {table, dataTotals, propsToHeaderReport} = usePurchaseForStore({setLoading});
+  const {table, dataTotals, propsToHeaderReport, propsToModalViewPdf} = usePurchaseForStore({setLoading});
 
   const propsToTotals = {
     ...dataTotals
@@ -38,6 +39,7 @@ const Content = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   )
 }

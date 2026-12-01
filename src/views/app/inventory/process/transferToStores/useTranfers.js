@@ -1,20 +1,19 @@
 import DateHelper from '@Helpers/DateHelper';
 import { request, buildUrl, notifyError } from '@Helpers/core';
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { useEffect, useMemo, useState } from 'react';
 import { validInt } from '@Helpers/Utils';
 import createNotification from '@Containers/ui/Notifications';
-import { printDocument } from '@Helpers/printDocument';
 import { printOptions } from './transferPrintRules';
 import {
-  TRANSFER_DOCUMENT, buildTransferPayload, canOpenAddMany, detailsFromApi, mergeLine, linesFromSelection, transferState, validateTransfer, warningTexts
+  TRANSFER_DOCUMENT, buildTransferPayload, canOpenAddMany, detailsFromApi, lineFromProduct, mergeLine, replaceLine, linesFromSelection, transferState, validateTransfer, warningTexts
 } from './transferRules';
 
 const TRANSFERS_URL = 'inventory/process/transfers';
 // { campo: id } -> { campoValid: id } (la forma que consumen los componentes).
 const toFormValidation = (errors = {}) => Object.fromEntries(Object.entries(errors).map(([field, id]) => [`${field}Valid`, id]));
 
-export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onResetFormDeta }) => {
+export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onResetFormDeta = () => { } }) => {
   const [listDocuments, setListDocuments] = useState([]);
   const [listStores, setListStores] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
@@ -26,6 +25,11 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
   const [openModalVoid, setOpenModalVoid] = useState(false);
   const [openMsgProcess, setOpenMsgProcess] = useState(false);
   const [openModalAddMany, setOpenModalAddMany] = useState(false);
+  // Agregar producto (como Compras y Órdenes de compra): botón -> buscador -> modal de cantidad. La misma modal edita una línea ya agregada.
+  const [openModalSearch, setOpenModalSearch] = useState(false);
+  const [openModalLine, setOpenModalLine] = useState(false);
+  const [lineItem, setLineItem] = useState(null);
+  const [editingLine, setEditingLine] = useState(null);
   const userData = JSON.parse(localStorage.getItem('mw_current_user'));
 
   const validTransfers = {
@@ -54,7 +58,7 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
     status: true
   }, validTransfers);
 
-  const { id, documentId, documentCode, date, physicalNumber, sourceStoreId, assignStoreId, notes, userId, applyTo, pdaNumber, isApplied, assignCtaCode, originCtaCode, status } = formState;
+  const { id, sourceStoreId, assignStoreId, pdaNumber, isApplied, status } = formState;
 
   // Mismas reglas del DTO del back (fecha no futura, destino distinto del origen, máximos): los errores de campo se muestran
   // junto al campo y, si hay alguno, no se llama al back.
@@ -131,7 +135,9 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
   }
 
   // Imprime lo guardado por GET (SPEC v2-51-sr); sin traslado guardado avisa "guarde primero" y no llama al back.
-  const fnPrintDocument = () => { printDocument({ ...printOptions(id), setLoading }); };
+  // Regla de impresiones del proyecto: el PDF se ve en pantalla antes de descargarlo (el back lo arma en memoria y lo envía en línea).
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.inventoryMovement' });
+  const fnPrintDocument = () => { const { path, suffix } = printOptions(id); previewPdf({ path, id, suffix, valueTitle: `${formState.documentCode}-${formState.documentId}` }); };
 
   // Eliminación física — solo antes de Contabilizar (fiel al legacy, que no permite tocar
   // el documento una vez aplicado). Una vez aplicado, usar Anular (fnAskVoid) en su lugar.
@@ -161,6 +167,34 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
       return;
     }
     setOpenModalAddMany(true);
+  }
+
+  // El buscador y la modal de cantidad piden origen y destino elegidos y el documento sin aplicar ni anular (mismo criterio que "Agregar varios").
+  const fnOpenSearch = () => {
+    if (!canOpenAddMany({ sourceStoreId, assignStoreId, disabled })) {
+      createNotification('warning', 'page.transfersToStores.msg.addManyRequires', 'alert.warning.title');
+      return;
+    }
+    setOpenModalSearch(true);
+  }
+
+  const fnSelectProduct = (row) => {
+    setLineItem({ productCode: row.productCode, nameProduct: row.name, cost: row.cost, stock: row.stock, qty: 1, lotCode: '', expirationDate: '' });
+    setEditingLine(null);
+    setOpenModalSearch(false);
+    setOpenModalLine(true);
+  }
+
+  const fnEditLine = (line) => {
+    setLineItem(line);
+    setEditingLine(line);
+    setOpenModalLine(true);
+  }
+
+  const fnAcceptLine = (values) => {
+    if (editingLine) setTransferDetail((current) => replaceLine(current, editingLine, values));
+    else setTransferDetail((current) => mergeLine(current, lineFromProduct(lineItem, values)));
+    setOpenModalLine(false);
   }
 
   const fnAddManyLine = (product, qty) => {
@@ -234,8 +268,7 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
       });
       setListDocuments(documents);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
 
@@ -252,8 +285,7 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
       });
       setListStores(stores);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
 
@@ -267,11 +299,10 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
       })
       setListAccounts(listAccounts);
       setLoading(false);
-    }, (err) => {
-
+    }, () => {
       setLoading(false);
     });
-  }, []);
+  }, [setLoading]);
 
   const propsToControlPanel = {
     fnNew: fnNewDocument,
@@ -332,7 +363,17 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
       fnVoidTransfer,
       openModalAddMany,
       setOpenModalAddMany,
-      fnAddManyLine
+      fnAddManyLine, propsToModalViewPdf,
+      openModalSearch,
+      setOpenModalSearch,
+      openModalLine,
+      setOpenModalLine,
+      lineItem,
+      editingLine,
+      fnOpenSearch,
+      fnSelectProduct,
+      fnEditLine,
+      fnAcceptLine
     }
   )
 }

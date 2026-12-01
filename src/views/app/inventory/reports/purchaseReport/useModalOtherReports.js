@@ -11,7 +11,7 @@ export const useModalOtherReports = ({ setLoading, onProductSearch }) => {
   const intl = useIntl();
   const { formState, onInputChange } = useForm({ providerId: 0, storeId: 0, productId: 0, dateStart: '', dateEnd: '', typeReport: 0 });
   const { typeReport, providerId, storeId, productId, dateStart, dateEnd } = formState;
-  const { report, setReport, errors, sendForm, downloading, fnSearch, fnDownload } = useReportData({ setLoading });
+  const { report, setReport, errors, sendForm, downloading, fnSearch, fnDownload, propsToModalViewPdf } = useReportData({ setLoading });
 
   const type = RADIO_TO_TYPE[typeReport];
   const filter = { providerId, storeId, productCode: productId, dateStart, dateEnd };
@@ -35,5 +35,5 @@ export const useModalOtherReports = ({ setLoading, onProductSearch }) => {
 
   const columns = buildColumns(type, intl.formatMessage);
 
-  return { formState, errors, sendForm, downloading, onInputChange, onTypeChange, onProductSearch, fnSearchOtherReport, fnDownloadOtherReport, data: report.rows, columns };
+  return { formState, errors, sendForm, downloading, onInputChange, onTypeChange, onProductSearch, propsToModalViewPdf, fnSearchOtherReport, fnDownloadOtherReport, data: report.rows, columns };
 };

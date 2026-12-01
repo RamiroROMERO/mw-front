@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { request, buildUrl, notifyError } from '@Helpers/core';
 import { validInt } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import createNotification from '@Containers/ui/Notifications';
-import { printDocument } from '@Helpers/printDocument';
 import { printOptions } from './adjustmentPrintRules';
 import {
   ADJUSTMENT_DOCUMENT, DEFAULT_APPLY_TO, adjustmentState, buildAdjustmentPayload, detailsFromApi, isNotToday, isValidCount, lineFromProduct,
-  restLines, summarizeAdjustments, upsertLine, validateAdjustment, warningTexts
+  replaceCount, restLines, summarizeAdjustments, upsertLine, validateAdjustment, warningTexts
 } from './adjustmentRules';
 
 const ADJUSTMENTS_URL = 'inventory/process/adjustments';
@@ -109,7 +108,9 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
   }
 
   // Imprime lo guardado por GET; sin documento guardado avisa "guarde primero" y no llama al back.
-  const fnPrintDocument = () => { printDocument({ ...printOptions(id), setLoading }); };
+  // Regla de impresiones del proyecto: el PDF se ve en pantalla antes de descargarlo (el back lo arma en memoria y lo envía en línea).
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.inventoryMovement' });
+  const fnPrintDocument = () => { const { path, suffix } = printOptions(id); previewPdf({ path, id, suffix, valueTitle: `${formState.documentCode}-${formState.documentId}` }); };
 
   const fnDeleteDocument = () => {
     if (id > 0 && !disabled) setOpenMsgDeleteDocument(true);
@@ -181,6 +182,39 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
   }
 
   // Contar dos veces el mismo producto reemplaza el conteo anterior (no suma). `extra` trae el lote y el vencimiento digitados.
+  // Agregar producto (como Compras y Órdenes de compra): botón -> buscador -> modal con la existencia contada (puede ser 0), lote y vencimiento. La misma modal edita el conteo.
+  const [openModalSearch, setOpenModalSearch] = useState(false);
+  const [openModalLine, setOpenModalLine] = useState(false);
+  const [lineItem, setLineItem] = useState(null);
+  const [editingLine, setEditingLine] = useState(null);
+
+  const fnOpenSearch = () => {
+    if (disabled || validInt(sourceStoreId) === 0) {
+      createNotification('warning', 'page.inventoryAdjustment.msg.addManyRequires', 'alert.warning.title');
+      return;
+    }
+    setOpenModalSearch(true);
+  }
+
+  const fnSelectProduct = (row) => {
+    setLineItem({ productCode: row.productCode, nameProduct: row.name, cost: row.cost, stock: row.stock, requireExpLot: Boolean(row.requireExpLot), qty: '', lotCode: '', expirationDate: '' });
+    setEditingLine(null);
+    setOpenModalSearch(false);
+    setOpenModalLine(true);
+  }
+
+  const fnEditLine = (line) => {
+    setLineItem(line);
+    setEditingLine(line);
+    setOpenModalLine(true);
+  }
+
+  const fnAcceptLine = (values) => {
+    if (editingLine) setInventoryDetail((current) => replaceCount(current, editingLine, values));
+    else setInventoryDetail((current) => upsertLine(current, { ...lineFromProduct(lineItem, values.qty), lotCode: values.lotCode || '', expirationDate: values.expirationDate || '' }));
+    setOpenModalLine(false);
+  }
+
   const fnAddManyLine = (product, qty, _employee, extra = {}) => {
     if (!isValidCount(qty)) {
       createNotification('warning', 'msg.required.input.qty', 'alert.warning.title');
@@ -241,7 +275,7 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
       setListStores(resp.data.map((item) => ({ label: item.name, value: item.id })));
       setLoading(false);
     }, () => { setLoading(false); });
-  }, []);
+  }, [setLoading]);
 
   const propsToControlPanel = {
     fnNew: fnNewDocument,
@@ -266,7 +300,8 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
       dataInventory, openModalViewInventoryAd, setOpenModalViewInventoryAd, onBulkForm, fnGetDataDetail, openMsgDeleteDocument,
       setOpenMsgDeleteDocument, fnOkDeleteDocument, disabled, isProcessed, isVoided, isSaved, openMsgProcess, setOpenMsgProcess,
       fnProcessAdjustment, openModalVoid, setOpenModalVoid, fnVoidAdjustment, openMsgAddRemaining, setOpenMsgAddRemaining, fnAddRemaining,
-      openModalAddMany, setOpenModalAddMany, fnAddManyLine, dateWarning
+      openModalAddMany, setOpenModalAddMany, fnAddManyLine, propsToModalViewPdf, dateWarning,
+      openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine
     }
   )
 }

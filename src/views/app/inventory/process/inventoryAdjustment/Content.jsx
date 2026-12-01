@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, CardBody, Row } from 'reactstrap';
+import { Button, Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { useInventory } from './useInventory';
 import { Separator } from '@Components/common/CustomBootstrap';
@@ -8,6 +8,9 @@ import Modal from "@Components/modal";
 import Confirmation from '@Containers/ui/confirmationMsg';
 import ModalVoidInvoice from '@Views/app/billing/process/pointSales/ModalVoidInvoice';
 import ModalAddManyProducts from '../transactions/shared/ModalAddManyProducts';
+import ModalSearchTransferProduct from '../transferToStores/ModalSearchTransferProduct';
+import ModalTransferLine from '../transferToStores/ModalTransferLine';
+import { IntlMessages } from '@Helpers/Utils';
 import FormInventory from './FormInventory';
 import DetailTable from '../transactions/shared/DetailTable';
 import ModalViewTransfers from '../transactions/shared/ModalViewTransfers';
@@ -16,11 +19,13 @@ const InventoryAdjustment = ({ setLoading }) => {
   const [inventoryDetail, setInventoryDetail] = useState([]);
 
   const {
-    propsToControlPanel, formState, onInputChange, listDocuments, listStores, sendForm, setSendForm,
-    isFormValid, formValidation, dataInventory, openModalViewInventoryAd,
+    propsToControlPanel, formState, onInputChange, listDocuments, listStores, sendForm,
+    formValidation, dataInventory, openModalViewInventoryAd,
     setOpenModalViewInventoryAd, onBulkForm, fnGetDataDetail, openMsgDeleteDocument, setOpenMsgDeleteDocument,
     fnOkDeleteDocument, disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess, fnProcessAdjustment,
-    openModalVoid, setOpenModalVoid, fnVoidAdjustment, openMsgAddRemaining, setOpenMsgAddRemaining, fnAddRemaining, openModalAddMany, setOpenModalAddMany, fnAddManyLine, dateWarning
+    openModalVoid, setOpenModalVoid, fnVoidAdjustment, openMsgAddRemaining, setOpenMsgAddRemaining, fnAddRemaining, openModalAddMany, setOpenModalAddMany, fnAddManyLine, dateWarning,
+    propsToModalViewPdf,
+    openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine
   } = useInventory({ inventoryDetail, setInventoryDetail, setLoading });
 
   const { sourceStoreId, documentCode, documentId, pdaNumber } = formState;
@@ -43,10 +48,41 @@ const InventoryAdjustment = ({ setLoading }) => {
   const propsToDetailTable = {
     transferDetail: inventoryDetail,
     setTransferDetail: setInventoryDetail,
-    setBulkFormDeta: () => { },
+    // La tabla "edita" entregando la línea: aquí abre la modal del conteo (no hay formulario en línea).
+    setBulkFormDeta: fnEditLine,
     disabled,
-    showLot: true,
-    hideEdit: true
+    showLot: true
+  }
+
+  const propsToModalSearchProduct = {
+    ModalContent: ModalSearchTransferProduct,
+    title: "page.transfersToStores.modal.searchProduct.title",
+    open: openModalSearch,
+    setOpen: setOpenModalSearch,
+    maxWidth: 'lg',
+    data: {
+      url: 'inventory/process/adjustments/availableProducts',
+      storeId: sourceStoreId,
+      onSelectProduct: fnSelectProduct
+    }
+  }
+
+  // La cantidad es la existencia CONTADA (0 vale); la del sistema solo se muestra. Un producto con lote o vencimiento los exige.
+  const propsToModalLine = {
+    ModalContent: ModalTransferLine,
+    title: editingLine ? "page.transfersToStores.modal.line.editTitle" : "page.transfersToStores.modal.line.addTitle",
+    open: openModalLine,
+    setOpen: setOpenModalLine,
+    maxWidth: 'md',
+    data: {
+      item: lineItem || {},
+      isEdit: Boolean(editingLine),
+      onAccept: fnAcceptLine,
+      qtyLabel: 'page.inventoryAdjustment.input.physicalQty',
+      stockLabel: 'page.inventoryAdjustment.input.systemQty',
+      allowZero: true,
+      warnStock: false
+    }
   }
 
   const propsToModalAddMany = {
@@ -118,14 +154,26 @@ const InventoryAdjustment = ({ setLoading }) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
               <FormInventory {...propsToFormInventory} />
+              {!disabled && (
+                <Row className="mb-3">
+                  <Colxx xxs="12">
+                    <Button color="primary" onClick={fnOpenSearch}>
+                      <i className="bi bi-plus-lg" /> {IntlMessages('button.addProduct')}
+                    </Button>
+                  </Colxx>
+                </Row>
+              )}
               <DetailTable {...propsToDetailTable} />
             </CardBody>
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalSearchProduct} />
+      {openModalLine && <Modal {...propsToModalLine} />}
       <Modal {...propsToModalAddMany} />
       <Modal {...propsToModalViewInventoryAd} />
       <Modal {...propsToModalVoid} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDeleteDocument} />
       <Confirmation {...propsToMsgProcess} />
       <Confirmation {...propsToMsgAddRemaining} />

@@ -9,7 +9,7 @@ import { usePurchaseReport } from './usePurchaseReport';
 
 const PurchaseReport = ({ setLoading }) => {
 
-  const { table, dataTotals, propsToHeaderReport, listProviders, listStores, listProducts, onProductSearch, openModalOtherReport, setOpenModalOtherReport } = usePurchaseReport({ setLoading });
+  const { table, dataTotals, propsToHeaderReport, listProviders, listStores, listProducts, onProductSearch, openModalOtherReport, propsToModalViewPdf, setOpenModalOtherReport } = usePurchaseReport({ setLoading });
 
   const propsToTotals = {
     ...dataTotals
@@ -20,7 +20,7 @@ const PurchaseReport = ({ setLoading }) => {
     title: "page.purchaseReport.modal.otherReports.title",
     open: openModalOtherReport,
     setOpen: setOpenModalOtherReport,
-    maxWidth: 'xl',
+    maxWidth: 'lg',
     data: {
       listProviders,
       listStores,
@@ -56,6 +56,7 @@ const PurchaseReport = ({ setLoading }) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalOtherReports} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }
