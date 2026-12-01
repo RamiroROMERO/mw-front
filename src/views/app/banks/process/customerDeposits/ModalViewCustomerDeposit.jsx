@@ -10,10 +10,10 @@ export const ModalViewCustomerDeposit = (props) => {
 
   const [table] = useState({
     columns: [
-      { text: IntlMessages("table.column.date"), dataField: "date", headerStyle: { 'width': '15%' } },
+      { text: IntlMessages("table.column.date"), dataField: "date", type: 'date', headerStyle: { 'width': '11%' } },
       { text: IntlMessages("page.customerDeposits.input.depositNumber"), dataField: "depositNumber", headerStyle: { 'width': '20%' } },
-      { text: IntlMessages("page.variousDeposits.input.description"), dataField: "description", headerStyle: { 'width': '40%' } },
-      { text: IntlMessages("table.column.value"), dataField: "value", headerStyle: { 'width': '15%' } },
+      { text: IntlMessages("page.variousDeposits.input.description"), dataField: "description", headerStyle: { 'width': '44%' } },
+      { text: IntlMessages("table.column.value"), dataField: "value", type: 'number', style: { textAlign: 'right' }, headerStyle: { 'width': '15%', textAlign: 'right' } },
     ],
     data: dataList || [],
     actions: [{

@@ -13,7 +13,7 @@ const CustomerDeposits = (props) => {
   const { setLoading } = props;
 
   const {
-    propsToControlPanel, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
+    propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
     listCustomer, formValidationIndex, sendForm, lines, fnUpdateLine, fnRemoveLine,
     fnOpenInvoicesPicker, openModalInvoices, setOpenModalInvoices, pendingInvoices, fnApplyInvoice,
     openModalView, setOpenModalView, dataList, fnViewDeposit, propsToMsgDelete, isApplied, totals, problem
@@ -61,6 +61,7 @@ const CustomerDeposits = (props) => {
       </Row>
       <Modal {...propsToModalInvoices} />
       <Modal {...propsToModalView} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDelete} />
     </>
   );

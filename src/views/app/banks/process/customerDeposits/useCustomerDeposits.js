@@ -1,9 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { validFloat } from '@Helpers/Utils';
 import { request } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
-import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 import {
   calculateDepositTotals, findDepositProblem, isFutureDate, resolveMaxShortagePercent, warningTexts
@@ -207,7 +206,9 @@ export const useCustomerDeposits = ({ setLoading }) => {
   const propsToMsgDelete = { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDeleteDepositOk, title: "page.customerDeposits.msg.deleteConfirm" }
 
   // Imprime lo guardado en DB (SPEC v2-21).
-  const fnPrint = () => printDocument({ path: 'banks/process/customerDeposits', id, fileName: 'Recibo de Pago Clientes.pdf', setLoading });
+  // El recibo se ve en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.customerDeposit' });
+  const fnPrint = () => previewPdf({ path: 'banks/process/customerDeposits', id, valueTitle: id });
 
   const propsToControlPanel = {
     fnNew: fnNewDeposit,
@@ -271,6 +272,7 @@ export const useCustomerDeposits = ({ setLoading }) => {
 
   return {
     propsToControlPanel,
+    propsToModalViewPdf,
     formStateIndex,
     onInputChangeIndex,
     listDocto,
