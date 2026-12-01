@@ -120,3 +120,9 @@
 .react-select__input {
   color: $primary-color !important;
 }
+// Con un select abierto, la tarjeta que lo contiene se pone por encima de las tarjetas siguientes: sin esto, un card que viene después en la página (con sus propios contextos de
+// apilamiento) tapaba las opciones del select cuando el menú se extendía más allá de su tarjeta.
+.card:has(.react-select__menu) {
+  position: relative;
+  z-index: 30;
+}
