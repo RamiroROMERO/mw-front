@@ -18,6 +18,7 @@ const MODE_OPTIONS = [
 export const useLedger = ({ setLoading }) => {
   const { fnExport } = useExportExcel(setLoading);
   const [mode, setMode] = useState('single');
+  const [accountFormat, setAccountFormat] = useState(''); // formato de cuentas del catálogo para mostrar los códigos como en el legacy
   const [listAccounts, setListAccounts] = useState([]);
   const [accountCodesMulti, setAccountCodesMulti] = useState([]);
   const [rows, setRows] = useState([]);
@@ -112,6 +113,7 @@ export const useLedger = ({ setLoading }) => {
   };
 
   useEffect(() => {
+    request.GET('accounting/settings/accountants/format', (resp) => setAccountFormat(resp.data?.format || ''), () => { });
     request.GET('accounting/settings/accountants/getSL', (resp) => {
       setListAccounts(resp.data.map((item) => ({ label: `${item.cta} - ${item.nombre}`, value: item.cta })));
     }, () => { });
@@ -131,13 +133,13 @@ export const useLedger = ({ setLoading }) => {
   };
 
   const singleColumns = [
-    { text: IntlMessages('page.diaryBook.table.numberPDA'), dataField: 'numberPDA', headerStyle: { width: '10%' } },
-    { text: IntlMessages('table.column.description'), dataField: 'description', headerStyle: { width: '33%' } },
-    { text: IntlMessages('page.diaryBook.table.debit'), dataField: 'debit', type: 'number', headerStyle: { width: '10%' } },
-    { text: IntlMessages('page.diaryBook.table.credit'), dataField: 'credit', type: 'number', headerStyle: { width: '10%' } },
-    { text: IntlMessages('table.column.date'), dataField: 'date', type: 'date', headerStyle: { width: '9%' } },
-    { text: IntlMessages('page.ledger.table.balance'), dataField: 'balance', type: 'number', headerStyle: { width: '11%' } },
     { text: IntlMessages('page.ledger.table.doc'), dataField: 'documentCode', headerStyle: { width: '9%' } },
+    { text: IntlMessages('page.diaryBook.table.numberPDA'), dataField: 'numberPDA', headerStyle: { width: '10%' } },
+    { text: IntlMessages('table.column.date'), dataField: 'date', type: 'date', headerStyle: { width: '10%' } },
+    { text: IntlMessages('table.column.description'), dataField: 'description', headerStyle: { width: '33%' } },
+    { text: IntlMessages('page.diaryBook.table.debit'), dataField: 'debit', type: 'number', headerStyle: { width: '12%' } },
+    { text: IntlMessages('page.diaryBook.table.credit'), dataField: 'credit', type: 'number', headerStyle: { width: '12%' } },
+    { text: IntlMessages('page.ledger.table.balance'), dataField: 'balance', type: 'number', headerStyle: { width: '12%' } },
     viewActionColumn
   ];
 
@@ -200,7 +202,7 @@ export const useLedger = ({ setLoading }) => {
     open: openViewModal,
     setOpen: setOpenViewModal,
     maxWidth: 'lg',
-    data: { entry: viewEntryData, formatNumber, formatDate }
+    data: { entry: viewEntryData, formatNumber, formatDate, accountFormat }
   };
 
   return {

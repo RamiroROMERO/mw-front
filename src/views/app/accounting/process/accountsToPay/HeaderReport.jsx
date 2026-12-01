@@ -1,10 +1,9 @@
 import { Button, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import DateCalendar from '@Components/dateCalendar';
-import { InputField } from '@Components/inputFields';
 import { IntlMessages } from '@Helpers/Utils';
 
-const HeaderReport = ({ date, search, errors = {}, sendForm = false, onInputChange, onSearchChange, fnSearch, fnPrint, fnExportXlsx, fnOpenReports }) => {
+const HeaderReport = ({ date, errors = {}, sendForm = false, onInputChange, fnSearch, fnPrint, fnExportXlsx, fnOpenReports }) => {
   return (
     <>
       <Row>
@@ -17,18 +16,15 @@ const HeaderReport = ({ date, search, errors = {}, sendForm = false, onInputChan
             feedbackText={sendForm ? errors.date : ''}
           />
         </Colxx>
-        <Colxx xxs="12" md="6" lg="3">
-          <InputField
-            name="search"
-            label="page.accountsToPay.input.search"
-            value={search}
-            onChange={onSearchChange}
-            type="text"
-          />
+        <Colxx xxs="12" md="6" lg="3" className="d-flex justify-content-start align-items-start pt-4 mb-3">
+          <Button color="primary" onClick={fnSearch}>
+            <i className="bi bi-arrow-repeat" /> {IntlMessages('button.update')}
+          </Button>
         </Colxx>
       </Row>
+      <hr className="mt-0" />
       <Row>
-        <Colxx xxs="12" className="div-action-button-container">
+        <Colxx xxs="12" className="d-flex justify-content-end gap-2">
           <Button color="secondary" onClick={fnPrint}>
             <i className="iconsminds-printer" /> {IntlMessages('button.print')}
           </Button>
@@ -37,9 +33,6 @@ const HeaderReport = ({ date, search, errors = {}, sendForm = false, onInputChan
           </Button>
           <Button color="secondary" onClick={fnOpenReports}>
             <i className="bi bi-file-earmark-bar-graph" /> {IntlMessages('page.accountsToPay.button.reports')}
-          </Button>
-          <Button color="primary" onClick={fnSearch}>
-            <i className="bi bi-arrow-repeat" /> {IntlMessages('button.update')}
           </Button>
         </Colxx>
       </Row>

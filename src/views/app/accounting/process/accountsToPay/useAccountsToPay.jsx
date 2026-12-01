@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { IntlMessages, getPrivilegeData } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm, useExportExcel } from '@Hooks';
-import { request, buildUrl, notifyError } from '@Helpers/core';
+import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
+import { request, buildUrl } from '@Helpers/core';
 import { NotificationManager } from '@Components/common/react-notifications';
 import ModalDetail from './ModalDetail';
 import ModalReports from './ModalReports';
 import {
   PRIVILEGE_SCREEN, ADMIN_DELETE_PRIVILEGE, BASE_PATH, SUMMARY_PATH, DETAIL_PATH, ADVANCES_PATH, MAX_DOCUMENT_COMMENT, MAX_PROVIDER_COMMENT,
-  buildReportBody, commentChanged, normalizeDetail, validateComment, validateQuery, validateReport
+  buildReportBody, commentChanged, normalizeDetail, sumBalances, validateComment, validateQuery, validateReport
 } from './accountsToPayRules';
 
 // Cuentas por Pagar (cont_cxp.sc2 y cont_cxpdeta.sc2, SPEC v2-124-sr). El saldo es el de la FECHA DE CORTE: los pagos y las notas cuentan solo hasta esa fecha. El detalle trae del back abono, notas,
@@ -19,8 +19,8 @@ export const useAccountsToPay = ({ setLoading }) => {
   const intl = useIntl();
   const t = (id, values) => intl.formatMessage({ id }, values);
   const { fnExport } = useExportExcel(setLoading);
-  const { formState, onInputChange } = useForm({ date: DateHelper.format(DateHelper.now()), search: '' });
-  const { date, search } = formState;
+  const { formState, onInputChange } = useForm({ date: DateHelper.format(DateHelper.now()) });
+  const { date } = formState;
 
   const [allRows, setAllRows] = useState([]);
   const [openDetail, setOpenDetail] = useState(false);
@@ -67,14 +67,6 @@ export const useAccountsToPay = ({ setLoading }) => {
     }, () => { setLoading(false); });
   };
 
-  const fnFilterData = (rows, value) => {
-    if (!value) return rows;
-    const upperValue = value.toUpperCase();
-    return rows.filter((r) => `${r.providerId}${r.providerName || ''}${r.rtn || ''}`.toUpperCase().includes(upperValue));
-  };
-
-  const onSearchChange = (e) => onInputChange(e);
-
   const loadDetail = (provider) => {
     setLoading(true);
     const get = (path, query) => new Promise((resolve) => request.GET(buildUrl(path, query), (resp) => resolve(resp.data), () => resolve(null)));
@@ -107,26 +99,26 @@ export const useAccountsToPay = ({ setLoading }) => {
         headerStyle: { width: '5%' },
         cell: ({ row }) => (
           <i
-            className="bi bi-eye-fill cursor-pointer"
+            className="bi bi-card-list text-primary cursor-pointer"
             title={IntlMessages('page.accountsToPay.table.viewDetail')}
             onClick={() => fnOpenDetail(row.original)}
           />
         )
       }
     ],
-    data: fnFilterData(allRows, search)
+    data: allRows
   };
+  const propsToTotal = { label: IntlMessages('page.accountsToPay.table.total'), value: sumBalances(allRows) };
 
   // Descargas: las arma el back en memoria con la misma fecha y proveedor de la pantalla. GETPdf no notifica por sí mismo: el error se avisa aquí con el mensaje real del back.
-  const fnDownloadPdf = (path, data, fileName) => {
-    setLoading(true);
-    request.GETPdf(path, data, fileName, (err) => { setLoading(false); notifyError(err, 'msg.export.record.error'); }, 'POST', () => setLoading(false));
-  };
+  // El PDF se muestra en el visor (vista previa) y desde ahí se imprime o descarga; el Excel baja directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'msg.export.record.error' });
+  const fnDownloadPdf = (path, data) => previewReport(path, data, 'POST');
   const detailBody = () => ({ providerId: detailData.providerId, date: detailData.date });
 
-  const fnPrintSummary = () => { if (isQueryValid()) fnDownloadPdf(`${SUMMARY_PATH}/exportPDF`, { date }, 'CuentasPorPagar.pdf'); };
+  const fnPrintSummary = () => { if (isQueryValid()) fnDownloadPdf(`${SUMMARY_PATH}/exportPDF`, { date }); };
   const fnExportSummaryXlsx = () => { if (isQueryValid()) fnExport(`${SUMMARY_PATH}/exportXLSX`, { date }, 'CuentasPorPagar.xlsx'); };
-  const fnPrintDetail = () => { if (detailData) fnDownloadPdf(`${DETAIL_PATH}/exportPDF`, detailBody(), 'DetalleCuentaPorPagar.pdf'); };
+  const fnPrintDetail = () => { if (detailData) fnDownloadPdf(`${DETAIL_PATH}/exportPDF`, detailBody()); };
   const fnExportDetailXlsx = () => { if (detailData) fnExport(`${DETAIL_PATH}/exportXLSX`, detailBody(), 'DetalleCuentaPorPagar.xlsx'); };
 
   // Botón "Reportes" (Controlpanelbtn5 de cont_cxp.sc2 -> Do form 'cont_cxp_print'): el legacy cierra el picker antes de correr el reporte. Los modos 2 y 3 exigen fecha de corte.
@@ -138,7 +130,7 @@ export const useAccountsToPay = ({ setLoading }) => {
   const fnPrintReport = () => {
     if (!isReportValid()) return;
     setOpenReports(false);
-    fnDownloadPdf(`${BASE_PATH}/detailReport/exportPDF`, buildReportBody({ mode: reportMode, date: reportDate }), 'DetalleCuentasPorPagar.pdf');
+    fnDownloadPdf(`${BASE_PATH}/detailReport/exportPDF`, buildReportBody({ mode: reportMode, date: reportDate }));
   };
   const fnExportReportXlsx = () => {
     if (!isReportValid()) return;
@@ -192,11 +184,9 @@ export const useAccountsToPay = ({ setLoading }) => {
 
   const propsToHeader = {
     date,
-    search,
     errors: queryErrors,
     sendForm,
     onInputChange,
-    onSearchChange,
     fnSearch,
     fnPrint: fnPrintSummary,
     fnExportXlsx: fnExportSummaryXlsx,
@@ -251,5 +241,5 @@ export const useAccountsToPay = ({ setLoading }) => {
     title: 'page.accountsToPay.msg.deleteConfirm'
   };
 
-  return { table, propsToHeader, propsToModalDetail, propsToModalReports, propsToMsgDelete, fnOpenDetail };
+  return { table, propsToTotal, propsToModalViewPdf, propsToHeader, propsToModalDetail, propsToModalReports, propsToMsgDelete, fnOpenDetail };
 };

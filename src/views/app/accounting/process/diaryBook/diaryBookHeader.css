@@ -1,0 +1,5 @@
+/* Libro Diario: desde pantallas medianas, fecha inicio y fecha final ocupan el 20 % del ancho cada una y la cuenta contable toma el resto de la fila. */
+@media (min-width: 768px) {
+  .diary-filter-date { flex: 0 0 20%; max-width: 20%; }
+  .diary-filter-account { flex: 1 1 0; min-width: 0; max-width: none; width: auto; }
+}

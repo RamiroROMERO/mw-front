@@ -1,0 +1,15 @@
+/* Detalle de la partida del Libro Diario: tabla simple, sin bordes verticales, encabezado destacado, filas alternas y totales al pie. */
+.entry-lines-table { margin-bottom: 0; }
+.entry-lines-table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  border-bottom: 2px solid var(--bs-primary, #922c88);
+  background: rgba(0, 0, 0, 0.03);
+}
+.entry-lines-table tbody td { vertical-align: middle; font-size: 0.9rem; }
+.entry-lines-table tbody tr:nth-child(even) { background: rgba(0, 0, 0, 0.02); }
+.entry-lines-table tbody tr:hover { background: rgba(var(--bs-primary-rgb, 146, 44, 136), 0.06); }
+.entry-lines-table .entry-number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entry-lines-table tfoot td { font-weight: 700; border-top: 2px solid rgba(0, 0, 0, 0.25); background: rgba(0, 0, 0, 0.03); }

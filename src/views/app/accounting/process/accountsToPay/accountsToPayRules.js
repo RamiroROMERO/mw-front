@@ -74,3 +74,6 @@ export const validateComment = (text, max) => {
 
 // Solo lo que cambió respecto a lo guardado.
 export const commentChanged = (text, original) => String(text ?? '').trim() !== String(original ?? '').trim();
+
+// Total de los saldos de las filas cargadas (centavos enteros: 0.1 + 0.2 = 0.30, sin ruido de coma flotante).
+export const sumBalances = (rows = []) => Math.round((Array.isArray(rows) ? rows : []).reduce((sum, row) => sum + Math.round((Number(row?.balance) || 0) * 100), 0)) / 100;

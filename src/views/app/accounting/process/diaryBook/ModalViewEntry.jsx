@@ -1,36 +1,15 @@
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages } from '@Helpers/Utils';
-import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
-import ReactTable from '@Components/reactTable';
+import { Button, ModalBody, ModalFooter, Row, Table } from 'reactstrap';
+import './viewEntryTable.css';
+import { formatAccountCode } from '@Helpers/accountFormat';
 
 // Drill-down de solo lectura del Libro Diario ("Ver Partida" — doble-click en el legacy).
 const ModalViewEntry = ({ data, setOpen }) => {
-  const { entry, formatNumber, formatDate } = data;
+  const { entry, formatNumber, formatDate, accountFormat = '' } = data;
 
   if (!entry) return null;
   const { header, lines } = entry;
-
-  const table = {
-    columns: [
-      { text: IntlMessages("page.diaryBook.table.accountNumber"), dataField: "accountNumber", headerStyle: { width: "15%" } },
-      { text: IntlMessages("page.diaryBook.table.accountName"), dataField: "accountName", headerStyle: { width: "35%" } },
-      { text: IntlMessages("table.column.description"), dataField: "description", headerStyle: { width: "25%" } },
-      {
-        text: IntlMessages("page.diaryBook.table.debit"),
-        dataField: "debit",
-        headerStyle: { width: "12.5%" },
-        cell: ({ row }) => formatNumber(row.original.debit)
-      },
-      {
-        text: IntlMessages("page.diaryBook.table.credit"),
-        dataField: "credit",
-        headerStyle: { width: "12.5%" },
-        cell: ({ row }) => formatNumber(row.original.credit)
-      }
-    ],
-    data: lines,
-    options: { pageSize: 10 }
-  };
 
   return (
     <>
@@ -48,15 +27,35 @@ const ModalViewEntry = ({ data, setOpen }) => {
         </Row>
         <Row>
           <Colxx xxs="12">
-            <ReactTable {...table} />
-          </Colxx>
-        </Row>
-        <Row className="mt-3">
-          <Colxx xxs="6" sm="3" className="text-end">
-            <strong>{IntlMessages("page.diaryBook.table.debit")}:</strong> {formatNumber(header.totalDebit)}
-          </Colxx>
-          <Colxx xxs="6" sm="3" className="text-end">
-            <strong>{IntlMessages("page.diaryBook.table.credit")}:</strong> {formatNumber(header.totalCredit)}
+            <Table borderless hover size="sm" responsive className="entry-lines-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '15%' }}>{IntlMessages('page.diaryBook.table.accountNumber')}</th>
+                  <th style={{ width: '35%' }}>{IntlMessages('page.diaryBook.table.accountName')}</th>
+                  <th style={{ width: '25%' }}>{IntlMessages('table.column.description')}</th>
+                  <th className="text-end" style={{ width: '12.5%' }}>{IntlMessages('page.diaryBook.table.debit')}</th>
+                  <th className="text-end" style={{ width: '12.5%' }}>{IntlMessages('page.diaryBook.table.credit')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {lines.map((line, index) => (
+                  <tr key={line.id ?? index}>
+                    <td>{formatAccountCode(line.accountNumber, accountFormat)}</td>
+                    <td>{line.accountName}</td>
+                    <td>{line.description}</td>
+                    <td className="text-end entry-number">{formatNumber(line.debit)}</td>
+                    <td className="text-end entry-number">{formatNumber(line.credit)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={3} className="text-end">{IntlMessages('table.column.total')}</td>
+                  <td className="text-end entry-number">{formatNumber(header.totalDebit)}</td>
+                  <td className="text-end entry-number">{formatNumber(header.totalCredit)}</td>
+                </tr>
+              </tfoot>
+            </Table>
           </Colxx>
         </Row>
       </ModalBody>

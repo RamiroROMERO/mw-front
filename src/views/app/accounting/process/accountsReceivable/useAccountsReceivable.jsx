@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { IntlMessages, getPrivilegeData } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm, useExportExcel } from '@Hooks';
-import { request, buildUrl, notifyError } from '@Helpers/core';
+import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
+import { request, buildUrl } from '@Helpers/core';
 import { NotificationManager } from '@Components/common/react-notifications';
 import ModalDetail from './ModalDetail';
 import {
   PRIVILEGE_SCREEN, ADMIN_DELETE_PRIVILEGE, SUMMARY_PATH, DETAIL_PATH, SETTINGS_PATH, CURRENCY_LEMPIRAS, INITIAL_EDIT_FORM,
-  buildQuery, buildEditPayload, canDeleteRow, canEditRow, currencyLabel, effectiveCurrency, mapRowToEditForm, normalizeDetail, normalizeSettings, validateEditForm, validateQuery
+  sumBalances, buildQuery, buildEditPayload, canDeleteRow, canEditRow, currencyLabel, effectiveCurrency, mapRowToEditForm, normalizeDetail, normalizeSettings, validateEditForm, validateQuery
 } from './accountsReceivableRules';
 
 const CXC_PATH = 'accounting/process/cxc';
@@ -22,8 +22,8 @@ export const useAccountsReceivable = ({ setLoading }) => {
   const intl = useIntl();
   const t = (id, values) => intl.formatMessage({ id }, values);
   const { fnExport } = useExportExcel(setLoading);
-  const { formState, onInputChange } = useForm({ date: DateHelper.format(DateHelper.now()), customerTypeId: 0, search: '', currency: CURRENCY_LEMPIRAS });
-  const { date, customerTypeId, search, currency } = formState;
+  const { formState, onInputChange } = useForm({ date: DateHelper.format(DateHelper.now()), customerTypeId: 0, currency: CURRENCY_LEMPIRAS });
+  const { date, customerTypeId, currency } = formState;
 
   const [settings, setSettings] = useState(() => normalizeSettings());
   const [allRows, setAllRows] = useState([]);
@@ -72,14 +72,6 @@ export const useAccountsReceivable = ({ setLoading }) => {
     }, () => { setLoading(false); });
   };
 
-  const fnFilterData = (rows, value) => {
-    if (!value) return rows;
-    const upperValue = value.toUpperCase();
-    return rows.filter((r) => `${r.customerId}${r.customerName || ''}${r.rtn || ''}`.toUpperCase().includes(upperValue));
-  };
-
-  const onSearchChange = (e) => onInputChange(e);
-
   const loadDetail = (customer) => {
     setLoading(true);
     request.GET(buildUrl(DETAIL_PATH, detailQuery(customer.customerId)), (resp) => {
@@ -96,6 +88,8 @@ export const useAccountsReceivable = ({ setLoading }) => {
     loadDetail(row);
   };
 
+  // La búsqueda la hace la propia tabla; el total es el de todas las cuentas cargadas.
+  const visibleRows = allRows;
   const table = {
     title: IntlMessages('page.accountsReceivable.table.title'),
     columns: [
@@ -109,26 +103,26 @@ export const useAccountsReceivable = ({ setLoading }) => {
         headerStyle: { width: '5%' },
         cell: ({ row }) => (
           <i
-            className="bi bi-eye-fill cursor-pointer"
+            className="bi bi-card-list text-primary cursor-pointer"
             title={IntlMessages('page.accountsReceivable.table.viewDetail')}
             onClick={() => fnOpenDetail(row.original)}
           />
         )
       }
     ],
-    data: fnFilterData(allRows, search)
+    data: visibleRows
   };
+  const totalBalance = sumBalances(visibleRows);
 
   // Descargas: las arma el back en memoria con la misma fecha, moneda y filtros de la pantalla. GETPdf no notifica por sí mismo: el error se avisa aquí con el mensaje real del back.
-  const fnDownloadPdf = (path, data, fileName) => {
-    setLoading(true);
-    request.GETPdf(path, data, fileName, (err) => { setLoading(false); notifyError(err, 'msg.export.record.error'); }, 'POST', () => setLoading(false));
-  };
+  // El PDF se muestra en el visor (vista previa) y desde ahí se imprime o descarga; el Excel baja directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'msg.export.record.error' });
+  const fnDownloadPdf = (path, data) => previewReport(path, data, 'POST');
   const detailBody = () => buildQuery({ date: detailData.date, customerTypeId: 0, currency: detailData.currency }, { hasDualCurrency: true }, { customerId: detailData.customerId });
 
-  const fnPrintSummary = () => { if (isQueryValid()) fnDownloadPdf(`${SUMMARY_PATH}/exportPDF`, baseQuery(), `${SUMMARY_FILE}.pdf`); };
+  const fnPrintSummary = () => { if (isQueryValid()) fnDownloadPdf(`${SUMMARY_PATH}/exportPDF`, baseQuery()); };
   const fnExportSummaryXlsx = () => { if (isQueryValid()) fnExport(`${SUMMARY_PATH}/exportXLSX`, baseQuery(), `${SUMMARY_FILE}.xlsx`); };
-  const fnPrintDetail = () => { if (detailData) fnDownloadPdf(`${DETAIL_PATH}/exportPDF`, detailBody(), `${DETAIL_FILE}.pdf`); };
+  const fnPrintDetail = () => { if (detailData) fnDownloadPdf(`${DETAIL_PATH}/exportPDF`, detailBody()); };
   const fnExportDetailXlsx = () => { if (detailData) fnExport(`${DETAIL_PATH}/exportXLSX`, detailBody(), `${DETAIL_FILE}.xlsx`); };
 
   // Editar / eliminar la cartera manual desde el detalle. Después de guardar se recarga el detalle y el resumen (el saldo cambió).
@@ -183,14 +177,12 @@ export const useAccountsReceivable = ({ setLoading }) => {
   const propsToHeader = {
     date,
     customerTypeId,
-    search,
     currency: currentCurrency,
     hasDualCurrency: settings.hasDualCurrency,
     listCustomerTypes,
     errors: queryErrors,
     sendForm,
     onInputChange,
-    onSearchChange,
     fnSearch,
     fnPrint: fnPrintSummary,
     fnExportXlsx: fnExportSummaryXlsx
@@ -225,5 +217,7 @@ export const useAccountsReceivable = ({ setLoading }) => {
     title: 'page.accountsReceivable.msg.deleteConfirm'
   };
 
-  return { table, propsToHeader, propsToModalDetail, propsToMsgDelete, fnOpenDetail };
+  const propsToTotal = { label: `${IntlMessages('page.accountsReceivable.table.total')} (${IntlMessages(currencyLabel(currentCurrency))})`, value: totalBalance };
+
+  return { table, propsToTotal, propsToModalViewPdf, propsToHeader, propsToModalDetail, propsToMsgDelete, fnOpenDetail };
 };

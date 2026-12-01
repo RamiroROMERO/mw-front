@@ -45,6 +45,9 @@ export const buildQuery = ({ date, customerTypeId, currency }, settings, extra =
   return query;
 };
 
+// Total de los saldos de las filas que se ven (centavos enteros: 0.1 + 0.2 = 0.30, sin ruido de coma flotante).
+export const sumBalances = (rows = []) => Math.round((Array.isArray(rows) ? rows : []).reduce((sum, row) => sum + Math.round((Number(row?.balance) || 0) * 100), 0)) / 100;
+
 export const SUMMARY_PATH = 'accounting/process/cxc/summary';
 export const DETAIL_PATH = 'accounting/process/cxc/detailByCustomer';
 export const SETTINGS_PATH = 'accounting/process/cxc/settings';

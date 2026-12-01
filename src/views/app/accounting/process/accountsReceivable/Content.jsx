@@ -1,4 +1,6 @@
 import { Card, CardBody, Row } from 'reactstrap';
+import { InputField } from '@Components/inputFields';
+import { formatNumber } from '@Helpers/Utils';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable';
 import Modal from '@Components/modal';
@@ -7,7 +9,7 @@ import HeaderReport from './HeaderReport';
 import { useAccountsReceivable } from './useAccountsReceivable';
 
 const AccountsReceivable = ({ setLoading }) => {
-  const { table, propsToHeader, propsToModalDetail, propsToMsgDelete } = useAccountsReceivable({ setLoading });
+  const { table, propsToTotal, propsToModalViewPdf, propsToHeader, propsToModalDetail, propsToMsgDelete } = useAccountsReceivable({ setLoading });
 
   return (
     <>
@@ -25,7 +27,17 @@ const AccountsReceivable = ({ setLoading }) => {
           <ReactTable {...table} />
         </Colxx>
       </Row>
+      <Row>
+        <Colxx xxs="12" sm="6" md="4" lg="3" className="ms-auto mb-3">
+          <Card>
+            <CardBody>
+              <InputField name="total" label={propsToTotal.label} value={formatNumber(propsToTotal.value)} type="text" disabled />
+            </CardBody>
+          </Card>
+        </Colxx>
+      </Row>
       <Modal {...propsToModalDetail} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDelete} />
     </>
   );

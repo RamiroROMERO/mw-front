@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   AGING_BUCKETS, CURRENCY_DOLLARS, CURRENCY_LEMPIRAS, buildEditPayload, buildQuery, canDeleteRow, canEditRow, currencyLabel, effectiveCurrency, isValidDate,
-  mapRowToEditForm, normalizeDetail, normalizeSettings, statusMessage, validateEditForm, validateQuery
+  mapRowToEditForm, normalizeDetail, normalizeSettings, statusMessage, sumBalances, validateEditForm, validateQuery
 } from './accountsReceivableRules';
 
 describe('isValidDate / validateQuery (mismos casos que el back)', () => {
@@ -98,5 +98,17 @@ describe('edición de la cartera manual (mismas reglas del back)', () => {
   });
   test('mapRowToEditForm carga lo guardado', () => {
     expect(mapRowToEditForm({ id: 4, date: '2026-01-10', dueDate: null, originalValue: 80 })).toEqual({ id: 4, date: '2026-01-10', dueDate: '', value: '80' });
+  });
+});
+
+describe('sumBalances', () => {
+  test('suma en centavos sin ruido de coma flotante', () => {
+    expect(sumBalances([{ balance: 0.1 }, { balance: 0.2 }])).toBe(0.3);
+    expect(sumBalances([{ balance: '10.50' }, { balance: 4.5 }, {}])).toBe(15);
+  });
+  test('sin filas o con datos inválidos es 0', () => {
+    expect(sumBalances([])).toBe(0);
+    expect(sumBalances()).toBe(0);
+    expect(sumBalances(null)).toBe(0);
   });
 });

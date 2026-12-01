@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   isValidDate, validateQuery, validateReport, buildReportBody, statusMessage, normalizeDetail, canEditComment, canDeleteDocument,
-  validateComment, commentChanged, MAX_DOCUMENT_COMMENT, AGING_BUCKETS
+  validateComment, commentChanged, MAX_DOCUMENT_COMMENT, AGING_BUCKETS, sumBalances
 } from './accountsToPayRules';
 
 describe('fecha de corte', () => {
@@ -70,5 +70,17 @@ describe('privilegios y comentarios', () => {
     expect(commentChanged(' a ', 'a')).toBe(false);
     expect(commentChanged('b', 'a')).toBe(true);
     expect(commentChanged('', null)).toBe(false);
+  });
+});
+
+describe('sumBalances', () => {
+  test('suma en centavos sin ruido de coma flotante', () => {
+    expect(sumBalances([{ balance: 0.1 }, { balance: 0.2 }])).toBe(0.3);
+    expect(sumBalances([{ balance: '10.50' }, { balance: 4.5 }, {}])).toBe(15);
+  });
+  test('sin filas o con datos inválidos es 0', () => {
+    expect(sumBalances([])).toBe(0);
+    expect(sumBalances()).toBe(0);
+    expect(sumBalances(null)).toBe(0);
   });
 });

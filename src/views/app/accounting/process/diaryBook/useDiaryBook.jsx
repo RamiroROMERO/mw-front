@@ -5,6 +5,7 @@ import { useForm, useExportExcel } from '@Hooks';
 import { request, notifyError } from '@Helpers/core';
 import createNotification from '@Containers/ui/Notifications';
 import ModalViewEntry from './ModalViewEntry';
+import { formatAccountCode } from '@Helpers/accountFormat';
 import {
   BASE_PATH, currentMonthRange, validateQuery, buildQuery, totalPages, rangeSummary, normalizeResponse
 } from './diaryBookRules';
@@ -15,6 +16,7 @@ export const useDiaryBook = ({ setLoading }) => {
   const intl = useIntl();
   const t = (id) => intl.formatMessage({ id });
   const { fnExport } = useExportExcel(setLoading);
+  const [accountFormat, setAccountFormat] = useState(''); // formato de cuentas del catálogo (cont_ctas_set) para mostrar los códigos como en el legacy
   const [rows, setRows] = useState([]);
   const [totals, setTotals] = useState({ count: 0, debit: 0, credit: 0, diff: 0 });
   const [totalRecords, setTotalRecords] = useState(0);
@@ -98,12 +100,12 @@ export const useDiaryBook = ({ setLoading }) => {
     title: IntlMessages('page.diaryBook.table.title'),
     columns: [
       { text: IntlMessages('page.diaryBook.table.numberPDA'), dataField: 'numberPDA', headerStyle: { width: '10%' } },
-      { text: IntlMessages('table.column.description'), dataField: 'description', headerStyle: { width: '30%' } },
-      { text: IntlMessages('page.diaryBook.table.debit'), dataField: 'debit', type: 'number', headerStyle: { width: '10%' } },
-      { text: IntlMessages('page.diaryBook.table.credit'), dataField: 'credit', type: 'number', headerStyle: { width: '10%' } },
       { text: IntlMessages('table.column.date'), dataField: 'date', type: 'date', headerStyle: { width: '9%' } },
-      { text: IntlMessages('page.diaryBook.table.accountNumber'), dataField: 'accountNumber', headerStyle: { width: '11%' } },
-      { text: IntlMessages('page.diaryBook.table.accountName'), dataField: 'accountName', headerStyle: { width: '18%' } },
+      { text: IntlMessages('page.diaryBook.table.accountNumber'), dataField: 'accountNumber', headerStyle: { width: '12%' }, cell: ({ row }) => formatAccountCode(row.original.accountNumber, accountFormat) },
+      { text: IntlMessages('page.diaryBook.table.accountName'), dataField: 'accountName', headerStyle: { width: '25%' } },
+      { text: IntlMessages('table.column.description'), dataField: 'description', headerStyle: { width: '28%' } },
+      { text: IntlMessages('page.diaryBook.table.debit'), dataField: 'debit', type: 'number', headerStyle: { width: '8%' } },
+      { text: IntlMessages('page.diaryBook.table.credit'), dataField: 'credit', type: 'number', headerStyle: { width: '8%' } },
       {
         text: '',
         dataField: 'actions',
@@ -130,6 +132,7 @@ export const useDiaryBook = ({ setLoading }) => {
   };
 
   useEffect(() => {
+    request.GET('accounting/settings/accountants/format', (resp) => setAccountFormat(resp.data?.format || ''), () => { });
     request.GET('accounting/settings/accountants/getSL', (resp) => {
       setListAccounts(resp.data.map((item) => ({ label: `${item.cta} - ${item.nombre}`, value: item.cta })));
     }, () => { });
@@ -166,7 +169,7 @@ export const useDiaryBook = ({ setLoading }) => {
     open: openViewModal,
     setOpen: setOpenViewModal,
     maxWidth: 'lg',
-    data: { entry: viewEntryData, formatNumber, formatDate }
+    data: { entry: viewEntryData, formatNumber, formatDate, accountFormat }
   };
 
   return {
