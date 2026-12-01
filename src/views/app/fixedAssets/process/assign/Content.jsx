@@ -18,7 +18,7 @@ const Content = ({ setLoading }) => {
     propsToControlPanel, formStateIndex, onInputChangeIndex, responsibleList, areaList, formValidationIndex,
     sendForm, isLocked, fnOpenAssetPicker, openModalAsset, setOpenModalAsset, assetList, fnSelectAsset,
     openModalView, setOpenModalView, fnViewAssign, openModalFinish, setOpenModalFinish,
-    fnFinishAssign, propsToMsgDelete, assignDate
+    fnFinishAssign, propsToMsgDelete, assignDate, propsToModalViewPdf
   } = useAssign({ setLoading });
 
   const {
@@ -133,6 +133,7 @@ const Content = ({ setLoading }) => {
       <Modal {...propsToModalAsset} />
       <Modal {...propsToModalView} />
       <Modal {...propsToModalFinish} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDelete} />
     </>
   );

@@ -45,7 +45,7 @@ export const useResponsibles = ({ setLoading }) => {
         setLoading(false);
         fnGetTableData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       })
     } else {
@@ -53,7 +53,7 @@ export const useResponsibles = ({ setLoading }) => {
         setLoading(false);
         fnGetTableData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     }
@@ -88,7 +88,7 @@ export const useResponsibles = ({ setLoading }) => {
       const { data } = resp;
       setTableData(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }

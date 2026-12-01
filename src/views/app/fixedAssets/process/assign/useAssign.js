@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import { request } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
 import { assignState, buildAssignPayload, validateAssign } from './assignRules';
 
 // Cada campo se valida con las mismas reglas del back (assignRules.js); el mensaje es la clave de traducción de la regla (la traduce el campo).
@@ -134,7 +133,8 @@ export const useAssign = ({ setLoading }) => {
   const propsToMsgDelete = { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDeleteOk, title: 'page.fixedAssets.msg.deleteAssignConfirm' }
 
   // Imprime lo guardado en DB (SPEC v2-21).
-  const fnPrint = () => printDocument({ path: 'fixedAssets/process/assign', id, fileName: 'Acta de Asignacion.pdf', setLoading });
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.assignAct' });
+  const fnPrint = () => previewPdf({ path: 'fixedAssets/process/assign', id, valueTitle: id });
 
   const propsToControlPanel = {
     fnNew: fnNewAssign,
@@ -172,6 +172,7 @@ export const useAssign = ({ setLoading }) => {
   }, []);
 
   return {
+    propsToModalViewPdf,
     propsToControlPanel,
     formStateIndex,
     onInputChangeIndex,

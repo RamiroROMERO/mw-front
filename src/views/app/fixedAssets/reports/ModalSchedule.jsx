@@ -3,11 +3,13 @@ import { ModalBody, ModalFooter, Button, Row, Table } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import { request } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
+import { usePdfPreview } from '@Hooks';
+import Modal from '@Components/modal';
 
 export const ModalSchedule = ({ data, setOpen }) => {
   const { assetId, setLoading } = data;
   const [lines, setLines] = useState([]);
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.depreciationSchedule' });
 
   useEffect(() => {
     if (!assetId) return;
@@ -52,9 +54,7 @@ export const ModalSchedule = ({ data, setOpen }) => {
       <ModalFooter>
         <Button
           color="primary"
-          onClick={() => printDocument({
-            path: 'fixedAssets/reports/depreciationSchedule', id: assetId, fileName: 'Cronograma de Depreciacion.pdf', setLoading
-          })}
+          onClick={() => previewPdf({ path: 'fixedAssets/reports/depreciationSchedule', id: assetId, valueTitle: assetId })}
         >
           <i className="bi bi-printer" /> {IntlMessages('button.print')}
         </Button>
@@ -62,6 +62,7 @@ export const ModalSchedule = ({ data, setOpen }) => {
           <i className="bi bi-box-arrow-right" />{` ${IntlMessages('button.exit')}`}
         </Button>
       </ModalFooter>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

@@ -17,7 +17,7 @@ const Reports = ({ setLoading }) => {
   const {
     category, fnChangeCategory, formState, onInputChange, typeList, responsibleList, areaList,
     assetReportTypes, table, fnGenerateAssetsReport, fnGenerateDeprecReport, openModalSchedule,
-    setOpenModalSchedule, scheduleAssetId, fnDownload
+    setOpenModalSchedule, scheduleAssetId, fnDownload, propsToModalViewPdf
   } = useReports({ setLoading });
 
   const { reportType, typeId, responsibleId, areaId } = formState;
@@ -119,6 +119,7 @@ const Reports = ({ setLoading }) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalSchedule} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

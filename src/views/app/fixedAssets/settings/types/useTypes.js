@@ -55,7 +55,7 @@ export const useTypes = ({ setLoading }) => {
         setLoading(false);
         fnGetTableData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       })
     } else {
@@ -63,7 +63,7 @@ export const useTypes = ({ setLoading }) => {
         setLoading(false);
         fnGetTableData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     }
@@ -104,7 +104,7 @@ export const useTypes = ({ setLoading }) => {
       const { data } = resp;
       setTableData(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }

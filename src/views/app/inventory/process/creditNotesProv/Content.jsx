@@ -30,6 +30,7 @@ const CreditNotesProv = ({ setLoading }) => {
     openMsgProcess, setOpenMsgProcess, fnProcessCreditNote,
     openMsgRepost, setOpenMsgRepost, fnRepostCreditNote,
     propsToControlPanel
+    , propsToModalViewPdf
   } = useCreditNotes({ setLoading });
 
   const { documentCode, documentId, numberCAI, accCode } = formState;
@@ -177,6 +178,7 @@ const CreditNotesProv = ({ setLoading }) => {
       <Modal {...propsToModalSeekOrigin} />
       <Modal {...propsToModalSeekCreditNotes} />
       <Modal {...propsToModalVoid} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgProcess} />
       <Confirmation {...propsToMsgRepost} />
     </>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { IntlMessages } from '@Helpers/Utils';
 import { request, buildUrl, notifyError } from '@Helpers/core';
 import { buildReportRequest } from './reportRequestRules';
-import { useForm } from '@Hooks';
+import { useForm, useReportPdfPreview } from '@Hooks';
 
 const ASSET_REPORT_TYPES = [
   { id: 1, label: 'page.fixedAssets.report.byType' },
@@ -109,8 +109,12 @@ export const useReports = ({ setLoading }) => {
   }
 
   // Descarga el MISMO reporte en PDF o Excel: el back lo arma de lo guardado (con los filtros elegidos) y lo envía en memoria. Los parámetros van en `data` (GETPdf los pone en la URL).
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'page.fixedAssets.msg.reportError', title: 'modal.viewDocument.report' });
+
   const fnDownload = (format) => {
     const { url, params, fileName } = buildReportRequest({ category, reportType, typeId, responsibleId, areaId }, format);
+    // El PDF se ve en el visor antes de imprimirlo o descargarlo; el Excel baja directo.
+    if (format === 'pdf') { previewReport(url, params); return; }
     setLoading(true);
     request.GETPdf(url, params, fileName, (err) => {
       setLoading(false);
@@ -153,6 +157,7 @@ export const useReports = ({ setLoading }) => {
     fnGenerateAssetsReport,
     fnGenerateDeprecReport,
     fnDownload,
+    propsToModalViewPdf,
     openModalSchedule,
     setOpenModalSchedule,
     scheduleAssetId

@@ -4,7 +4,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import IconCard from '@Components/cards/IconCard';
 import { adminRoot } from '@Constants/defaultValues';
 
-const Settings = (props) => {
+const Settings = () => {
 
   const history = useNavigate();
   const propsToCard = [{

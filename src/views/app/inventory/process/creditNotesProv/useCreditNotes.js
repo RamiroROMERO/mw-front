@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { request, buildUrl, notifyError } from '@Helpers/core';
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import DateHelper from '@Helpers/DateHelper';
 import { validInt } from '@Helpers/Utils';
 import notification from '@Containers/ui/Notifications';
 import { useProductOptions } from '@Views/app/inventory/settings/productsCatalog/useProductOptions';
 import { withSelectedOption } from '@Views/app/inventory/settings/productsCatalog/pagingRules';
-import { printDocument } from '@Helpers/printDocument';
-import { printOptions } from './creditNotePrintRules';
+import { PRINT_PATH } from './creditNotePrintRules';
 import {
   TYPE_DISCOUNT, TYPE_CANCEL, TYPE_RETURN, TYPE_OTHER, validateNote, buildPayload, noteState, normalizeNote, buildInvoiceLine, buildReturnLinesFromPurchase,
   setReturnQty, sumApplied, sumReturn, appliedFromPercent, percentFromApplied, isReturnType, isMixedNote, isMixedReturnNote, emptyMixedDraft, validateMixedDraft, mixedLineFromDraft,
@@ -65,6 +64,7 @@ export const useCreditNotes = ({ setLoading }) => {
   const [defaultDocument, setDefaultDocument] = useState('');
 
   const { formState, formValidation, isFormValid, onInputChange, onResetForm, setBulkForm } = useForm(INITIAL_FORM, {});
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.supplierCreditNote' });
 
   const { id, providerId, typeId, pdaNumber, status } = formState;
   const state = noteState({ id, pdaNumber, status });
@@ -465,7 +465,7 @@ export const useCreditNotes = ({ setLoading }) => {
     fnNew: fnNewCreditNote,
     fnSearch: fnSearchCreditNotes,
     fnSave: !disabled ? fnSaveCreditNote : null,
-    fnPrint: () => { printDocument({ ...printOptions(id), setLoading }); },
+    fnPrint: () => { previewPdf({ path: PRINT_PATH, id, valueTitle: id }); },
     fnCancel: state.canVoid ? fnAskVoid : null,
     buttonsHome: [
       ...(state.canProcess ? [{
@@ -499,6 +499,6 @@ export const useCreditNotes = ({ setLoading }) => {
     openModalVoid, setOpenModalVoid, fnVoidCreditNote,
     openMsgProcess, setOpenMsgProcess, fnProcessCreditNote,
     openMsgRepost, setOpenMsgRepost, fnRepostCreditNote,
-    propsToControlPanel
+    propsToControlPanel, propsToModalViewPdf
   }
 }
