@@ -1,7 +1,6 @@
 import { Row, Table } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
-import { IntlMessages, formatNumber } from '@Helpers/Utils';
-import DateHelper from '@Helpers/DateHelper';
+import { IntlMessages, formatNumber, formatDate } from '@Helpers/Utils';
 
 export const ModalSearchConciliation = ({ data }) => {
   const { dataList, fnSelectConciliation } = data;
@@ -22,7 +21,7 @@ export const ModalSearchConciliation = ({ data }) => {
           <tbody>
             {dataList.map((row) => (
               <tr key={row.id} style={{ cursor: 'pointer' }} onClick={() => fnSelectConciliation(row)}>
-                <td>{DateHelper.format(row.date)}</td>
+                <td>{row.date ? formatDate(String(row.date).slice(0, 10)) : ''}</td>
                 <td>{`${(row.month || '').toUpperCase()}-${row.year}`}</td>
                 <td>{row.bankName}</td>
                 <td align="right">{formatNumber(row.valueBank)}</td>

@@ -13,7 +13,7 @@ const BankConciliation = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.bankConciliation"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/banks/reports/bankConciliation`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>

@@ -57,7 +57,7 @@ const BankConciliation = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
-      <Row>
+      <Row className="mt-4">
         <Colxx xxs="12" className="mb-3">
           <LinesTable lines={lines} fnToggleConBank={fnToggleConBank} fnToggleConBook={fnToggleConBook} />
         </Colxx>

@@ -1,10 +1,13 @@
 import { Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
+import { formatDate } from '@Helpers/Utils';
+
+const showDate = (value) => (value ? formatDate(String(value).slice(0, 10)) : '');
 
 const HeaderForm = ({ header, onInputChangeHeader }) => {
   const { periodName, bankName, date, dateIn, dateOut, valueBank, valueBook } = header;
-  const periodRange = dateIn && dateOut ? `${dateIn}  ->  ${dateOut}` : '';
+  const periodRange = dateIn && dateOut ? `${showDate(dateIn)}  ->  ${showDate(dateOut)}` : '';
 
   return (
     <Row>
@@ -18,7 +21,7 @@ const HeaderForm = ({ header, onInputChangeHeader }) => {
         <InputField name="periodRange" label="page.bankConciliation.input.periodRange" value={periodRange} type="text" disabled />
       </Colxx>
       <Colxx xxs="12" md="6" lg="3">
-        <InputField name="date" label="table.column.date" value={date} type="text" disabled />
+        <InputField name="date" label="table.column.date" value={showDate(date)} type="text" disabled />
       </Colxx>
       <Colxx xxs="12" md="6" lg="3">
         <InputField

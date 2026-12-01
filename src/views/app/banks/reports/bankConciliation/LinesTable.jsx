@@ -1,6 +1,5 @@
 import { Table } from 'reactstrap';
-import { IntlMessages, formatNumber } from '@Helpers/Utils';
-import DateHelper from '@Helpers/DateHelper';
+import { IntlMessages, formatNumber, formatDate } from '@Helpers/Utils';
 
 // Tabla cruda (no ReactTable/ReactTableEdit) porque cada fila necesita dos checkboxes
 // editables independientes (concilia banco/concilia libro) — ver feedback_reacttableedit_no_actions_no_cell.
@@ -24,7 +23,7 @@ export const LinesTable = ({ lines, fnToggleConBank, fnToggleConBook }) => {
       <tbody>
         {lines.map((line) => (
           <tr key={line.id} style={line.annulled ? { textDecoration: 'line-through', color: '#adb5bd' } : undefined}>
-            <td>{DateHelper.format(line.date)}</td>
+            <td>{line.date ? formatDate(String(line.date).slice(0, 10)) : ''}</td>
             <td>{line.documentCode}</td>
             <td>{line.documentId}</td>
             <td>{line.benefName}</td>
