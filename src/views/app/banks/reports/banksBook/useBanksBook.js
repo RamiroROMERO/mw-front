@@ -6,7 +6,7 @@ import { request } from '@Helpers/core';
 import createNotification from '@Containers/ui/Notifications';
 import {
   PRIVILEGE_SCREEN, PRIVILEGE_EDIT_POSTED, PRIVILEGE_DELETE, formDateNull, getEditStatus, getDeleteStatus, buildChanges,
-  validateEditForm, filterBookLines, EDIT_MESSAGES, DELETE_MESSAGES
+  validateEditForm, EDIT_MESSAGES, DELETE_MESSAGES
 } from './bookRecordRules';
 
 const readPrivilege = (code) => {
@@ -19,7 +19,6 @@ const readPrivilege = (code) => {
 
 export const useBanksBook = ({ setLoading }) => {
   const { fnExport } = useExportExcel(setLoading);
-  const [allData, setAllData] = useState([]);
   const [listBanks, setListBanks] = useState([]);
   const [openingBalance, setOpeningBalance] = useState(0);
   const [openingBalanceUsd, setOpeningBalanceUsd] = useState(0);
@@ -65,11 +64,10 @@ export const useBanksBook = ({ setLoading }) => {
   const { formState, onInputChange } = useForm({
     dateStart: DateHelper.format(DateHelper.startOf(DateHelper.now(), 'month')),
     dateEnd: DateHelper.format(DateHelper.endOf(DateHelper.now(), 'month')),
-    bankCode: '',
-    search: ''
+    bankCode: ''
   });
 
-  const { dateStart, dateEnd, bankCode, search } = formState;
+  const { dateStart, dateEnd, bankCode } = formState;
 
   const [table, setTable] = useState({
     title: IntlMessages("page.banksBook.table.title"),
@@ -105,8 +103,7 @@ export const useBanksBook = ({ setLoading }) => {
     setLoading(true);
     request.POST('banks/process/bankBooks', { bankCode, startDate: dateStart, endDate: dateEnd }, (resp) => {
       const { lines, openingBalance: opening, openingBalanceUsd: openingUsd, closingBalance: closing, closingBalanceUsd: closingUsd, totals } = resp.data;
-      setAllData(lines);
-      setTable((prev) => ({ ...prev, data: filterBookLines(lines, search) }));
+      setTable((prev) => ({ ...prev, data: lines }));
       setOpeningBalance(opening);
       setOpeningBalanceUsd(openingUsd);
       setClosingBalance(closing);
@@ -141,13 +138,6 @@ export const useBanksBook = ({ setLoading }) => {
     }, () => setLoading(false));
   };
 
-  const fnFilterData = (value) => setTable((prev) => ({ ...prev, data: filterBookLines(allData, value) }));
-
-  const onSearchChange = (e) => {
-    onInputChange(e);
-    fnFilterData(e.target.value);
-  }
-
   const fnPrint = () => {
     if (!bankCode) return;
     const bankName = listBanks.find((b) => b.value === bankCode)?.label || '';
@@ -174,10 +164,8 @@ export const useBanksBook = ({ setLoading }) => {
     dateStart,
     dateEnd,
     bankCode,
-    search,
     listBanks,
     onInputChange,
-    onSearchChange,
     fnSearchReport,
     fnPrint,
     fnExportXlsx

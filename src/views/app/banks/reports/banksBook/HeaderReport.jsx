@@ -2,10 +2,10 @@ import { Button, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import DateCalendar from '@Components/dateCalendar';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
-import { InputField } from '@Components/inputFields';
 import { IntlMessages } from '@Helpers/Utils';
 
-const HeaderReport = ({ dateStart, dateEnd, bankCode, search, listBanks, onInputChange, onSearchChange, fnSearchReport, fnPrint, fnExportXlsx }) => {
+// La búsqueda de texto es la de la tabla. Actualizar va en la fila de los filtros; Imprimir y Excel, separados por una línea.
+const HeaderReport = ({ dateStart, dateEnd, bankCode, listBanks, onInputChange, fnSearchReport, fnPrint, fnExportXlsx }) => {
   return (
     <>
       <Row>
@@ -34,31 +34,25 @@ const HeaderReport = ({ dateStart, dateEnd, bankCode, search, listBanks, onInput
             onChange={onInputChange}
           />
         </Colxx>
-        <Colxx xxs="12" md="6" lg="3">
-          <InputField
-            name="search"
-            label="page.diaryBook.input.search"
-            value={search}
-            onChange={onSearchChange}
-            type="text"
-          />
+        <Colxx xxs="12" md="6" lg="3" className="d-flex justify-content-start align-items-start pt-4 mb-3">
+          <Button color="primary" onClick={fnSearchReport}>
+            <i className="bi bi-arrow-repeat" /> {IntlMessages('button.update')}
+          </Button>
         </Colxx>
       </Row>
+      <hr className="mt-0" />
       <Row>
-        <Colxx xxs="12" className="div-action-button-container">
+        <Colxx xxs="12" className="d-flex justify-content-end gap-2">
           <Button color="secondary" onClick={fnPrint}>
-            <i className="iconsminds-printer" /> {IntlMessages("button.print")}
+            <i className="iconsminds-printer" /> {IntlMessages('button.print')}
           </Button>
           <Button color="secondary" onClick={fnExportXlsx}>
-            <i className="bi bi-file-earmark-excel" /> {IntlMessages("button.exportXls")}
-          </Button>
-          <Button color="primary" onClick={fnSearchReport}>
-            <i className="bi bi-arrow-repeat" /> {IntlMessages("button.update")}
+            <i className="bi bi-file-earmark-excel" /> {IntlMessages('button.exportXls')}
           </Button>
         </Colxx>
       </Row>
     </>
   );
-}
+};
 
 export default HeaderReport;

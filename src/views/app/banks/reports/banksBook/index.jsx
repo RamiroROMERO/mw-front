@@ -13,7 +13,7 @@ const BanksBooks = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.banksBook"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/banks/reports/banksBook`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>
