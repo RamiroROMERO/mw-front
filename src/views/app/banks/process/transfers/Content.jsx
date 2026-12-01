@@ -20,7 +20,7 @@ const Transfers = (props) => {
   const [editingLineIndex, setEditingLineIndex] = useState(null);
 
   const {
-    propsToControlPanel, formStateIndex, onInputChangeIndex, valueStatus, listDocto, listBanks, listProvider, listCustomer,
+    propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, valueStatus, listDocto, listBanks, listProvider, listCustomer,
     listCurrencyName, listAccountTypes, formValidationIndex, sendForm, openModalViewTransfers,
     setOpenModalViewTransfers, dataTransfers, fnViewTransfer, openModalCxp, setOpenModalCxp,
     openModalCxc, setOpenModalCxc, propsToMsgDelete,
@@ -32,7 +32,7 @@ const Transfers = (props) => {
   } = useTransfers({ setLoading, lines, setLines, setEditingLineIndex });
 
   const {
-    formStateDetail, onInputChangeDetail, listAccount, formValidationDetail, sendFormDetail,
+    formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail,
     fnAddItem, fnEditLine, fnRemoveLine
   } = useTransfersDetail({ setLoading, lines, setLines, editingLineIndex, setEditingLineIndex });
 
@@ -42,7 +42,7 @@ const Transfers = (props) => {
   }
 
   const propsToDetailForm = {
-    formStateDetail, onInputChangeDetail, listAccount, formValidationDetail, sendFormDetail, fnAddItem,
+    formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail, fnAddItem,
     lines, fnEditLine, fnRemoveLine, editingLineIndex
   }
 
@@ -114,6 +114,7 @@ const Transfers = (props) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalViewTransfers} />
+      <Modal {...propsToModalViewPdf} />
       <Modal {...propsToModalCxp} />
       <Modal {...propsToModalCxc} />
       <Modal {...propsToModalViewRequest} />

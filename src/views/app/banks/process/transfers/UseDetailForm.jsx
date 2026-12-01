@@ -3,10 +3,18 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { InputField } from '@Components/inputFields'
 import { ContainerWithLabel } from '@Components/containerWithLabel';
-import { IntlMessages, validFloat } from "@Helpers/Utils";
+import { IntlMessages, validFloat, formatNumber } from "@Helpers/Utils";
+import { formatAccountCode } from '@Helpers/accountFormat';
+
+// Nombre de la cuenta de una línea: el de la opción del selector ("código - nombre", con el candado si está bloqueada) sin el código; una línea cargada de la DB solo trae el código.
+const accountName = (line, listAccount) => {
+  const label = (listAccount || []).find((account) => account.value === line.idCtaCont)?.label || line.accountName || '';
+  const separator = label.indexOf(' - ');
+  return separator >= 0 ? label.slice(separator + 3) : '';
+};
 
 export const UseDetailForm = ({
-  formStateDetail, onInputChangeDetail, listAccount, formValidationDetail, sendFormDetail, fnAddItem,
+  formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail, fnAddItem,
   lines, fnEditLine, fnRemoveLine, editingLineIndex
 }) => {
   const { idCtaCont, valueDebit, valueCredit, description, referenceCode } = formStateDetail;
@@ -84,18 +92,18 @@ export const UseDetailForm = ({
               <tr>
                 <th>{IntlMessages("page.transfers.table.account")}</th>
                 <th>{IntlMessages("page.transfers.input.description")}</th>
-                <th className='d-sm-none-table-cell'>{IntlMessages("page.transfers.input.debito")}</th>
-                <th className='d-sm-none-table-cell'>{IntlMessages("page.transfers.input.credito")}</th>
+                <th className='d-sm-none-table-cell text-end'>{IntlMessages("page.transfers.input.debito")}</th>
+                <th className='d-sm-none-table-cell text-end'>{IntlMessages("page.transfers.input.credito")}</th>
                 <th>{IntlMessages("table.column.options")}</th>
               </tr>
             </thead>
             <tbody>
               {(lines || []).map((line, index) => (
                 <tr key={index}>
-                  <td>{line.accountName || line.idCtaCont}</td>
+                  <td>{[formatAccountCode(line.idCtaCont, accountFormat), accountName(line, listAccount)].filter(Boolean).join(' - ')}</td>
                   <td>{line.description}</td>
-                  <td className='d-sm-none-table-cell'>{validFloat(line.valueDebit).toFixed(2)}</td>
-                  <td className='d-sm-none-table-cell'>{validFloat(line.valueCredit).toFixed(2)}</td>
+                  <td className='d-sm-none-table-cell text-end'>{formatNumber(validFloat(line.valueDebit), '', 2)}</td>
+                  <td className='d-sm-none-table-cell text-end'>{formatNumber(validFloat(line.valueCredit), '', 2)}</td>
                   <td>
                     <Button color="warning" size="sm" className="me-1" onClick={() => fnEditLine(index)}>
                       <i className="bi bi-pencil" />

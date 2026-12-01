@@ -10,14 +10,14 @@ export const ModalViewTransfer = (props) => {
 
   const [table] = useState({
     columns: [
-      { text: IntlMessages("table.column.date"), dataField: "date", headerStyle: { 'width': '15%' } },
+      { text: IntlMessages("table.column.date"), dataField: "date", type: 'date', headerStyle: { 'width': '11%' } },
       { text: IntlMessages("page.transfers.table.numberTransfer"), dataField: "checkNumber", headerStyle: { 'width': '10%' } },
       {
         text: IntlMessages("table.column.bank"), dataField: "bankCode", headerStyle: { 'width': '10%' },
         classes: 'd-xs-none-table-cell', headerClasses: 'd-xs-none-table-cell'
       },
-      { text: IntlMessages("table.column.beneficiary"), dataField: "providerName", headerStyle: { 'width': '25%' } },
-      { text: IntlMessages("table.column.value"), dataField: "value", headerStyle: { 'width': '10%' } },
+      { text: IntlMessages("table.column.beneficiary"), dataField: "providerName", headerStyle: { 'width': '29%' } },
+      { text: IntlMessages("table.column.value"), dataField: "value", type: 'number', style: { textAlign: 'right' }, headerStyle: { 'width': '10%', textAlign: 'right' } },
     ],
     data: dataTransfers || [],
     actions: [{

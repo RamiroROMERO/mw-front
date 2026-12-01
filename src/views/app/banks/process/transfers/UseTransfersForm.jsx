@@ -4,6 +4,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { SimpleSelect } from '@Components/simpleSelect';
 import { InputField } from '@Components/inputFields';
 import DateCalendar from '@Components/dateCalendar';
+import { ContainerWithLabel } from '@Components/containerWithLabel';
 
 const VALUE_FEEDBACK = {
   mismatch: 'page.transfers.msg.valueMismatch',
@@ -17,8 +18,8 @@ export const UseTransfersForm = (props) => {
   } = props;
 
   const {
-    id, documentCode, bankCode, bankAccountName, providerId, providerName, date, value, valueUsd, exchangeRate,
-    currencyName, checkNumber, referenceCode, benefRtn, accountType
+    id, documentCode, documentId, bankCode, bankAccountName, providerId, providerName, date, value, valueUsd, exchangeRate,
+    currencyName, checkNumber, referenceCode, benefRtn, accountType, benefBankName, benefAccountNumber, benefPhone
   } = formStateIndex;
 
   const { dateValid, bankCodeValid, providerNameValid, documentCodeValid } = formValidationIndex;
@@ -29,6 +30,29 @@ export const UseTransfersForm = (props) => {
         <Colxx xxs="12" sm="12" md="12" lg="8">
           <Row>
             <Colxx xxs="12" xs="7" md="8">
+              {/* Se elige al crear; el back numera con él y no cambia al editar */}
+              <SearchSelect
+                name="documentCode"
+                inputValue={documentCode}
+                onChange={onInputChangeIndex}
+                label="select.documentId"
+                options={listDocto}
+                isClearable={false}
+                isDisabled={id > 0}
+                invalid={sendForm && !!documentCodeValid}
+                feedbackText={sendForm && documentCodeValid || null}
+              />
+            </Colxx>
+            <Colxx xxs="12" xs="5" md="4">
+              <InputField
+                name="documentId"
+                value={Number(documentId) > 0 ? documentId : ''}
+                label="page.checks.input.documentNumber"
+                type="text"
+                disabled
+              />
+            </Colxx>
+            <Colxx xxs="12" md="6">
               <SearchSelect
                 name="bankCode"
                 inputValue={bankCode}
@@ -39,7 +63,7 @@ export const UseTransfersForm = (props) => {
                 feedbackText={sendForm && bankCodeValid || null}
               />
             </Colxx>
-            <Colxx xxs="12" xs="5" md="4">
+            <Colxx xxs="6" md="3">
               <InputField
                 name="bankAccountName"
                 value={bankAccountName}
@@ -49,16 +73,7 @@ export const UseTransfersForm = (props) => {
                 disabled
               />
             </Colxx>
-            <Colxx xxs="12" xs="7" md="8">
-              <SearchSelect
-                name="providerId"
-                inputValue={providerId}
-                onChange={onInputChangeIndex}
-                label="page.transfers.select.payOrder"
-                options={listProvider}
-              />
-            </Colxx>
-            <Colxx xxs="12" xs="5" md="4">
+            <Colxx xxs="6" md="3">
               <InputField
                 name="checkNumber"
                 value={checkNumber}
@@ -68,7 +83,16 @@ export const UseTransfersForm = (props) => {
                 disabled
               />
             </Colxx>
-            <Colxx xxs="12" xs="12" md="12">
+            <Colxx xxs="12" md="6">
+              <SearchSelect
+                name="providerId"
+                inputValue={providerId}
+                onChange={onInputChangeIndex}
+                label="page.transfers.select.payOrder"
+                options={listProvider}
+              />
+            </Colxx>
+            <Colxx xxs="12" md="6">
               <InputField
                 name="providerName"
                 value={providerName}
@@ -79,23 +103,61 @@ export const UseTransfersForm = (props) => {
                 feedbackText={sendForm && providerNameValid || null}
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" md="6">
-              <InputField
-                name="benefRtn"
-                value={benefRtn}
-                onChange={onInputChangeIndex}
-                label="page.transfers.input.rtn"
-                type="text"
-              />
-            </Colxx>
-            <Colxx xxs="6" xs="6" md="6">
-              <SimpleSelect
-                name="accountType"
-                value={accountType}
-                label="page.transfers.select.accountType"
-                onChange={onInputChangeIndex}
-                options={listAccountTypes}
-              />
+            <Colxx xxs="12">
+              {/* Los datos bancarios del beneficiario salen en el comprobante impreso ("Datos Bancarios"). */}
+              <ContainerWithLabel label="page.transfers.title.beneficiaryBank">
+                <Row>
+                  <Colxx xxs="12" md="7">
+                    <InputField
+                      name="benefBankName"
+                      value={benefBankName}
+                      onChange={onInputChangeIndex}
+                      label="page.transfers.input.benefBankName"
+                      type="text"
+                      maxLength={100}
+                    />
+                  </Colxx>
+                  <Colxx xxs="12" md="5">
+                    <InputField
+                      name="benefAccountNumber"
+                      value={benefAccountNumber}
+                      onChange={onInputChangeIndex}
+                      label="page.transfers.input.benefAccountNumber"
+                      type="text"
+                      maxLength={30}
+                    />
+                  </Colxx>
+                  <Colxx xxs="12" md="4">
+                    <SimpleSelect
+                      name="accountType"
+                      value={accountType}
+                      label="page.transfers.select.accountType"
+                      onChange={onInputChangeIndex}
+                      options={listAccountTypes}
+                    />
+                  </Colxx>
+                  <Colxx xxs="6" md="4">
+                    <InputField
+                      name="benefRtn"
+                      value={benefRtn}
+                      onChange={onInputChangeIndex}
+                      label="page.transfers.input.rtn"
+                      type="text"
+                      maxLength={20}
+                    />
+                  </Colxx>
+                  <Colxx xxs="6" md="4">
+                    <InputField
+                      name="benefPhone"
+                      value={benefPhone}
+                      onChange={onInputChangeIndex}
+                      label="page.transfers.input.benefPhone"
+                      type="text"
+                      maxLength={20}
+                    />
+                  </Colxx>
+                </Row>
+              </ContainerWithLabel>
             </Colxx>
             <Colxx xxs="12" xs="12" md="12">
               <InputField
@@ -106,30 +168,11 @@ export const UseTransfersForm = (props) => {
                 type="text"
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" md="6">
-              <InputField
-                name="value"
-                value={value}
-                onChange={onInputChangeIndex}
-                label="input.valueLps"
-                type="text"
-                feedbackText={VALUE_FEEDBACK[valueStatus] || null}
-              />
-            </Colxx>
-            <Colxx xxs="6" xs="6" md="6">
-              <InputField
-                name="valueUsd"
-                value={valueUsd}
-                onChange={onInputChangeIndex}
-                label="input.valueUsd"
-                type="text"
-              />
-            </Colxx>
           </Row>
         </Colxx>
         <Colxx xxs="12" xs="12" sm="12" md="12" lg="4">
           <Row>
-            <Colxx xxs="6" xs="6" sm="6" md="6" lg="12">
+            <Colxx xxs="12" sm="6" lg="12">
               <DateCalendar
                 name="date"
                 value={date}
@@ -139,16 +182,26 @@ export const UseTransfersForm = (props) => {
                 feedbackText={sendForm && dateValid || null}
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" sm="6" md="6" lg="12">
-              <SimpleSelect
-                name="currencyName"
-                value={currencyName}
-                label="page.transfers.select.typeCurrency"
+            <Colxx xxs="12" sm="6" lg="12">
+              <InputField
+                name="value"
+                value={value}
                 onChange={onInputChangeIndex}
-                options={listCurrencyName}
+                label="input.valueLps"
+                type="text"
+                feedbackText={VALUE_FEEDBACK[valueStatus] || null}
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" sm="6" md="6" lg="12">
+            <Colxx xxs="12" sm="6" lg="12">
+              <InputField
+                name="valueUsd"
+                value={valueUsd}
+                onChange={onInputChangeIndex}
+                label="input.valueUsd"
+                type="text"
+              />
+            </Colxx>
+            <Colxx xxs="12" sm="6" lg="12">
               <InputField
                 name="exchangeRate"
                 value={exchangeRate}
@@ -157,18 +210,13 @@ export const UseTransfersForm = (props) => {
                 type="text"
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" sm="6" md="6" lg="12">
-              {/* Se elige al crear; el back numera con él y no cambia al editar */}
-              <SearchSelect
-                name="documentCode"
-                inputValue={documentCode}
+            <Colxx xxs="12" sm="6" lg="12">
+              <SimpleSelect
+                name="currencyName"
+                value={currencyName}
+                label="page.transfers.select.typeCurrency"
                 onChange={onInputChangeIndex}
-                label="input.document"
-                options={listDocto}
-                isClearable={false}
-                isDisabled={id > 0}
-                invalid={sendForm && !!documentCodeValid}
-                feedbackText={sendForm && documentCodeValid || null}
+                options={listCurrencyName}
               />
             </Colxx>
           </Row>

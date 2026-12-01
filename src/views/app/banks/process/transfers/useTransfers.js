@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { request, buildUrl } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 import { valueStatus, defaultValue, blocksSave } from './transferValueRules';
 
@@ -63,6 +62,9 @@ export const useTransfers = ({ setLoading, lines, setLines, setEditingLineIndex 
     referenceCode: '',
     benefRtn: '',
     accountType: '',
+    benefBankName: '',
+    benefAccountNumber: '',
+    benefPhone: '',
     requestId: 0,
     status: true
   }, validTransfer)
@@ -108,6 +110,8 @@ export const useTransfers = ({ setLoading, lines, setLines, setEditingLineIndex 
       value: row.value,
       benefRtn: row.beneficiaryRtn,
       accountType: row.accountType,
+      benefBankName: row.bankName || '',
+      benefAccountNumber: row.bankAccount || '',
       requestId: row.id
     });
   }
@@ -285,7 +289,9 @@ export const useTransfers = ({ setLoading, lines, setLines, setEditingLineIndex 
   const propsToMsgDelete = { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDeleteTransferOk, title: "page.transfers.msg.deleteConfirm" }
 
   // Imprime lo guardado en DB (SPEC v2-21).
-  const fnPrint = () => printDocument({ path: 'banks/process/transfers', id, fileName: 'Transferencia Bancaria.pdf', setLoading });
+  // El comprobante se ve en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.transfer' });
+  const fnPrint = () => previewPdf({ path: 'banks/process/transfers', id, valueTitle: formStateIndex.checkNumber || id });
 
   const propsToControlPanel = {
     fnNew: fnNewTransfer,
@@ -388,6 +394,7 @@ export const useTransfers = ({ setLoading, lines, setLines, setEditingLineIndex 
   return (
     {
       propsToControlPanel,
+      propsToModalViewPdf,
       formStateIndex,
       setBulkFormIndex,
       onInputChangeIndex: onInputChangeValue,

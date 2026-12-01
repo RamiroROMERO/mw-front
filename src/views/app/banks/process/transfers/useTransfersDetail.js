@@ -19,6 +19,7 @@ const emptyLine = {
 export const useTransfersDetail = ({ setLoading, lines, setLines, editingLineIndex, setEditingLineIndex }) => {
   const [listAccount, setListLedgerAccount] = useState([]);
   const [sendFormDetail, setSendFormDetail] = useState(false);
+  const [accountFormat, setAccountFormat] = useState(''); // formato de cuentas del catálogo (cont_ctas_set) para mostrar los códigos como en el legacy
 
   const validTransferDetail = {
     idCtaCont: [(val) => val !== '', "msg.required.select.ctaCount"]
@@ -69,6 +70,7 @@ export const useTransfersDetail = ({ setLoading, lines, setLines, editingLineInd
       setListLedgerAccount(listAccounts);
       setLoading(false);
     }, () => setLoading(false));
+    request.GET('accounting/settings/accountants/format', (resp) => setAccountFormat(resp.data?.format || ''), () => { });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -78,6 +80,7 @@ export const useTransfersDetail = ({ setLoading, lines, setLines, editingLineInd
       onResetFormDetail,
       formStateDetail,
       listAccount,
+      accountFormat,
       isFormValidDetail,
       sendFormDetail,
       setSendFormDetail,
