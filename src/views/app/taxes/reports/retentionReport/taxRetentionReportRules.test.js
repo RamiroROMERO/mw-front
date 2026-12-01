@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildReportRequest, matchesSearch, normalizeReport, reportFileName, validateReportRange } from './taxRetentionReportRules';
+import { buildReportRequest, normalizeReport, reportFileName, validateReportRange } from './taxRetentionReportRules';
 
 describe('petición', () => {
   test('json solo lleva las fechas; pdf o xlsx suman el formato en params, no en la URL', () => {
@@ -25,17 +25,9 @@ describe('validación (mismos casos del back)', () => {
   });
 });
 
-describe('respuesta y búsqueda', () => {
+describe('respuesta', () => {
   test('normalizeReport devuelve listas y total en cero sin datos', () => {
     expect(normalizeReport()).toEqual({ rows: [], totals: { total: 0 } });
     expect(normalizeReport({ rows: [{ a: 1 }], totals: { total: 5 } }).totals.total).toBe(5);
-  });
-  test('el filtro busca en fecha, proveedor, RTN y número del comprobante', () => {
-    const row = { date: '2026-01-05', providerName: 'Acme', providerRtn: '0801', numberRetention: 'R-1' };
-    expect(matchesSearch(row, 'acme')).toBe(true);
-    expect(matchesSearch(row, '0801')).toBe(true);
-    expect(matchesSearch(row, 'r-1')).toBe(true);
-    expect(matchesSearch(row, 'zzz')).toBe(false);
-    expect(matchesSearch(row, '')).toBe(true);
   });
 });

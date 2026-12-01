@@ -29,9 +29,3 @@ export const normalizeReport = (data) => ({
   rows: Array.isArray(data?.rows) ? data.rows : [],
   totals: { total: 0, exempt: 0, exonerated: 0, taxed: 0, tax: 0, ...(data?.totals || {}) }
 });
-
-// Texto que busca el filtro de pantalla (fecha, proveedor, RTN y número).
-export const matchesSearch = (row, value) => {
-  if (!value) return true;
-  return `${row.date || ''}${row.providerName || ''}${row.providerRtn || ''}${row.number || row.creditNoteNumber || ''}`.toUpperCase().includes(String(value).toUpperCase());
-};

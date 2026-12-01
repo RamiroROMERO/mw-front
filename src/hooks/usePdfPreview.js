@@ -48,7 +48,7 @@ export const usePdfPreview = ({ setLoading, title = 'modal.viewDocument.title' }
     }
   };
 
-  const propsToModalViewPdf = { ModalContent: ViewPdf, title: modalTitle, valueTitle, open, setOpen, maxWidth: 'xl', data: { documentPath: pdfPath } };
+  const propsToModalViewPdf = { ModalContent: ViewPdf, title: modalTitle, valueTitle, open, setOpen, maxWidth: 'xl', fullscreen: true, data: { documentPath: pdfPath } };
 
   return { previewPdf, propsToModalViewPdf };
 };

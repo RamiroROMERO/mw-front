@@ -56,6 +56,7 @@ const UploadFile = ({ filePath, setFilePath }) => {
     open: openViewFile,
     setOpen: setOpenViewFile,
     maxWidth: 'lg',
+    fullscreen: true,
     data: {
       documentPath
     }

@@ -1,24 +1,22 @@
 import { useEffect, useState } from 'react';
 import { IntlMessages, formatNumber, formatDate } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm } from '@Hooks';
+import { useForm, useReportPdfPreview } from '@Hooks';
 import { request, notifyError } from '@Helpers/core';
-import { buildReportRequest, matchesSearch, normalizeReport, reportFileName, validateReportRange } from './taxRetentionReportRules';
+import { buildReportRequest, normalizeReport, reportFileName, validateReportRange } from './taxRetentionReportRules';
 
 // Reporte de Retenciones de Impuestos (SPEC v2-116-sr): todo sale de `GET tax/reports/retentionReport/:type` (el back arma las filas, suma en centavos y
 // genera el PDF y el Excel). Un rango inválido se marca y NO llama al back; `GET` y `GETPdf` no notifican por sí mismos: se avisa aquí con `notifyError`.
 export const useRetentionReport = ({ setLoading }) => {
-  const [allData, setAllData] = useState([]);
   const [dataTotals, setDataTotals] = useState(normalizeReport().totals);
   const [errors, setErrors] = useState({});
   const [sendForm, setSendForm] = useState(false);
 
   const { formState, onInputChange } = useForm({
     dateStart: DateHelper.format(DateHelper.startOf(DateHelper.now(), 'month')),
-    dateEnd: DateHelper.format(DateHelper.endOf(DateHelper.now(), 'month')),
-    search: ''
+    dateEnd: DateHelper.format(DateHelper.endOf(DateHelper.now(), 'month'))
   });
-  const { dateStart, dateEnd, search } = formState;
+  const { dateStart, dateEnd } = formState;
 
   const [table, setTable] = useState({
     title: IntlMessages('page.taxRetentionReport.table.title'),
@@ -53,8 +51,7 @@ export const useRetentionReport = ({ setLoading }) => {
     setLoading(true);
     request.GET(`${url}?${new URLSearchParams(params).toString()}`, (resp) => {
       const report = normalizeReport(resp.data);
-      setAllData(report.rows);
-      setTable((prev) => ({ ...prev, data: report.rows.filter((row) => matchesSearch(row, search)) }));
+      setTable((prev) => ({ ...prev, data: report.rows }));
       setDataTotals(report.totals);
       setLoading(false);
     }, (err) => {
@@ -63,15 +60,13 @@ export const useRetentionReport = ({ setLoading }) => {
     });
   };
 
-  const onSearchChange = (e) => {
-    onInputChange(e);
-    const value = e.target.value;
-    setTable((prev) => ({ ...prev, data: allData.filter((row) => matchesSearch(row, value)) }));
-  };
+  // El PDF se ve en el visor antes de imprimirlo o descargarlo; el Excel es descarga directa (regla de impresiones del proyecto).
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'page.taxRetentionReport.msg.reportError', title: 'modal.viewDocument.taxRetentionReport' });
 
   const fnDownload = (type, format) => {
     if (!check()) return;
     const { url, params } = buildReportRequest(type, { dateStart, dateEnd }, format);
+    if (format === 'pdf') { previewReport(url, params); return; }
     setLoading(true);
     request.GETPdf(url, params, reportFileName(type, format), (err) => {
       setLoading(false);
@@ -87,11 +82,9 @@ export const useRetentionReport = ({ setLoading }) => {
   const propsToHeaderReport = {
     dateStart,
     dateEnd,
-    search,
     errors,
     sendForm,
     onInputChange,
-    onSearchChange,
     fnSearchReport,
     fnPrint: () => fnDownload('retentions', 'pdf'),
     fnExportDeclaration: () => fnDownload('declarationBook', 'xlsx')
@@ -99,5 +92,5 @@ export const useRetentionReport = ({ setLoading }) => {
 
   const propsToTotals = { total: formatNumber(dataTotals.total) };
 
-  return { table, propsToHeaderReport, propsToTotals };
+  return { table, propsToHeaderReport, propsToTotals, propsToModalViewPdf };
 };

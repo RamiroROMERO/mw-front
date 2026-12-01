@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import { request, notifyError, buildUrl } from '@Helpers/core';
 import notification from '@Containers/ui/Notifications';
-import { printDocument } from '@Helpers/printDocument';
 import {
   INITIAL_LINE, INITIAL_RECEIPT, RECEIPT_URL, accountAction, buildPayload, caiAction, invoiceToLine, mapDetailToLines, mapReceiptToForm,
   providerOptions, printOptions, receiptState, receiptTotal, typeOptions, validateLine, validateReceipt
@@ -178,8 +177,10 @@ export const useRetentionReceipt = ({ setLoading }) => {
   };
 
   // Se imprime lo GUARDADO en DB (por GET); sin comprobante guardado avisa "guarde primero".
-  const fnPrintDocument = () => printDocument({ ...printOptions(formState.id), setLoading });
-  const fnPrintCopy = () => printDocument({ ...printOptions(formState.id, true), setLoading });
+  // El PDF se muestra en el visor antes de imprimir o descargar (regla de impresiones del proyecto).
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.retentionReceipt' });
+  const fnPrintDocument = () => { const { path, id, query } = printOptions(formState.id); previewPdf({ path, id, query, valueTitle: formState.documentId || id }); };
+  const fnPrintCopy = () => { const { path, id, query } = printOptions(formState.id, true); previewPdf({ path, id, query, valueTitle: formState.documentId || id }); };
 
   const propsToControlPanel = {
     fnNew: fnNewDocument,
@@ -212,7 +213,7 @@ export const useRetentionReceipt = ({ setLoading }) => {
   return {
     formState, onInputChange, onProviderChange, errors, sendForm, state, total, details, line, lineErrors, sendLine, onLineChange, onTypeChange,
     listDocuments, listProviders, listTypes, invoices, fnViewInvoices, fnSelectInvoice, fnAddLine, fnRemoveLine,
-    propsToControlPanel, openSearch, setOpenSearch, fnLoadDocument, openInvoices, setOpenInvoices,
+    propsToControlPanel, propsToModalViewPdf, openSearch, setOpenSearch, fnLoadDocument, openInvoices, setOpenInvoices,
     openMsgCai, setOpenMsgCai, fnOkGenerateCai, openMsgAccount, setOpenMsgAccount, fnOkAccountDocument, openMsgCancel, setOpenMsgCancel, fnOkCancelDocument
   };
 };

@@ -3,6 +3,7 @@ import { useIntl } from 'react-intl';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
+import { ContainerWithLabel } from '@Components/containerWithLabel';
 import DateCalendar from '@Components/dateCalendar';
 import ControlPanel from '@Components/controlPanel';
 import Modal from '@Components/modal';
@@ -21,7 +22,7 @@ const RetentionReceipt = (props) => {
   const {
     formState, onInputChange, onProviderChange, errors, sendForm, state, total, details, line, lineErrors, sendLine, onLineChange, onTypeChange,
     listDocuments, listProviders, listTypes, invoices, fnViewInvoices, fnSelectInvoice, fnAddLine, fnRemoveLine,
-    propsToControlPanel, openSearch, setOpenSearch, fnLoadDocument, openInvoices, setOpenInvoices,
+    propsToControlPanel, propsToModalViewPdf, openSearch, setOpenSearch, fnLoadDocument, openInvoices, setOpenInvoices,
     openMsgCai, setOpenMsgCai, fnOkGenerateCai, openMsgAccount, setOpenMsgAccount, fnOkAccountDocument, openMsgCancel, setOpenMsgCancel, fnOkCancelDocument
   } = useRetentionReceipt({ setLoading });
 
@@ -58,25 +59,35 @@ const RetentionReceipt = (props) => {
               )}
 
               <Row className="mb-2">
-                <Colxx xxs="12" md="3">
-                  <DateCalendar name="date" value={date} label="page.retentionReceipt.input.dateIn" onChange={onInputChange} disabled={locked}
-                    invalid={!!show('date')} feedbackText={show('date')} />
-                </Colxx>
-                <Colxx xxs="12" md="3">
-                  <SearchSelect name="documentCode" label="page.retentionReceipt.select.documentCode" inputValue={documentCode} onChange={onInputChange}
-                    options={listDocuments} isDisabled={locked || state.hasCai} invalid={!!show('documentCode')} feedbackText={show('documentCode')} />
+                <Colxx xxs="12" md="6">
+                  <ContainerWithLabel label="page.retentionReceipt.container.internal">
+                  <Row>
+                    <Colxx xxs="12" md="4">
+                      <DateCalendar name="date" value={date} label="page.retentionReceipt.input.dateIn" onChange={onInputChange} disabled={locked}
+                        invalid={!!show('date')} feedbackText={show('date')} />
+                    </Colxx>
+                    <Colxx xxs="12" md="5">
+                      <SearchSelect name="documentCode" label="page.retentionReceipt.select.documentCode" inputValue={documentCode} onChange={onInputChange}
+                        options={listDocuments} isDisabled={locked || state.hasCai} invalid={!!show('documentCode')} feedbackText={show('documentCode')} />
+                    </Colxx>
+                    <Colxx xxs="12" md="3"><InputField name="documentId" value={documentId} label="page.retentionReceipt.input.numInt" type="text" disabled /></Colxx>
+                    <Colxx xxs="12">
+                      <SearchSelect name="providerId" label="page.retentionReceipt.select.provider" inputValue={providerId} onChange={onProviderChange}
+                        options={listProviders} isDisabled={locked} invalid={!!show('providerId')} feedbackText={show('providerId')} />
+                    </Colxx>
+                  </Row>
+                  </ContainerWithLabel>
                 </Colxx>
                 <Colxx xxs="12" md="6">
-                  <SearchSelect name="providerId" label="page.retentionReceipt.select.provider" inputValue={providerId} onChange={onProviderChange}
-                    options={listProviders} isDisabled={locked} invalid={!!show('providerId')} feedbackText={show('providerId')} />
+                  <ContainerWithLabel label="page.retentionReceipt.container.fiscal">
+                    <Row>
+                      <Colxx xxs="12" md="6"><InputField name="cai" value={cai} label="page.retentionReceipt.input.cai" type="text" disabled /></Colxx>
+                      <Colxx xxs="12" md="6"><InputField name="numberCAI" value={numberCAI} label="page.retentionReceipt.input.numberCai" type="text" disabled /></Colxx>
+                      <Colxx xxs="12" md="6"><InputField name="rangeCAI" value={rangeCAI} label="page.retentionReceipt.input.rangeCai" type="text" disabled /></Colxx>
+                      <Colxx xxs="12" md="6"><DateCalendar name="limitDate" value={limitDate} label="page.retentionReceipt.input.limitDate" onChange={onInputChange} disabled /></Colxx>
+                    </Row>
+                  </ContainerWithLabel>
                 </Colxx>
-              </Row>
-              <Row className="mb-2">
-                <Colxx xxs="12" md="2"><InputField name="documentId" value={documentId} label="page.retentionReceipt.input.numInt" type="text" disabled /></Colxx>
-                <Colxx xxs="12" md="3"><InputField name="numberCAI" value={numberCAI} label="page.retentionReceipt.input.numberCai" type="text" disabled /></Colxx>
-                <Colxx xxs="12" md="3"><InputField name="cai" value={cai} label="page.retentionReceipt.input.cai" type="text" disabled /></Colxx>
-                <Colxx xxs="12" md="2"><InputField name="rangeCAI" value={rangeCAI} label="page.retentionReceipt.input.rangeCai" type="text" disabled /></Colxx>
-                <Colxx xxs="12" md="2"><DateCalendar name="limitDate" value={limitDate} label="page.retentionReceipt.input.limitDate" onChange={onInputChange} disabled /></Colxx>
               </Row>
 
               {!locked && (
@@ -153,6 +164,7 @@ const RetentionReceipt = (props) => {
       </Row>
       <Modal {...modalSearch} />
       <Modal {...modalInvoices} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation open={openMsgCai} setOpen={setOpenMsgCai} fnOnOk={fnOkGenerateCai} title="page.retentionReceipt.confirm.cai" />
       <Confirmation open={openMsgAccount} setOpen={setOpenMsgAccount} fnOnOk={fnOkAccountDocument} title="page.retentionReceipt.confirm.account" />
       <Confirmation open={openMsgCancel} setOpen={setOpenMsgCancel} fnOnOk={fnOkCancelDocument} title="page.retentionReceipt.confirm.cancel" />

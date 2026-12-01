@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useIntl } from 'react-intl';
 import { useForm } from '@Hooks/useForms';
 import { request } from '@Helpers/core';
+import { formatAccountCode } from '@Helpers/accountFormat';
 import { INITIAL_WITHHOLDING_FORM, buildWithholdingPayload, mapWithholdingToForm, validateWithholdingType } from './withholdingTypeRules';
 
 // Tipos de Retención (imp_retenctypes.sc2, SPEC v2-112-sr). Validación por campo con las mismas reglas del back (withholdingTypeRules.js): un formulario inválido se marca y NO llama
@@ -11,6 +12,7 @@ export const useTypeRetentions = ({ setLoading }) => {
 
   const [listAccount, setListAccount] = useState([]);
   const [listReportTypes, setListReportTypes] = useState([]);
+  const [accountFormat, setAccountFormat] = useState(''); // formato de cuentas del catálogo (cont_ctas_set) para mostrar los códigos como en el legacy
   const [currentItem, setCurrentItem] = useState({});
   const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
   const [sendForm, setSendForm] = useState(false);
@@ -36,8 +38,12 @@ export const useTypeRetentions = ({ setLoading }) => {
   const table = useMemo(() => ({
     title: formatMessage({ id: "page.typesRetention.table.title" }),
     columns: [
-      { text: formatMessage({ id: "page.typesRetention.table.name" }), dataField: "name", headerStyle: { 'width': '45%' } },
-      { text: formatMessage({ id: "page.typesRetention.table.idCtaAccount" }), dataField: "withholdingCtaCode", headerStyle: { 'width': '35%' } }
+      { text: formatMessage({ id: "page.typesRetention.table.name" }), dataField: "name", headerStyle: { 'width': '40%' } },
+      {
+        text: formatMessage({ id: "page.typesRetention.table.idCtaAccount" }), dataField: "withholdingCtaCode", headerStyle: { 'width': '30%' },
+        cell: ({ row }) => formatAccountCode(row.original.withholdingCtaCode, accountFormat)
+      },
+      { text: formatMessage({ id: "page.typesRetention.table.status" }), dataField: "status", type: 'boolean', headerStyle: { 'width': '15%' } }
     ],
     data: tableData,
     actions: [{
@@ -51,7 +57,7 @@ export const useTypeRetentions = ({ setLoading }) => {
       toolTip: formatMessage({ id: "button.disable" }),
       onClick: fnDeactivateItem
     }]
-  }), [tableData, listAccount, formatMessage]);
+  }), [tableData, listAccount, accountFormat, formatMessage]);
 
   const fnClearInputs = () => {
     onResetForm();
@@ -111,6 +117,7 @@ export const useTypeRetentions = ({ setLoading }) => {
     }, () => {
       setLoading(false);
     });
+    request.GET('accounting/settings/accountants/format', (resp) => setAccountFormat(resp.data?.format || ''), () => { });
     request.GET('tax/settings/withholdingTypes/reportTypes', (resp) => {
       setListReportTypes(resp.data.map((item) => ({ label: item.name, value: String(item.id) })));
     }, () => { });

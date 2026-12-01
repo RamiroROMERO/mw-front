@@ -16,7 +16,8 @@ export const useReportPdfPreview = ({ setBusy, errorId = 'msg.print.error', titl
 
   const busy = (value) => { if (typeof setBusy === 'function') setBusy(value); };
 
-  const previewReport = (url, params) => {
+  // `method` es GET por defecto; un reporte de solo lectura que pide su consulta por POST (cuerpo) lo indica.
+  const previewReport = (url, params, method = 'GET') => {
     busy(true);
     request.GETPdfUrl(url, params, (objectUrl) => {
       setPdfPath(objectUrl);
@@ -25,7 +26,7 @@ export const useReportPdfPreview = ({ setBusy, errorId = 'msg.print.error', titl
     }, (err) => {
       busy(false);
       notifyError(err, errorId);
-    }, 'GET');
+    }, method);
   };
 
   const setOpen = (value) => {
@@ -36,7 +37,7 @@ export const useReportPdfPreview = ({ setBusy, errorId = 'msg.print.error', titl
     }
   };
 
-  const propsToModalViewPdf = { ModalContent: ViewPdf, title, valueTitle: '', open, setOpen, maxWidth: 'xl', data: { documentPath: pdfPath } };
+  const propsToModalViewPdf = { ModalContent: ViewPdf, title, valueTitle: '', open, setOpen, maxWidth: 'xl', fullscreen: true, data: { documentPath: pdfPath } };
 
   return { previewReport, propsToModalViewPdf };
 };

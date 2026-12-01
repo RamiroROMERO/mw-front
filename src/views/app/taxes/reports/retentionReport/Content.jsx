@@ -1,12 +1,13 @@
 import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable';
+import Modal from '@Components/modal';
 import HeaderReport from './HeaderReport';
 import TotalsReport from './TotalsReport';
 import { useRetentionReport } from './useRetentionReport';
 
 const RetentionReport = ({ setLoading }) => {
-  const { table, propsToHeaderReport, propsToTotals } = useRetentionReport({ setLoading });
+  const { table, propsToHeaderReport, propsToTotals, propsToModalViewPdf } = useRetentionReport({ setLoading });
 
   return (
     <>
@@ -33,6 +34,7 @@ const RetentionReport = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

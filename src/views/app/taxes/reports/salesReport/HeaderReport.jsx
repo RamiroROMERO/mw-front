@@ -1,11 +1,10 @@
 import { Button, Row } from 'reactstrap';
-import { Colxx } from '@Components/common/CustomBootstrap';
+import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import DateCalendar from '@Components/dateCalendar';
-import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { IntlMessages } from '@Helpers/Utils';
 
-const HeaderReport = ({ dateStart, dateEnd, cai, search, errors = {}, sendForm = false, listDocuments, onInputChange, onSearchChange, fnSearchReport, fnPrint, fnExportDeclaration, fnExportSalesBook }) => {
+const HeaderReport = ({ dateStart, dateEnd, cai, errors = {}, sendForm = false, listDocuments, onInputChange, fnSearchReport, fnPrint, fnExportDeclaration, fnExportSalesBook }) => {
   return (
     <>
       <Row>
@@ -38,16 +37,13 @@ const HeaderReport = ({ dateStart, dateEnd, cai, search, errors = {}, sendForm =
             feedbackText={sendForm && errors.dateEnd ? errors.dateEnd : null}
           />
         </Colxx>
-        <Colxx xxs="12" md="6" lg="4">
-          <InputField
-            name="search"
-            label="page.taxPurchaseReport.input.search"
-            value={search}
-            onChange={onSearchChange}
-            type="text"
-          />
+        <Colxx xxs="12" md="6" lg="4" className="d-flex align-items-start">
+          <Button color="primary" className="mt-md-4" onClick={fnSearchReport}>
+            <i className="bi bi-arrow-repeat" /> {IntlMessages("button.update")}
+          </Button>
         </Colxx>
       </Row>
+      <Separator className="mt-2 mb-3" />
       <Row>
         <Colxx xxs="12" className="div-action-button-container">
           <Button color="secondary" onClick={fnPrint}>
@@ -58,9 +54,6 @@ const HeaderReport = ({ dateStart, dateEnd, cai, search, errors = {}, sendForm =
           </Button>
           <Button color="secondary" onClick={fnExportSalesBook}>
             <i className="bi bi-file-earmark-excel" /> {IntlMessages("page.taxSalesReport.button.exportSalesBook")}
-          </Button>
-          <Button color="primary" onClick={fnSearchReport}>
-            <i className="bi bi-arrow-repeat" /> {IntlMessages("button.update")}
           </Button>
         </Colxx>
       </Row>

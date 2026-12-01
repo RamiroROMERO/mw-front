@@ -1,12 +1,13 @@
 import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable';
+import Modal from '@Components/modal';
 import HeaderReport from './HeaderReport';
 import TotalsReport from './TotalsReport';
 import { useSalesReport } from './useSalesReport';
 
 const SalesReport = ({ setLoading }) => {
-  const { table, propsToHeaderReport, propsToTotals } = useSalesReport({ setLoading });
+  const { table, propsToHeaderReport, propsToTotals, propsToModalViewPdf } = useSalesReport({ setLoading });
 
   return (
     <>
@@ -33,6 +34,7 @@ const SalesReport = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

@@ -1,24 +1,22 @@
 import { useEffect, useState } from 'react';
 import { IntlMessages, formatNumber, formatDate } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm } from '@Hooks';
+import { useForm, useReportPdfPreview } from '@Hooks';
 import { request, notifyError } from '@Helpers/core';
-import { buildReportRequest, matchesSearch, normalizeReport, reportFileName, validateReportRange } from './taxPurchaseReportRules';
+import { buildReportRequest, normalizeReport, reportFileName, validateReportRange } from './taxPurchaseReportRules';
 
 // Reporte de Compras de Impuestos (SPEC v2-114-sr): todo sale de `GET tax/reports/purchaseReport/:type` (el back deriva lo fiscal, suma en centavos y
 // arma el PDF y el Excel). Un rango inválido se marca y NO llama al back; `GET` y `GETPdf` no notifican por sí mismos: se avisa aquí con `notifyError`.
 export const usePurchaseReport = ({ setLoading }) => {
-  const [allData, setAllData] = useState([]);
   const [dataTotals, setDataTotals] = useState(normalizeReport().totals);
   const [errors, setErrors] = useState({});
   const [sendForm, setSendForm] = useState(false);
 
   const { formState, onInputChange } = useForm({
     dateStart: DateHelper.format(DateHelper.startOf(DateHelper.now(), 'month')),
-    dateEnd: DateHelper.format(DateHelper.endOf(DateHelper.now(), 'month')),
-    search: ''
+    dateEnd: DateHelper.format(DateHelper.endOf(DateHelper.now(), 'month'))
   });
-  const { dateStart, dateEnd, search } = formState;
+  const { dateStart, dateEnd } = formState;
 
   const [table, setTable] = useState({
     title: IntlMessages('page.taxPurchaseReport.table.title'),
@@ -39,7 +37,6 @@ export const usePurchaseReport = ({ setLoading }) => {
     data: []
   });
 
-  const [allCreditNotesProvData, setAllCreditNotesProvData] = useState([]);
   const [creditNotesProvTotal, setCreditNotesProvTotal] = useState(0);
   const [tableCreditNotesProv, setTableCreditNotesProv] = useState({
     title: IntlMessages('page.taxPurchaseReport.creditNotesProv.table.title'),
@@ -75,28 +72,23 @@ export const usePurchaseReport = ({ setLoading }) => {
     if (!check()) return;
     setLoading(true);
     getReport('purchases', (report) => {
-      setAllData(report.rows);
-      setTable((prev) => ({ ...prev, data: report.rows.filter((row) => matchesSearch(row, search)) }));
+      setTable((prev) => ({ ...prev, data: report.rows }));
       setDataTotals(report.totals);
       getReport('creditNotes', (notes) => {
-        setAllCreditNotesProvData(notes.rows);
-        setTableCreditNotesProv((prev) => ({ ...prev, data: notes.rows.filter((row) => matchesSearch(row, search)) }));
+        setTableCreditNotesProv((prev) => ({ ...prev, data: notes.rows }));
         setCreditNotesProvTotal(notes.totals.total);
         setLoading(false);
       }, () => setLoading(false));
     }, () => setLoading(false));
   };
 
-  const onSearchChange = (e) => {
-    onInputChange(e);
-    const value = e.target.value;
-    setTable((prev) => ({ ...prev, data: allData.filter((row) => matchesSearch(row, value)) }));
-    setTableCreditNotesProv((prev) => ({ ...prev, data: allCreditNotesProvData.filter((row) => matchesSearch(row, value)) }));
-  };
+  // El PDF se ve en el visor antes de imprimirlo o descargarlo; el Excel es descarga directa (regla de impresiones del proyecto).
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'page.taxPurchaseReport.msg.reportError', title: 'modal.viewDocument.taxPurchaseReport' });
 
   const fnDownload = (type, format) => {
     if (!check()) return;
     const { url, params } = buildReportRequest(type, { dateStart, dateEnd }, format);
+    if (format === 'pdf') { previewReport(url, params); return; }
     setLoading(true);
     request.GETPdf(url, params, reportFileName(type, format), (err) => {
       setLoading(false);
@@ -112,11 +104,9 @@ export const usePurchaseReport = ({ setLoading }) => {
   const propsToHeaderReport = {
     dateStart,
     dateEnd,
-    search,
     errors,
     sendForm,
     onInputChange,
-    onSearchChange,
     fnSearchReport,
     fnPrint: () => fnDownload('purchases', 'pdf'),
     fnExportDeclaration: () => fnDownload('declarationBook', 'xlsx'),
@@ -137,5 +127,5 @@ export const usePurchaseReport = ({ setLoading }) => {
     fnPrint: () => fnDownload('creditNotes', 'pdf')
   };
 
-  return { table, propsToHeaderReport, propsToTotals, propsToCreditNotesProv };
+  return { table, propsToHeaderReport, propsToTotals, propsToCreditNotesProv, propsToModalViewPdf };
 };
