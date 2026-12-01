@@ -10,10 +10,10 @@ export const ModalViewDebCredNote = (props) => {
 
   const [table] = useState({
     columns: [
-      { text: IntlMessages("table.column.date"), dataField: "date", headerStyle: { 'width': '15%' } },
+      { text: IntlMessages("table.column.date"), dataField: "date", type: 'date', headerStyle: { 'width': '11%' } },
       { text: IntlMessages("table.column.reference"), dataField: "referenceCode", headerStyle: { 'width': '25%' } },
-      { text: IntlMessages("page.debCredNotes.input.reason"), dataField: "description", headerStyle: { 'width': '40%' } },
-      { text: IntlMessages("table.column.value"), dataField: "value", headerStyle: { 'width': '20%' } },
+      { text: IntlMessages("page.debCredNotes.input.reason"), dataField: "description", headerStyle: { 'width': '44%' } },
+      { text: IntlMessages("table.column.value"), dataField: "value", type: 'number', style: { textAlign: 'right' }, headerStyle: { 'width': '20%', textAlign: 'right' } },
     ],
     data: dataList || [],
     actions: [{

@@ -11,7 +11,7 @@ const DebCredNotes = (props) => {
   const { setLoading } = props;
 
   const {
-    propsToControlPanel, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
+    propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
     formValidationIndex, sendForm, openModalView, setOpenModalView, dataList, fnViewNote,
     propsToMsgDelete
   } = useDebCredNotes({ setLoading });
@@ -43,6 +43,7 @@ const DebCredNotes = (props) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalView} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDelete} />
     </>
   );

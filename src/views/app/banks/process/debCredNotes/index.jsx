@@ -13,7 +13,7 @@ const DebCredNotes = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.debCredNotes"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/banks/process/debCredNotes`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>

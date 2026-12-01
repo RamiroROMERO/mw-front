@@ -922,6 +922,7 @@ const esLang = {
   "modal.viewDocument.transfer": "Transferencia #",
   "modal.viewDocument.transferAccount": "Traslado entre Cuentas #",
   "modal.viewDocument.variousDeposit": "Depósito Vario #",
+  "modal.viewDocument.debCredNote": "Nota Bancaria #",
   "modal.viewDocument.report": "Reporte",
   "modal.viewDocument.invoice": "Factura #",
   "modal.viewDocument.creditNote": "Nota de Crédito #",

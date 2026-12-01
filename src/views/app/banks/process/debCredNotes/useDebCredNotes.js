@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { request } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
-import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 
 export const useDebCredNotes = ({ setLoading }) => {
@@ -119,7 +118,9 @@ export const useDebCredNotes = ({ setLoading }) => {
   const propsToMsgDelete = { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDeleteNoteOk, title: "page.debCredNotes.msg.deleteConfirm" }
 
   // Imprime lo guardado en DB (SPEC v2-21).
-  const fnPrint = () => printDocument({ path: 'banks/process/debCred', id, fileName: 'Nota Bancaria.pdf', setLoading });
+  // El comprobante se ve en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.debCredNote' });
+  const fnPrint = () => previewPdf({ path: 'banks/process/debCred', id, valueTitle: id });
 
   const propsToControlPanel = {
     fnNew: fnNewNote,
@@ -168,6 +169,7 @@ export const useDebCredNotes = ({ setLoading }) => {
 
   return {
     propsToControlPanel,
+    propsToModalViewPdf,
     formStateIndex,
     onInputChangeIndex,
     listDocto,
