@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  hasEntry, isReconciled, canEditAmounts, formDateNull, getEditStatus, getDeleteStatus, buildChanges, validateEditForm
+  hasEntry, isReconciled, canEditAmounts, formDateNull, getEditStatus, getDeleteStatus, buildChanges, validateEditForm, ALL_DOCUMENTS, documentOptions, buildPrintBody
 } from './bookRecordRules';
 
 const POSTED = {
@@ -83,5 +83,30 @@ describe('validateEditForm', () => {
     expect(validateEditForm(LOOSE, formOf(LOOSE, { valueCredit: -5 }))).toBe('page.banksBook.msg.amountsRequired');
     expect(validateEditForm(LOOSE, formOf(LOOSE, { exchangeRate: 0 }))).toBe('page.banksBook.msg.rateInvalid');
     expect(validateEditForm(LOOSE, formOf(LOOSE, { valueCredit: 10, valueDebit: 0 }))).toBeNull();
+  });
+});
+
+describe('documentOptions', () => {
+  it('los tipos de documento de los movimientos, sin repetir y en orden', () => {
+    const lines = [
+      { documentCode: 'TRB', documentName: 'Transferencias Bancarias' }, { documentCode: 'DEP', documentName: 'Depositos' },
+      { documentCode: 'TRB', documentName: 'Transferencias Bancarias' }, { documentCode: ' ' }, {}
+    ];
+    expect(documentOptions(lines)).toEqual([{ value: 'DEP', label: 'DEP - Depositos' }, { value: 'TRB', label: 'TRB - Transferencias Bancarias' }]);
+  });
+  it('un documento sin nombre se muestra solo con su código y sin movimientos no hay opciones', () => {
+    expect(documentOptions([{ documentCode: 'CH' }])).toEqual([{ value: 'CH', label: 'CH' }]);
+    expect(documentOptions()).toEqual([]);
+  });
+});
+
+describe('buildPrintBody', () => {
+  const filter = { bankCode: 'BAC', dateStart: '2026-01-01', dateEnd: '2026-12-31' };
+  it('el libro completo manda solo el filtro', () => {
+    expect(buildPrintBody(filter)).toEqual({ bankCode: 'BAC', startDate: '2026-01-01', endDate: '2026-12-31' });
+  });
+  it('por documento manda el tipo elegido y "todos" va vacío', () => {
+    expect(buildPrintBody({ ...filter, documentCode: 'TRB' }).documentCode).toBe('TRB');
+    expect(buildPrintBody({ ...filter, documentCode: ALL_DOCUMENTS }).documentCode).toBe('');
   });
 });

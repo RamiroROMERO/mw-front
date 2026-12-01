@@ -5,7 +5,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { IntlMessages } from '@Helpers/Utils';
 
 // La búsqueda de texto es la de la tabla. Actualizar va en la fila de los filtros; Imprimir y Excel, separados por una línea.
-const HeaderReport = ({ dateStart, dateEnd, bankCode, listBanks, onInputChange, fnSearchReport, fnPrint, fnExportXlsx }) => {
+const HeaderReport = ({ dateStart, dateEnd, bankCode, listBanks, onInputChange, fnSearchReport, fnPrint, fnPrintByDocument, fnExportXlsx }) => {
   return (
     <>
       <Row>
@@ -45,6 +45,9 @@ const HeaderReport = ({ dateStart, dateEnd, bankCode, listBanks, onInputChange, 
         <Colxx xxs="12" className="d-flex justify-content-end gap-2">
           <Button color="secondary" onClick={fnPrint}>
             <i className="iconsminds-printer" /> {IntlMessages('button.print')}
+          </Button>
+          <Button color="secondary" onClick={fnPrintByDocument}>
+            <i className="iconsminds-printer" /> {IntlMessages('button.printByDocument')}
           </Button>
           <Button color="secondary" onClick={fnExportXlsx}>
             <i className="bi bi-file-earmark-excel" /> {IntlMessages('button.exportXls')}

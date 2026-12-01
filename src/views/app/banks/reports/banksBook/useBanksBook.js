@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { IntlMessages, formatNumber, getPrivilegeData } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm, useExportExcel } from '@Hooks';
+import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
 import { request } from '@Helpers/core';
 import createNotification from '@Containers/ui/Notifications';
 import {
   PRIVILEGE_SCREEN, PRIVILEGE_EDIT_POSTED, PRIVILEGE_DELETE, formDateNull, getEditStatus, getDeleteStatus, buildChanges,
-  validateEditForm, EDIT_MESSAGES, DELETE_MESSAGES
+  validateEditForm, EDIT_MESSAGES, DELETE_MESSAGES, ALL_DOCUMENTS, documentOptions, buildPrintBody
 } from './bookRecordRules';
 
 const readPrivilege = (code) => {
@@ -91,15 +91,21 @@ export const useBanksBook = ({ setLoading }) => {
     }]
   });
 
-  const fnSearchReport = () => {
+  // Banco elegido y rango de fechas válido; si no, avisa y no llama al back.
+  const validateFilter = () => {
     if (!bankCode) {
       createNotification('warning', 'msg.required.select.bank', 'alert.warning.title');
-      return;
+      return false;
     }
     if (dateStart > dateEnd) {
       createNotification('warning', 'page.diaryBook.msg.invalidDateRange', 'alert.warning.title');
-      return;
+      return false;
     }
+    return true;
+  }
+
+  const fnSearchReport = () => {
+    if (!validateFilter()) return;
     setLoading(true);
     request.POST('banks/process/bankBooks', { bankCode, startDate: dateStart, endDate: dateEnd }, (resp) => {
       const { lines, openingBalance: opening, openingBalanceUsd: openingUsd, closingBalance: closing, closingBalanceUsd: closingUsd, totals } = resp.data;
@@ -138,14 +144,27 @@ export const useBanksBook = ({ setLoading }) => {
     }, () => setLoading(false));
   };
 
+  // El libro se ve en el visor antes de imprimirlo o descargarlo (el back lo arma en memoria con lo guardado en DB).
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, title: 'modal.viewDocument.banksBook', errorId: 'page.banksBook.msg.printError' });
+
   const fnPrint = () => {
-    if (!bankCode) return;
-    const bankName = listBanks.find((b) => b.value === bankCode)?.label || '';
-    setLoading(true);
-    request.GETPdf('banks/process/bankBooks/exportPDF', { bankCode, startDate: dateStart, endDate: dateEnd, bankName }, 'LibroDeBancos.pdf', () => {
-      setLoading(false);
-    });
-    setLoading(false);
+    if (!validateFilter()) return;
+    previewReport('banks/process/bankBooks/exportPDF', buildPrintBody({ bankCode, dateStart, dateEnd }), 'POST');
+  }
+
+  // Listado por tipo de documento: se elige el documento (o todos) en un modal.
+  const [openPrintByDocument, setOpenPrintByDocument] = useState(false);
+  const [documentCode, setDocumentCode] = useState(ALL_DOCUMENTS);
+
+  const fnOpenPrintByDocument = () => {
+    if (!validateFilter()) return;
+    setDocumentCode(ALL_DOCUMENTS);
+    setOpenPrintByDocument(true);
+  }
+
+  const fnPrintByDocument = () => {
+    setOpenPrintByDocument(false);
+    previewReport('banks/process/bankBooks/exportPDFByDocument', buildPrintBody({ bankCode, dateStart, dateEnd, documentCode }), 'POST');
   }
 
   const fnExportXlsx = () => {
@@ -168,6 +187,7 @@ export const useBanksBook = ({ setLoading }) => {
     onInputChange,
     fnSearchReport,
     fnPrint,
+    fnPrintByDocument: fnOpenPrintByDocument,
     fnExportXlsx
   }
 
@@ -182,6 +202,13 @@ export const useBanksBook = ({ setLoading }) => {
     closingBalanceUsd: formatNumber(closingBalanceUsd)
   }
 
+  const propsToPrintByDocument = {
+    documentCode,
+    options: [{ value: ALL_DOCUMENTS, label: IntlMessages('page.banksBook.printByDocument.all') }, ...documentOptions(table.data)],
+    onChange: (e) => setDocumentCode(e.target.value || ALL_DOCUMENTS),
+    fnPrint: fnPrintByDocument
+  };
+
   const propsToEdit = { editRow, editForm, onEditChange, fnSaveEdit };
   const propsToMsgDelete = { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDeleteOk, title: 'page.banksBook.msg.deleteConfirm' };
 
@@ -192,6 +219,10 @@ export const useBanksBook = ({ setLoading }) => {
     openEdit,
     setOpenEdit,
     propsToEdit,
-    propsToMsgDelete
+    propsToMsgDelete,
+    propsToModalViewPdf,
+    openPrintByDocument,
+    setOpenPrintByDocument,
+    propsToPrintByDocument
   }
 }

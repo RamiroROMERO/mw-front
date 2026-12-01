@@ -73,3 +73,23 @@ export const validateEditForm = (row, form) => {
   return null;
 };
 
+// Valor de la opción "todos los documentos" del listado por documento (el back lo recibe como sin filtro).
+export const ALL_DOCUMENTS = '*';
+
+// Opciones del combo de la impresión por documento: los tipos de documento que hay en los movimientos cargados, en orden, sin repetir.
+export const documentOptions = (lines = []) => {
+  const seen = new Map();
+  lines.forEach((line) => {
+    const code = String(line.documentCode || '').trim();
+    if (code && !seen.has(code)) seen.set(code, `${code} - ${String(line.documentName || '').trim()}`.replace(/ - $/, ''));
+  });
+  return [...seen.entries()].map(([value, label]) => ({ value, label })).sort((a, b) => a.value.localeCompare(b.value));
+};
+
+// Cuerpo del pedido del PDF: el filtro del libro y, en el listado por documento, el tipo elegido (vacío = todos).
+export const buildPrintBody = ({ bankCode, dateStart, dateEnd, documentCode }) => ({
+  bankCode,
+  startDate: dateStart,
+  endDate: dateEnd,
+  ...(documentCode !== undefined ? { documentCode: documentCode === ALL_DOCUMENTS ? '' : documentCode } : {})
+});
