@@ -8,7 +8,7 @@ import DateCalendar from '@Components/dateCalendar';
 export const UseChecksForm = (props) => {
   const { formStateIndex, onInputChangeIndex, listBanks, listProvider, listCurrencyName, formValidationIndex, sendForm } = props;
 
-  const { document, bankCode, bankAccountName, providerId, providerName, date, value, valueUsd, exchangeRate, currencyName, checkNumber, referenceCode } = formStateIndex;
+  const { document, documentId, bankCode, bankAccountName, providerId, providerName, date, value, valueUsd, exchangeRate, currencyName, checkNumber, referenceCode, city, requestId } = formStateIndex;
 
   const { dateValid, bankCodeValid, providerNameValid } = formValidationIndex;
 
@@ -18,6 +18,24 @@ export const UseChecksForm = (props) => {
         <Colxx xxs="12" sm="12" md="12" lg="8">
           <Row>
             <Colxx xxs="12" xs="7" md="8">
+              <InputField
+                name="document"
+                value={document}
+                label="select.documentId"
+                type="text"
+                disabled
+              />
+            </Colxx>
+            <Colxx xxs="12" xs="5" md="4">
+              <InputField
+                name="documentId"
+                value={Number(documentId) > 0 ? documentId : ''}
+                label="page.checks.input.documentNumber"
+                type="text"
+                disabled
+              />
+            </Colxx>
+            <Colxx xxs="12" md="6">
               <SearchSelect
                 name="bankCode"
                 inputValue={bankCode}
@@ -28,7 +46,7 @@ export const UseChecksForm = (props) => {
                 feedbackText={sendForm && bankCodeValid || null}
               />
             </Colxx>
-            <Colxx xxs="12" xs="5" md="4">
+            <Colxx xxs="6" md="3">
               <InputField
                 name="bankAccountName"
                 value={bankAccountName}
@@ -38,16 +56,7 @@ export const UseChecksForm = (props) => {
                 disabled
               />
             </Colxx>
-            <Colxx xxs="12" xs="7" md="8">
-              <SearchSelect
-                name="providerId"
-                inputValue={providerId}
-                onChange={onInputChangeIndex}
-                label="page.checks.select.payOrder"
-                options={listProvider}
-              />
-            </Colxx>
-            <Colxx xxs="12" xs="5" md="4">
+            <Colxx xxs="6" md="3">
               <InputField
                 name="checkNumber"
                 value={checkNumber}
@@ -56,7 +65,16 @@ export const UseChecksForm = (props) => {
                 type="text"
               />
             </Colxx>
-            <Colxx xxs="12" xs="12" md="12">
+            <Colxx xxs="12" md="6">
+              <SearchSelect
+                name="providerId"
+                inputValue={providerId}
+                onChange={onInputChangeIndex}
+                label="page.checks.select.payOrder"
+                options={listProvider}
+              />
+            </Colxx>
+            <Colxx xxs="12" md="6">
               <InputField
                 name="providerName"
                 value={providerName}
@@ -67,7 +85,7 @@ export const UseChecksForm = (props) => {
                 feedbackText={sendForm && providerNameValid || null}
               />
             </Colxx>
-            <Colxx xxs="12" xs="12" md="12">
+            <Colxx xxs="12" md="4">
               <InputField
                 name="referenceCode"
                 value={referenceCode}
@@ -76,30 +94,30 @@ export const UseChecksForm = (props) => {
                 type="text"
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" md="6">
+            <Colxx xxs="12" sm="6" md="4">
               <InputField
-                name="value"
-                value={value}
+                name="city"
+                value={city}
                 onChange={onInputChangeIndex}
-                label="input.valueLps"
+                label="page.checks.select.cityId"
                 type="text"
-                disabled
+                maxLength={50}
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" md="6">
+            <Colxx xxs="12" sm="6" md="4">
               <InputField
-                name="valueUsd"
-                value={valueUsd}
-                onChange={onInputChangeIndex}
-                label="input.valueUsd"
+                name="requestId"
+                value={Number(requestId) > 0 ? requestId : ''}
+                label="page.checks.imput.recuestId"
                 type="text"
+                disabled
               />
             </Colxx>
           </Row>
         </Colxx>
         <Colxx xxs="12" xs="12" sm="12" md="12" lg="4">
           <Row>
-            <Colxx xxs="6" xs="6" sm="6" md="6" lg="12">
+            <Colxx xxs="12" sm="6" lg="12">
               <DateCalendar
                 name="date"
                 value={date}
@@ -109,16 +127,26 @@ export const UseChecksForm = (props) => {
                 feedbackText={sendForm && dateValid || null}
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" sm="6" md="6" lg="12">
-              <SimpleSelect
-                name="currencyName"
-                value={currencyName}
-                label="page.checks.select.typeCurrency"
+            <Colxx xxs="12" sm="6" lg="12">
+              <InputField
+                name="value"
+                value={value}
                 onChange={onInputChangeIndex}
-                options={listCurrencyName}
+                label="input.valueLps"
+                type="text"
+                disabled
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" sm="6" md="6" lg="12">
+            <Colxx xxs="12" sm="6" lg="12">
+              <InputField
+                name="valueUsd"
+                value={valueUsd}
+                onChange={onInputChangeIndex}
+                label="input.valueUsd"
+                type="text"
+              />
+            </Colxx>
+            <Colxx xxs="12" sm="6" lg="12">
               <InputField
                 name="exchangeRate"
                 value={exchangeRate}
@@ -127,14 +155,13 @@ export const UseChecksForm = (props) => {
                 type="text"
               />
             </Colxx>
-            <Colxx xxs="6" xs="6" sm="6" md="6" lg="12">
-              <InputField
-                name="document"
-                value={document}
+            <Colxx xxs="12" sm="6" lg="12">
+              <SimpleSelect
+                name="currencyName"
+                value={currencyName}
+                label="page.checks.select.typeCurrency"
                 onChange={onInputChangeIndex}
-                label="input.document"
-                type="text"
-                disabled
+                options={listCurrencyName}
               />
             </Colxx>
           </Row>

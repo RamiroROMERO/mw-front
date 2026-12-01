@@ -1,8 +1,6 @@
-import { useState, useEffect } from "react";
 import { Button, ModalBody, ModalFooter, Row } from "reactstrap";
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages } from "@Helpers/Utils";
-import notification from '@Containers/ui/Notifications';
 import { useForm } from "@Hooks";
 import { InputField } from "@Components/inputFields";
 import SearchSelect from "@Components/SearchSelect/SearchSelect";
@@ -10,9 +8,9 @@ import DateCalendar from '@Components/dateCalendar';
 
 export const ModalAnticiped = (props) => {
   const { data, setOpen, } = props;
-  const { dataExpenses, listProvider } = data;
+  const { listProvider } = data;
 
-  const { formState, onInputChange, onResetForm, setBulkForm } = useForm({
+  const { formState, onInputChange } = useForm({
     id: 0,
     document: '',
     proveedorId: '',

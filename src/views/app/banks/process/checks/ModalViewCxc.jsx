@@ -8,7 +8,7 @@ export const ModalViewCxc = (props) => {
   const { data, setOpen } = props;
   const { dataCxc } = data;
 
-  const [table, setTable] = useState({
+  const [table] = useState({
     columns: [
       { text: IntlMessages("table.column.date"), dataField: "date", headerStyle: { 'width': '20%' } },
       { text: IntlMessages("table.column.description"), dataField: "description", headerStyle: { 'width': '15%' } },

@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { validFloat } from '@Helpers/Utils';
 import { request, buildUrl, notifyError } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 import { buildDocumentSignature, getAuxiliariesStatus, AUXILIARIES_MESSAGES } from './checkAuxiliariesRules';
 
@@ -51,6 +50,7 @@ export const useChecks = ({ setLoading, lines, setLines, setEditingLineIndex }) 
     currencyName: 'Lempiras',
     referenceCode: '',
     requestId: 0,
+    city: '',
     pdaNumber: 0,
     pdaNumber2: 0,
     status: true
@@ -222,7 +222,9 @@ export const useChecks = ({ setLoading, lines, setLines, setEditingLineIndex }) 
   const propsToMsgVoid = { open: openMsgVoid, setOpen: setOpenMsgVoid, fnOnOk: fnVoidCheckOk, title: "page.checks.msg.voidConfirm" }
 
   // Imprime lo guardado en DB (SPEC v2-21).
-  const fnPrint = () => printDocument({ path: 'banks/process/checks', id, suffix: 'print/voucher', fileName: 'Comprobante de Cheque.pdf', setLoading });
+  // El comprobante se ve en el visor antes de imprimirlo o descargarlo (el cheque físico va por su propio modal).
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.check' });
+  const fnPrint = () => previewPdf({ path: 'banks/process/checks', id, suffix: 'print/voucher', valueTitle: formStateIndex.checkNumber || id });
 
   // Actualizar auxiliares (CxC y CxP del cheque desde su detalle). Solo con el cheque guardado y sin cambios pendientes.
   const fnUpdateAuxiliaries = () => {
@@ -331,7 +333,8 @@ export const useChecks = ({ setLoading, lines, setLines, setEditingLineIndex }) 
       const docto = resp.data.map((item) => ({ label: `${item.code} | ${item.name}`, value: item.code, documentId: item.id }));
       setListDocto(docto);
       if (docto.length === 1) {
-        setBulkFormIndex({ documentId: docto[0].value, document: docto[0].label });
+        // El número lo asigna el back al guardar: aquí solo se muestra el documento (código y nombre).
+        setBulkFormIndex({ documentCode: docto[0].value, document: docto[0].label });
       }
       setLoading(false);
     }, () => setLoading(false));
@@ -359,6 +362,7 @@ export const useChecks = ({ setLoading, lines, setLines, setEditingLineIndex }) 
   return (
     {
       propsToControlPanel,
+      propsToModalViewPdf,
       formStateIndex,
       setBulkFormIndex,
       onInputChangeIndex,

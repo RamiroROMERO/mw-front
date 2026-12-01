@@ -11,11 +11,11 @@ import { buildCheckPrintQuery } from './checkPrintModes';
 // Impresión del cheque físico (SPEC v2-21): el back imprime lo guardado, solo los campos variables, para el papel
 // preimpreso del banco. El cheque tiene que estar guardado (`checkId`).
 export const ModalPrintCheck = ({ data, setOpen }) => {
-  const { checkId, setLoading } = data;
+  const { checkId, setLoading, city: savedCity } = data;
 
   const { formState, onInputChange } = useForm({
     typePrintCheck: 0,
-    city: ''
+    city: savedCity || '' // la ciudad guardada en el cheque; se puede cambiar solo para esta impresión
   })
 
   const { typePrintCheck, city } = formState;

@@ -16,7 +16,7 @@ export const ModalCxc = (props) => {
     total: 0
   })
 
-  const { id, total } = formState;
+  const { total } = formState;
 
   const fnAddItem = () => {
     setOpenModalReceivable(true);

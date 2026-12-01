@@ -23,7 +23,7 @@ const Checks = (props) => {
   const [editingLineIndex, setEditingLineIndex] = useState(null);
 
   const {
-    propsToControlPanel, formStateIndex, onInputChangeIndex, listDocto, listBanks,
+    propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocto, listBanks,
     listProvider, listCurrencyName, formValidationIndex, sendForm, openModalViewChecks, setOpenModalViewChecks,
     dataChecks, fnViewCheck, openModalPrintCheck, setOpenModalPrintCheck, openModalViewRequest, setOpenModalViewRequest,
     pendingRequests, fnSelectRequest,
@@ -34,7 +34,7 @@ const Checks = (props) => {
   } = useChecks({ setLoading, lines, setLines, setEditingLineIndex });
 
   const {
-    formStateDetail, onInputChangeDetail, listAccount, formValidationDetail, sendFormDetail,
+    formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail,
     fnAddItem, fnEditLine, fnRemoveLine
   } = useChecksDetail({ setLoading, lines, setLines, editingLineIndex, setEditingLineIndex });
 
@@ -43,7 +43,7 @@ const Checks = (props) => {
   }
 
   const propsToDetailForm = {
-    formStateDetail, onInputChangeDetail, listAccount, formValidationDetail, sendFormDetail, fnAddItem,
+    formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail, fnAddItem,
     lines, fnEditLine, fnRemoveLine, editingLineIndex
   }
 
@@ -72,6 +72,7 @@ const Checks = (props) => {
     data: {
       dataExpenses,
       checkId: formStateIndex.id,
+      city: formStateIndex.city,
       setLoading
     }
   }
@@ -148,6 +149,7 @@ const Checks = (props) => {
       </Row>
       <Modal {...propsToModalViewChecks} />
       <Modal {...propsToModalPrintCheck} />
+      <Modal {...propsToModalViewPdf} />
       <Modal {...propsToModalViewRequest} />
       <Modal {...propsToModalExpenses} />
       <Modal {...propsToModalAnticiped} />
