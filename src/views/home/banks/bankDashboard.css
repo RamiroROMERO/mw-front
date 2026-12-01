@@ -1,0 +1,21 @@
+.bk-flows { height: 230px; }
+.bk-cur { display: inline-block; min-width: 2.4rem; margin-right: .5rem; padding: 0 .35rem; border-radius: 4px; font-size: .68rem; font-weight: 700; text-align: center; }
+.bk-cur-HNL { background: rgba(13, 110, 253, .12); color: #0d6efd; }
+.bk-cur-USD { background: rgba(25, 135, 84, .13); color: #146c43; }
+.bk-bar-neg { background: #dc3545 !important; }
+
+.bk-cov-low { color: #dc3545; }
+.bk-cov-medium { color: #b8860b; }
+.bk-cov-good { color: #198754; }
+.bk-cov-bar { background: #198754 !important; }
+.bk-cov-bar-low { background: #dc3545 !important; }
+.bk-cov-bar-medium { background: #e0a800 !important; }
+
+.bk-table { width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.bk-table th { text-align: left; font-weight: 600; color: var(--bs-secondary-color, #6c757d); font-size: .78rem; padding: .3rem 0; border-bottom: 1px solid rgba(0, 0, 0, .1); }
+.bk-table td { padding: .45rem 0; border-bottom: 1px solid rgba(0, 0, 0, .06); }
+.bk-table th:nth-child(n+2), .bk-table td:nth-child(n+2) { text-align: right; }
+
+.bk-chip { white-space: nowrap; border-radius: 999px; padding: .1rem .55rem; font-size: .72rem; font-weight: 600; align-self: center; }
+.bk-chip-ok { background: rgba(25, 135, 84, .13); color: #146c43; }
+.bk-chip-warn { background: rgba(255, 193, 7, .2); color: #8a6d00; }
