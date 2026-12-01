@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import { validFloat } from '@Helpers/Utils';
 import { request, buildUrl } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 import { shouldAutofill, decideAutofill, accountOptions, mapAccountToForm, createLoadGuard } from './providerBankFill';
 
@@ -155,8 +154,9 @@ export const useCheckRequest = ({ setLoading }) => {
 
   const propsToMsgDelete = { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDeleteOk, title: 'page.checkRequest.msg.deleteConfirm' }
 
-  // Imprime lo guardado en DB (SPEC v2-21).
-  const fnPrint = () => printDocument({ path: 'banks/process/paymentRequest', id, fileName: 'Solicitud de Pago.pdf', setLoading });
+  // Imprime lo guardado en DB (SPEC v2-21): el PDF se ve en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.paymentRequest' });
+  const fnPrint = () => previewPdf({ path: 'banks/process/paymentRequest', id, valueTitle: id });
 
   const propsToControlPanel = {
     fnNew: fnNewRequest,
@@ -210,6 +210,7 @@ export const useCheckRequest = ({ setLoading }) => {
 
   return {
     propsToControlPanel,
+    propsToModalViewPdf,
     formStateIndex,
     onInputChangeIndex,
     listProvider,

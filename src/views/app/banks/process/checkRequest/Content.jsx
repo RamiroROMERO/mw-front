@@ -12,7 +12,7 @@ import { ModalViewRequest } from './ModalViewRequest';
 
 const CheckRequest = ({ setLoading }) => {
   const {
-    propsToControlPanel, formStateIndex, onInputChangeIndex, listProvider, formValidationIndex, sendForm,
+    propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listProvider, formValidationIndex, sendForm,
     isTransfer, providerAccountOptions, onSelectProviderAccount, lines, fnUpdateLine, fnRemoveLine, fnOpenCxpPicker, openModalCxp, setOpenModalCxp,
     pendingCxp, fnApplyCxp, openModalView, setOpenModalView, dataList, fnViewRequest, propsToMsgDelete
   } = useCheckRequest({ setLoading });
@@ -56,6 +56,7 @@ const CheckRequest = ({ setLoading }) => {
       </Row>
       <Modal {...propsToModalCxp} />
       <Modal {...propsToModalView} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDelete} />
     </>
   );
