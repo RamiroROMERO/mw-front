@@ -14,7 +14,9 @@ routePaths.push('settings', 'process', 'reports');
 const targets = (source) => [...source.matchAll(/\$\{adminRoot\}\/taxes(?:\/([A-Za-z/]+))?/g)].map((m) => m[1] || '');
 const cards = ['views/app/taxes/Content.jsx', 'views/app/taxes/settings/Content.jsx', 'views/app/taxes/process/Content.jsx', 'views/app/taxes/reports/Content.jsx'];
 const menu = read('constants/menu.js');
-const taxMenu = menu.slice(menu.indexOf("label: 'menu.tax'"), menu.indexOf("label: 'menu.banks'"));
+const taxStart = menu.indexOf("label: 'menu.tax'");
+// El siguiente módulo (Bancos) se busca DESPUÉS de Impuestos: el menú Dashboards también tiene una entrada 'menu.banks' antes.
+const taxMenu = menu.slice(taxStart, menu.indexOf("label: 'menu.banks'", taxStart));
 
 describe('las rutas de Impuestos existen en el router', () => {
   test('el router declara las 7 pantallas y las 3 portadas', () => {

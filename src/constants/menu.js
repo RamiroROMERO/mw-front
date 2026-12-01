@@ -72,6 +72,42 @@ const data = [
     to: `${adminRoot}/dashboards`,
     subs: [
       {
+        id: 'dashboards-hospital',
+        icon: 'bi bi-hospital',
+        label: 'menu.hospital',
+        to: `${adminRoot}/dashboards/hospital`,
+      },
+      {
+        id: 'dashboards-accounting',
+        icon: 'bi bi-calculator',
+        label: 'menu.accounting',
+        to: `${adminRoot}/dashboards/accounting`,
+      },
+      {
+        id: 'dashboards-administration',
+        icon: 'bi bi-speedometer2',
+        label: 'menu.administration',
+        to: `${adminRoot}/dashboards/administration`,
+      },
+      {
+        id: 'dashboards-banks',
+        icon: 'bi bi-bank',
+        label: 'menu.banks',
+        to: `${adminRoot}/dashboards/banks`,
+      },
+      {
+        id: 'dashboards-humanResources',
+        icon: 'bi bi-people',
+        label: 'menu.humanResources',
+        to: `${adminRoot}/dashboards/humanResources`,
+      },
+      {
+        id: 'dashboards-inventories',
+        icon: 'bi bi-boxes',
+        label: 'menu.inventories',
+        to: `${adminRoot}/dashboards/inventories`,
+      },
+      {
         id: 'dashboards-billingSales',
         icon: 'simple-icon-list',
         label: 'menu.submenu.billingSales',

@@ -10,11 +10,11 @@ import menuTesting from '@Constants/menu';
 
 const fnValidMenuItems = (menuItems) => {
 
-  // El menú de Ajustes solo lo ve un administrador del sistema (el back igual exige los privilegios de cada pantalla).
+  // Los menús de Ajustes y de Dashboards solo los ve un administrador del sistema (el back igual exige los privilegios de cada pantalla).
   let currentUser = null;
   try { currentUser = JSON.parse(localStorage.getItem('mw_current_user')); } catch { currentUser = null; }
   if (Number(currentUser?.isSystemAdmin) !== 1) {
-    menuItems = menuItems.filter(menu => menu.id !== 'settings');
+    menuItems = menuItems.filter(menu => menu.id !== 'settings' && menu.id !== 'dashboards');
   }
 
   const companyData = JSON.parse(localStorage.getItem('mw_current_company'));

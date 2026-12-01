@@ -797,6 +797,7 @@
     "salesBySeller.range.tooLarge",
     "salesBySeller.rows.tooLarge",
     "salesBySeller.type.invalid",
+    "salesDashboard.range.tooLarge",
     "salesReport.range.tooLarge",
     "salesReport.rows.tooLarge",
     "salesReport.type.invalid",

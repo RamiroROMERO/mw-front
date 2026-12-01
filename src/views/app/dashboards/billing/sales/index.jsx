@@ -14,7 +14,7 @@ const SalesDash = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.salesDash"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/dashboards/salesDash`))
-  }, []);
+  }, [dispatch]);
 
   return (
     <Suspense fallback={<div className="loading" />}>
