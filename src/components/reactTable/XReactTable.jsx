@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-table";
 import DataTablePagination from "@Components/DataTablePagination/DataTablePagination";
 import { XReactTableColumns } from './XReactTableColumns'
+import { hasRowActions } from './tableRules'
 import { XReactTableHeader } from "./XReactTableHeader";
 import { XTable } from "./XTable";
 import { XTh } from "./XTh";
@@ -21,7 +22,7 @@ import PaginationBackend from "./PaginationBackend";
 const DataTable = ({ title, columns = [], data = [], options = {}, actions = [], hideShowColumns = {} }) => {
   let { enabledRowSelection, enabledActionButtons, setRowSelected, pageSize, pageSizeOptions, showViewColumns, typePagination = 1, currentPage, totalPages, setCurrentPage, setSearch, searchDebounceMs, paginationSummary, bare = false, searchFullWidth = false, searchAutoFocus = false } = options;
 
-  if (actions.length > 0) enabledActionButtons = true;
+  if (hasRowActions(actions)) enabledActionButtons = true;
   const finalData = data;
   const finalColumnDef = React.useMemo(() => XReactTableColumns({
     columns,
