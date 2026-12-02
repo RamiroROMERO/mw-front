@@ -17,7 +17,6 @@ export const useBankConciliation = ({ setLoading }) => {
   const [lines, setLines] = useState([]);
   const [openModalNew, setOpenModalNew] = useState(false);
   const [openModalSearch, setOpenModalSearch] = useState(false);
-  const [dataList, setDataList] = useState([]);
   const [sendFormNew, setSendFormNew] = useState(false);
   const [openModalPrint, setOpenModalPrint] = useState(false);
 
@@ -70,12 +69,7 @@ export const useBankConciliation = ({ setLoading }) => {
   }
 
   const fnOpenSearchModal = () => {
-    setLoading(true);
-    request.GET('banks/process/conciliations/search', (resp) => {
-      setDataList(resp.data);
-      setOpenModalSearch(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalSearch(true);
   }
 
   const fnSelectConciliation = (row) => {
@@ -225,7 +219,7 @@ export const useBankConciliation = ({ setLoading }) => {
   }
 
   const propsToModalSearch = {
-    dataList, fnSelectConciliation
+    fnSelectConciliation
   }
 
   const propsToModalPrint = { fnPrint }

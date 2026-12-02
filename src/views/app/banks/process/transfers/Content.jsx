@@ -9,10 +9,18 @@ import { useTransfersDetail } from './useTransfersDetail';
 import { UseDetailForm } from './UseDetailForm';
 import { FooterForm } from './FooterForm';
 import Modal from "@Components/modal";
-import { ModalViewTransfer } from './ModalViewTransfer';
+import { ModalSearchDocuments } from '@Components/modalSearch';
 import { ModalCxp } from './ModalCxp';
 import { ModalCxc } from './ModalCxc';
 import { ModalViewRequest } from '../checkRequest/ModalViewRequest';
+
+const SEARCH_COLUMNS = [
+  { label: 'table.column.date', field: 'date', width: '11%', type: 'date' },
+  { label: 'page.transfers.table.numberTransfer', field: 'checkNumber', width: '10%' },
+  { label: 'table.column.bank', field: 'bankCode', width: '10%', hideOnMobile: true },
+  { label: 'table.column.beneficiary', field: 'providerName', width: '29%' },
+  { label: 'table.column.value', field: 'value', width: '10%', type: 'number' }
+];
 
 const Transfers = (props) => {
   const { setLoading } = props;
@@ -22,7 +30,7 @@ const Transfers = (props) => {
   const {
     propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, valueStatus, listDocto, listBanks, listProvider, listCustomer,
     listCurrencyName, listAccountTypes, formValidationIndex, sendForm, openModalViewTransfers,
-    setOpenModalViewTransfers, dataTransfers, fnViewTransfer, openModalCxp, setOpenModalCxp,
+    setOpenModalViewTransfers, fnViewTransfer, openModalCxp, setOpenModalCxp,
     openModalCxc, setOpenModalCxc, propsToMsgDelete,
     cxpPayments, fnRemoveCxpPayment, pendingCxp, fnGetPendingCxp, fnApplyCxpPayment,
     openModalUnpaidBill, setOpenModalUnpaidBill,
@@ -51,15 +59,12 @@ const Transfers = (props) => {
   }
 
   const propsToModalViewTransfers = {
-    ModalContent: ModalViewTransfer,
+    ModalContent: ModalSearchDocuments,
     title: "page.transfers.modal.title.viewTransfers",
     open: openModalViewTransfers,
     setOpen: setOpenModalViewTransfers,
     maxWidth: 'lg',
-    data: {
-      dataTransfers,
-      fnViewTransfer
-    }
+    data: { url: 'banks/process/transfers/search', columns: SEARCH_COLUMNS, onSelect: fnViewTransfer }
   }
 
   const propsToModalCxp = {

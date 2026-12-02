@@ -5,15 +5,22 @@ import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from "@Components/modal";
 import { useLittleCash } from './useLittleCash';
 import { LittleCashForm } from './LittleCashForm';
-import { ModalViewLittleCash } from './ModalViewLittleCash';
+import { ModalSearchDocuments } from '@Components/modalSearch';
 import { ModalLittleCashSettlement } from './ModalLittleCashSettlement';
+
+const SEARCH_COLUMNS = [
+  { label: 'table.column.date', field: 'date', width: '15%', type: 'date' },
+  { label: 'page.littleCash.input.beneficiary', field: 'providerName', width: '35%' },
+  { label: 'page.littleCash.input.concept', field: 'description', width: '30%' },
+  { label: 'table.column.value', field: 'valuePayment', width: '20%', type: 'number' }
+];
 
 const LittleCash = (props) => {
   const { setLoading } = props;
 
   const {
     propsToControlPanel, formStateIndex, onInputChangeIndex, listDocto, listAccount, listFunds,
-    formValidationIndex, sendForm, openModalView, setOpenModalView, dataList, fnViewLittleCash,
+    formValidationIndex, sendForm, openModalView, setOpenModalView, fnViewLittleCash,
     propsToMsgDelete, openModalSettlement, setOpenModalSettlement, idCch
   } = useLittleCash({ setLoading });
 
@@ -22,12 +29,12 @@ const LittleCash = (props) => {
   }
 
   const propsToModalView = {
-    ModalContent: ModalViewLittleCash,
+    ModalContent: ModalSearchDocuments,
     title: "page.littleCash.modal.title.view",
     open: openModalView,
     setOpen: setOpenModalView,
     maxWidth: 'lg',
-    data: { dataList, fnViewLittleCash }
+    data: { url: 'banks/process/littleCash/search', columns: SEARCH_COLUMNS, onSelect: fnViewLittleCash, extraParams: formStateIndex.idCch ? { idCch: formStateIndex.idCch } : undefined }
   }
 
   const propsToModalSettlement = {

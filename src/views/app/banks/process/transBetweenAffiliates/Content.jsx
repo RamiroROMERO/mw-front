@@ -5,14 +5,21 @@ import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from "@Components/modal";
 import { useTransferAffiliates } from './useTransferAffiliates';
 import { UseTransferAffiliatesForm } from './UseTransferAffiliatesForm';
-import { ModalViewTransferAffiliate } from './ModalViewTransferAffiliate';
+import { ModalSearchDocuments } from '@Components/modalSearch';
+
+const SEARCH_COLUMNS = [
+  { label: 'table.column.date', field: 'date', width: '15%', type: 'date' },
+  { label: 'page.variousDeposits.input.description', field: 'description', width: '45%' },
+  { label: 'table.column.reference', field: 'referenceIn', width: '20%' },
+  { label: 'table.column.value', field: 'value', width: '20%', type: 'number' }
+];
 
 const TrasferBetweenAffiliates = (props) => {
   const { setLoading } = props;
 
   const {
     propsToControlPanel, formStateIndex, onInputChangeIndex, listDocIn, listBanks, listAffiliates,
-    formValidationIndex, sendForm, openModalView, setOpenModalView, dataList, fnViewTransfer,
+    formValidationIndex, sendForm, openModalView, setOpenModalView, fnViewTransfer,
     propsToMsgDelete
   } = useTransferAffiliates({ setLoading });
 
@@ -21,12 +28,12 @@ const TrasferBetweenAffiliates = (props) => {
   }
 
   const propsToModalView = {
-    ModalContent: ModalViewTransferAffiliate,
+    ModalContent: ModalSearchDocuments,
     title: "page.transferAffiliates.modal.title.view",
     open: openModalView,
     setOpen: setOpenModalView,
     maxWidth: 'lg',
-    data: { dataList, fnViewTransfer }
+    data: { url: 'banks/process/transfersIntercompany/search', columns: SEARCH_COLUMNS, onSelect: fnViewTransfer }
   }
 
   return (

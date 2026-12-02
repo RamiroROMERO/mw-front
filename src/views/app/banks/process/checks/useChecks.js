@@ -19,7 +19,6 @@ export const useChecks = ({ setLoading, lines, setLines, setEditingLineIndex }) 
   const [openModalCxc, setOpenModalCxc] = useState(false)
   const [openModalUnpaidBill, setOpenModalUnpaidBill] = useState(false);
   const [openMsgVoid, setOpenMsgVoid] = useState(false);
-  const [dataChecks, setDataChecks] = useState([]);
   const [dataExpenses] = useState([]);
   const [cxpPayments, setCxpPayments] = useState([]);
   const [pendingCxp, setPendingCxp] = useState([]);
@@ -86,12 +85,7 @@ export const useChecks = ({ setLoading, lines, setLines, setEditingLineIndex }) 
   }
 
   const fnSearchCheck = () => {
-    setLoading(true);
-    request.GET('banks/process/checks/search', (resp) => {
-      setDataChecks(resp.data);
-      setOpenModalViewChecks(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalViewChecks(true);
   }
 
   // "Cargar Solicitud de Pago" — trae solicitudes pendientes (sin Cheque/Transferencia real
@@ -374,7 +368,6 @@ export const useChecks = ({ setLoading, lines, setLines, setEditingLineIndex }) 
       listCurrencyName,
       openModalViewChecks,
       setOpenModalViewChecks,
-      dataChecks,
       fnViewCheck,
       openModalPrintCheck,
       setOpenModalPrintCheck,

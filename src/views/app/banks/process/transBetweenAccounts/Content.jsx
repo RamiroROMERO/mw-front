@@ -5,14 +5,22 @@ import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from "@Components/modal";
 import { useTransferAccounts } from './useTransferAccounts';
 import { UseTransferAccountsForm } from './UseTransferAccountsForm';
-import { ModalViewTransferAccount } from './ModalViewTransferAccount';
+import { ModalSearchDocuments } from '@Components/modalSearch';
+
+const SEARCH_COLUMNS = [
+  { label: 'table.column.date', field: 'date', width: '11%', type: 'date' },
+  { label: 'page.transferAccounts.select.originAccount', field: 'bankCodeIn', width: '15%' },
+  { label: 'page.transferAccounts.select.destinationAccount', field: 'bankCodeOut', width: '15%' },
+  { label: 'page.variousDeposits.input.description', field: 'description', width: '39%' },
+  { label: 'table.column.value', field: 'value', width: '15%', type: 'number' }
+];
 
 const TrasferBetweenAccounts = (props) => {
   const { setLoading } = props;
 
   const {
     propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocIn, listDocOut, listBanks,
-    formValidationIndex, sendForm, openModalView, setOpenModalView, dataList, fnViewTransfer,
+    formValidationIndex, sendForm, openModalView, setOpenModalView, fnViewTransfer,
     propsToMsgDelete
   } = useTransferAccounts({ setLoading });
 
@@ -21,12 +29,12 @@ const TrasferBetweenAccounts = (props) => {
   }
 
   const propsToModalView = {
-    ModalContent: ModalViewTransferAccount,
+    ModalContent: ModalSearchDocuments,
     title: "page.transferAccounts.modal.title.view",
     open: openModalView,
     setOpen: setOpenModalView,
     maxWidth: 'lg',
-    data: { dataList, fnViewTransfer }
+    data: { url: 'banks/process/transferInter/search', columns: SEARCH_COLUMNS, onSelect: fnViewTransfer }
   }
 
   return (

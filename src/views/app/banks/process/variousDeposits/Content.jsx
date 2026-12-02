@@ -5,8 +5,16 @@ import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from "@Components/modal";
 import { useVariousDeposits } from './useVariousDeposits';
 import { UseVariousDepositsForm } from './UseVariousDepositsForm';
-import { ModalViewDeposit } from './ModalViewDeposit';
+import { ModalSearchDocuments } from '@Components/modalSearch';
 import { ModalSelectAdvance } from './ModalSelectAdvance';
+
+const SEARCH_COLUMNS = [
+  { label: 'table.column.date', field: 'date', width: '11%', type: 'date' },
+  { label: 'table.column.reference', field: 'referenceCode', width: '20%' },
+  { label: 'table.column.customer', field: 'customerName', width: '34%' },
+  { label: 'page.variousDeposits.input.description', field: 'description', width: '20%' },
+  { label: 'table.column.value', field: 'value', width: '15%', type: 'number' }
+];
 
 const VariousDeposits = (props) => {
   const { setLoading, canEditPosted } = props;
@@ -14,7 +22,7 @@ const VariousDeposits = (props) => {
   const {
     propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
     listCustomer, formValidationIndex, sendForm, openModalViewDeposits, setOpenModalViewDeposits,
-    dataDeposits, fnViewDeposit, openModalAdvance, setOpenModalAdvance, pendingAdvances,
+    fnViewDeposit, openModalAdvance, setOpenModalAdvance, pendingAdvances,
     fnSelectAdvance, fnApplyAdvance, fnRemoveAdvance, isPosted, propsToMsgEditPosted, propsToMsgDelete
   } = useVariousDeposits({ setLoading, canEditPosted });
 
@@ -24,12 +32,12 @@ const VariousDeposits = (props) => {
   }
 
   const propsToModalViewDeposits = {
-    ModalContent: ModalViewDeposit,
+    ModalContent: ModalSearchDocuments,
     title: "page.variousDeposits.modal.title.viewDeposits",
     open: openModalViewDeposits,
     setOpen: setOpenModalViewDeposits,
     maxWidth: 'lg',
-    data: { dataDeposits, fnViewDeposit }
+    data: { url: 'banks/process/deposits/search', columns: SEARCH_COLUMNS, onSelect: fnViewDeposit }
   }
 
   const propsToModalAdvance = {

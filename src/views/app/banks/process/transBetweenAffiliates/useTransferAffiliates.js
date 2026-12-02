@@ -8,7 +8,6 @@ export const useTransferAffiliates = ({ setLoading }) => {
   const [listBanks, setListBanks] = useState([]);
   const [listAffiliates, setListAffiliates] = useState([]);
   const [openModalView, setOpenModalView] = useState(false);
-  const [dataList, setDataList] = useState([]);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
   const [sendForm, setSendForm] = useState(false);
 
@@ -74,12 +73,7 @@ export const useTransferAffiliates = ({ setLoading }) => {
   }
 
   const fnSearchTransfer = () => {
-    setLoading(true);
-    request.GET('banks/process/transfersIntercompany/search', (resp) => {
-      setDataList(resp.data);
-      setOpenModalView(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalView(true);
   }
 
   const fnSaveTransfer = () => {
@@ -196,7 +190,6 @@ export const useTransferAffiliates = ({ setLoading }) => {
     sendForm,
     openModalView,
     setOpenModalView,
-    dataList,
     fnViewTransfer,
     propsToMsgDelete
   }

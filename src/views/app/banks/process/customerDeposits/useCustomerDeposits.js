@@ -26,7 +26,6 @@ export const useCustomerDeposits = ({ setLoading }) => {
   const [listCustomer, setListCustomer] = useState([]);
   const [lines, setLines] = useState([]);
   const [openModalView, setOpenModalView] = useState(false);
-  const [dataList, setDataList] = useState([]);
   const [openModalInvoices, setOpenModalInvoices] = useState(false);
   const [pendingInvoices, setPendingInvoices] = useState([]);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
@@ -108,12 +107,7 @@ export const useCustomerDeposits = ({ setLoading }) => {
   }
 
   const fnSearchDeposit = () => {
-    setLoading(true);
-    request.GET('banks/process/customerDeposits/search', (resp) => {
-      setDataList(resp.data);
-      setOpenModalView(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalView(true);
   }
 
   // El back guarda igual y avisa si lo aplicado a una factura supera su saldo real de CxC (SPEC v2-32).
@@ -294,7 +288,6 @@ export const useCustomerDeposits = ({ setLoading }) => {
     fnApplyInvoice,
     openModalView,
     setOpenModalView,
-    dataList,
     fnViewDeposit,
     propsToMsgDelete,
     isApplied

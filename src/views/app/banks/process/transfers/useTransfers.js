@@ -29,7 +29,6 @@ export const useTransfers = ({ setLoading, lines, setLines, setEditingLineIndex 
   const [openModalUnpaidBill, setOpenModalUnpaidBill] = useState(false);
   const [openModalUnpaidInvoice, setOpenModalUnpaidInvoice] = useState(false);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
-  const [dataTransfers, setDataTransfers] = useState([]);
   const [cxpPayments, setCxpPayments] = useState([]);
   const [pendingCxp, setPendingCxp] = useState([]);
   const [cxcPayments, setCxcPayments] = useState([]);
@@ -135,12 +134,7 @@ export const useTransfers = ({ setLoading, lines, setLines, setEditingLineIndex 
   }
 
   const fnSearchTransfer = () => {
-    setLoading(true);
-    request.GET('banks/process/transfers/search', (resp) => {
-      setDataTransfers(resp.data);
-      setOpenModalViewTransfers(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalViewTransfers(true);
   }
 
   const fnSaveTransfer = () => {
@@ -408,7 +402,6 @@ export const useTransfers = ({ setLoading, lines, setLines, setEditingLineIndex 
       listAccountTypes,
       openModalViewTransfers,
       setOpenModalViewTransfers,
-      dataTransfers,
       fnViewTransfer,
       formValidationIndex,
       sendForm,

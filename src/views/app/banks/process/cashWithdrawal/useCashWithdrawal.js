@@ -9,7 +9,6 @@ export const useCashWithdrawal = ({ setLoading }) => {
   const [listBanks, setListBanks] = useState([]);
   const [listAccount, setListAccount] = useState([]);
   const [openModalView, setOpenModalView] = useState(false);
-  const [dataList, setDataList] = useState([]);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
   const [sendForm, setSendForm] = useState(false);
 
@@ -62,12 +61,7 @@ export const useCashWithdrawal = ({ setLoading }) => {
   }
 
   const fnSearchWithdrawal = () => {
-    setLoading(true);
-    request.GET('banks/process/cashOut/search', (resp) => {
-      setDataList(resp.data);
-      setOpenModalView(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalView(true);
   }
 
   const fnSaveWithdrawal = () => {
@@ -178,7 +172,6 @@ export const useCashWithdrawal = ({ setLoading }) => {
     sendForm,
     openModalView,
     setOpenModalView,
-    dataList,
     fnViewWithdrawal,
     propsToMsgDelete,
     propsToModalViewPdf

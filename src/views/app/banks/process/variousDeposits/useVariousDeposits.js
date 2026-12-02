@@ -11,7 +11,6 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
   const [listAccount, setListAccount] = useState([]);
   const [listCustomer, setListCustomer] = useState([]);
   const [openModalViewDeposits, setOpenModalViewDeposits] = useState(false);
-  const [dataDeposits, setDataDeposits] = useState([]);
   const [openModalAdvance, setOpenModalAdvance] = useState(false);
   const [pendingAdvances, setPendingAdvances] = useState([]);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
@@ -73,12 +72,7 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
   }
 
   const fnSearchDeposit = () => {
-    setLoading(true);
-    request.GET('banks/process/deposits/search', (resp) => {
-      setDataDeposits(resp.data);
-      setOpenModalViewDeposits(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalViewDeposits(true);
   }
 
   const isPosted = isPostedDeposit(formStateIndex);
@@ -260,7 +254,6 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
     sendForm,
     openModalViewDeposits,
     setOpenModalViewDeposits,
-    dataDeposits,
     fnViewDeposit,
     openModalAdvance,
     setOpenModalAdvance,

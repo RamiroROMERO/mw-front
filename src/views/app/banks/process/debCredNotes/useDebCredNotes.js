@@ -9,7 +9,6 @@ export const useDebCredNotes = ({ setLoading }) => {
   const [listBanks, setListBanks] = useState([]);
   const [listAccount, setListAccount] = useState([]);
   const [openModalView, setOpenModalView] = useState(false);
-  const [dataList, setDataList] = useState([]);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
   const [sendForm, setSendForm] = useState(false);
 
@@ -61,12 +60,7 @@ export const useDebCredNotes = ({ setLoading }) => {
   }
 
   const fnSearchNote = () => {
-    setLoading(true);
-    request.GET('banks/process/debCred/search', (resp) => {
-      setDataList(resp.data);
-      setOpenModalView(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalView(true);
   }
 
   const fnSaveNote = () => {
@@ -179,7 +173,6 @@ export const useDebCredNotes = ({ setLoading }) => {
     sendForm,
     openModalView,
     setOpenModalView,
-    dataList,
     fnViewNote,
     propsToMsgDelete
   }

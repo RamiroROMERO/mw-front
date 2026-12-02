@@ -8,13 +8,21 @@ import { RequestForm } from './RequestForm';
 import { RequestDetail } from './RequestDetail';
 import { FooterForm } from './FooterForm';
 import { ModalAccountPayable } from './ModalAccountPayable';
-import { ModalViewRequest } from './ModalViewRequest';
+import { ModalSearchDocuments } from '@Components/modalSearch';
+
+const SEARCH_COLUMNS = [
+  { label: 'table.column.date', field: 'date', width: '15%', type: 'date' },
+  { label: 'table.column.beneficiary', field: 'providerName', width: '35%' },
+  { label: 'table.column.value', field: 'value', width: '15%', type: 'number' },
+  { label: 'page.checkRequest.input.requestedBy', field: 'requestedBy', width: '20%' },
+  { label: 'page.checkRequest.title.status', field: 'status', width: '15%' }
+];
 
 const CheckRequest = ({ setLoading }) => {
   const {
     propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listProvider, formValidationIndex, sendForm,
     isTransfer, providerAccountOptions, onSelectProviderAccount, lines, fnUpdateLine, fnRemoveLine, fnOpenCxpPicker, openModalCxp, setOpenModalCxp,
-    pendingCxp, fnApplyCxp, openModalView, setOpenModalView, dataList, fnViewRequest, propsToMsgDelete
+    pendingCxp, fnApplyCxp, openModalView, setOpenModalView, fnViewRequest, propsToMsgDelete
   } = useCheckRequest({ setLoading });
 
   const propsToRequestForm = { formStateIndex, onInputChangeIndex, listProvider, formValidationIndex, sendForm, isTransfer, providerAccountOptions, onSelectProviderAccount };
@@ -31,12 +39,12 @@ const CheckRequest = ({ setLoading }) => {
   }
 
   const propsToModalView = {
-    ModalContent: ModalViewRequest,
+    ModalContent: ModalSearchDocuments,
     title: 'page.checkRequest.modal.checkRequest.title',
     open: openModalView,
     setOpen: setOpenModalView,
     maxWidth: 'lg',
-    data: { dataList, fnViewRequest }
+    data: { url: 'banks/process/paymentRequest/search', columns: SEARCH_COLUMNS, onSelect: fnViewRequest }
   }
 
   return (

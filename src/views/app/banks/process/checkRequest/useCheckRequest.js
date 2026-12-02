@@ -11,7 +11,6 @@ export const useCheckRequest = ({ setLoading }) => {
   const [openModalCxp, setOpenModalCxp] = useState(false);
   const [pendingCxp, setPendingCxp] = useState([]);
   const [openModalView, setOpenModalView] = useState(false);
-  const [dataList, setDataList] = useState([]);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
   const [sendForm, setSendForm] = useState(false);
   const [providerAccounts, setProviderAccounts] = useState([]);
@@ -80,12 +79,7 @@ export const useCheckRequest = ({ setLoading }) => {
   }
 
   const fnSearchRequest = () => {
-    setLoading(true);
-    request.GET('banks/process/paymentRequest/search', (resp) => {
-      setDataList(resp.data);
-      setOpenModalView(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalView(true);
   }
 
   const fnSaveRequest = () => {
@@ -229,7 +223,6 @@ export const useCheckRequest = ({ setLoading }) => {
     fnApplyCxp,
     openModalView,
     setOpenModalView,
-    dataList,
     fnViewRequest,
     propsToMsgDelete
   }

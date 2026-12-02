@@ -9,13 +9,21 @@ import { useChecksDetail } from './useChecksDetail';
 import { UseDetailForm } from './UseDetailForm';
 import { FooterForm } from './FooterForm';
 import Modal from "@Components/modal";
-import { ModalViewCheck } from './ModalViewCheck';
+import { ModalSearchDocuments } from '@Components/modalSearch';
 import { ModalPrintCheck } from './ModalPrintCheck';
 import { ModalExpenses } from './ModalExpenses';
 import { ModalViewRequest } from '../checkRequest/ModalViewRequest';
 import { ModalAnticiped } from './ModalAnticiped';
 import { ModalCxp } from './ModalCxp';
 import { ModalCxc } from './ModalCxc';
+
+const SEARCH_COLUMNS = [
+  { label: 'table.column.date', field: 'date', width: '11%', type: 'date' },
+  { label: 'table.column.numCheck', field: 'checkNumber', width: '10%' },
+  { label: 'table.column.bank', field: 'bankCode', width: '10%', hideOnMobile: true },
+  { label: 'table.column.beneficiary', field: 'providerName', width: '29%' },
+  { label: 'table.column.value', field: 'value', width: '10%', type: 'number' }
+];
 
 const Checks = (props) => {
   const { setLoading } = props;
@@ -25,7 +33,7 @@ const Checks = (props) => {
   const {
     propsToControlPanel, propsToModalViewPdf, previewPdf, formStateIndex, onInputChangeIndex, listDocto, listBanks,
     listProvider, listCurrencyName, formValidationIndex, sendForm, openModalViewChecks, setOpenModalViewChecks,
-    dataChecks, fnViewCheck, openModalPrintCheck, setOpenModalPrintCheck, openModalViewRequest, setOpenModalViewRequest,
+    fnViewCheck, openModalPrintCheck, setOpenModalPrintCheck, openModalViewRequest, setOpenModalViewRequest,
     pendingRequests, fnSelectRequest,
     openModalExpenses, setOpenModalExpenses, dataExpenses, openModalAnticiped, setOpenModalAnticiped,
     openModalCxc, setOpenModalCxc, openModalCxp, setOpenModalCxp, propsToMsgVoid,
@@ -52,15 +60,12 @@ const Checks = (props) => {
   }
 
   const propsToModalViewChecks = {
-    ModalContent: ModalViewCheck,
+    ModalContent: ModalSearchDocuments,
     title: "page.checks.modal.title.viewChecks",
     open: openModalViewChecks,
     setOpen: setOpenModalViewChecks,
     maxWidth: 'lg',
-    data: {
-      dataChecks,
-      fnViewCheck
-    }
+    data: { url: 'banks/process/checks/search', columns: SEARCH_COLUMNS, onSelect: fnViewCheck }
   }
 
   const propsToModalPrintCheck = {

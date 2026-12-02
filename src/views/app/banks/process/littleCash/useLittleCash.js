@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useForm } from '@Hooks'
-import { request, buildUrl } from '@Helpers/core';
+import { request } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
 import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
@@ -11,7 +11,6 @@ export const useLittleCash = ({ setLoading }) => {
   const [listFunds, setListFunds] = useState([]);
   const [openModalView, setOpenModalView] = useState(false);
   const [openModalSettlement, setOpenModalSettlement] = useState(false);
-  const [dataList, setDataList] = useState([]);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
   const [sendForm, setSendForm] = useState(false);
 
@@ -73,13 +72,7 @@ export const useLittleCash = ({ setLoading }) => {
   }
 
   const fnSearchLittleCash = () => {
-    setLoading(true);
-    const url = buildUrl('banks/process/littleCash/search', idCch ? { idCch } : {});
-    request.GET(url, (resp) => {
-      setDataList(resp.data);
-      setOpenModalView(true);
-      setLoading(false);
-    }, () => setLoading(false));
+    setOpenModalView(true);
   }
 
   const fnSaveLittleCash = () => {
@@ -192,7 +185,6 @@ export const useLittleCash = ({ setLoading }) => {
     sendForm,
     openModalView,
     setOpenModalView,
-    dataList,
     fnViewLittleCash,
     propsToMsgDelete,
     openModalSettlement,

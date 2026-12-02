@@ -6,9 +6,17 @@ import HeaderForm from './HeaderForm';
 import { LinesTable } from './LinesTable';
 import TotalsPanel from './TotalsPanel';
 import { ModalNewConciliation } from './ModalNewConciliation';
-import { ModalSearchConciliation } from './ModalSearchConciliation';
+import { ModalSearchDocuments } from '@Components/modalSearch';
 import { ModalPrintConciliation } from './ModalPrintConciliation';
 import { useBankConciliation } from './useBankConciliation';
+
+const SEARCH_COLUMNS = [
+  { label: 'table.column.date', field: 'date', width: '15%', type: 'date' },
+  { label: 'page.bankConciliation.input.periodName', field: 'period', width: '25%' },
+  { label: 'select.bankCode', field: 'bankName', width: '30%' },
+  { label: 'page.bankConciliation.input.valueBank', field: 'valueBank', width: '15%', type: 'number' },
+  { label: 'page.bankConciliation.input.valueBook', field: 'valueBook', width: '15%', type: 'number' }
+];
 
 const BankConciliation = ({ setLoading }) => {
   const {
@@ -27,12 +35,12 @@ const BankConciliation = ({ setLoading }) => {
   }
 
   const propsToModalSearchWrapper = {
-    ModalContent: ModalSearchConciliation,
+    ModalContent: ModalSearchDocuments,
     title: 'page.bankConciliation.modal.title.search',
     open: openModalSearch,
     setOpen: setOpenModalSearch,
     maxWidth: 'lg',
-    data: propsToModalSearch
+    data: { url: 'banks/process/conciliations/search', columns: SEARCH_COLUMNS, onSelect: propsToModalSearch.fnSelectConciliation, mapRow: (row) => ({ ...row, period: `${(row.month || '').toUpperCase()}-${row.year}` }) }
   }
 
   const propsToModalPrintWrapper = {

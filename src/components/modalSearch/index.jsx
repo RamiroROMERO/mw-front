@@ -1,5 +1,6 @@
 import ModalMW from '@Components/modal';
 import ModalSearchContent from './ModalSearchContent';
+import ModalSearchDocuments from './ModalSearchDocuments';
 
 // Modal de búsqueda completo: <ModalSearch open setOpen title="..." url columns onSelect />.
 // Todo lo que no sea open/setOpen/title/maxWidth viaja en `data` (ver ModalSearchContent).
@@ -15,5 +16,5 @@ const ModalSearch = ({ open, setOpen, title, valueTitle, maxWidth = 'lg', ...con
   />
 );
 
-export { ModalSearchContent };
+export { ModalSearchContent, ModalSearchDocuments };
 export default ModalSearch;
