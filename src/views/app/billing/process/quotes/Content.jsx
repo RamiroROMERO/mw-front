@@ -70,39 +70,6 @@ const Content = (props) => {
                     <TabPane tabId="1">
                       {isLocked && <Alert color="warning" className="mb-3">{lockedText}</Alert>}
                       <fieldset disabled={isLocked} className="border-0 p-0 m-0">
-                      <Row className='mb-2'>
-                        <Colxx xxs={12} md={4} lg={3}>
-                          <DateCalendar
-                            label="input.date"
-                            name="date"
-                            value={date}
-                            onChange={onInputChange}
-                            disabled={isLocked}
-                            invalid={sendForm && !!errors.date}
-                            feedbackText={sendForm && (errors.date || null)}
-                          />
-                        </Colxx>
-                        <Colxx xxs={12} md={4} lg={4}>
-                          <SimpleSelect
-                            label="table.column.seller"
-                            name="sellerId"
-                            value={sellerId}
-                            onChange={onInputChange}
-                            options={sellerList}
-                            invalid={sendForm && !!errors.sellerId}
-                            feedbackText={sendForm && (errors.sellerId || null)}
-                          />
-                        </Colxx>
-                        <Colxx xxs={12} md={4} lg={5}>
-                          <SimpleSelect
-                            label="select.storeId"
-                            name="storeId"
-                            value={storeId}
-                            onChange={onInputChange}
-                            options={storeList}
-                          />
-                        </Colxx>
-                      </Row>
                       <Row>
                         <Colxx xxs={12} md={7}>
                           <ContainerWithLabel label={"select.customer"}>
@@ -177,6 +144,34 @@ const Content = (props) => {
                           </ContainerWithLabel>
                         </Colxx>
                         <Colxx xxs={12} md={5}>
+                          <DateCalendar
+                            label="input.date"
+                            name="date"
+                            value={date}
+                            onChange={onInputChange}
+                            disabled={isLocked}
+                            invalid={sendForm && !!errors.date}
+                            feedbackText={sendForm && (errors.date || null)}
+                          />
+                          <div className='mt-2' />
+                          <SimpleSelect
+                            label="select.storeId"
+                            name="storeId"
+                            value={storeId}
+                            onChange={onInputChange}
+                            options={storeList}
+                          />
+                          <div className='mt-2' />
+                          <SimpleSelect
+                            label="table.column.seller"
+                            name="sellerId"
+                            value={sellerId}
+                            onChange={onInputChange}
+                            options={sellerList}
+                            invalid={sendForm && !!errors.sellerId}
+                            feedbackText={sendForm && (errors.sellerId || null)}
+                          />
+                          <div className='mt-2' />
                           <ContainerWithLabel label={"page.quotes.terms"}>
                             <Row>
                               <Colxx xxs={12}>
