@@ -8,6 +8,7 @@ import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
 import { RadioGroup } from '@Components/radioGroup';
+import { ContainerWithLabel } from '@Components/containerWithLabel';
 import Confirmation from '@Containers/ui/confirmationMsg';
 
 // Legacy inv_compras_import_comp.sc2: un solo formulario con los campos de captura arriba
@@ -77,98 +78,138 @@ const ModalComplementaryInvoices = (props) => {
         <ControlPanel {...propsToControlPanelComplementary} />
         <Separator className="mt-2 mb-3" />
         <Row>
-          <Colxx xxs="12" md="6">
-            <SearchSelect
-              label='page.purchases.input.document'
-              name='documentCode'
-              inputValue={documentCode}
-              options={listDocumentsComplementary}
-              onChange={onInputChangeComplementary}
-              invalid={sendFormComplementary && !!documentCodeValid}
-              feedbackText={sendFormComplementary && (documentCodeValid || null)}
-            />
+          <Colxx xxs="12" md="8">
+            <Row>
+              <Colxx xxs="12" md="6">
+                <SearchSelect
+                  label='page.purchases.input.document'
+                  name='documentCode'
+                  inputValue={documentCode}
+                  options={listDocumentsComplementary}
+                  onChange={onInputChangeComplementary}
+                  invalid={sendFormComplementary && !!documentCodeValid}
+                  feedbackText={sendFormComplementary && (documentCodeValid || null)}
+                />
+              </Colxx>
+              <Colxx xxs="12" md="6">
+                <SearchSelect
+                  label='page.purchases.modal.complementary.select.typeTax'
+                  name='typeTax'
+                  inputValue={typeTax}
+                  options={listTaxStatNames}
+                  onChange={onInputChangeComplementary}
+                  invalid={sendFormComplementary && !!typeTaxValid}
+                  feedbackText={sendFormComplementary && (typeTaxValid || null)}
+                />
+              </Colxx>
+            </Row>
+            <Row>
+              <Colxx xxs="12" md="6">
+                <SearchSelect
+                  label='page.purchases.input.providerId'
+                  name='providerId'
+                  inputValue={providerId}
+                  options={listProviders}
+                  onChange={onInputChangeComplementary}
+                  invalid={sendFormComplementary && !!providerIdValid}
+                  feedbackText={sendFormComplementary && (providerIdValid || null)}
+                />
+              </Colxx>
+              <Colxx xxs="12" md="6">
+                <SearchSelect
+                  label='page.purchases.select.paymentTypeId'
+                  name='paymentTypeId'
+                  inputValue={paymentTypeId}
+                  options={listPaymentTypes}
+                  onChange={onInputChangeComplementary}
+                  invalid={sendFormComplementary && !!paymentTypeIdValid}
+                  feedbackText={sendFormComplementary && (paymentTypeIdValid || null)}
+                />
+              </Colxx>
+            </Row>
+            <Row>
+              <Colxx xxs="12" md="4">
+                <InputField
+                  name="cai"
+                  label='page.purchases.input.cai'
+                  value={cai}
+                  onChange={onInputChangeComplementary}
+                  type="text"
+                  mask="******-******-******-******-******-**"
+                  maskChar=" "
+                  invalid={sendFormComplementary && !!caiValid}
+                  feedbackText={sendFormComplementary && (caiValid || null)}
+                />
+              </Colxx>
+              <Colxx xxs="12" md="4">
+                <InputField
+                  name="invoiceNumber"
+                  label='page.purchases.input.numCai'
+                  value={invoiceNumber}
+                  onChange={onInputChangeComplementary}
+                  type="text"
+                  mask="***-***-**-********"
+                  maskChar=" "
+                  invalid={sendFormComplementary && !!invoiceNumberValid}
+                  feedbackText={sendFormComplementary && (invoiceNumberValid || null)}
+                />
+              </Colxx>
+              <Colxx xxs="12" md="4">
+                <RadioGroup
+                  label="page.purchases.radio.typePurchase"
+                  name="typeFp"
+                  value={typeFp}
+                  onChange={onInputChangeComplementary}
+                  options={[
+                    { id: 1, label: 'page.purchases.radio.cash' },
+                    { id: 2, label: 'page.purchases.radio.credit' }
+                  ]}
+                  display='flex'
+                  invalid={sendFormComplementary && !!typeFpValid}
+                  feedbackText={sendFormComplementary && (typeFpValid || null)}
+                />
+              </Colxx>
+            </Row>
+            <Row>
+              <Colxx xxs="12">
+                <InputField
+                  label="page.purchases.input.description"
+                  name="description"
+                  value={description}
+                  onChange={onInputChangeComplementary}
+                  type="textarea"
+                  invalid={sendFormComplementary && !!descriptionValid}
+                  feedbackText={sendFormComplementary && (descriptionValid || null)}
+                />
+              </Colxx>
+            </Row>
+            <Row>
+              <Colxx xxs="12">
+                <SearchSelect
+                  label="page.purchases.select.accountExpense"
+                  name="expenseCtaCode"
+                  inputValue={expenseCtaCode}
+                  options={listLedgerAccounts}
+                  onChange={onInputChangeComplementary}
+                  invalid={sendFormComplementary && !!expenseCtaCodeValid}
+                  feedbackText={sendFormComplementary && (expenseCtaCodeValid || null)}
+                />
+              </Colxx>
+            </Row>
+            <Row>
+              <Colxx xxs="12" md="4">
+                <InputField label="page.purchases.input.exemptedNumber" name="exemptedNumber" value={exemptedNumber} onChange={onInputChangeComplementary} />
+              </Colxx>
+              <Colxx xxs="12" md="4">
+                <InputField label="page.purchases.input.exemptedCertificate" name="exemptedCertificate" value={exemptedCertificate} onChange={onInputChangeComplementary} />
+              </Colxx>
+              <Colxx xxs="12" md="4">
+                <InputField label="page.purchases.input.exemptedRecord" name="exemptedRecord" value={exemptedRecord} onChange={onInputChangeComplementary} />
+              </Colxx>
+            </Row>
           </Colxx>
-          <Colxx xxs="12" md="6">
-            <SearchSelect
-              label='page.purchases.modal.complementary.select.typeTax'
-              name='typeTax'
-              inputValue={typeTax}
-              options={listTaxStatNames}
-              onChange={onInputChangeComplementary}
-              invalid={sendFormComplementary && !!typeTaxValid}
-              feedbackText={sendFormComplementary && (typeTaxValid || null)}
-            />
-          </Colxx>
-        </Row>
-        <Row>
-          <Colxx xxs="12" md="6">
-            <SearchSelect
-              label='page.purchases.input.providerId'
-              name='providerId'
-              inputValue={providerId}
-              options={listProviders}
-              onChange={onInputChangeComplementary}
-              invalid={sendFormComplementary && !!providerIdValid}
-              feedbackText={sendFormComplementary && (providerIdValid || null)}
-            />
-          </Colxx>
-          <Colxx xxs="12" md="6">
-            <SearchSelect
-              label='page.purchases.select.paymentTypeId'
-              name='paymentTypeId'
-              inputValue={paymentTypeId}
-              options={listPaymentTypes}
-              onChange={onInputChangeComplementary}
-              invalid={sendFormComplementary && !!paymentTypeIdValid}
-              feedbackText={sendFormComplementary && (paymentTypeIdValid || null)}
-            />
-          </Colxx>
-        </Row>
-        <Row>
           <Colxx xxs="12" md="4">
-            <InputField
-              name="cai"
-              label='page.purchases.input.cai'
-              value={cai}
-              onChange={onInputChangeComplementary}
-              type="text"
-              mask="******-******-******-******-******-**"
-              maskChar=" "
-              invalid={sendFormComplementary && !!caiValid}
-              feedbackText={sendFormComplementary && (caiValid || null)}
-            />
-          </Colxx>
-          <Colxx xxs="12" md="4">
-            <InputField
-              name="invoiceNumber"
-              label='page.purchases.input.numCai'
-              value={invoiceNumber}
-              onChange={onInputChangeComplementary}
-              type="text"
-              mask="***-***-**-********"
-              maskChar=" "
-              invalid={sendFormComplementary && !!invoiceNumberValid}
-              feedbackText={sendFormComplementary && (invoiceNumberValid || null)}
-            />
-          </Colxx>
-          <Colxx xxs="12" md="4">
-            <RadioGroup
-              label="page.purchases.radio.typePurchase"
-              name="typeFp"
-              value={typeFp}
-              onChange={onInputChangeComplementary}
-              options={[
-                { id: 1, label: 'page.purchases.radio.cash' },
-                { id: 2, label: 'page.purchases.radio.credit' }
-              ]}
-              display='flex'
-              invalid={sendFormComplementary && !!typeFpValid}
-              feedbackText={sendFormComplementary && (typeFpValid || null)}
-            />
-          </Colxx>
-        </Row>
-        <Row>
-          <Colxx xxs="12" md="6">
+          <ContainerWithLabel label="page.purchases.modal.complementary.title.values">
             <DateCalendar
               name="date"
               label="page.purchases.input.date"
@@ -177,8 +218,6 @@ const ModalComplementaryInvoices = (props) => {
               invalid={sendFormComplementary && !!dateValid}
               feedbackText={sendFormComplementary && (dateValid || null)}
             />
-          </Colxx>
-          <Colxx xxs="12" md="6">
             <DateCalendar
               name="dateOut"
               label="page.purchases.input.dateOut"
@@ -187,73 +226,16 @@ const ModalComplementaryInvoices = (props) => {
               invalid={sendFormComplementary && !!dateOutValid}
               feedbackText={sendFormComplementary && (dateOutValid || null)}
             />
-          </Colxx>
-        </Row>
-        <Row>
-          <Colxx xxs="12">
-            <InputField
-              label="page.purchases.input.description"
-              name="description"
-              value={description}
-              onChange={onInputChangeComplementary}
-              type="textarea"
-              invalid={sendFormComplementary && !!descriptionValid}
-              feedbackText={sendFormComplementary && (descriptionValid || null)}
-            />
-          </Colxx>
-        </Row>
-        <Row>
-          <Colxx xxs="12">
-            <SearchSelect
-              label="page.purchases.select.accountExpense"
-              name="expenseCtaCode"
-              inputValue={expenseCtaCode}
-              options={listLedgerAccounts}
-              onChange={onInputChangeComplementary}
-              invalid={sendFormComplementary && !!expenseCtaCodeValid}
-              feedbackText={sendFormComplementary && (expenseCtaCodeValid || null)}
-            />
-          </Colxx>
-        </Row>
-        <Row>
-          <Colxx xxs="12" md="4">
-            <InputField label="page.purchases.input.exemptedNumber" name="exemptedNumber" value={exemptedNumber} onChange={onInputChangeComplementary} />
-          </Colxx>
-          <Colxx xxs="12" md="4">
-            <InputField label="page.purchases.input.exemptedCertificate" name="exemptedCertificate" value={exemptedCertificate} onChange={onInputChangeComplementary} />
-          </Colxx>
-          <Colxx xxs="12" md="4">
-            <InputField label="page.purchases.input.exemptedRecord" name="exemptedRecord" value={exemptedRecord} onChange={onInputChangeComplementary} />
-          </Colxx>
-        </Row>
-        <hr />
-        <Row>
-          <Colxx xxs="12" xs="6" md="3">
-            <InputField label="page.purchases.table.subtotal" name="subtotal" value={subtotal} onChange={onInputChangeComplementary} type="number" />
-          </Colxx>
-          <Colxx xxs="12" xs="6" md="3">
-            <InputField label="page.purchases.table.discount" name="discount" value={discount} onChange={onInputChangeComplementary} type="number" />
-          </Colxx>
-          <Colxx xxs="12" xs="6" md="3">
-            <InputField label="page.purchases.table.exonerated" name="valueExonerated" value={valueExonerated} onChange={onInputChangeComplementary} type="number" />
-          </Colxx>
-          <Colxx xxs="12" xs="6" md="3">
             <InputField label="page.purchases.table.exempt" name="valueExempt" value={valueExempt} onChange={onInputChangeComplementary} type="number" />
-          </Colxx>
-          <Colxx xxs="12" xs="6" md="3">
+            <InputField label="page.purchases.table.exonerated" name="valueExonerated" value={valueExonerated} onChange={onInputChangeComplementary} type="number" />
             <InputField label="page.purchases.table.taxed" name="valueTaxable" value={valueTaxable} onChange={onInputChangeComplementary} type="number" />
-          </Colxx>
-          <Colxx xxs="12" xs="6" md="3">
+            <InputField label="page.purchases.table.subtotal" name="subtotal" value={subtotal} onChange={onInputChangeComplementary} type="number" />
+            <InputField label="page.purchases.table.discount" name="discount" value={discount} onChange={onInputChangeComplementary} type="number" />
             <InputField label="page.purchases.table.taxes" name="tax" value={tax} onChange={onInputChangeComplementary} type="number" />
-          </Colxx>
-          <Colxx xxs="12" xs="6" md="3">
             <InputField label="page.purchases.table.totalFreight" name="freight" value={freight} onChange={onInputChangeComplementary} type="number" />
-          </Colxx>
-          <Colxx xxs="12" xs="6" md="3">
             <InputField label="page.purchases.table.totalCharges" name="otherCharges" value={otherCharges} onChange={onInputChangeComplementary} type="number" />
-          </Colxx>
-          <Colxx xxs="12" xs="6" md="3">
-            <InputField label="page.purchases.modal.complementary.input.total" name="total" value={total} disabled type="number" />
+            <InputField label="page.purchases.modal.complementary.input.total" name="total" value={total} onChange={onInputChangeComplementary} type="number" disabled />
+          </ContainerWithLabel>
           </Colxx>
         </Row>
         <Separator className="mt-3 mb-3" />

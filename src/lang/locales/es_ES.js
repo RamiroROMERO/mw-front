@@ -4569,6 +4569,7 @@ const esLang = {
   "page.stock.report.error.dateInvalid": "La fecha no es válida!",
   "page.stock.msg.reportsError": "No se pudo generar el reporte de existencias",
   "page.stock.modal.stockReports.radio.typeValues": "Valores",
+  "page.purchases.modal.complementary.title.values": "Valores",
   "page.stock.modal.stockReports.radio.negatives": "<= 0 Negativos",
   "page.stock.modal.stockReports.radio.existence": "> 0 Existencia",
   "page.stock.modal.stockReports.radio.all": "Todos",
