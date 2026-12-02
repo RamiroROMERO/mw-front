@@ -78,7 +78,7 @@ export const buildLinePayload = (line) => ({
   discountPercent: num(line.discountPercent),
   discountId: num(line.discountId),
   taxPercent: isBlank(line.taxPercent) ? undefined : num(line.taxPercent),
-  priceType: num(line.typePrice),
+  priceType: num(line.typePrice) || 2, // el legacy deja el tipo de precio en 0: se toma el medio
   areaId: num(line.areaId),
   storeId: num(line.storeId),
   lotCode: isBlank(line.lotCode) ? '' : String(line.lotCode).trim(),
