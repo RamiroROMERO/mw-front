@@ -774,7 +774,7 @@ setLoading(false);
     open: openModalLine,
     setOpen: setOpenModalLine,
     maxWidth: 'md',
-    data: { currentLine, fnSave: fnAddLine, canEditPrice, canSeeStock: true, controlStock: false, dateOutControl: hasDateOutControl && !editingId, discountOptions, isEditing: editingId > 0 }
+    data: { currentLine, fnSave: fnAddLine, canEditPrice, canSeeStock: true, controlStock: false, dateOutControl: hasDateOutControl, discountOptions, isEditing: editingId > 0 }
   }
 
   const propsToModalInvoices = {
@@ -963,7 +963,7 @@ setLoading(false);
 
   const propsToInvoicingTable = {
     invoiceDetail, subTotalValue, discount, subTotExeValue, subTotExoValue, subtotTaxValue, taxValueInvoice, total, onInputChangeIndex,
-    fnDeleteProduct, fnEditProduct, isInvoiceSaved, hasDateOutControl, fnOpenChangeProduct, canChangeProduct: changeProductControl.fnUpdate && !isVoided
+    fnDeleteProduct, fnEditProduct, isInvoiceSaved, fnOpenChangeProduct, canChangeProduct: changeProductControl.fnUpdate && !isVoided
   }
 
   const propsToModalVoidInvoice = {

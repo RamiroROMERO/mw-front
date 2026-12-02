@@ -9,7 +9,7 @@ const InvoicingTable = (props) => {
   const intl = useIntl();
   const t = (id) => intl.formatMessage({ id });
   const { invoiceDetail, subTotalValue, discount, subTotExeValue, subTotExoValue, subtotTaxValue, taxValueInvoice, total,
-    fnDeleteProduct, fnEditProduct, isInvoiceSaved, hasDateOutControl, fnOpenChangeProduct, canChangeProduct } = props;
+    fnDeleteProduct, fnEditProduct, isInvoiceSaved, fnOpenChangeProduct, canChangeProduct } = props;
 
   return (
     <>
@@ -30,12 +30,6 @@ const InvoicingTable = (props) => {
                         <th className='d-xs-none-table-cell'>{t("page.invoicing.input.discValue")}</th>
                         <th className='d-md-none-table-cell'>{t("page.invoicing.input.taxValue")}</th>
                         <th>{t("page.invoicing.input.totalProd")}</th>
-                        {hasDateOutControl && (
-                          <>
-                            <th className='d-md-none-table-cell'>{t("page.invoicing.input.lotCode")}</th>
-                            <th className='d-md-none-table-cell'>{t("page.invoicing.input.dateOut")}</th>
-                          </>
-                        )}
                         <th>{t("page.invoicing.options")}</th>
                       </tr>
                     </thead>
@@ -51,12 +45,6 @@ const InvoicingTable = (props) => {
                             <td className='d-xs-none-table-cell' align='right'>{formatNumber(item.discountValue)}</td>
                             <td className='d-md-none-table-cell' align='right'>{formatNumber(item.taxValue)}</td>
                             <td align='right'>{formatNumber(item.total)}</td>
-                            {hasDateOutControl && (
-                              <>
-                                <td className='d-md-none-table-cell'>{item.lotCode}</td>
-                                <td className='d-md-none-table-cell'>{item.dateOut}</td>
-                              </>
-                            )}
                             <td align='right'>
                               {!isInvoiceSaved && (
                                 <Button type="button" className="btn-circle-table me-1" color="outline-primary" title={t("button.edit")}
