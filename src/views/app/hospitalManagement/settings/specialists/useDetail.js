@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { request } from '@Helpers/core';
 import { useForm } from '@Hooks';
-import { isValidName, isValidSpecialistDni, isValidPercent, isValidPercentSum, MAX_SPECIALIST } from '../hospitalCatalogRules';
+import { isValidName, isValidSpecialistDni, isValidPercent, MAX_SPECIALIST } from '../hospitalCatalogRules';
 import { IntlMessages, validInt } from '@Helpers/Utils';
 
 export const useDetail = ({ currentItem, fnGetData, setLoading, setCurrentItem }) => {
@@ -53,19 +53,19 @@ export const useDetail = ({ currentItem, fnGetData, setLoading, setCurrentItem }
 
     setLoading(true);
     if (validInt(id) === 0) {
-      request.POST('hospital/settings/specialists', formState, (resp) => {
+      request.POST('hospital/settings/specialists', formState, () => {
         setLoading(false);
         fnGetData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       })
     } else {
-      request.PUT(`hospital/settings/specialists/${id}`, formState, (resp) => {
+      request.PUT(`hospital/settings/specialists/${id}`, formState, () => {
         setLoading(false);
         fnGetData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     }

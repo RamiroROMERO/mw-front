@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { IntlMessages, formatDate } from '@Helpers/Utils';
+import { formatDate } from '@Helpers/Utils';
 import { request } from '@Helpers/core';
 import DateHelper from '@Helpers/DateHelper';
 import { daysStay } from '../events/eventRules';
@@ -30,53 +30,16 @@ export const useHospitalizations = ({ setLoading }) => {
 
   const fnOkDischarge = () => {
     setLoading(true);
-    request.POST(`hospital/process/hospitalizations/${currentItem.id}/discharge`, { dateOut: DateHelper.format(DateHelper.now()) }, (resp) => {
+    request.POST(`hospital/process/hospitalizations/${currentItem.id}/discharge`, { dateOut: DateHelper.format(DateHelper.now()) }, () => {
       setLoading(false);
       setOpenMsgDischarge(false);
       fnGetData();
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
 
-  const [table, setTable] = useState({
-    title: IntlMessages("page.hospitalizations.table.title"),
-    columns: [
-      { text: IntlMessages("table.column.no"), dataField: "id", headerStyle: { 'width': '8%' } },
-      { text: IntlMessages("table.column.admissionDate"), dataField: "dateEvent", headerStyle: { 'width': '12%' } },
-      { text: IntlMessages("table.column.patient"), dataField: "patient", headerStyle: { 'width': '30%' } },
-      { text: IntlMessages("table.column.room"), dataField: "room", headerStyle: { 'width': '15%' } },
-      { text: IntlMessages("table.column.responsibleDoctor"), dataField: "doctor", headerStyle: { 'width': '20%' } },
-      {
-        text: IntlMessages("table.column.daysStay"), dataField: "daysStay", headerStyle: { 'width': '10%' },
-        classes: 'd-sm-none-table-cell', headerClasses: 'd-sm-none-table-cell'
-      }
-    ],
-    data: [],
-    options: {
-      columnActions: 'options'
-    },
-    actions: [
-      {
-        color: 'info',
-        icon: 'list',
-        onClick: fnDetailDocument,
-        toolTip: IntlMessages("button.detail")
-      },
-      {
-        color: 'warning',
-        icon: 'arrow-left-right',
-        onClick: fnChangeRoom,
-        toolTip: IntlMessages("button.changeRoom")
-      },
-      {
-        color: 'success',
-        icon: 'box-arrow-right',
-        onClick: fnDischarge,
-        toolTip: IntlMessages("button.discharge")
-      }
-    ]
-  });
+  const [data, setData] = useState([]);
 
   const fnGetData = () => {
     setLoading(true);
@@ -89,9 +52,9 @@ export const useHospitalizations = ({ setLoading }) => {
         item.daysStay = daysStay(item, DateHelper.format(DateHelper.now()));
         return item;
       });
-      setTable({ ...table, data });
+      setData(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -108,7 +71,7 @@ export const useHospitalizations = ({ setLoading }) => {
       });
       setListAreas(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
 
@@ -121,7 +84,7 @@ export const useHospitalizations = ({ setLoading }) => {
       });
       setListStores(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
 
@@ -134,7 +97,7 @@ export const useHospitalizations = ({ setLoading }) => {
       });
       setListRooms(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }, []);
@@ -168,7 +131,10 @@ export const useHospitalizations = ({ setLoading }) => {
   return (
     {
       propsToControlPanel,
-      table,
+      data,
+      fnDetailDocument,
+      fnChangeRoom,
+      fnDischarge,
       openModalDetail,
       setOpenModalDetail,
       dataModalDetail,

@@ -32,19 +32,19 @@ export const useDetail = ({ currentItem, fnGetData, setLoading, setCurrentItem }
 
     setLoading(true);
     if (validInt(id) === 0) {
-      request.POST('hospital/settings/rooms', formState, (resp) => {
+      request.POST('hospital/settings/rooms', formState, () => {
         setLoading(false);
         fnGetData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       })
     } else {
-      request.PUT(`hospital/settings/rooms/${id}`, formState, (resp) => {
+      request.PUT(`hospital/settings/rooms/${id}`, formState, () => {
         setLoading(false);
         fnGetData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     }

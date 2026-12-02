@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { IntlMessages, validInt } from '@Helpers/Utils';
 import { request, buildUrl } from '@Helpers/core';
 import { useForm } from '@Hooks';
-import { formatDate } from '@Helpers/Utils';
 import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 import { isValidDni, isValidBirthDate, validatePhones, printFileOptions } from './patientRules';
@@ -58,28 +57,7 @@ export const usePatientFiles = ({ setLoading }) => {
 
   const { id, code, dni, firstName, secondName, lastName, secondLastName } = formState;
 
-  const [tableEvents, setTableEvents] = useState({
-    title: IntlMessages("table.title.eventsHeld"),
-    columns: [
-      {
-        text: IntlMessages("input.date"), dataField: "date", headerStyle: { 'width': '20%' },
-        cell: ({ row }) => {
-          return (formatDate(row.original.date));
-        }
-      },
-      { text: IntlMessages("table.column.type"), dataField: "typeName", headerStyle: { 'width': '15%' } },
-      { text: IntlMessages("table.column.principalDoctor"), dataField: "principalDoctor", headerStyle: { 'width': '45%' } },
-      {
-        text: IntlMessages("table.column.noInvoice"), dataField: "invoiceNumber", headerStyle: { 'width': '20%' },
-        classes: 'd-sm-none-table-cell', headerClasses: 'd-sm-none-table-cell'
-      }
-    ],
-    data: [],
-    options: {
-      columnActions: 'options'
-    },
-    actions: []
-  });
+  const [eventsData, setEventsData] = useState([]);
 
   const onStateChange = e => {
     const state = e.target.value;
@@ -96,7 +74,7 @@ export const usePatientFiles = ({ setLoading }) => {
       });
       setListCities(munic);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -106,7 +84,7 @@ export const usePatientFiles = ({ setLoading }) => {
 
   const fnNewDocument = () => {
     onResetForm();
-    setTableEvents({ ...tableEvents, data: [] });
+    setEventsData([]);
     setSendForm(false);
   }
 
@@ -129,15 +107,15 @@ export const usePatientFiles = ({ setLoading }) => {
 
     setLoading(true);
     if (validInt(id) === 0) {
-      request.POST('hospital/process/expedients', formState, (resp) => {
+      request.POST('hospital/process/expedients', formState, () => {
         setLoading(false);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       })
     } else {
-      request.PUT(`hospital/process/expedients/${id}`, formState, (resp) => {
+      request.PUT(`hospital/process/expedients/${id}`, formState, () => {
         setLoading(false);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     }
@@ -164,10 +142,10 @@ export const usePatientFiles = ({ setLoading }) => {
       return;
     }
     setLoading(true);
-    request.DELETE(`hospital/process/expedients/${id}`, (resp) => {
+    request.DELETE(`hospital/process/expedients/${id}`, () => {
       setLoading(false);
       fnNewDocument();
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -187,9 +165,9 @@ export const usePatientFiles = ({ setLoading }) => {
         item.typeName = item.typeId === 1 ? 'Evento' : 'Hospitalización'
         return item
       });
-      setTableEvents({ ...tableEvents, data });
+      setEventsData(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -224,7 +202,7 @@ export const usePatientFiles = ({ setLoading }) => {
       });
       setListNationalities(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
 
@@ -237,7 +215,7 @@ export const usePatientFiles = ({ setLoading }) => {
       });
       setListGenders(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
 
@@ -250,7 +228,7 @@ export const usePatientFiles = ({ setLoading }) => {
       });
       setListCivilStatus(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
 
@@ -263,7 +241,7 @@ export const usePatientFiles = ({ setLoading }) => {
       });
       setListStates(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
 
@@ -276,7 +254,7 @@ export const usePatientFiles = ({ setLoading }) => {
       });
       setListAreas(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
 
@@ -289,7 +267,7 @@ export const usePatientFiles = ({ setLoading }) => {
       });
       setListDoctors(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }, []);
@@ -327,7 +305,7 @@ export const usePatientFiles = ({ setLoading }) => {
     listCivilStatus,
     listStates,
     listCities,
-    tableEvents
+    eventsData
   }
 
   const propsToMsgDelete = {

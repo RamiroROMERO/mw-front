@@ -1,14 +1,31 @@
 import { Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import Confirmation from '@Containers/ui/confirmationMsg';
-import ReactTable from "@Components/reactTable";
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
+import TableButton from '@Components/tableButtons';
 import { useRooms } from './useRooms';
 import Detail from './Detail';
 
 const Content = (props) => {
   const {setLoading} = props;
 
-  const {table, currentItem, setCurrentItem, fnGetData, propsToMsgDelete} = useRooms({setLoading});
+  const {data, fnEditDocument, fnDeleteDocument, currentItem, setCurrentItem, fnGetData, propsToMsgDelete} = useRooms({setLoading});
+
+  // Código de estado como casilla y acciones por fila (la lista es corta: sin búsqueda ni paginación).
+  const columns = [
+    { title: 'input.code', field: 'code', width: 20 },
+    { title: 'input.name', field: 'name', width: 70 },
+    { title: 'check.status', field: 'statusIcon', width: 10, className: 'd-sm-none-table-cell' },
+    {
+      title: 'table.column.options', field: 'options', width: 10, align: 'right', className: 'text-nowrap',
+      cell: (item) => (
+        <>
+          <TableButton color="warning" icon="pencil" fnOnClick={() => fnEditDocument(item)} />
+          <TableButton color="danger" icon="trash" fnOnClick={() => fnDeleteDocument(item)} />
+        </>
+      )
+    }
+  ];
 
   const propsToDetail = {
     currentItem,
@@ -24,7 +41,7 @@ const Content = (props) => {
           <Detail {...propsToDetail}/>
         </Colxx>
         <Colxx xxs={12} xs={12} sm={12} md={12} lg={7}>
-          <ReactTable {...table} />
+          <SimpleTable columns={columns} data={data} size="sm" wrap={false} rowIdPrefix="rooms" />
         </Colxx>
       </Row>
       <Confirmation {...propsToMsgDelete}/>

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { IntlMessages } from '@Helpers/Utils';
 import { request } from '@Helpers/core';
 import notification from '@Containers/ui/Notifications';
 import { detailPath, validateProviders, buildProvidersPayload, splitProvider } from './eventDetailRules';
@@ -42,24 +41,5 @@ export const useModalEditService = ({ setLoading, currentItem, event, fnGetDataD
     });
   };
 
-  const table = {
-    title: '',
-    columns: [
-      { text: IntlMessages("table.column.provider"), dataField: "providerName", headerStyle: { 'width': '30%' } },
-      { text: IntlMessages("table.column.qty"), dataField: "quantity", headerStyle: { 'width': '10%' } },
-      { text: IntlMessages("table.column.price"), dataField: "price", headerStyle: { 'width': '10%' } },
-      { text: IntlMessages("input.hospValue"), dataField: "hospValue", headerStyle: { 'width': '15%' } },
-      { text: IntlMessages("input.provValue"), dataField: "provValue", headerStyle: { 'width': '15%' } },
-      { text: IntlMessages("table.column.total"), dataField: "total", headerStyle: { 'width': '10%' } }
-    ],
-    data: rows,
-    options: { columnActions: 'options' },
-    actions: [
-      { color: 'warning', icon: 'pencil', onClick: (item) => fnOpenProvider(rows.indexOf(item)), toolTip: IntlMessages("button.edit") },
-      { color: 'danger', icon: 'trash', onClick: (item) => fnRemoveProvider(rows.indexOf(item)), toolTip: IntlMessages("button.delete") },
-      { color: 'primary', icon: 'plus', onClick: () => fnOpenProvider(-1), title: IntlMessages("button.add"), isFreeAction: true }
-    ]
-  };
-
-  return { table, openModalProvider, setOpenModalProvider, currentProviderItem, fnSaveProvider, fnSave };
+  return { rows, fnOpenProvider, fnRemoveProvider, openModalProvider, setOpenModalProvider, currentProviderItem, fnSaveProvider, fnSave };
 }

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { request } from '@Helpers/core';
-import { IntlMessages, validInt, validBool } from '@Helpers/Utils';
+import { validInt, validBool } from '@Helpers/Utils';
 
 export const useSpecialist = ({ setLoading }) => {
   const [idRecord, setIdRecord] = useState(0);
   const [currentItem, setCurrentItem] = useState({});
+  const [data, setData] = useState([]);
   const [listSpecialties, setListSpecialties] = useState([]);
   const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
 
@@ -16,9 +17,9 @@ export const useSpecialist = ({ setLoading }) => {
         item.statusIcon = validBool(item.status) ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
         return item;
       });
-      setTable({ ...table, data });
+      setData(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -38,41 +39,16 @@ export const useSpecialist = ({ setLoading }) => {
       return;
     }
     setLoading(true);
-    request.DELETE(`hospital/settings/specialists/${idRecord}`, (resp) => {
+    request.DELETE(`hospital/settings/specialists/${idRecord}`, () => {
       setLoading(false);
       setIdRecord(0);
       setCurrentItem({});
       fnGetData();
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
 
-  const [table, setTable] = useState({
-    title: IntlMessages("menu.hospitalManagement.specialists"),
-    columns: [
-      { text: IntlMessages("input.id"), dataField: "id", headerStyle: { 'width': '10%' } },
-      { text: IntlMessages("input.name"), dataField: "name", headerStyle: { 'width': '40%' } },
-      { text: IntlMessages("input.specialty"), dataField: "specialty", headerStyle: { 'width': '40%' } },
-      {
-        text: IntlMessages("check.status"), dataField: "statusIcon", headerStyle: { 'width': '10%' },
-        classes: 'd-sm-none-table-cell', headerClasses: 'd-sm-none-table-cell'
-      }
-    ],
-    data: [],
-    options: {
-      columnActions: 'options'
-    },
-    actions: [{
-      color: 'warning',
-      onClick: fnEditDocument,
-      icon: 'pencil'
-    }, {
-      color: 'danger',
-      onClick: fnDeleteDocument,
-      icon: 'trash'
-    }],
-  });
 
   useEffect(() => {
     fnGetData();
@@ -86,7 +62,7 @@ export const useSpecialist = ({ setLoading }) => {
       });
       setListSpecialties(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }, []);
@@ -101,7 +77,9 @@ export const useSpecialist = ({ setLoading }) => {
 
   return (
     {
-      table,
+      data,
+      fnEditDocument,
+      fnDeleteDocument,
       currentItem,
       setCurrentItem,
       fnGetData,

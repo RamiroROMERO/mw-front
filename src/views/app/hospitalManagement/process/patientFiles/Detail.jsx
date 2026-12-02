@@ -5,11 +5,20 @@ import { InputField } from '@Components/inputFields';
 import { SimpleSelect } from '@Components/simpleSelect';
 import DateCalendar from '@Components/dateCalendar';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
-import ReactTable from "@Components/reactTable";
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
+import { formatDate } from '@Helpers/Utils';
 
-const Detail = ({formState, onInputChange, onStateChange, formValidation, sendForm, listNationalities, listGenders, listCivilStatus, listStates, listCities, tableEvents}) => {
+// Eventos del paciente (lista corta de solo lectura).
+const EVENT_COLUMNS = [
+  { title: 'input.date', field: 'date', width: 20, cell: (item) => formatDate(item.date) },
+  { title: 'table.column.type', field: 'typeName', width: 15 },
+  { title: 'table.column.principalDoctor', field: 'principalDoctor', width: 45 },
+  { title: 'table.column.noInvoice', field: 'invoiceNumber', width: 20, className: 'd-sm-none-table-cell' }
+];
 
-  const {dateIn, dni, code, firstName, secondName, lastName, secondLastName, birthDay, natinalityId, genderId, civilStatusId, phone, phone2, email, address, contactName1, contactPhone1, contactName2, contactPhone2, estateCode, cityCode, status} = formState;
+const Detail = ({formState, onInputChange, onStateChange, formValidation, sendForm, listNationalities, listGenders, listCivilStatus, listStates, listCities, eventsData}) => {
+
+  const {dateIn, dni, code, firstName, secondName, lastName, secondLastName, birthDay, natinalityId, genderId, civilStatusId, phone, phone2, email, address, contactName1, contactPhone1, contactName2, contactPhone2, estateCode, cityCode} = formState;
 
   const {dateInValid, dniValid, firstNameValid, lastNameValid, birthDayValid} = formValidation;
 
@@ -225,7 +234,7 @@ const Detail = ({formState, onInputChange, onStateChange, formValidation, sendFo
       </Row>
       <Row>
         <Colxx xss={12}>
-          <ReactTable {...tableEvents} />
+          <SimpleTable columns={EVENT_COLUMNS} data={eventsData} size="sm" rowIdPrefix="patient-event" />
         </Colxx>
       </Row>
     </>

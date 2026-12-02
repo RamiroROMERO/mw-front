@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
-import { Button, ModalBody, ModalFooter, Row } from 'reactstrap'
-import { IntlMessages } from '@Helpers/Utils'
-import { Colxx } from '@Components/common/CustomBootstrap'
 import { request, buildUrl } from '@Helpers/core'
-import ReactTable from '@Components/reactTable'
-import { formatDate } from '@Helpers/Utils'
+import { ModalSearchDocuments } from '@Components/modalSearch'
+
+// Columnas del buscador de expedientes (el servidor pagina y busca por código, DNI o nombre).
+const SEARCH_COLUMNS = [
+  { label: 'input.codePhysic', field: 'code', width: '15%' },
+  { label: 'table.column.dni', field: 'dni', width: '25%' },
+  { label: 'table.column.name', field: 'name', width: '45%' },
+  { label: 'table.column.dateIn', field: 'dateIn', width: '15%', type: 'date' }
+];
 
 const ModalSearch = ({ data, setOpen }) => {
   const { setLoading, onBulkForm, setListCities, fnGetEvents } = data;
@@ -24,7 +27,7 @@ const ModalSearch = ({ data, setOpen }) => {
       onBulkForm(row);
       setOpen(false);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -32,64 +35,7 @@ const ModalSearch = ({ data, setOpen }) => {
     fnGetEvents(row.id);
   }
 
-  const [table, setTable] = useState({
-    title: IntlMessages("menu.hospitalManagement.patientFiles"),
-    columns: [
-      { text: IntlMessages("input.codePhysic"), dataField: "code", headerStyle: { 'width': '15%' } },
-      { text: IntlMessages("table.column.dni"), dataField: "dni", headerStyle: { 'width': '25%' } },
-      { text: IntlMessages("table.column.name"), dataField: "name", headerStyle: { 'width': '45%' } },
-      {
-        text: IntlMessages("table.column.dateIn"), dataField: "dateIn", headerStyle: { 'width': '15%' },
-        cell: ({ row }) => {
-          return (formatDate(row.original.dateIn));
-        }
-      }
-    ],
-    data: [],
-    options: {
-      columnActions: 'options'
-    },
-    actions: [
-      {
-        color: "primary",
-        icon: "eye",
-        toolTip: IntlMessages("button.view"),
-        onClick: fnViewFile
-      }
-    ]
-  });
-
-  const fnGetData = () => {
-    setLoading(true);
-    request.GET('hospital/process/expedients', (resp) => {
-      const data = resp.data;
-      setTable({ ...table, data });
-      setLoading(false);
-    }, err => {
-      setLoading(false);
-    });
-  }
-
-  useEffect(() => {
-    fnGetData();
-  }, []);
-
-  return (
-    <>
-      <ModalBody>
-        <Row>
-          <Colxx xxs="12">
-            <ReactTable {...table} />
-          </Colxx>
-        </Row>
-      </ModalBody>
-      <ModalFooter>
-        <Button color="danger" onClick={() => { setOpen(false) }} >
-          <i className="bi bi-box-arrow-right" />{` ${IntlMessages('button.exit')}`}
-        </Button>
-      </ModalFooter>
-    </>
-  )
+  return <ModalSearchDocuments data={{ url: 'hospital/process/expedients', columns: SEARCH_COLUMNS, onSelect: fnViewFile }} setOpen={setOpen} />;
 }
 
 export default ModalSearch

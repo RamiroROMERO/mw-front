@@ -3,7 +3,8 @@ import { formatNumber, IntlMessages } from '@Helpers/Utils'
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import { InputField } from '@Components/inputFields';
-import ReactTable from '@Components/reactTable';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
+import TableButton from '@Components/tableButtons';
 import Modal from '@Components/modal';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { useModalDetail } from './useModalDetail';
@@ -15,11 +16,30 @@ const ModalDetail = ({data, setOpen}) => {
   const {currentItem, setLoading, listStores} = data;
 
   const {
-    table, totals, listBillingAreas, closed, canEditPrice, fnAddProduct, fnAddService, fnPrintDocument, openModalAddProduct, setOpenModalAddProduct,
+    data: detailRows, fnEditItem, fnDeleteItem, totals, listBillingAreas, closed, canEditPrice, fnAddProduct, fnAddService, fnPrintDocument, openModalAddProduct, setOpenModalAddProduct,
     openModalAddService, setOpenModalAddService, openModalEditProduct, setOpenModalEditProduct,
     openModalEditService, setOpenModalEditService,
     currentDetailItem, fnSaveEditProduct, propsToMsgDelete, fnGetDataDetail
   } = useModalDetail({setLoading, currentItem});
+
+  // Un evento cerrado no admite cambios en sus consumos: sin botones por fila.
+  const columns = [
+    { title: 'table.column.code', field: 'productCode', width: 12 },
+    { title: 'table.column.description', field: 'description', width: 28 },
+    { title: 'table.column.type', field: 'typeName', width: 12 },
+    { title: 'table.column.qty', field: 'quantity', width: 10, type: 'number' },
+    { title: 'table.column.price', field: 'price', width: 10, type: 'number' },
+    { title: 'table.column.total', field: 'total', width: 10, type: 'number' },
+    ...(closed ? [] : [{
+      title: 'table.column.options', field: 'options', width: 10, align: 'right', className: 'text-nowrap',
+      cell: (item) => (
+        <>
+          <TableButton color="warning" icon="pencil" fnOnClick={() => fnEditItem(item)} />
+          <TableButton color="danger" icon="trash" fnOnClick={() => fnDeleteItem(item)} />
+        </>
+      )
+    }])
+  ];
 
   const propsToModalAddProduct = {
     ModalContent: ModalAddProduct,
@@ -138,7 +158,7 @@ const ModalDetail = ({data, setOpen}) => {
         </Row>
         <Row>
           <Colxx xxs={12}>
-            <ReactTable {...table}/>
+            <SimpleTable columns={columns} data={detailRows} size="sm" wrap={false} rowIdPrefix="event-detail" />
           </Colxx>
         </Row>
         <Row>

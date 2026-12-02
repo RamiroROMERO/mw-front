@@ -64,7 +64,7 @@ export const useModalAddProduct = ({ setLoading, currentItem, fnGetDataDetail, s
       setDataProducts(data);
       setTable((prev) => ({ ...prev, data }));
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -83,7 +83,7 @@ export const useModalAddProduct = ({ setLoading, currentItem, fnGetDataDetail, s
       warningTexts(resp.data?.warnings).forEach((w) => notification('warning', 'alert.warning.title', { text: `${IntlMessages(w.id)}: ${w.productCode} (${w.available})` }));
       fnGetDataDetail();
       setOpen(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { IntlMessages, validInt } from '@Helpers/Utils';
+import { validInt } from '@Helpers/Utils';
 import { request, buildUrl } from '@Helpers/core';
 import { detailPath, isClosed, buildUpdatePayload, validateUpdate } from './eventDetailRules';
 import notification from '@Containers/ui/Notifications';
@@ -43,44 +43,16 @@ export const useModalDetail = ({ setLoading, currentItem }) => {
       return;
     }
     setLoading(true);
-    request.DELETE(`${detailPath(currentItem)}/${idRecordToDelete}`, (resp) => {
+    request.DELETE(`${detailPath(currentItem)}/${idRecordToDelete}`, () => {
       setLoading(false);
       setIdRecordToDelete(0);
       fnGetDataDetail();
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
 
-  const [table, setTable] = useState({
-    title: '',
-    columns: [
-      { text: IntlMessages("table.column.code"), dataField: "productCode", headerStyle: { 'width': '12%' } },
-      { text: IntlMessages("table.column.description"), dataField: "description", headerStyle: { 'width': '28%' } },
-      { text: IntlMessages("table.column.type"), dataField: "typeName", headerStyle: { 'width': '12%' } },
-      { text: IntlMessages("table.column.qty"), dataField: "quantity", headerStyle: { 'width': '10%' } },
-      { text: IntlMessages("table.column.price"), dataField: "price", headerStyle: { 'width': '10%' } },
-      { text: IntlMessages("table.column.total"), dataField: "total", headerStyle: { 'width': '10%' } }
-    ],
-    data: [],
-    options: {
-      columnActions: 'options'
-    },
-    actions: [
-      {
-        color: 'warning',
-        icon: 'pencil',
-        onClick: fnEditItem,
-        toolTip: IntlMessages("button.edit")
-      },
-      {
-        color: 'danger',
-        icon: 'trash',
-        onClick: fnDeleteItem,
-        toolTip: IntlMessages("button.delete")
-      }
-    ]
-  });
+  const [data, setData] = useState([]);
 
   const fnGetDataDetail = () => {
     setLoading(true);
@@ -90,9 +62,9 @@ export const useModalDetail = ({ setLoading, currentItem }) => {
         item.invProduct = { name: item.description, type: item.productType };
         return item;
       });
-      setTable((prev) => ({ ...prev, data, actions: closed ? [] : prev.actions }));
+      setData(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
     // Total consumo, adelantos sin cerrar del paciente y lo que falta por pagar: los calcula el back.
@@ -106,11 +78,11 @@ export const useModalDetail = ({ setLoading, currentItem }) => {
       return;
     }
     setLoading(true);
-    request.PUT(`${detailPath(currentItem)}/${id}`, buildUpdatePayload(formState, canEditPrice), (resp) => {
+    request.PUT(`${detailPath(currentItem)}/${id}`, buildUpdatePayload(formState, canEditPrice), () => {
       setLoading(false);
       setOpenModalEditProduct(false);
       fnGetDataDetail();
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -144,7 +116,9 @@ export const useModalDetail = ({ setLoading, currentItem }) => {
 
   return (
     {
-      table,
+      data,
+      fnEditItem,
+      fnDeleteItem,
       totals,
       listBillingAreas,
       closed,

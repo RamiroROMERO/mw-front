@@ -4,8 +4,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import { adminRoot } from '@Constants/defaultValues';
 import IconCard from '@Components/cards/IconCard';
 
-const HospitalManagement = (props) => {
-  const { match } = props;
+const HospitalManagement = () => {
   const navigate = useNavigate();
   const propsToCard = [{
     id: 1,

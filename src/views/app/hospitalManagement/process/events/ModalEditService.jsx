@@ -3,7 +3,8 @@ import { IntlMessages } from '@Helpers/Utils'
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import { InputField } from '@Components/inputFields';
-import ReactTable from '@Components/reactTable';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
+import TableButton from '@Components/tableButtons';
 import Modal from '@Components/modal';
 import { useModalEditService } from './useModalEditService';
 import ModalAddEditProvider from './ModalAddEditProvider';
@@ -12,7 +13,7 @@ import { isClosed } from './eventDetailRules';
 const ModalEditService = ({ data, setOpen }) => {
   const { currentItem, event, setLoading, fnGetDataDetail } = data;
 
-  const { table, openModalProvider, setOpenModalProvider, currentProviderItem, fnSaveProvider, fnSave } = useModalEditService({ setLoading, currentItem, event, fnGetDataDetail });
+  const { rows, fnOpenProvider, fnRemoveProvider, openModalProvider, setOpenModalProvider, currentProviderItem, fnSaveProvider, fnSave } = useModalEditService({ setLoading, currentItem, event, fnGetDataDetail });
   const closed = isClosed(event);
 
   const propsToModalAddEditProvider = {
@@ -23,6 +24,24 @@ const ModalEditService = ({ data, setOpen }) => {
     maxWidth: 'md',
     data: { currentItem: currentProviderItem, fnSaveProvider }
   }
+
+  const columns = [
+    { title: 'table.column.provider', field: 'providerName', width: 30 },
+    { title: 'table.column.qty', field: 'quantity', width: 10, type: 'number' },
+    { title: 'table.column.price', field: 'price', width: 10, type: 'number' },
+    { title: 'input.hospValue', field: 'hospValue', width: 15, type: 'number' },
+    { title: 'input.provValue', field: 'provValue', width: 15, type: 'number' },
+    { title: 'table.column.total', field: 'total', width: 10, type: 'number' },
+    ...(closed ? [] : [{
+      title: 'table.column.options', field: 'options', width: 10, align: 'right', className: 'text-nowrap',
+      cell: (item) => (
+        <>
+          <TableButton color="warning" icon="pencil" fnOnClick={() => fnOpenProvider(rows.indexOf(item))} />
+          <TableButton color="danger" icon="trash" fnOnClick={() => fnRemoveProvider(rows.indexOf(item))} />
+        </>
+      )
+    }])
+  ];
 
   return (
     <>
@@ -46,7 +65,14 @@ const ModalEditService = ({ data, setOpen }) => {
         </Row>
         <Row className="mt-3">
           <Colxx xxs={12}>
-            <ReactTable {...table} actions={closed ? [] : table.actions} />
+            {!closed && (
+              <div className="text-right">
+                <Button color="primary" onClick={() => fnOpenProvider(-1)}>
+                  <i className="bi bi-plus-lg" /> {IntlMessages('button.add')}
+                </Button>
+              </div>
+            )}
+            <SimpleTable columns={columns} data={rows} size="sm" rowIdPrefix="event-provider" />
           </Colxx>
         </Row>
       </ModalBody>

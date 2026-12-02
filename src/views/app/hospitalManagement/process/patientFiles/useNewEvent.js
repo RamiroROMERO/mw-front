@@ -12,7 +12,7 @@ const today = () => DateHelper.format(DateHelper.now());
 
 // SPEC v2-151-sr: el evento se valida con las mismas reglas del back (fecha no futura, área y médico) y, con aseguradora privada, la aseguradora, los términos y el tipo de asegurado. Al
 // back solo viajan los campos del evento (el estado, el tipo y la factura cambian con sus acciones).
-export const useNewEvent = ({ idPatientFile, setLoading, fnGetEvents, setOpen, currentItem, listPatients, codeFile }) => {
+export const useNewEvent = ({ idPatientFile, setLoading, fnGetEvents, currentItem, listPatients, codeFile }) => {
   const [sendForm, setSendForm] = useState(false);
   const [idEvent, setIdEvent] = useState(currentItem?.id || 0);
   const [codeFilePhysic, setCodeFilePhysic] = useState(codeFile);
@@ -65,14 +65,14 @@ export const useNewEvent = ({ idPatientFile, setLoading, fnGetEvents, setOpen, c
         setLoading(false);
         setIdEvent(resp.data.id);
         fnGetEvents(idPatientFile);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     } else {
-      request.PUT(`hospital/process/events/${idEvent}`, payload, (resp) => {
+      request.PUT(`hospital/process/events/${idEvent}`, payload, () => {
         setLoading(false);
         fnGetEvents(idPatientFile);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     }

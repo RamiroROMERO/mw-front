@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { request } from '@Helpers/core';
-import { IntlMessages, validInt, validBool } from '@Helpers/Utils';
+import { validInt, validBool } from '@Helpers/Utils';
 
 export const useReasons = ({ setLoading }) => {
   const [idRecord, setIdRecord] = useState(0);
   const [currentItem, setCurrentItem] = useState({});
+  const [data, setData] = useState([]);
   const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
 
   const fnGetData = () => {
@@ -14,9 +15,9 @@ export const useReasons = ({ setLoading }) => {
         item.statusIcon = validBool(item.status) ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
         return item;
       });
-      setTable({ ...table, data });
+      setData(data);
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -36,39 +37,15 @@ export const useReasons = ({ setLoading }) => {
       return;
     }
     setLoading(true);
-    request.DELETE(`hospital/settings/reasons/${idRecord}`, (resp) => {
+    request.DELETE(`hospital/settings/reasons/${idRecord}`, () => {
       setLoading(false);
       setIdRecord(0);
       fnGetData();
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
 
-  const [table, setTable] = useState({
-    title: IntlMessages("menu.hospitalManagement.reasonsAdmission"),
-    columns: [
-      { text: IntlMessages("input.id"), dataField: "id", headerStyle: { 'width': '10%' } },
-      { text: IntlMessages("input.name"), dataField: "name", headerStyle: { 'width': '80%' } },
-      {
-        text: IntlMessages("check.status"), dataField: "statusIcon", headerStyle: { 'width': '10%' },
-        classes: 'd-sm-none-table-cell', headerClasses: 'd-sm-none-table-cell'
-      }
-    ],
-    data: [],
-    options: {
-      columnActions: 'options'
-    },
-    actions: [{
-      color: 'warning',
-      onClick: fnEditDocument,
-      icon: 'pencil'
-    }, {
-      color: 'danger',
-      onClick: fnDeleteDocument,
-      icon: 'trash'
-    }],
-  });
 
   useEffect(() => {
     fnGetData();
@@ -84,7 +61,9 @@ export const useReasons = ({ setLoading }) => {
 
   return (
     {
-      table,
+      data,
+      fnEditDocument,
+      fnDeleteDocument,
       currentItem,
       setCurrentItem,
       fnGetData,

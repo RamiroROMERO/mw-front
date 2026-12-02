@@ -35,7 +35,7 @@ export const useHospitalization = ({ currentItem, setLoading, fnGetData, setOpen
       warningMessages(resp.data?.warnings).forEach((key) => notification('warning', key, 'alert.warning.title'));
       fnGetData();
       setOpen(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
       setLoading(false);
     });
