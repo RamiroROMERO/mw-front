@@ -1,6 +1,7 @@
 import { Colxx } from '@Components/common/CustomBootstrap'
-import { Button, Row, Table } from 'reactstrap'
-import { formatNumber, IntlMessages } from '@Helpers/Utils'
+import { Button, Row } from 'reactstrap'
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable'
+import { formatNumber } from '@Helpers/Utils'
 import Confirmation from '@Containers/ui/confirmationMsg';
 import useDetailTable from './useDetailTable';
 
@@ -15,53 +16,35 @@ const DetailTable = ({purchaseDetail, setPurchaseDetail, setBulkForm, setBulkFor
     title: "alert.question.title"
   }
 
+  const columns = [
+    { title: 'page.purchaseOrders.input.productCode', field: 'productCode', className: 'd-md-none-table-cell', rowHeader: true },
+    { title: 'page.purchaseOrders.input.nameProduct', field: 'nameProduct', rowHeader: true },
+    { title: 'page.purchaseOrders.input.qty', field: 'qty', align: 'right', className: 'd-xxs-none-table-cell', cell: (item) => formatNumber(item.qty) },
+    { title: 'page.purchaseOrders.input.price', field: 'price', align: 'right', className: 'd-xs-none-table-cell', cell: (item) => formatNumber(item.price) },
+    { title: 'page.purchaseOrders.input.subTotal', field: 'subTotal', align: 'right', className: 'd-md-none-table-cell', cell: (item) => formatNumber(item.subTotal) },
+    { title: 'page.purchaseOrders.input.discount', field: 'discount', align: 'right', className: 'd-xs-none-table-cell', cell: (item) => formatNumber(item.discount) },
+    { title: 'page.purchaseOrders.input.tax', field: 'taxValue', align: 'right', className: 'd-md-none-table-cell', cell: (item) => formatNumber(item.taxValue) },
+    { title: 'page.purchaseOrders.input.total', field: 'total', align: 'right', cell: (item) => formatNumber(item.total) },
+    {
+      title: 'page.invoicing.options', field: 'options', align: 'right',
+      cell: (item) => (locked ? null : (
+        <>
+            <Button type="button" className="btn-circle-table" color="outline-warning" title="Editar" onClick={() => { fnEditProduct(item) }}>
+              <i className='bi bi-pencil' />
+            </Button>
+            <Button type="button" className="btn-circle-table" color="outline-danger" title="Eliminar" onClick={() => { fnDeleteProduct(item) }}>
+              <i className='bi bi-trash' />
+            </Button>
+          </>
+      ))
+    }
+  ]
+
   return (
     <>
     <Row className='mt-3'>
       <Colxx xxs="12">
-        <Table bordered hover size='sm'>
-          <thead>
-            <tr>
-              <th className = 'd-md-none-table-cell'>{IntlMessages("page.purchaseOrders.input.productCode")}</th>
-              <th>{IntlMessages("page.purchaseOrders.input.nameProduct")}</th>
-              <th className = 'd-xxs-none-table-cell'>{IntlMessages("page.purchaseOrders.input.qty")}</th>
-              <th className = 'd-xs-none-table-cell'>{IntlMessages("page.purchaseOrders.input.price")}</th>
-              <th className = 'd-md-none-table-cell'>{IntlMessages("page.purchaseOrders.input.subTotal")}</th>
-              <th className = 'd-xs-none-table-cell'>{IntlMessages("page.purchaseOrders.input.discount")}</th>
-              <th className = 'd-md-none-table-cell'>{IntlMessages("page.purchaseOrders.input.tax")}</th>
-              <th>{IntlMessages("page.purchaseOrders.input.total")}</th>
-              <th>{IntlMessages("page.invoicing.options")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {purchaseDetail.map((item,idx) =>{
-              return (
-                <tr id={`tr-table-purchaseDetail-${item.id}`} key={idx}>
-                  <th className = 'd-md-none-table-cell' scope="row">{item.productCode}</th>
-                  <th scope="row">{item.nameProduct}</th>
-                  <td className = 'd-xxs-none-table-cell' align='right'>{formatNumber(item.qty)}</td>
-                  <td className = 'd-xs-none-table-cell' align='right'>{formatNumber(item.price)}</td>
-                  <td className = 'd-md-none-table-cell' align='right'>{formatNumber(item.subTotal)}</td>
-                  <td className = 'd-xs-none-table-cell' align='right'>{formatNumber(item.discount)}</td>
-                  <td className = 'd-md-none-table-cell' align='right'>{formatNumber(item.taxValue)}</td>
-                  <td align='right'>{formatNumber(item.total)}</td>
-                  <td align='right'>
-                    {!locked && (<>
-                    <Button type="button" className="btn-circle-table" color="outline-warning" title="Editar"
-                      onClick={() => {fnEditProduct(item)}} key={`button1-${idx}`}>
-                      <i className='bi bi-pencil' />
-                    </Button>
-                    <Button type="button" className="btn-circle-table" color="outline-danger" title="Eliminar"
-                      onClick={() => {fnDeleteProduct(item)}} key={`button2-${idx}`}>
-                      <i className='bi bi-trash' />
-                    </Button>
-                    </>)}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </Table>
+        <SimpleTable columns={columns} data={purchaseDetail} size='sm' rowIdPrefix='tr-table-purchaseDetail' />
       </Colxx>
     </Row>
     <Confirmation {...propsToMsgDeleteProd}/>

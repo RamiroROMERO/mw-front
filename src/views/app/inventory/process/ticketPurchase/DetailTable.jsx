@@ -1,16 +1,14 @@
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { Colxx } from '@Components/common/CustomBootstrap'
-import { Button, Row, Table } from 'reactstrap'
-import { formatNumber, IntlMessages } from '@Helpers/Utils'
+import { Button, Row } from 'reactstrap'
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable'
+import { formatNumber } from '@Helpers/Utils'
 import { InputField } from '@Components/inputFields'
 import { useDetailTable } from './useDetailTable'
 
 const DetailTable = ({ valueTotal, notes, onInputChange, ticketDetail, setTicketDetail, onBulkForm, onBulkFormDeta, setOpenModalLine, processed }) => {
 
   const { openMsgDelete, setOpenMsgDelete, fnEditProduct, fnDeleteProduct, fnDeleteOkProduct } = useDetailTable({ ticketDetail, setTicketDetail, onBulkForm, onBulkFormDeta, setOpenModalLine });
-
-  // IntlMessages es un hook: se pide siempre arriba.
-  const emptyText = IntlMessages('table.noDataAvailable');
 
   const propsToMsgDeleteProd = {
     open: openMsgDelete,
@@ -19,54 +17,32 @@ const DetailTable = ({ valueTotal, notes, onInputChange, ticketDetail, setTicket
     title: "alert.question.title"
   }
 
+  const columns = [
+    { title: 'page.purchaseOrders.input.productCode', field: 'productCode', className: 'd-md-none-table-cell', rowHeader: true },
+    { title: 'page.purchaseOrders.input.nameProduct', field: 'nameProduct', rowHeader: true },
+    { title: 'page.purchaseOrders.input.qty', field: 'qty', align: 'right', className: 'd-xxs-none-table-cell', cell: (item) => formatNumber(item.qty) },
+    { title: 'page.purchaseOrders.input.price', field: 'price', align: 'right', className: 'd-xs-none-table-cell', cell: (item) => formatNumber(item.price) },
+    { title: 'page.purchaseOrders.input.total', field: 'total', align: 'right', cell: (item) => formatNumber(item.total) },
+    {
+      title: 'page.invoicing.options', field: 'options', align: 'right',
+      cell: (item) => (processed ? null : (
+        <>
+            <Button type="button" className="btn-circle-table" color="outline-warning" title="Editar" onClick={() => { fnEditProduct(item) }}>
+              <i className='bi bi-pencil' />
+            </Button>
+            <Button type="button" className="btn-circle-table" color="outline-danger" title="Eliminar" onClick={() => { fnDeleteProduct(item) }}>
+              <i className='bi bi-trash' />
+            </Button>
+          </>
+      ))
+    }
+  ]
+
   return (
     <>
       <Row>
         <Colxx xxs="12">
-          <Table bordered hover size='sm'>
-            <thead>
-              <tr>
-                <th className='d-md-none-table-cell'>{IntlMessages("page.purchaseOrders.input.productCode")}</th>
-                <th>{IntlMessages("page.purchaseOrders.input.nameProduct")}</th>
-                <th className='d-xxs-none-table-cell'>{IntlMessages("page.purchaseOrders.input.qty")}</th>
-                <th className='d-xs-none-table-cell'>{IntlMessages("page.purchaseOrders.input.price")}</th>
-                <th>{IntlMessages("page.purchaseOrders.input.total")}</th>
-                <th>{IntlMessages("page.invoicing.options")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ticketDetail.length === 0 && (
-                <tr>
-                  <td colSpan={6} className='text-center text-muted'>{emptyText}</td>
-                </tr>
-              )}
-              {ticketDetail.map((item, idx) => {
-                return (
-                  <tr id={`tr-table-ticketDetail-${item.id}`} key={item.id ?? idx}>
-                    <th className='d-md-none-table-cell' scope="row">{item.productCode}</th>
-                    <th scope="row">{item.nameProduct}</th>
-                    <td className='d-xxs-none-table-cell' align='right'>{formatNumber(item.qty)}</td>
-                    <td className='d-xs-none-table-cell' align='right'>{formatNumber(item.price)}</td>
-                    <td align='right'>{formatNumber(item.total)}</td>
-                    <td align='right'>
-                      {processed ? null : (
-                        <>
-                          <Button type="button" className="btn-circle-table" color="outline-warning" title="Editar"
-                            onClick={() => { fnEditProduct(item) }} key={`button1-${idx}`}>
-                            <i className='bi bi-pencil' />
-                          </Button>
-                          <Button type="button" className="btn-circle-table" color="outline-danger" title="Eliminar"
-                            onClick={() => { fnDeleteProduct(item) }} key={`button2-${idx}`}>
-                            <i className='bi bi-trash' />
-                          </Button>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
+          <SimpleTable columns={columns} data={ticketDetail} size='sm' rowIdPrefix='tr-table-ticketDetail' />
         </Colxx>
       </Row>
       <Row>

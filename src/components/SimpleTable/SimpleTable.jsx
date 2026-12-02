@@ -1,33 +1,44 @@
 import { Table } from 'reactstrap'
-import { IntlMessages } from '@Helpers/Utils'
+import { useIntl } from 'react-intl'
 import { SimpleTableTD } from './SimpleTableTD'
 
-export const SimpleTable = ({ columns = [], data = [], showEmpty = true }) => {
-  // IntlMessages es un hook: se pide siempre arriba.
-  const emptyText = IntlMessages('table.noDataAvailable');
+// Tabla simple de solo lectura (con botones por fila si se necesitan). Una columna es:
+//   { title, field, width?, type?: 'number' | 'currency' | 'date', prefix?, format?,
+//     align?: 'left' | 'right' | 'center',   // alinea encabezado y celda (con `type` numérico ya es 'right')
+//     className?,                             // por ejemplo 'd-md-none-table-cell' para ocultar la columna en pantallas pequeñas
+//     rowHeader?: boolean,                    // la celda va como encabezado de fila (en negrita), como el código y el nombre del producto
+//     cell?: (item, index) => node }          // contenido propio de la celda (botones, textos armados)
+// Sin filas muestra la leyenda "No hay datos" (`showEmpty`, activa por defecto).
+export const SimpleTable = ({ columns = [], data = [], showEmpty = true, size, rowIdPrefix = 'det-cot', footer = null }) => {
+  // Un solo hook: IntlMessages dentro de un .map cambiaba el orden de los hooks cuando las columnas variaban.
+  const intl = useIntl()
+  const t = (id) => intl.formatMessage({ id })
 
   return (
     <div className='mt-3 mb-3'>
-      <Table bordered hover responsive>
+      <Table bordered hover responsive size={size}>
         <thead>
           <tr>
             {columns.map(col => {
-              return (<th key={col.field} scope="col" style={{ width: `${col.width}%` }}>{IntlMessages(col.title)}</th>)
+              const align = col.align || (['number', 'currency'].includes(col.type) ? 'right' : undefined)
+              const classes = [align ? `text-${align}` : '', col.className || ''].filter(Boolean).join(' ')
+              return (<th key={col.field} scope="col" className={classes || undefined} style={col.width ? { width: `${col.width}%` } : undefined}>{t(col.title)}</th>)
             })}
           </tr>
         </thead>
         <tbody>
           {showEmpty && data.length === 0 && (
-            <tr><td colSpan={columns.length} className='text-center text-muted'>{emptyText}</td></tr>
+            <tr><td colSpan={columns.length} className='text-center text-muted'>{t('table.noDataAvailable')}</td></tr>
           )}
           {data.map((item, idx) => {
-            return (<tr key={`det-cot-${idx}`} id={`det-cot-${idx}`}>
-              {columns.map(col => {
-                return (<SimpleTableTD key={col.field} value={item[col.field]} formatTd={col} />)
-              })}
+            return (<tr key={`${rowIdPrefix}-${item.id ?? idx}`} id={`${rowIdPrefix}-${item.id ?? idx}`}>
+              {columns.map(col => (
+                <SimpleTableTD key={col.field} value={item[col.field]} formatTd={col} item={item} index={idx} />
+              ))}
             </tr>)
           })}
         </tbody>
+        {footer}
       </Table>
     </div>
   )
