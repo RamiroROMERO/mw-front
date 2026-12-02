@@ -20,8 +20,8 @@ const InventoryAdjustment = ({ setLoading }) => {
 
   const {
     propsToControlPanel, formState, onInputChange, listDocuments, listStores, sendForm,
-    formValidation, dataInventory, openModalViewInventoryAd,
-    setOpenModalViewInventoryAd, onBulkForm, fnGetDataDetail, openMsgDeleteDocument, setOpenMsgDeleteDocument,
+    formValidation, openModalViewInventoryAd,
+    setOpenModalViewInventoryAd, fnGetDataDetail, openMsgDeleteDocument, setOpenMsgDeleteDocument,
     fnOkDeleteDocument, disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess, fnProcessAdjustment,
     openModalVoid, setOpenModalVoid, fnVoidAdjustment, openMsgAddRemaining, setOpenMsgAddRemaining, fnAddRemaining, openModalAddMany, setOpenModalAddMany, fnAddManyLine, dateWarning,
     propsToModalViewPdf,
@@ -105,11 +105,7 @@ const InventoryAdjustment = ({ setLoading }) => {
     open: openModalViewInventoryAd,
     setOpen: setOpenModalViewInventoryAd,
     maxWidth: "lg",
-    data: {
-      dataTransfers: dataInventory,
-      onBulkForm,
-      fnGetDataDetail
-    }
+    data: { url: 'inventory/process/adjustments', onSelect: fnGetDataDetail }
   }
 
   const propsToMsgDeleteDocument = {

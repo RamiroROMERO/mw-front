@@ -4,7 +4,7 @@ import { formatDate, formatNumber } from '@Helpers/Utils';
 import ModalSearchContent from './ModalSearchContent';
 
 // Buscador de documentos con paginación y búsqueda en el servidor (300 ms tras dejar de teclear). Se usa como `ModalContent` de <Modal>:
-//   data: { url, columns: [{ label, field, width, type: 'date' | 'number', align, hideOnMobile, cell }], onSelect, extraParams, mapRow }
+//   data: { url, columns: [{ label, field, width, type: 'date' | 'number' | 'status', align, hideOnMobile, cell }], onSelect, extraParams, mapRow }
 // `label` es la clave de traducción (un solo useIntl aquí: IntlMessages es un hook y no puede ir dentro de una condición ni de un map).
 const ModalSearchDocuments = ({ data, setOpen }) => {
   const { url, columns: spec = [], onSelect, extraParams, mapRow, pageSize = 50 } = data;
@@ -15,6 +15,7 @@ const ModalSearchDocuments = ({ data, setOpen }) => {
     const hidden = col.hideOnMobile ? { classes: 'd-xs-none-table-cell', headerClasses: 'd-xs-none-table-cell' } : {};
     let cell = col.cell;
     if (!cell && col.type === 'date') cell = ({ row }) => (row.original[col.field] ? formatDate(String(row.original[col.field]).slice(0, 10)) : '');
+    if (!cell && col.type === 'status') cell = ({ row }) => intl.formatMessage({ id: row.original[col.field] ? 'label.title.active' : 'label.title.inactive' });
     if (!cell && col.type === 'number') cell = ({ row }) => formatNumber(row.original[col.field]);
     return {
       text: intl.formatMessage({ id: col.label }),

@@ -26,7 +26,6 @@ export const useDailyItems = ({ setLoading }) => {
   const [listCustomers, setListCustomers] = useState([]);
   const [listProviders, setListProviders] = useState([]);
   const [openSearchModal, setOpenSearchModal] = useState(false);
-  const [searchResults, setSearchResults] = useState([]);
   const [openEditLineModal, setOpenEditLineModal] = useState(false);
   const [editingLine, setEditingLine] = useState(null);
   const [openMsgDeleteLine, setOpenMsgDeleteLine] = useState(false);
@@ -125,9 +124,6 @@ export const useDailyItems = ({ setLoading }) => {
 
   const fnOpenSearch = () => {
     setOpenSearchModal(true);
-    request.GET('accounting/process/dailyItems/search', (resp) => {
-      setSearchResults(resp.data);
-    }, () => { });
   }
 
   const fnSelectEntry = (row) => {
@@ -542,7 +538,7 @@ export const useDailyItems = ({ setLoading }) => {
     fnNew, fnSave, fnOpenSearch, fnSelectEntry,
     fnAddLine, fnEditLine, fnUpdateLine, fnAskDeleteLine,
     fnAskDeleteDoc, fnPrint, fnExportExcel, fnApplyAuxiliaries,
-    openSearchModal, setOpenSearchModal, searchResults,
+    openSearchModal, setOpenSearchModal,
     openEditLineModal, setOpenEditLineModal, editingLine,
     openViewFile, setOpenViewFile, documentPath,
     propsToMsgDeleteLine, propsToMsgDeleteDoc,

@@ -11,7 +11,13 @@ import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import { useAdminExpenses } from './useAdminExpenses';
 import { MAX_DESCRIPTION, MAX_RESPONSIBLE, MAX_DOCUMENT, MAX_LINE_TEXT } from './expenseRules';
 import ModalEditLine from './ModalEditLine';
-import ModalSearchEntry from './ModalSearchEntry';
+import { ModalSearchDocuments } from '@Components/modalSearch';
+
+const SEARCH_COLUMNS = [
+  { label: 'page.adminExpenses.input.date', field: 'date', width: '20%', type: 'date' },
+  { label: 'page.adminExpenses.input.description', field: 'description', width: '60%' },
+  { label: 'page.adminExpenses.input.total', field: 'total', width: '20%', type: 'number' }
+];
 
 const emptyLine = { documentCode: '', date: new Date().toISOString().substring(0, 10), name: '', provider: '', idCtaCont: '', valExent: 0, valGrav: 0, valTax: 0 };
 
@@ -25,7 +31,7 @@ const AdminExpenses = ({ setLoading }) => {
     fnNew, fnSave, fnOpenSearch, fnSelectEntry,
     fnAddLine, fnEditLine, fnUpdateLine, fnAskDeleteLine,
     fnAskDeleteDoc,
-    openSearchModal, setOpenSearchModal, searchResults,
+    openSearchModal, setOpenSearchModal,
     openEditLineModal, setOpenEditLineModal, editingLine,
     propsToMsgDeleteLine, propsToMsgDeleteDoc
   } = useAdminExpenses({ setLoading });
@@ -52,12 +58,12 @@ const AdminExpenses = ({ setLoading }) => {
   };
 
   const propsToModalSearch = {
-    ModalContent: ModalSearchEntry,
+    ModalContent: ModalSearchDocuments,
     title: 'page.adminExpenses.modal.search.title',
     open: openSearchModal,
     setOpen: setOpenSearchModal,
     maxWidth: 'lg',
-    data: { searchResults, fnSelectEntry }
+    data: { url: 'accounting/process/adminExpenses/search', columns: SEARCH_COLUMNS, onSelect: fnSelectEntry }
   };
 
   const propsToModalEditLine = {

@@ -21,7 +21,7 @@ const TransferToStores = ({ setLoading }) => {
 
   const {
     propsToControlPanel, formState, onInputChange, listDocuments, listStores,
-    formValidation, sendForm, dataTransfers, openModalViewTransfers, setOpenModalViewTransfers,
+    formValidation, sendForm, openModalViewTransfers, setOpenModalViewTransfers,
     onBulkForm, listAccounts, fnGetDataDetail, openMsgDeleteDocument, setOpenMsgDeleteDocument, fnOkDeleteDocument,
     disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess, fnProcessTransfer,
     openModalVoid, setOpenModalVoid, fnVoidTransfer, openModalAddMany, setOpenModalAddMany, fnAddManyLine,
@@ -92,11 +92,7 @@ const TransferToStores = ({ setLoading }) => {
     open: openModalViewTransfers,
     setOpen: setOpenModalViewTransfers,
     maxWidth: "lg",
-    data: {
-      dataTransfers,
-      onBulkForm,
-      fnGetDataDetail
-    }
+    data: { url: 'inventory/process/transfers', onSelect: fnGetDataDetail }
   }
 
   const propsToModalAddMany = {

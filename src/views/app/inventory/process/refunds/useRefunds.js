@@ -11,6 +11,7 @@ import {
   REFUND_DOCUMENT, DEFAULT_REINT_TYPE, REINT_PROVIDER, REINT_STORE, buildRefundPayload, canOpenAddMany, detailsFromApi, ensureSelectedProvider,
   lineFromProduct, linesFromSelection, mergeLine, refundState, replaceLine, resetForType, validateRefund, warningTexts
 } from './refundRules';
+import { withAccountCodes } from '../transactions/shared/accountByApplyTo';
 
 const REFUNDS_URL = 'inventory/process/refunds';
 // { campo: id } -> { campoValid: id } (la forma que consumen los componentes).
@@ -24,7 +25,6 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
   const [listStores, setListStores] = useState([]);
   const [listDestinations, setListDestinations] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
-  const [dataRefunds, setDataRefunds] = useState([]);
   const [sendForm, setSendForm] = useState(false);
   const [openModalViewRefunds, setOpenModalViewRefunds] = useState(false);
   const [openMsgDeleteDocument, setOpenMsgDeleteDocument] = useState(false);
@@ -120,29 +120,16 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
   }
 
   const fnSearchDocument = () => {
-    setLoading(true);
-    request.GET(REFUNDS_URL, (resp) => {
-      const documents = resp.data.map((item) => {
-        item.store = item.invStore ? item.invStore.name : ''
-        item.destination = item.providerData && Number(item.reintType) === REINT_PROVIDER
-          ? item.providerData.name
-          : (item.invAssign ? item.invAssign.name : '')
-        item.noPhysical = item.physicalNumber
-        return item;
-      });
-      setDataRefunds(documents);
-      setOpenModalViewRefunds(true);
-      setLoading(false);
-    }, () => {
-      setLoading(false);
-    });
+    setOpenModalViewRefunds(true);
   }
 
   // Cabecera y detalle en una sola lectura.
   const fnGetDataDetail = (idRefund) => {
     setLoading(true);
     request.GET(`${REFUNDS_URL}/${idRefund}`, (resp) => {
-      setRefundDetail(detailsFromApi(resp.data.details));
+      const { details, ...header } = resp.data;
+      onBulkForm(withAccountCodes(header));
+      setRefundDetail(detailsFromApi(details));
       setLoading(false);
     }, () => {
       setLoading(false);
@@ -377,7 +364,6 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
       formValidation,
       sendForm,
       setSendForm,
-      dataRefunds,
       openModalViewRefunds,
       setOpenModalViewRefunds,
       onBulkForm,

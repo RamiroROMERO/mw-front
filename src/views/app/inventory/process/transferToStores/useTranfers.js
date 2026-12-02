@@ -8,6 +8,7 @@ import { printOptions } from './transferPrintRules';
 import {
   TRANSFER_DOCUMENT, buildTransferPayload, canOpenAddMany, detailsFromApi, lineFromProduct, mergeLine, replaceLine, linesFromSelection, transferState, validateTransfer, warningTexts
 } from './transferRules';
+import { withAccountCodes } from '../transactions/shared/accountByApplyTo';
 
 const TRANSFERS_URL = 'inventory/process/transfers';
 // { campo: id } -> { campoValid: id } (la forma que consumen los componentes).
@@ -17,7 +18,6 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
   const [listDocuments, setListDocuments] = useState([]);
   const [listStores, setListStores] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
-  const [dataTransfers, setDataTransfers] = useState([]);
   const [sendFormDeta, setSendFormDeta] = useState(false);
   const [sendForm, setSendForm] = useState(false);
   const [openModalViewTransfers, setOpenModalViewTransfers] = useState(false);
@@ -80,27 +80,16 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
   }
 
   const fnSearchDocument = () => {
-    setLoading(true);
-    request.GET(TRANSFERS_URL, (resp) => {
-      const transactions = resp.data.map((item) => {
-        item.store = item.invStore ? item.invStore.name : ''
-        item.destination = item.invAssign ? item.invAssign.name : ''
-        item.noPhysical = item.physicalNumber
-        return item;
-      });
-      setDataTransfers(transactions);
-      setOpenModalViewTransfers(true);
-      setLoading(false);
-    }, () => {
-      setLoading(false);
-    });
+    setOpenModalViewTransfers(true);
   }
 
   // Cabecera y detalle en una sola lectura (SPEC v2-49-sr).
   const fnGetDataDetail = (idReq) => {
     setLoading(true);
     request.GET(`${TRANSFERS_URL}/${idReq}`, (resp) => {
-      setTransferDetail(detailsFromApi(resp.data.details));
+      const { details, ...header } = resp.data;
+      onBulkForm(withAccountCodes(header));
+      setTransferDetail(detailsFromApi(details));
       setLoading(false);
     }, () => {
       setLoading(false);
@@ -342,7 +331,6 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
       sendForm,
       setSendForm,
       isFormValid,
-      dataTransfers,
       openModalViewTransfers,
       setOpenModalViewTransfers,
       onBulkForm,

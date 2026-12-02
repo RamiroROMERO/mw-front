@@ -11,7 +11,7 @@ import ViewPdf from '@Components/ViewPDF/ViewPdf';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import { useDailyItems } from './useDailyItems';
 import ModalEditLine from './ModalEditLine';
-import ModalSearchEntry from './ModalSearchEntry';
+import { ModalSearchDocuments } from '@Components/modalSearch';
 import ModalAccountPayments from './ModalAccountPayments';
 import ModalAccountPaymentsAdd from './ModalAccountPaymentsAdd';
 import ModalAdvance from './ModalAdvance';
@@ -19,6 +19,13 @@ import ModalAdvanceSelect from './ModalAdvanceSelect';
 import ModalRecurringSelect from './ModalRecurringSelect';
 import ModalConceptsSelect from './ModalConceptsSelect';
 import ModalAdminExpensesSelect from './ModalAdminExpensesSelect';
+
+const SEARCH_COLUMNS = [
+  { label: 'page.dailyItems.input.numberPDA', field: 'numberPDA', width: '15%' },
+  { label: 'page.dailyItems.input.date', field: 'date', width: '15%', type: 'date' },
+  { label: 'page.dailyItems.input.documentCode', field: 'documentCode', width: '15%' },
+  { label: 'page.dailyItems.input.description', field: 'description', width: '45%' }
+];
 
 const emptyLine = { accountNumber: '', description: '', reference: '', valueDebit: 0, valueCredit: 0 };
 
@@ -30,7 +37,7 @@ const DailyItems = ({ setLoading }) => {
     fnNew, fnSave, fnOpenSearch, fnSelectEntry,
     fnAddLine, fnEditLine, fnUpdateLine, fnAskDeleteLine,
     fnAskDeleteDoc, fnPrint, fnExportExcel, fnApplyAuxiliaries,
-    openSearchModal, setOpenSearchModal, searchResults,
+    openSearchModal, setOpenSearchModal,
     openEditLineModal, setOpenEditLineModal, editingLine,
     openViewFile, setOpenViewFile, documentPath,
     propsToMsgDeleteLine, propsToMsgDeleteDoc,
@@ -79,12 +86,12 @@ const DailyItems = ({ setLoading }) => {
   }
 
   const propsToModalSearch = {
-    ModalContent: ModalSearchEntry,
+    ModalContent: ModalSearchDocuments,
     title: 'page.dailyItems.modal.search.title',
     open: openSearchModal,
     setOpen: setOpenSearchModal,
     maxWidth: 'lg',
-    data: { searchResults, fnSelectEntry }
+    data: { url: 'accounting/process/dailyItems/search', columns: SEARCH_COLUMNS, onSelect: fnSelectEntry }
   };
 
   const propsToModalEditLine = {

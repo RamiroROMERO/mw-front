@@ -12,7 +12,14 @@ import { useRecurringItems } from './useRecurringItems';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import { MAX_NAME, MAX_REFERENCE, describeLineAccount } from './recurringRules';
 import ModalEditLine from './ModalEditLine';
-import ModalSearchEntry from './ModalSearchEntry';
+import { ModalSearchDocuments } from '@Components/modalSearch';
+
+const SEARCH_COLUMNS = [
+  { label: 'page.recurringItems.input.name', field: 'name', width: '45%' },
+  { label: 'page.recurringItems.input.dayRun', field: 'dayRun', width: '20%' },
+  { label: 'page.recurringItems.input.total', field: 'valueTotal', width: '20%', type: 'number' },
+  { label: 'page.recurringItems.input.status', field: 'status', width: '15%', type: 'status' }
+];
 
 // El atributo `align` de th/td no se respeta en todos los temas: la alineación a la derecha de los importes va por estilo.
 const RIGHT = { textAlign: 'right' };
@@ -29,7 +36,7 @@ const RecurringItems = ({ setLoading }) => {
     fnNew, fnSave, fnOpenSearch, fnSelectEntry,
     fnAddLine, fnEditLine, fnUpdateLine, fnAskDeleteLine, fnUpdateAllLinesDescription,
     fnAskDeleteDoc,
-    openSearchModal, setOpenSearchModal, searchResults,
+    openSearchModal, setOpenSearchModal,
     openEditLineModal, setOpenEditLineModal, editingLine,
     propsToMsgDeleteLine, propsToMsgDeleteDoc, accountFormat
   } = useRecurringItems({ setLoading });
@@ -56,12 +63,12 @@ const RecurringItems = ({ setLoading }) => {
   };
 
   const propsToModalSearch = {
-    ModalContent: ModalSearchEntry,
+    ModalContent: ModalSearchDocuments,
     title: 'page.recurringItems.modal.search.title',
     open: openSearchModal,
     setOpen: setOpenSearchModal,
     maxWidth: 'lg',
-    data: { searchResults, fnSelectEntry }
+    data: { url: 'accounting/settings/recurringItems/search', columns: SEARCH_COLUMNS, onSelect: fnSelectEntry }
   };
 
   const propsToModalEditLine = {

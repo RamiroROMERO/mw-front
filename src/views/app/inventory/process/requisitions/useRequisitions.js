@@ -10,6 +10,7 @@ import {
   REQUISITION_DOCUMENT, DEFAULT_APPLY_TO, buildRequisitionPayload, canOpenAddMany, detailsFromApi, lineFromProduct, lineFromSelection, mergeLine, replaceLine,
   requisitionState, validateRequisition, warningTexts
 } from './requisitionRules';
+import { withAccountCodes } from '../transactions/shared/accountByApplyTo';
 
 const REQUISITIONS_URL = 'inventory/process/requisitions';
 // { campo: id } -> { campoValid: id } (la forma que consumen los componentes).
@@ -23,7 +24,6 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
   const [listStores, setListStores] = useState([]);
   const [listDestinations, setListDestinations] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
-  const [dataRequisitions, setDataRequisitions] = useState([]);
   const [rrhhActive, setRrhhActive] = useState(false);
   const [sendForm, setSendForm] = useState(false);
   const [openModalViewRequisitions, setOpenModalViewRequisitions] = useState(false);
@@ -81,27 +81,16 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
   }
 
   const fnSearchDocument = () => {
-    setLoading(true);
-    request.GET(REQUISITIONS_URL, (resp) => {
-      const documents = resp.data.map((item) => {
-        item.store = item.invStore ? item.invStore.name : ''
-        item.destination = item.invAssign ? item.invAssign.name : ''
-        item.noPhysical = item.physicalNumber
-        return item;
-      });
-      setDataRequisitions(documents);
-      setOpenModalViewRequisitions(true);
-      setLoading(false);
-    }, () => {
-      setLoading(false);
-    });
+    setOpenModalViewRequisitions(true);
   }
 
   // Cabecera y detalle (con el empleado de cada línea) en una sola lectura.
   const fnGetDataDetail = (idReq) => {
     setLoading(true);
     request.GET(`${REQUISITIONS_URL}/${idReq}`, (resp) => {
-      setRequisitionDetail(detailsFromApi(resp.data.details));
+      const { details, ...header } = resp.data;
+      onBulkForm(withAccountCodes(header));
+      setRequisitionDetail(detailsFromApi(details));
       setLoading(false);
     }, () => {
       setLoading(false);
@@ -347,7 +336,6 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
       formValidation,
       sendForm,
       setSendForm,
-      dataRequisitions,
       openModalViewRequisitions,
       setOpenModalViewRequisitions,
       onBulkForm,

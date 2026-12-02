@@ -16,7 +16,6 @@ export const useAdminExpenses = ({ setLoading }) => {
   const [lines, setLines] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
   const [openSearchModal, setOpenSearchModal] = useState(false);
-  const [searchResults, setSearchResults] = useState([]);
   const [openEditLineModal, setOpenEditLineModal] = useState(false);
   const [editingLine, setEditingLine] = useState(null);
   const [openMsgDeleteLine, setOpenMsgDeleteLine] = useState(false);
@@ -68,9 +67,6 @@ export const useAdminExpenses = ({ setLoading }) => {
 
   const fnOpenSearch = () => {
     setOpenSearchModal(true);
-    request.GET('accounting/process/adminExpenses/search', (resp) => {
-      setSearchResults(resp.data);
-    }, () => { });
   }
 
   const fnSelectEntry = (row) => {
@@ -226,7 +222,7 @@ export const useAdminExpenses = ({ setLoading }) => {
     fnNew, fnSave, fnOpenSearch, fnSelectEntry,
     fnAddLine, fnEditLine, fnUpdateLine, fnAskDeleteLine,
     fnAskDeleteDoc,
-    openSearchModal, setOpenSearchModal, searchResults,
+    openSearchModal, setOpenSearchModal,
     openEditLineModal, setOpenEditLineModal, editingLine,
     propsToMsgDeleteLine, propsToMsgDeleteDoc
   }

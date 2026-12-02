@@ -15,7 +15,6 @@ export const useRecurringItems = ({ setLoading }) => {
   const [listAccounts, setListAccounts] = useState([]);
   const [accountFormat, setAccountFormat] = useState('');
   const [openSearchModal, setOpenSearchModal] = useState(false);
-  const [searchResults, setSearchResults] = useState([]);
   const [openEditLineModal, setOpenEditLineModal] = useState(false);
   const [editingLine, setEditingLine] = useState(null);
   const [openMsgDeleteLine, setOpenMsgDeleteLine] = useState(false);
@@ -74,9 +73,6 @@ export const useRecurringItems = ({ setLoading }) => {
 
   const fnOpenSearch = () => {
     setOpenSearchModal(true);
-    request.GET('accounting/settings/recurringItems/search', (resp) => {
-      setSearchResults(resp.data);
-    }, () => { });
   }
 
   const fnSelectEntry = (row) => {
@@ -223,7 +219,7 @@ export const useRecurringItems = ({ setLoading }) => {
     fnNew, fnSave, fnOpenSearch, fnSelectEntry,
     fnAddLine, fnEditLine, fnUpdateLine, fnAskDeleteLine, fnUpdateAllLinesDescription,
     fnAskDeleteDoc,
-    openSearchModal, setOpenSearchModal, searchResults,
+    openSearchModal, setOpenSearchModal,
     openEditLineModal, setOpenEditLineModal, editingLine,
     propsToMsgDeleteLine, propsToMsgDeleteDoc
   }

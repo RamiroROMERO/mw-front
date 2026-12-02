@@ -22,7 +22,7 @@ const Refunds = ({ setLoading }) => {
   const {
     propsToControlPanel, formState, onInputChange, listDocuments, listStores, listDestinations, listAccounts, providerSelectOptions, onProviderSearch,
     onStoreChange, onDestinationChange, onApplyToChange, onProviderChange, onTypeChange, isProviderMode, isStoreMode,
-    formValidation, sendForm, dataRefunds, openModalViewRefunds, setOpenModalViewRefunds, onBulkForm, fnGetDataDetail,
+    formValidation, sendForm, openModalViewRefunds, setOpenModalViewRefunds, fnGetDataDetail,
     openMsgDeleteDocument, setOpenMsgDeleteDocument, fnOkDeleteDocument, disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess,
     fnProcessRefund, openModalVoid, setOpenModalVoid, fnVoidRefund, openModalAddMany, setOpenModalAddMany, fnAddManyLine,
     propsToModalViewPdf,
@@ -101,11 +101,7 @@ const Refunds = ({ setLoading }) => {
     open: openModalViewRefunds,
     setOpen: setOpenModalViewRefunds,
     maxWidth: "lg",
-    data: {
-      dataTransfers: dataRefunds,
-      onBulkForm,
-      fnGetDataDetail
-    }
+    data: { url: 'inventory/process/refunds', onSelect: fnGetDataDetail }
   }
 
   const propsToModalAddMany = {

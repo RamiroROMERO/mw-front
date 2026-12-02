@@ -6,3 +6,14 @@ export const ACCOUNT_BY_APPLY_TO = {
   Costo: 'costCtaCode',
   Gasto: 'expenseCtaCode'
 };
+
+// Completa las cuentas que el formulario necesita al cargar un documento de la familia (traslados, requisiciones, reintegros y ajustes).
+// Un reintegro a proveedor no tiene centro de destino: su contra-cuenta es la cuenta por pagar del proveedor.
+export const withAccountCodes = (header) => {
+  const accountField = ACCOUNT_BY_APPLY_TO[header.applyTo] || 'invCtaCode';
+  return {
+    ...header,
+    originCtaCode: header.invStore ? header.invStore.invCtaCode : '',
+    assignCtaCode: header.invAssign ? header.invAssign[accountField] : (header.providerData ? header.providerData.payableCtaCode : '')
+  };
+};

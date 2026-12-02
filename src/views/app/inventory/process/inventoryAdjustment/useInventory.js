@@ -9,6 +9,7 @@ import {
   ADJUSTMENT_DOCUMENT, DEFAULT_APPLY_TO, adjustmentState, buildAdjustmentPayload, detailsFromApi, isNotToday, isValidCount, lineFromProduct,
   replaceCount, restLines, summarizeAdjustments, upsertLine, validateAdjustment, warningTexts
 } from './adjustmentRules';
+import { withAccountCodes } from '../transactions/shared/accountByApplyTo';
 
 const ADJUSTMENTS_URL = 'inventory/process/adjustments';
 const toFormValidation = (errors = {}) => Object.fromEntries(Object.entries(errors).map(([field, id]) => [`${field}Valid`, id]));
@@ -17,7 +18,6 @@ const REST_PAGE = 500;
 export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }) => {
   const [listDocuments, setListDocuments] = useState([]);
   const [listStores, setListStores] = useState([]);
-  const [dataInventory, setDataInventory] = useState([]);
   const [sendForm, setSendForm] = useState(false);
   const [openModalViewInventoryAd, setOpenModalViewInventoryAd] = useState(false);
   const [openMsgDeleteDocument, setOpenMsgDeleteDocument] = useState(false);
@@ -67,20 +67,15 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
   }
 
   const fnSearchDocument = () => {
-    setLoading(true);
-    request.GET(ADJUSTMENTS_URL, (resp) => {
-      setDataInventory(resp.data.map((item) => ({
-        ...item, store: item.invStore ? item.invStore.name : '', destination: '', noPhysical: item.physicalNumber
-      })));
-      setOpenModalViewInventoryAd(true);
-      setLoading(false);
-    }, () => { setLoading(false); });
+    setOpenModalViewInventoryAd(true);
   }
 
   const fnGetDataDetail = (idDoc) => {
     setLoading(true);
     request.GET(`${ADJUSTMENTS_URL}/${idDoc}`, (resp) => {
-      setInventoryDetail(detailsFromApi(resp.data.details));
+      const { details, ...header } = resp.data;
+      onBulkForm(withAccountCodes(header));
+      setInventoryDetail(detailsFromApi(details));
       setLoading(false);
     }, () => { setLoading(false); });
   }
@@ -297,7 +292,7 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
   return (
     {
       propsToControlPanel, formState, onInputChange, listDocuments, listStores, sendForm, setSendForm, isFormValid, formValidation,
-      dataInventory, openModalViewInventoryAd, setOpenModalViewInventoryAd, onBulkForm, fnGetDataDetail, openMsgDeleteDocument,
+      openModalViewInventoryAd, setOpenModalViewInventoryAd, fnGetDataDetail, openMsgDeleteDocument,
       setOpenMsgDeleteDocument, fnOkDeleteDocument, disabled, isProcessed, isVoided, isSaved, openMsgProcess, setOpenMsgProcess,
       fnProcessAdjustment, openModalVoid, setOpenModalVoid, fnVoidAdjustment, openMsgAddRemaining, setOpenMsgAddRemaining, fnAddRemaining,
       openModalAddMany, setOpenModalAddMany, fnAddManyLine, propsToModalViewPdf, dateWarning,

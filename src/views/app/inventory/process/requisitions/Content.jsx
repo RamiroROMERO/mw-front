@@ -22,7 +22,7 @@ const Requisitions = ({ setLoading }) => {
 
   const {
     propsToControlPanel, formState, onInputChange, listDocuments, listStores, listDestinations,
-    formValidation, sendForm, dataRequisitions, openModalViewRequisitions, setOpenModalViewRequisitions,
+    formValidation, sendForm, openModalViewRequisitions, setOpenModalViewRequisitions,
     onBulkForm, listAccounts, fnGetDataDetail, openMsgDeleteDocument, setOpenMsgDeleteDocument, fnOkDeleteDocument,
     disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess, fnProcessRequisition,
     openModalVoid, setOpenModalVoid, fnVoidRequisition, openModalAddMany, setOpenModalAddMany, fnAddManyLine,
@@ -103,11 +103,7 @@ const Requisitions = ({ setLoading }) => {
     open: openModalViewRequisitions,
     setOpen: setOpenModalViewRequisitions,
     maxWidth: "lg",
-    data: {
-      dataTransfers: dataRequisitions,
-      onBulkForm,
-      fnGetDataDetail
-    }
+    data: { url: 'inventory/process/requisitions', onSelect: fnGetDataDetail }
   }
 
   const propsToModalAddMany = {
