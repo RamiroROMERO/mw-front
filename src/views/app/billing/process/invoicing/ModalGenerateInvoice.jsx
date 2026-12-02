@@ -38,7 +38,7 @@ const ModalGenerateInvoice = (props) => {
     setPaymentRows((rows) => rows.map((row) => (row.id === rowId ? { ...row, [field]: value } : row)));
   };
 
-  const { formState, onInputChange, onResetForm, setBulkForm } = useForm({
+  const { formState, onInputChange, setBulkForm } = useForm({
     cai: "",
     numcai: "",
     range: "",

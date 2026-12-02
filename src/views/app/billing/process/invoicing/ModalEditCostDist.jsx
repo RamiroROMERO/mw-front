@@ -26,7 +26,7 @@ const ModalEditCostDist = (props) => {
     request.GET(withSession(`${apiPath}/${id}/costs`, sessionId), (resp) => {
       setRows(resp.data.map((item) => ({ ...item, newCost: '', newQtyDist: '' })));
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
