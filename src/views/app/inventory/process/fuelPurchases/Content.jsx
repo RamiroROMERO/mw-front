@@ -61,7 +61,7 @@ const FuelPurchases = ({ setLoading }) => {
     title: "page.fuelPurchases.modal.adminDrivers.title",
     open: openModalAdminDrivers,
     setOpen: setOpenModalAdminDrivers,
-    maxWidth: 'lg',
+    maxWidth: 'md',
     data: {
       setLoading,
       fnGetDataDrivers,
