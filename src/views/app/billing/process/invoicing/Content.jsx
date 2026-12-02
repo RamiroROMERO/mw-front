@@ -13,6 +13,7 @@ import Modal from "@Components/modal";
 import ModalProducts from './ModalProducts';
 import ModalGlobalDiscount from './ModalGlobalDiscount';
 import ModalInvoices from './ModalViewInvoi';
+import ModalSearchParam from './ModalSearchParam';
 import ModalPosLine from '../pointSales/ModalPosLine';
 import { buildDetail, totalsWithLine } from '../pointSales/posLineRules';
 import ModalPrintInvoice from './ModalPrintInvoice';
@@ -49,6 +50,8 @@ const Invoicing = (props) => {
   const [openModalProducts, setOpenModalProducts] = useState(false);
   const [openModalGlobalDiscount, setOpenModalGlobalDiscount] = useState(false);
   const [openModalInvoices, setOpenModalInvoices] = useState(false);
+  const [openModalSearchParam, setOpenModalSearchParam] = useState(false);
+  const [invoiceSearchText, setInvoiceSearchText] = useState('');
   const [openModalLine, setOpenModalLine] = useState(false);
   const [currentLine, setCurrentLine] = useState({});
   const [editingId, setEditingId] = useState(0);
@@ -218,7 +221,14 @@ const Invoicing = (props) => {
   }
 
   // El buscador de facturas pide al servidor sus propias páginas (con búsqueda), no una lista fija.
+  // Como el legacy: primero se pide el dato a buscar (cliente, RTN, número de factura o interno); con el dato se consulta y sin él se listan las más recientes.
   const fnSearchInvoicing = () => {
+    setOpenModalSearchParam(true);
+  }
+
+  const fnAcceptSearchParam = (text) => {
+    setInvoiceSearchText(text);
+    setOpenModalSearchParam(false);
     setOpenModalInvoices(true);
   }
 
@@ -775,8 +785,18 @@ setLoading(false);
     setOpen: setOpenModalInvoices,
     maxWidth: 'xl',
     data: {
-      fnSelect: fnViewInvoice
+      fnSelect: fnViewInvoice,
+      search: invoiceSearchText
     }
+  }
+
+  const propsToModalSearchParam = {
+    ModalContent: ModalSearchParam,
+    title: "page.invoicing.search.title",
+    open: openModalSearchParam,
+    setOpen: setOpenModalSearchParam,
+    maxWidth: 'sm',
+    data: { fnAccept: fnAcceptSearchParam }
   }
 
   const propsToModalPrint = {
@@ -1009,6 +1029,7 @@ setLoading(false);
         </Colxx>
       </Row>
       <Modal {...propsToModalProducts} />
+      <Modal {...propsToModalSearchParam} />
       <Modal {...propsToModalInvoices} />
       <Modal {...propsToModalLine} />
       <Modal {...propsToModalPrint} />

@@ -6,7 +6,7 @@ import { API_PATH } from "./invoicingRules";
 // Buscar factura: el servidor pagina y busca (por cliente, RTN, número fiscal o número) y solo envía las columnas de la lista; la factura completa se pide al elegirla.
 const ModalViewInvoi = (props) => {
   const { data, setOpen } = props;
-  const { fnSelect } = data;
+  const { fnSelect, search = '' } = data;
 
   // IntlMessages es un hook: se piden los textos aquí arriba, no dentro de useMemo ni de las celdas.
   const textDate = IntlMessages("page.invoicing.table.date");
@@ -45,8 +45,9 @@ const ModalViewInvoi = (props) => {
     columns,
     onSelect: fnSelect,
     pageSize: 50,
+    extraParams: search ? { search } : undefined,
     mapRow: (item) => ({ ...item, stateKey: validInt(item.isVoided) === 1 ? 'voided' : validInt(item.documentId) > 0 ? 'fiscal' : 'draft' })
-  }), [columns, fnSelect]);
+  }), [columns, fnSelect, search]);
 
   return <ModalSearchContent data={config} setOpen={setOpen} />;
 };
