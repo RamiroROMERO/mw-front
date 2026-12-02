@@ -10,7 +10,7 @@ import DateCalendar from '@Components/dateCalendar'
 import { IntlMessages } from '@Helpers/Utils';
 
 const InvoicingForm = (props) => {
-  const { documentCode, customerId, notes, documentType, currency, printType, date, dateInProcess, areaId, cashierId, storeId, documentExo, exonerationOrderNumber, documentId, numcai, listTypeDocuments, listCustomers, listAreas, listWarehouse, listSellers, handleAreaChange, handleExemptChange, onInputChangeIndex, formValidationIndex, sendFormIndex, setBulkFormIndex, onInputDetaChange, hasSellerControl, isInvoiceSaved, creditStatusLevel, fnViewCreditStatus } = props;
+  const { documentCode, customerId, notes, documentType, currency, printType, date, dateInProcess, areaId, cashierId, storeId, documentExo, exonerationOrderNumber, documentId, numcai, listTypeDocuments, listCustomers, listAreas, listWarehouse, listSellers, handleAreaChange, handleExemptChange, onInputChangeIndex, formValidationIndex, sendFormIndex, setBulkFormIndex, onInputDetaChange, hasSellerControl, hasDualCurrency, isInvoiceSaved, creditStatusLevel, fnViewCreditStatus } = props;
 
   const { documentCodeValid, customerIdValid, documentTypeValid, currencyValid } = formValidationIndex;
 
@@ -117,6 +117,7 @@ const InvoicingForm = (props) => {
                   feedbackText={sendFormIndex && (documentTypeValid || null)}
                 />
               </Colxx>
+              {hasDualCurrency && (
               <Colxx xxs="12" xs="6" sm="12" style={{ display: printType !== undefined ? 'none' : 'block' }}>
                 <RadioGroup
                   label="page.invoicing.title.currency"
@@ -133,6 +134,7 @@ const InvoicingForm = (props) => {
                   feedbackText={sendFormIndex && (currencyValid || null)}
                 />
               </Colxx>
+              )}
               <Colxx xxs="12" xs="6" sm="12" style={{ display: printType !== undefined ? 'block' : 'none' }}>
                 <RadioGroup
                   label="page.invoicing.title.printType"

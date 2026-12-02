@@ -66,6 +66,7 @@ const Invoicing = (props) => {
   const [hasDateOutControl, setHasDateOutControl] = useState(false);
   const [hasStoreControl, setHasStoreControl] = useState(false);
   const [hasStockControl, setHasStockControl] = useState(false);
+  const [hasDualCurrency, setHasDualCurrency] = useState(false);
   const [creditStatus, setCreditStatus] = useState(null);
   const [openModalCreditStatus, setOpenModalCreditStatus] = useState(false);
   const [openModalEditCostDist, setOpenModalEditCostDist] = useState(false);
@@ -658,6 +659,7 @@ setLoading(false);
       setHasDateOutControl(!!resp.data.hasDateOutControl);
       setHasStoreControl(!!resp.data.hasStoreControl);
       setHasStockControl(!!resp.data.hasStockControl);
+      setHasDualCurrency(!!resp.data.hasDualCurrency);
       setDateFormat(resp.data.formatDate || 'DMY');
     }, () => {
 
@@ -958,6 +960,7 @@ setLoading(false);
     setBulkFormIndex,
     onInputDetaChange,
     hasSellerControl,
+    hasDualCurrency,
     isInvoiceSaved,
     creditStatusLevel,
     fnViewCreditStatus

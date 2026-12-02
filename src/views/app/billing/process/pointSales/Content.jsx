@@ -57,6 +57,7 @@ const PointSales = (props) => {
   const [listTypePayments, setListTypePayments] = useState([]);
   const [listLedgerAccount, setListLedgerAccount] = useState([]);
   const [hasSellerControl, setHasSellerControl] = useState(false);
+  const [hasDualCurrency, setHasDualCurrency] = useState(false);
   const [invoiceDetail, setInvoiceDetail] = useState([]);
   const [recordSelected, setRecordSelected] = useState({});
   const [openModalProducts, setOpenModalProducts] = useState(false);
@@ -849,6 +850,7 @@ const PointSales = (props) => {
     });
     request.GET('admin/companies/getOperationalSettings', (resp) => {
       setHasSellerControl(!!resp.data.hasSellerControl);
+      setHasDualCurrency(!!resp.data.hasDualCurrency);
     }, (err) => {
 
     });
@@ -1263,7 +1265,7 @@ const PointSales = (props) => {
   const propsToInvoicingForm = {
     documentCode, customerId, notes, documentType, currency, printType, date, dateInProcess, areaId, storeId, cashierId,
     documentExo, documentId, numcai, listTypeDocuments, listCustomers, listAreas, listWarehouse, listSellers, handleAreaChange, handleExemptChange,
-    recordSelected, onInputChangeIndex, formValidationIndex, sendFormIndex, setBulkFormIndex, hasSellerControl, isInvoiceSaved
+    recordSelected, onInputChangeIndex, formValidationIndex, sendFormIndex, setBulkFormIndex, hasSellerControl, hasDualCurrency, isInvoiceSaved
   }
 
   const propsToInvoicingTable = {
