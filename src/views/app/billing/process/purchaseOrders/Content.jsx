@@ -169,45 +169,21 @@ const Content = (props) => {
                             invalid={sendForm && !!errors.sellerId}
                             feedbackText={sendForm && (errors.sellerId || null)}
                           />
-                        </Colxx>
-                      </Row>
-                      <Row className='mb-2'>
-                        <Colxx xxs={12} md={6} lg={5}>
-                          <SimpleSelect
-                            label="page.billingPurchaseOrders.select.paymentType"
-                            name="paymentTypeId"
-                            value={paymentTypeId}
-                            onChange={onInputChange}
-                            options={paymentTypeList}
-                            invalid={sendForm && !!errors.paymentTypeId}
-                            feedbackText={sendForm && (errors.paymentTypeId || null)}
-                          />
-                        </Colxx>
-                      </Row>
-                      <Row className='mb-2'>
-                        <Colxx xxs={12} md={3}>
-                          <Checkbox
-                            label='page.billingPurchaseOrders.checkbox.exonerated'
-                            name="isExonerated"
-                            value={!!isExonerated}
-                            onChange={onInputChange}
-                          />
-                        </Colxx>
-                        <Colxx xxs={12} md={4}>
-                          <InputField
-                            label='page.billingPurchaseOrders.input.numberExonerated'
-                            name="exonerationNumber"
-                            value={exonerationNumber}
-                            onChange={onInputChange}
-                            disabled={!isExonerated}
-                            invalid={sendForm && !!errors.exonerationNumber}
-                            feedbackText={sendForm && (errors.exonerationNumber || null)}
-                          />
-                        </Colxx>
-                      </Row>
-                      <Row>
-                        <Colxx xxs={12} md={12}>
+                          <div className='mt-2' />
                           <ContainerWithLabel label={"page.quotes.terms"}>
+                            <Row>
+                              <Colxx xxs={12}>
+                              <SimpleSelect
+                                label="page.billingPurchaseOrders.select.paymentType"
+                                name="paymentTypeId"
+                                value={paymentTypeId}
+                                onChange={onInputChange}
+                                options={paymentTypeList}
+                                invalid={sendForm && !!errors.paymentTypeId}
+                                feedbackText={sendForm && (errors.paymentTypeId || null)}
+                              />
+                              </Colxx>
+                            </Row>
                             <Row>
                               <Colxx xxs={12}>
                                 <InputField
@@ -230,6 +206,27 @@ const Content = (props) => {
                               </Colxx>
                             </Row>
                           </ContainerWithLabel>
+                        </Colxx>
+                      </Row>
+                      <Row className='mb-2'>
+                        <Colxx xxs={12} md={3}>
+                          <Checkbox
+                            label='page.billingPurchaseOrders.checkbox.exonerated'
+                            name="isExonerated"
+                            value={!!isExonerated}
+                            onChange={onInputChange}
+                          />
+                        </Colxx>
+                        <Colxx xxs={12} md={4}>
+                          <InputField
+                            label='page.billingPurchaseOrders.input.numberExonerated'
+                            name="exonerationNumber"
+                            value={exonerationNumber}
+                            onChange={onInputChange}
+                            disabled={!isExonerated}
+                            invalid={sendForm && !!errors.exonerationNumber}
+                            feedbackText={sendForm && (errors.exonerationNumber || null)}
+                          />
                         </Colxx>
                       </Row>
                     </fieldset>
