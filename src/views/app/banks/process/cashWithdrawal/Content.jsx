@@ -13,7 +13,7 @@ const CashWithdrawal = (props) => {
   const {
     propsToControlPanel, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
     formValidationIndex, sendForm, openModalView, setOpenModalView, dataList, fnViewWithdrawal,
-    propsToMsgDelete
+    propsToMsgDelete, propsToModalViewPdf
   } = useCashWithdrawal({ setLoading });
 
   const propsToForm = {
@@ -43,6 +43,7 @@ const CashWithdrawal = (props) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalView} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDelete} />
     </>
   );

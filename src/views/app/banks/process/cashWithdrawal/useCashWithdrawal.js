@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useForm } from '@Hooks'
+import { useForm, usePdfPreview } from '@Hooks'
 import { request } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
 import notification from '@Containers/ui/Notifications';
@@ -118,12 +118,21 @@ export const useCashWithdrawal = ({ setLoading }) => {
 
   const propsToMsgDelete = { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDeleteWithdrawalOk, title: "page.cashWithdrawal.msg.deleteConfirm" }
 
+  // Imprime lo guardado en DB; el comprobante se ve en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.cashWithdrawal' });
+  const fnPrint = () => previewPdf({ path: 'banks/process/cashOut', id, valueTitle: id });
+
   const propsToControlPanel = {
     fnNew: fnNewWithdrawal,
     fnSearch: fnSearchWithdrawal,
     fnSave: fnSaveWithdrawal,
     fnDelete: fnAskDeleteWithdrawal,
     buttonsHome: [
+      {
+        title: 'button.print',
+        icon: 'bi bi-printer',
+        onClick: fnPrint
+      },
       {
         title: "page.variousDeposits.button.applyAccounting",
         icon: "bi bi-journal-check",
@@ -171,6 +180,7 @@ export const useCashWithdrawal = ({ setLoading }) => {
     setOpenModalView,
     dataList,
     fnViewWithdrawal,
-    propsToMsgDelete
+    propsToMsgDelete,
+    propsToModalViewPdf
   }
 }
