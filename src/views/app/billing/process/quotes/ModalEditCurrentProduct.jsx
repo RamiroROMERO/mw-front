@@ -150,10 +150,10 @@ export const ModalEditCurrentProduct = (props) => {
           </Colxx>
         </Row>
         <Row>
-          <Colxx xxs={12}>
+          <Colxx xxs={6}>
             <ContainerWithLabel label={'input.discount'}>
               <Row>
-                <Colxx xxs={12} sm={5}>
+                <Colxx xxs={5}>
                   <InputField
                     label='input.percent'
                     name={"discountPercent"}
@@ -163,21 +163,19 @@ export const ModalEditCurrentProduct = (props) => {
                     feedbackText={errorOf('page.quotes.error.line.discount')}
                   />
                 </Colxx>
-                <Colxx xxs={12} sm={7}>
+                <Colxx xxs={7}>
                   <InputField label='input.discount' name={"discountValue"} value={discountValue} onChange={onDiscountValueChange} />
                 </Colxx>
               </Row>
             </ContainerWithLabel>
           </Colxx>
-        </Row>
-        <Row>
-          <Colxx xxs={12}>
+          <Colxx xxs={6}>
             <ContainerWithLabel label={'input.tax'}>
               <Row>
-                <Colxx xxs={12} sm={5}>
+                <Colxx xxs={5}>
                   <InputField label='input.percent' name={"taxPercent"} value={taxPercent} onChange={onInputChange} disabled />
                 </Colxx>
-                <Colxx xxs={12} sm={7}>
+                <Colxx xxs={7}>
                   <InputField label='input.tax' name={"taxValue"} value={taxValue} onChange={onInputChange} disabled />
                 </Colxx>
               </Row>
