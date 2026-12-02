@@ -30,7 +30,7 @@ const ModalComplementaryInvoices = (props) => {
     title: "msg.question.cancel.document.title"
   }
 
-  const { documentCode, typeTax, providerId, cai, invoiceNumber, date, dateOut, paymentTypeId, typeFp,
+  const { documentId, documentCode, typeTax, providerId, cai, invoiceNumber, date, dateOut, paymentTypeId, typeFp,
     description, expenseCtaCode, subtotal, discount, valueExonerated, valueExempt, valueTaxable, tax, freight, otherCharges, total,
     exemptedCertificate, exemptedNumber, exemptedRecord } = formStateComplementary;
 
@@ -80,18 +80,7 @@ const ModalComplementaryInvoices = (props) => {
         <Row>
           <Colxx xxs="12" md="8">
             <Row>
-              <Colxx xxs="12" md="6">
-                <SearchSelect
-                  label='page.purchases.input.document'
-                  name='documentCode'
-                  inputValue={documentCode}
-                  options={listDocumentsComplementary}
-                  onChange={onInputChangeComplementary}
-                  invalid={sendFormComplementary && !!documentCodeValid}
-                  feedbackText={sendFormComplementary && (documentCodeValid || null)}
-                />
-              </Colxx>
-              <Colxx xxs="12" md="6">
+              <Colxx xxs="12">
                 <SearchSelect
                   label='page.purchases.modal.complementary.select.typeTax'
                   name='typeTax'
@@ -106,6 +95,22 @@ const ModalComplementaryInvoices = (props) => {
             <Row>
               <Colxx xxs="12" md="6">
                 <SearchSelect
+                  label='page.purchases.input.document'
+                  name='documentCode'
+                  inputValue={documentCode}
+                  options={listDocumentsComplementary}
+                  onChange={onInputChangeComplementary}
+                  invalid={sendFormComplementary && !!documentCodeValid}
+                  feedbackText={sendFormComplementary && (documentCodeValid || null)}
+                />
+              </Colxx>
+              <Colxx xxs="12" md="6">
+                <InputField label="page.purchases.modal.complementary.input.documentId" name="documentId" value={documentId || ''} disabled onChange={onInputChangeComplementary} />
+              </Colxx>
+            </Row>
+            <Row>
+              <Colxx xxs="12">
+                <SearchSelect
                   label='page.purchases.input.providerId'
                   name='providerId'
                   inputValue={providerId}
@@ -115,20 +120,9 @@ const ModalComplementaryInvoices = (props) => {
                   feedbackText={sendFormComplementary && (providerIdValid || null)}
                 />
               </Colxx>
-              <Colxx xxs="12" md="6">
-                <SearchSelect
-                  label='page.purchases.select.paymentTypeId'
-                  name='paymentTypeId'
-                  inputValue={paymentTypeId}
-                  options={listPaymentTypes}
-                  onChange={onInputChangeComplementary}
-                  invalid={sendFormComplementary && !!paymentTypeIdValid}
-                  feedbackText={sendFormComplementary && (paymentTypeIdValid || null)}
-                />
-              </Colxx>
             </Row>
             <Row>
-              <Colxx xxs="12" md="4">
+              <Colxx xxs="12" md="6">
                 <InputField
                   name="cai"
                   label='page.purchases.input.cai'
@@ -141,7 +135,7 @@ const ModalComplementaryInvoices = (props) => {
                   feedbackText={sendFormComplementary && (caiValid || null)}
                 />
               </Colxx>
-              <Colxx xxs="12" md="4">
+              <Colxx xxs="12" md="6">
                 <InputField
                   name="invoiceNumber"
                   label='page.purchases.input.numCai'
@@ -154,7 +148,20 @@ const ModalComplementaryInvoices = (props) => {
                   feedbackText={sendFormComplementary && (invoiceNumberValid || null)}
                 />
               </Colxx>
-              <Colxx xxs="12" md="4">
+            </Row>
+            <Row>
+              <Colxx xxs="12" md="6">
+                <SearchSelect
+                  label='page.purchases.select.paymentTypeId'
+                  name='paymentTypeId'
+                  inputValue={paymentTypeId}
+                  options={listPaymentTypes}
+                  onChange={onInputChangeComplementary}
+                  invalid={sendFormComplementary && !!paymentTypeIdValid}
+                  feedbackText={sendFormComplementary && (paymentTypeIdValid || null)}
+                />
+              </Colxx>
+              <Colxx xxs="12" md="6">
                 <RadioGroup
                   label="page.purchases.radio.typePurchase"
                   name="typeFp"

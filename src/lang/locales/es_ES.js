@@ -4570,6 +4570,7 @@ const esLang = {
   "page.stock.msg.reportsError": "No se pudo generar el reporte de existencias",
   "page.stock.modal.stockReports.radio.typeValues": "Valores",
   "page.purchases.modal.complementary.title.values": "Valores",
+  "page.purchases.modal.complementary.input.documentId": "No. Documento",
   "page.stock.modal.stockReports.radio.negatives": "<= 0 Negativos",
   "page.stock.modal.stockReports.radio.existence": "> 0 Existencia",
   "page.stock.modal.stockReports.radio.all": "Todos",
