@@ -62,17 +62,9 @@ export const useAdminDrivers = ({ setLoading, fnGetDataDrivers, dataDrivers }) =
         text: IntlMessages("table.column.status"),
         dataField: "statusIcon",
         headerStyle: { width: "10%" }
-      },
-      {
-        text: IntlMessages("table.column.options"),
-        dataField: "options",
-        headerStyle: { 'width': '10%' }
       }
     ],
     data: [],
-    options: {
-      columnActions: "options"
-    },
     actions: [
       {
         color: "warning",
