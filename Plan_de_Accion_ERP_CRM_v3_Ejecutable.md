@@ -5,6 +5,27 @@
 
 ---
 
+## Estado real al 2 Dic 2026 (verificado contra repo y specs)
+
+Entre el 28 Sep y hoy el trabajo se fue a una **revalidación pantalla por pantalla de la migración** (specs `v2-NN-sr-*` en `mw-back/specs`, ~212 archivos, ~490 commits en mw-back), no a las Etapas de este plan. La numeración `v2-NN` quedó con dos series mezcladas: `tests/correcciones` (las de este plan) y `sr` (screen review).
+
+| Etapa | Estado | Evidencia |
+|---|---|---|
+| **0 — Blindar** | **Mayormente hecha** | Tests nómina RRHH v2-01 a v2-09 (Implementado, incl. correcciones de bugs); tests facturación v2-10/v2-12; activos fijos v2-35; revalidaciones de Bancos, Contabilidad, Impuestos, Inventario, POS, Hospital; ensayo de despliegue en 6 bases (1 dic). |
+| 0 — pendientes | **Abiertos** | (a) verificación en navegador de Bancos y Activos Fijos: sin evidencia de cierre; (b) política de backups RPO/RTO + restore test: no existe; (c) decisión sobre las 7 pantallas ocultas de RRHH: sin decisión registrada. |
+| **1 — Fundaciones** | Parcial | v2-163/v2-164 (Usuarios, Asignar accesos) son base de RBAC. Centros de costo para las 6 marcas y auditoría de entidad: no cerrados. |
+| **2 — SAR e-factura** | **Sin iniciar** | Nada en el código. Es la prioridad inmediata declarada. |
+| **3 — ERP core** | Sin iniciar | Sin trabajo específico de Ficohsa/BAC/Atlántida; Compras (Admin/Cond. Pago/Anticipos) sigue diferido. |
+| **4 — CRM 360** | Sin iniciar | |
+| **5 — RRHH a `modules/`** | Sin iniciar | Solo existe `modules/humanResources/dashboard`; la nómina sigue en legacy, pero ya con red de tests. |
+| **6 — Aprobaciones / 7 — Integraciones** | Sin iniciar | |
+
+**Bloqueo transversal:** los specs `sr` están "Implementado (pendiente de aprobación)" y **ningún cambio de la migración v2 está en producción**. El orden de scripts está en `mw-back/specs/despliegue-produccion-orden-de-scripts.md`. Desplegar es el cuello de botella real antes de abrir etapas nuevas.
+
+**Próximo paso recomendado:** (1) desplegar; (2) política de backups con restore test; (3) spec de investigación SAR (requisitos y sandbox) y luego spec de implementación.
+
+---
+
 ## 0. Decisiones de alcance (respuestas del 28 Sep 2026)
 
 | # | Decisión | Respuesta |
