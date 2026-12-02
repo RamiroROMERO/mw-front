@@ -93,7 +93,7 @@ const ModalComplementaryInvoices = (props) => {
               </Colxx>
             </Row>
             <Row>
-              <Colxx xxs="8">
+              <Colxx xxs="12" style={{ flex: '0 0 70%', maxWidth: '70%' }}>
                 <SearchSelect
                   label='page.purchases.input.document'
                   name='documentCode'
@@ -104,7 +104,7 @@ const ModalComplementaryInvoices = (props) => {
                   feedbackText={sendFormComplementary && (documentCodeValid || null)}
                 />
               </Colxx>
-              <Colxx xxs="4">
+              <Colxx xxs="12" style={{ flex: '0 0 30%', maxWidth: '30%' }}>
                 <InputField label="page.purchases.modal.complementary.input.documentId" name="documentId" value={documentId || ''} disabled onChange={onInputChangeComplementary} />
               </Colxx>
             </Row>
