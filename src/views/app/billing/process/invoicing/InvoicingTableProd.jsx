@@ -34,6 +34,11 @@ const InvoicingTable = (props) => {
                       </tr>
                     </thead>
                     <tbody>
+                      {invoiceDetail.length === 0 && (
+                        <tr>
+                          <td colSpan={8} className="text-center text-muted">{t("table.noDataAvailable")}</td>
+                        </tr>
+                      )}
                       {invoiceDetail.map((item, idx) => {
                         return (
                           <tr id={`tr-table-invoiceDetail-${item.id}`} key={idx}>

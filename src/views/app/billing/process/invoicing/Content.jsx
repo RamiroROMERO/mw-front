@@ -481,6 +481,10 @@ const Invoicing = (props) => {
 
   // El buscador pide sus propias páginas al servidor, con la existencia del almacén elegido (antes bajaba el catálogo completo).
   const fnViewProducts = () => {
+    // Se valida antes de abrir el buscador: el área, el almacén y (con control de vendedor) el vendedor.
+    if (validInt(areaId) === 0) { notification('warning', 'msg.required.select.areaId', 'alert.warning.title'); return; }
+    if (validInt(storeId) === 0) { notification('warning', 'msg.required.select.storeId', 'alert.warning.title'); return; }
+    if (hasSellerControl && validInt(cashierId) === 0) { notification('warning', 'msg.required.select.seller', 'alert.warning.title'); return; }
     setOpenModalProducts(true);
   }
 
