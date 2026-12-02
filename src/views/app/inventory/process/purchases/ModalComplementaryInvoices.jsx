@@ -210,22 +210,28 @@ const ModalComplementaryInvoices = (props) => {
           </Colxx>
           <Colxx xxs="12" md="4">
           <ContainerWithLabel label="page.purchases.modal.complementary.title.values">
-            <DateCalendar
-              name="date"
-              label="page.purchases.input.date"
-              value={date}
-              onChange={onInputChangeComplementary}
-              invalid={sendFormComplementary && !!dateValid}
-              feedbackText={sendFormComplementary && (dateValid || null)}
-            />
-            <DateCalendar
-              name="dateOut"
-              label="page.purchases.input.dateOut"
-              value={dateOut}
-              onChange={onInputChangeComplementary}
-              invalid={sendFormComplementary && !!dateOutValid}
-              feedbackText={sendFormComplementary && (dateOutValid || null)}
-            />
+            <Row>
+              <Colxx xxs="6">
+                <DateCalendar
+                  name="date"
+                  label="page.purchases.input.date"
+                  value={date}
+                  onChange={onInputChangeComplementary}
+                  invalid={sendFormComplementary && !!dateValid}
+                  feedbackText={sendFormComplementary && (dateValid || null)}
+                />
+              </Colxx>
+              <Colxx xxs="6">
+                <DateCalendar
+                  name="dateOut"
+                  label="page.purchases.input.dateOut"
+                  value={dateOut}
+                  onChange={onInputChangeComplementary}
+                  invalid={sendFormComplementary && !!dateOutValid}
+                  feedbackText={sendFormComplementary && (dateOutValid || null)}
+                />
+              </Colxx>
+            </Row>
             <InputField label="page.purchases.table.exempt" name="valueExempt" value={valueExempt} onChange={onInputChangeComplementary} type="number" />
             <InputField label="page.purchases.table.exonerated" name="valueExonerated" value={valueExonerated} onChange={onInputChangeComplementary} type="number" />
             <InputField label="page.purchases.table.taxed" name="valueTaxable" value={valueTaxable} onChange={onInputChangeComplementary} type="number" />
