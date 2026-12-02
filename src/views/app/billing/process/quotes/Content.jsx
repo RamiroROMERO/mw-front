@@ -63,7 +63,7 @@ const Content = (props) => {
                         Interno" en el POS/Facturación: en blanco mientras el documento
                         es nuevo, muestra el id apenas queda guardado. */}
                     <span className="text-nowrap ms-3">
-                      {IntlMessages('input.number')} <strong>{id || ''}</strong>
+                      {IntlMessages('input.number')} <strong className="fs-4">{id || ''}</strong>
                     </span>
                   </div>
                   <TabContent activeTab={activeTab}>
@@ -291,6 +291,7 @@ const Content = (props) => {
                           value={formatNumber(total, 'Lps. ', 2)}
                           onChange={onInputChange}
                           disabled
+                          bold
                           className='text-end'
                         />
                       </Colxx>
