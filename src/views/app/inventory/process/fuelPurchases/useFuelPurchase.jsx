@@ -9,7 +9,6 @@ export const useFuelPurchase = ({ setLoading }) => {
   const [listCars, setListCars] = useState([]);
   const [listDrivers, setListDrivers] = useState([]);
   const [listStores, setListStores] = useState([]);
-  const [listProducts, setListProducts] = useState([]);
   const [listDocuments, setListDocuments] = useState([]);
   const [listProviders, setListProviders] = useState([]);
   const [listPaymentTypes, setListPaymenTypes] = useState([]);
@@ -238,25 +237,6 @@ export const useFuelPurchase = ({ setLoading }) => {
     });
 
     setLoading(true);
-    request.GET(`inventory/process/stocks/getStocks`, (resp) => {
-      // Bug real: la vista invProcessViewStock no expone `id`/`name`, expone
-      // `productCode`/`productName` — el combo de producto quedaba con label y value
-      // vacíos (undefined) antes de este fix, y el backend nunca podía aplicar kardex
-      // porque `productCode` (la columna real, codprod1) nunca llegaba con valor.
-      const products = resp.data.map((item) => {
-        return {
-          label: item.productName,
-          value: item.productCode,
-          storeId: item.storeId
-        }
-      });
-      setListProducts(products);
-      setLoading(false);
-    }, () => {
-      setLoading(false);
-    });
-
-    setLoading(true);
     request.GET('admin/documents?status=1&useInv=1', (resp) => {
       const documents = resp.data.map((item) => {
         return {
@@ -364,7 +344,6 @@ export const useFuelPurchase = ({ setLoading }) => {
       listCars,
       listDrivers,
       listStores,
-      listProducts,
       listDocuments,
       listProviders,
       listPaymentTypes,

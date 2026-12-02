@@ -77,7 +77,7 @@ export const useDebitNotes = ({ setLoading, screenControl }) => {
       setLoading(false);
     }, () => { setLoading(false); });
 
-    request.GET('billing/settings/customers/?status=1', (resp) => {
+    request.GET('billing/settings/customers/getSL', (resp) => {
       const customers = resp.data.map((item) => ({
         id: item.id,
         label: `${item.id} | ${item.dni} | ${item.name}`,

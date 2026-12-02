@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useIntl } from "react-intl";
-import { request } from "@Helpers/core";
+import { request, buildUrl } from "@Helpers/core";
 import { IntlMessagesFn } from "@Helpers/Utils";
 import { NotificationManager } from "@Components/common/react-notifications";
 import { useExportExcel } from "@Hooks";
 import { FIELD_LABELS, MAX_ROWS, applyRowChange, buildSavePayload, firstProblem, mapOriginalCosts, validateRows } from "./costsAndPricesRules";
+
+const PAGE_SIZE = 50; // productos por página (cada uno con todas sus distribuciones)
+const SEARCH_DEBOUNCE_MS = 300;
 
 const listTaxPercent = [{ id: "0.00", name: "0.00" }, { id: "15.00", name: "15.00" }, { id: "18.00", name: "18.00" }];
 
@@ -15,39 +18,51 @@ const listTaxPercent = [{ id: "0.00", name: "0.00" }, { id: "15.00", name: "15.0
 const useCostsAndPrices = ({ setLoading, canEditCosts = false }) => {
 
   const intl = useIntl();
-  const [dataFull, setDataFull] = useState([]);
+  const [dataFull, setDataFull] = useState([]); // filas de la página actual (con lo editado)
+  const [edits, setEdits] = useState({}); // filas editadas de todas las páginas, por rowKey: se conservan al cambiar de página o de búsqueda
   const [search, setSearch] = useState('');
+  const [query, setQuery] = useState(''); // búsqueda ya enviada al servidor (retrasada)
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pagination, setPagination] = useState({ totalRecords: 0, limit: PAGE_SIZE, offset: 0 });
   const [showErrors, setShowErrors] = useState(false);
   const [listClassifications, setListClassifications] = useState([]);
   const [listMeasurementUnits, setListMeasurementUnits] = useState([]);
   const [listPackagingUnits, setListPackagingUnits] = useState([]);
   const [listMarks, setListMarks] = useState([]);
   const originalCosts = useRef({});
+  const latest = useRef(0);
   const { fnExport: fnExportExcel } = useExportExcel(setLoading);
 
   const msgSaveSuccess = IntlMessagesFn('msg.costsAndPrices.saveSuccess');
   const msgNoChanges = IntlMessagesFn('msg.costsAndPrices.noChanges');
   const t = (id, values) => intl.formatMessage({ id }, values);
 
-  const fnLoadProducts = () => {
+  // Una página de productos desde el servidor (GET costsAndPrices?search=&limit=&offset=). Lo editado en otras páginas se conserva y se
+  // superpone a lo que llega; solo la última solicitud puede aplicarse. `pending` son las filas editadas que se muestran sobre la página.
+  const fnLoadProducts = (pageNumber = currentPage, text = query, pending = edits) => {
+    latest.current += 1;
+    const requestId = latest.current;
     setLoading(true);
-    request.GET('inventory/settings/costsAndPrices', (resp) => {
-      const rows = resp.data.map((item) => ({
-        ...item,
-        rowKey: `${item.productId}_${item.distId || 'new'}`,
-        edited: false
-      }));
-      originalCosts.current = mapOriginalCosts(rows);
+    const params = { limit: PAGE_SIZE, offset: (pageNumber - 1) * PAGE_SIZE, ...(text ? { search: text } : {}) };
+    request.GET(buildUrl('inventory/settings/costsAndPrices', params), (resp) => {
+      if (requestId !== latest.current) return;
+      const rows = resp.data.map((item) => {
+        const row = { ...item, rowKey: `${item.productId}_${item.distId || 'new'}`, edited: false };
+        return pending[row.rowKey] || row;
+      });
+      // El costo original de una fila editada no se pisa: la regla del privilegio compara contra el costo guardado.
+      const fresh = rows.filter((row) => !pending[row.rowKey]);
+      originalCosts.current = { ...originalCosts.current, ...mapOriginalCosts(fresh) };
       setDataFull(rows);
+      setPagination(resp.pagination || { totalRecords: rows.length, limit: PAGE_SIZE, offset: 0 });
       setShowErrors(false);
       setLoading(false);
     }, () => {
-      setLoading(false);
+      if (requestId === latest.current) setLoading(false);
     });
   }
 
   useEffect(() => {
-    fnLoadProducts();
 
     request.GET('inventory/settings/productsClassifications', (resp) => {
       setListClassifications(resp.data.map((item) => ({ label: item.name, value: item.id })));
@@ -63,14 +78,22 @@ const useCostsAndPrices = ({ setLoading, canEditCosts = false }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filteredData = useMemo(() => {
-    if (!search) return dataFull;
-    const term = search.toUpperCase();
-    return dataFull.filter((row) => `${row.code}${row.name}`.toUpperCase().includes(term));
-  }, [dataFull, search]);
+  // Búsqueda incremental: el servidor filtra 300 ms después de dejar de teclear y vuelve a la primera página.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setQuery(search.trim());
+      setCurrentPage(1);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    fnLoadProducts(currentPage, query);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, query]);
 
   // Errores por fila y campo de las filas editadas; solo se muestran después del primer intento de guardar.
-  const editedRows = useMemo(() => dataFull.filter((row) => row.edited), [dataFull]);
+  const editedRows = useMemo(() => Object.values(edits), [edits]);
   const validation = useMemo(
     () => validateRows(editedRows, { originalCosts: originalCosts.current, canEditCosts }),
     [editedRows, canEditCosts]
@@ -78,7 +101,9 @@ const useCostsAndPrices = ({ setLoading, canEditCosts = false }) => {
   const rowErrors = showErrors ? validation.rowErrors : {};
 
   const fnRowChange = (rowKey, field, value) => {
-    setDataFull((prev) => applyRowChange(prev, rowKey, field, value));
+    const next = applyRowChange(dataFull, rowKey, field, value);
+    setDataFull(next);
+    setEdits((prev) => ({ ...prev, ...Object.fromEntries(next.filter((row) => row.edited).map((row) => [row.rowKey, row])) }));
   }
 
   const warn = (text) => NotificationManager.warning(text, '', 6000, null, null, '');
@@ -104,14 +129,11 @@ const useCostsAndPrices = ({ setLoading, canEditCosts = false }) => {
       return;
     }
     setLoading(true);
-    request.PUT('inventory/settings/costsAndPrices', { rows: buildSavePayload(dataFull) }, () => {
-      setDataFull((prev) => {
-        const next = prev.map((row) => ({ ...row, edited: false }));
-        originalCosts.current = mapOriginalCosts(next);
-        return next;
-      });
-      setShowErrors(false);
-      setLoading(false);
+    request.PUT('inventory/settings/costsAndPrices', { rows: buildSavePayload(editedRows) }, () => {
+      // Guardado: ya no hay nada pendiente; se recarga la página actual con lo que quedó en la base.
+      originalCosts.current = {};
+      setEdits({});
+      fnLoadProducts(currentPage, query, {});
       NotificationManager.success(msgSaveSuccess, '', 3000, null, null, '');
     }, () => {
       setLoading(false);
@@ -127,9 +149,13 @@ const useCostsAndPrices = ({ setLoading, canEditCosts = false }) => {
   }
 
   return {
-    dataFull: filteredData,
+    dataFull,
     search,
     setSearch,
+    currentPage,
+    setCurrentPage,
+    pageSize: PAGE_SIZE,
+    pagination,
     listClassifications,
     listMeasurementUnits,
     listPackagingUnits,

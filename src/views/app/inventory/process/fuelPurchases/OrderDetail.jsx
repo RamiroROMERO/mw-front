@@ -6,11 +6,11 @@ import DateCalendar from '@Components/dateCalendar'
 import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import { useOrderDetail } from './useOrderDetail'
 
-const OrderDetail = ({formState, listCars, listDrivers, listStores, listProducts, onInputChange, onBulkForm, formValidation, sendForm, processed}) => {
+const OrderDetail = ({formState, listCars, listDrivers, listStores, onInputChange, onBulkForm, formValidation, sendForm, processed}) => {
 
   const {date, kilometers, orderNumber, machineId, plate, driverId, concept, storeId, productCode, qtyDiesel, qtyGasoline, qtyOil, qtyOthers} = formState;
 
-  const {listFilterProducts, onStoreChange, onMachineChange} = useOrderDetail({onBulkForm, listProducts, listCars});
+  const {listFilterProducts, onProductSearch, onStoreChange, onMachineChange} = useOrderDetail({onBulkForm, listCars, storeId, productCode});
 
   const {dateValid, machineIdValid, driverIdValid, conceptValid, kilometersValid, orderNumberValid, qtyDieselValid, qtyGasolineValid, qtyOilValid, qtyOthersValid, productCodeValid} = formValidation;
 
@@ -99,6 +99,7 @@ const OrderDetail = ({formState, listCars, listDrivers, listStores, listProducts
                     inputValue={productCode}
                     options={listFilterProducts}
                     onChange={onInputChange}
+                    onInputChange={onProductSearch}
                     invalid={sendForm && !!productCodeValid}
                     feedbackText={sendForm && (productCodeValid || null)}
                   />

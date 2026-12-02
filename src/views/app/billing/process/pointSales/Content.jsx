@@ -294,7 +294,7 @@ const PointSales = (props) => {
       setInvoiceDetail(invoiceProducts);
       setOpenModalInvoices(false);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -747,12 +747,12 @@ const PointSales = (props) => {
       });
       setListTypeDocuments(documents);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
     setLoading(true);
-    request.GET('billing/settings/customers/?status=1', (resp) => {
+    request.GET('billing/settings/customers/getSL', (resp) => {
       const customers = resp.data.map((item) => {
         return {
           id: item.id,
@@ -764,7 +764,7 @@ const PointSales = (props) => {
       });
       setListCustomers(customers);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -773,7 +773,7 @@ const PointSales = (props) => {
       const areas = resp.data;
       setListAreas(areas);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -782,7 +782,7 @@ const PointSales = (props) => {
       const warehouse = resp.data;
       setListWarehouse(warehouse);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -799,7 +799,7 @@ const PointSales = (props) => {
       });
       setListSellers(sellers);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -817,7 +817,7 @@ const PointSales = (props) => {
       });
       setListCashiers(cashiers);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -826,7 +826,7 @@ const PointSales = (props) => {
       const cashRegisters = resp.data;
       setListCashBoxes(cashRegisters);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -840,7 +840,7 @@ const PointSales = (props) => {
         }
       });
       setListTypePayments(payments);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -854,14 +854,14 @@ const PointSales = (props) => {
       })
       setListLedgerAccount(listAccounts);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
     request.GET('admin/companies/getOperationalSettings', (resp) => {
       setHasSellerControl(!!resp.data.hasSellerControl);
       setHasDualCurrency(!!resp.data.hasDualCurrency);
-    }, (err) => {
+    }, () => {
 
     });
   }, []);

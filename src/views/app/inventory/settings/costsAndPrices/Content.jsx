@@ -8,11 +8,12 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import ReactTable from '@Components/reactTable';
 import useCostsAndPrices from './useCostsAndPrices';
 import { MAX_DESCRIPTION, MAX_NAME } from './costsAndPricesRules';
+import { countPages, describeRange } from '@Components/modalSearch/searchRules';
 
 const CostsAndPrices = ({ setLoading, canEditCosts = false }) => {
 
   const intl = useIntl();
-  const { dataFull, search, setSearch, listClassifications, listMeasurementUnits, listPackagingUnits, listMarks, listTaxPercent,
+  const { dataFull, search, setSearch, currentPage, setCurrentPage, pageSize, pagination, listClassifications, listMeasurementUnits, listPackagingUnits, listMarks, listTaxPercent,
     rowErrors, fnRowChange, fnSave, fnExport } = useCostsAndPrices({ setLoading, canEditCosts });
 
   // Marca la celda con error (borde rojo y el motivo al pasar el mouse); los errores solo existen después de intentar guardar.
@@ -74,6 +75,7 @@ const CostsAndPrices = ({ setLoading, canEditCosts = false }) => {
     return <span>{String(row.original.undOutName || '').toUpperCase()}</span>;
   }
 
+  const totalPages = countPages(pagination, pageSize);
   const widthStyle = (px) => ({ headerStyle: { minWidth: `${px}px` }, style: { minWidth: `${px}px` } });
 
   // Código + Nombre quedan fijos a la izquierda al hacer scroll horizontal (como el
@@ -135,7 +137,7 @@ const CostsAndPrices = ({ setLoading, canEditCosts = false }) => {
         <ReactTable
           columns={columns}
           data={dataFull}
-          options={{ pageSize: 10, pageSizeOptions: [10, 20, 50] }}
+          options={{ typePagination: 2, pageSize: 500, currentPage, totalPages, setCurrentPage, paginationSummary: describeRange(pagination, new Set(dataFull.map((row) => row.productId)).size) }}
         />
       </Colxx>
     </Row>
