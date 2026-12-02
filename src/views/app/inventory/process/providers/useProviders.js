@@ -24,7 +24,6 @@ export const useProviders = ({ setLoading }) => {
   const [listLedgerAccounts, setListLedgerAccounts] = useState([]);
   const [dataBankAccounts, setDataBankAccounts] = useState([]);
   const [listBanks, setListBanks] = useState([]);
-  const [dataProviders, setDataProviders] = useState([]);
   const [currentItemBankAccount, setCurrentItemBankAccount] = useState({});
   const { isCoffeeControl, isHospitalControl } = companyData;
   // Contabilidad activa (mw_setting.cont_menu): sin ella no se exigen ni se envían las cuentas contables. Mientras no se conoce se
@@ -78,15 +77,17 @@ export const useProviders = ({ setLoading }) => {
     setDataBankAccounts([]);
   }
 
+  // Buscar: el modal pagina y busca en el servidor (GET providers/search); el proveedor completo se pide al elegirlo.
   const fnSearchProvider = () => {
-    setLoading(true);
-    request.GET('inventory/process/providers', (resp) => {
-      const { data } = resp;
-      setDataProviders(data);
-      setOpenModalViewProv(true);
-      setLoading(false);
-    }, (err) => {
+    setOpenModalViewProv(true);
+  }
 
+  const fnSelectProvider = (item) => {
+    setLoading(true);
+    request.GET(`inventory/process/providers/${item.id}`, (resp) => {
+      fnViewProvider(resp.data);
+      setLoading(false);
+    }, () => {
       setLoading(false);
     });
   }
@@ -335,8 +336,7 @@ export const useProviders = ({ setLoading }) => {
     setOpen: setOpenModalViewProv,
     maxWidth: 'lg',
     data: {
-      dataProviders,
-      fnSelectItem: fnViewProvider
+      fnSelectItem: fnSelectProvider
     }
   }
 

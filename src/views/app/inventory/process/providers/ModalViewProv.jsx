@@ -1,48 +1,14 @@
-import { useState } from "react";
-import { Button, ModalBody, ModalFooter, Row } from "reactstrap";
-import { Colxx } from '@Components/common/CustomBootstrap';
-import { IntlMessages } from "@Helpers/Utils";
-import ReactTable from "@Components/reactTable";
+import { ModalSearchDocuments } from '@Components/modalSearch';
 
-const ModalViewProv = (props) => {
-  const { data, setOpen } = props;
-  const { dataProviders, fnSelectItem } = data;
+const SEARCH_COLUMNS = [
+  { label: 'page.providers.modal.viewProv.table.dni', field: 'dni', width: '30%' },
+  { label: 'page.providers.modal.viewProv.table.name', field: 'name', width: '60%' }
+];
 
-  const [table, setTable] = useState({
-    title: ' ',
-    columns: [
-      { text: IntlMessages("page.providers.modal.viewProv.table.dni"), dataField: "dni", headerStyle: { 'width': '30%' } },
-      { text: IntlMessages("page.providers.modal.viewProv.table.name"), dataField: "name", headerStyle: { 'width': '50%' } },
-      // { text: IntlMessages("table.column.options"), dataField: "options", headerStyle: { 'width': '15%' }, style: { textAlign: 'right' } }
-    ],
-    data: dataProviders,
-    actions: [{
-      color: 'info',
-      icon: 'eye',
-      toolTip: IntlMessages('button.view'),
-      onClick: fnSelectItem
-    }]
-  });
-
-  return (
-    <>
-      <ModalBody>
-        <Row>
-          <Colxx xxs="12">
-            <ReactTable
-              {...table}
-            />
-          </Colxx>
-        </Row>
-      </ModalBody>
-      <ModalFooter>
-        <Button color="danger" onClick={() => { setOpen(false) }} >
-          <i className="bi bi-box-arrow-right" />
-          {` ${IntlMessages('button.exit')}`}
-        </Button>
-      </ModalFooter>
-    </>
-  )
-}
+// Buscar proveedor: búsqueda incremental (300 ms) por RTN o nombre, paginada en el servidor (GET providers/search).
+const ModalViewProv = ({ data, setOpen }) => {
+  const { fnSelectItem } = data;
+  return <ModalSearchDocuments data={{ url: 'inventory/process/providers/search', columns: SEARCH_COLUMNS, onSelect: fnSelectItem }} setOpen={setOpen} />;
+};
 
 export default ModalViewProv;
