@@ -1,79 +1,36 @@
-import { useState } from 'react'
-import { Colxx } from '@Components/common/CustomBootstrap'
-import { IntlMessages } from '@Helpers/Utils'
-import { Button, ModalBody, ModalFooter, Row } from 'reactstrap'
-import ReactTable from '@Components/reactTable'
+import { useMemo } from 'react';
+import { formatDate, formatNumber, IntlMessages } from '@Helpers/Utils';
+import { ModalSearchContent } from '@Components/modalSearch';
 
-const ModalViewPurchases = ({setOpen, data}) => {
-  const {dataPurchases, setBulkForm, fnGetDataDetail} = data;
+// Buscar compra: el servidor pagina y busca (N° de factura, N° interno o proveedor) y solo envía las columnas de la lista;
+// la compra completa, con sus líneas, se pide al elegirla (GET /purchases/:id).
+const ModalViewPurchases = ({ setOpen, data }) => {
+  const { fnSelect } = data;
 
-  const fnViewPurchase = (item) =>{
-    setBulkForm(item);
-    fnGetDataDetail(item.id);
-    setOpen(false);
-  }
+  // IntlMessages es un hook: se piden los textos aquí arriba, no dentro de useMemo ni de las celdas.
+  const textDocumentId = IntlMessages('page.purchases.modal.viewPurchases.table.documentId');
+  const textDate = IntlMessages('page.purchases.modal.viewPurchases.table.date');
+  const textInvoice = IntlMessages('page.purchases.modal.viewPurchases.table.numCai');
+  const textProvider = IntlMessages('page.purchases.modal.viewPurchases.table.provider');
+  const textTotal = IntlMessages('page.purchases.modal.viewPurchases.table.total');
 
-  const [table, setTable] = useState({
-    title: '',
-    columns: [
-      {
-        text: IntlMessages("page.purchases.modal.viewPurchases.table.documentId"),
-        dataField: "documentId",
-        headerStyle: {width: "10%"}
-      },
-      {
-        text: IntlMessages("page.purchases.modal.viewPurchases.table.date"),
-        dataField: "dateIn",
-        headerStyle: {width: "15%"}
-      },
-      {
-        text: IntlMessages("page.purchases.modal.viewPurchases.table.numCai"),
-        dataField: "invoiceNumber",
-        headerStyle: {width: "15%"}
-      },
-      {
-        text: IntlMessages("page.purchases.modal.viewPurchases.table.provider"),
-        dataField: "provider",
-        headerStyle: {width: "45%"}
-      },
-      {
-        text: IntlMessages("page.purchases.modal.viewPurchases.table.total"),
-        dataField: "valueTotal",
-        headerStyle: {width: "15%"},
-        style:{textAlign: 'right'}
-      }
-    ],
-    data: dataPurchases,
-    options: {
-      columnActions: "options"
-    },
-    actions: [
-      {
-        color: "primary",
-        icon: "eye",
-        toolTip: IntlMessages("button.view"),
-        onClick: fnViewPurchase,
-      }
-    ]
-  });
+  const columns = useMemo(() => [
+    { text: textDocumentId, dataField: 'documentId', headerStyle: { width: '10%' } },
+    { text: textDate, dataField: 'date', headerStyle: { width: '15%' }, cell: ({ row }) => formatDate(row.original.date) },
+    { text: textInvoice, dataField: 'invoiceNumber', headerStyle: { width: '20%' } },
+    { text: textProvider, dataField: 'providerName', headerStyle: { width: '40%' } },
+    { text: textTotal, dataField: 'total', headerStyle: { width: '15%', textAlign: 'right' }, style: { textAlign: 'right' }, cell: ({ row }) => formatNumber(row.original.total) }
+  ], [textDocumentId, textDate, textInvoice, textProvider, textTotal]);
 
-  return (
-    <>
-      <ModalBody>
-        <Row>
-          <Colxx xxs="12">
-            <ReactTable {...table}/>
-          </Colxx>
-        </Row>
-      </ModalBody>
-      <ModalFooter>
-        <Button color="danger" onClick={()=>{setOpen(false)}} >
-          <i className="bi bi-box-arrow-right"/>
-          {` ${IntlMessages('button.exit')}`}
-        </Button>
-      </ModalFooter>
-    </>
-  )
-}
+  const config = useMemo(() => ({
+    url: 'inventory/process/purchases',
+    columns,
+    onSelect: fnSelect,
+    pageSize: 50,
+    extraParams: { isExpense: 0 }
+  }), [columns, fnSelect]);
 
-export default ModalViewPurchases
+  return <ModalSearchContent data={config} setOpen={setOpen} />;
+};
+
+export default ModalViewPurchases;

@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import notification from '@Containers/ui/Notifications';
-import { request, notifyError, buildUrl } from '@Helpers/core';
-import { formatDate, formatNumber } from '@Helpers/Utils';
+import { request, notifyError } from '@Helpers/core';
 import { CODES, rowsFromPreview, validateRows, buildPayload } from './receiptRules';
 
 // Legacy "Validación de Ingresos" (inv_compras_valid, SPEC v2-26-sr): registra la cantidad y el vencimiento realmente recibidos de cada
@@ -14,7 +13,6 @@ export const usePurchaseReceipts = ({ setLoading }) => {
   const [preview, setPreview] = useState(null);
   const [rows, setRows] = useState([]);
   const [problems, setProblems] = useState([]);
-  const [dataPurchases, setDataPurchases] = useState([]);
   const [openModalPurchases, setOpenModalPurchases] = useState(false);
   const [openMsgSave, setOpenMsgSave] = useState(false);
   const [pendingLines, setPendingLines] = useState([]);
@@ -42,28 +40,17 @@ export const usePurchaseReceipts = ({ setLoading }) => {
     setPendingLines([]);
   }
 
-  // Mismo buscador de Compras: lista las compras normales (el back rechaza las complementarias al cargar la vista previa).
+  // Mismo buscador de Compras (paginado en el servidor, solo compras normales; el back rechaza las complementarias al cargar la vista previa).
   const fnSearch = () => {
-    setLoading(true);
-    request.GET(buildUrl('inventory/process/purchases', { isExpense: 0 }), (resp) => {
-      setDataPurchases(resp.data.map((item) => ({
-        ...item,
-        provider: item.providerData?.name,
-        dateIn: formatDate(item.date),
-        valueTotal: formatNumber(item.total)
-      })));
-      setOpenModalPurchases(true);
-      setLoading(false);
-    }, () => {
-      setLoading(false);
-    });
+    setOpenModalPurchases(true);
   }
 
-  // Interfaz que espera ModalViewPurchases: setBulkForm(item) con la compra elegida y fnGetDataDetail(id) para cargar su detalle.
-  const fnSelectPurchase = (item) => setPurchase(item);
-  const fnLoadDetail = (purchaseId) => {
+  // Elegir una compra del buscador: carga su vista previa de ingresos.
+  const fnSelectPurchase = (item) => {
+    setPurchase(item);
+    setOpenModalPurchases(false);
     setLoading(true);
-    loadPreview(purchaseId, () => setLoading(false));
+    loadPreview(item.id, () => setLoading(false));
   }
 
   const fnChangeRow = (kardexId, field, value) => {
@@ -110,7 +97,7 @@ export const usePurchaseReceipts = ({ setLoading }) => {
   }
 
   return {
-    purchase, preview, rows, problems, dataPurchases, openModalPurchases, setOpenModalPurchases, openMsgSave, setOpenMsgSave,
-    fnNew, fnSearch, fnSave, fnOkSave, fnSelectPurchase, fnLoadDetail, fnChangeRow
+    purchase, preview, rows, problems, openModalPurchases, setOpenModalPurchases, openMsgSave, setOpenMsgSave,
+    fnNew, fnSearch, fnSave, fnOkSave, fnSelectPurchase, fnChangeRow
   };
 }

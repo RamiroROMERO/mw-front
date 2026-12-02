@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import notification from '@Containers/ui/Notifications';
 import { useForm, usePdfPreview } from '@Hooks';
-import { request, buildUrl } from '@Helpers/core';
-import { formatDate, formatNumber, validFloat } from '@Helpers/Utils';
+import { request } from '@Helpers/core';
+import { validFloat } from '@Helpers/Utils';
 import { usePurchaseFormLists } from './usePurchaseFormLists';
 import { usePurchaseOrders } from './usePurchaseOrders';
 import { usePurchaseApplyInventory } from './usePurchaseApplyInventory';
@@ -10,13 +10,12 @@ import { usePurchaseAccounting } from './usePurchaseAccounting';
 import { usePurchaseAdvances } from './usePurchaseAdvances';
 import { usePurchaseProcessing } from './usePurchaseProcessing';
 import { usePurchaseComplementary } from './usePurchaseComplementary';
-import { buildPurchasePayload, calculateTotals, CASH, formFromSaved, invoiceNumberChanged, validateHeader } from './purchaseRules';
+import { buildPurchasePayload, calculateTotals, CASH, formFromSaved, invoiceNumberChanged, lineFromServer, validateHeader } from './purchaseRules';
 import { distributionStatus } from './purchaseAdvanceRules';
 
 export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setPurchaseDetail }) => {
 
   const { listDocuments, listStores, listProviders, listPaymentTypes } = usePurchaseFormLists({ setLoading });
-  const [dataPurchases, setdataPurchases] = useState([]);
   const [openModalPurchases, setOpenModalPurchases] = useState(false);
   const [openMsgCancelPurchase, setOpenMsgCancelPurchase] = useState(false);
   const [openModalExonerated, setOpenModalExonerated] = useState(false);
@@ -119,20 +118,19 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
     setSendFormDeta(false);
   }
 
+  // Buscar: el modal pagina y busca en el servidor (solo las columnas de la lista); la compra completa se pide al elegirla.
   const fnSearchPurchases = () => {
+    setOpenModalPurchases(true);
+  }
+
+  // Elegir una compra: GET /purchases/:id trae el encabezado y las líneas en una sola respuesta.
+  const fnSelectPurchase = (item) => {
     setLoading(true);
-    request.GET(buildUrl('inventory/process/purchases', { isExpense: 0 }), (resp) => {
-      const purchases = resp.data.map((item) => {
-        item.provider = item.providerData.name
-        item.dateIn = formatDate(item.date)
-        item.valueTotal = formatNumber(item.total)
-        item.valueSubtotal = formatNumber(item.subtotal)
-        item.valueDiscount = formatNumber(item.discount)
-        item.valueTax = formatNumber(item.tax)
-        return item;
-      });
-      setdataPurchases(purchases);
-      setOpenModalPurchases(true);
+    request.GET(`inventory/process/purchases/${item.id}`, (resp) => {
+      const { details = [], ...header } = resp.data;
+      setBulkForm(header);
+      setPurchaseDetail(details.map(lineFromServer));
+      setOpenModalPurchases(false);
       setLoading(false);
     }, () => {
       setLoading(false);
@@ -282,7 +280,7 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
     setBulkForm,
     sendFormDeta,
     setSendFormDeta,
-    dataPurchases,
+    fnSelectPurchase,
     dataOrders,
     openModalViewOrders,
     setOpenModalViewOrders,

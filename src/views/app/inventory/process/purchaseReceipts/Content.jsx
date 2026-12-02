@@ -20,8 +20,8 @@ const PurchaseReceipts = (props) => {
   const t = (id) => intl.formatMessage({ id });
 
   const {
-    purchase, preview, rows, problems, dataPurchases, openModalPurchases, setOpenModalPurchases, openMsgSave, setOpenMsgSave,
-    fnNew, fnSearch, fnSave, fnOkSave, fnSelectPurchase, fnLoadDetail, fnChangeRow
+    purchase, preview, rows, problems, openModalPurchases, setOpenModalPurchases, openMsgSave, setOpenMsgSave,
+    fnNew, fnSearch, fnSave, fnOkSave, fnSelectPurchase, fnChangeRow
   } = usePurchaseReceipts({ setLoading });
 
   const invalid = (kardexId, field) => problems.some((problem) => problem.kardexId === kardexId && problem.field === field);
@@ -34,7 +34,7 @@ const PurchaseReceipts = (props) => {
     open: openModalPurchases,
     setOpen: setOpenModalPurchases,
     maxWidth: 'lg',
-    data: { dataPurchases, setBulkForm: fnSelectPurchase, fnGetDataDetail: fnLoadDetail }
+    data: { fnSelect: fnSelectPurchase }
   };
 
   const propsToMsgSave = {
