@@ -203,17 +203,19 @@ const ModalComplementaryInvoices = (props) => {
                 />
               </Colxx>
             </Row>
-            <Row>
-              <Colxx xxs="12" md="4">
-                <InputField label="page.purchases.input.exemptedNumber" name="exemptedNumber" value={exemptedNumber} onChange={onInputChangeComplementary} />
-              </Colxx>
-              <Colxx xxs="12" md="4">
-                <InputField label="page.purchases.input.exemptedCertificate" name="exemptedCertificate" value={exemptedCertificate} onChange={onInputChangeComplementary} />
-              </Colxx>
-              <Colxx xxs="12" md="4">
-                <InputField label="page.purchases.input.exemptedRecord" name="exemptedRecord" value={exemptedRecord} onChange={onInputChangeComplementary} />
-              </Colxx>
-            </Row>
+            <ContainerWithLabel label="page.otherPurchases.title.additionalFiscalInfo">
+              <Row>
+                <Colxx xxs="12" md="4">
+                  <InputField label="page.purchases.input.exemptedNumber" name="exemptedNumber" value={exemptedNumber} onChange={onInputChangeComplementary} />
+                </Colxx>
+                <Colxx xxs="12" md="4">
+                  <InputField label="page.purchases.input.exemptedCertificate" name="exemptedCertificate" value={exemptedCertificate} onChange={onInputChangeComplementary} />
+                </Colxx>
+                <Colxx xxs="12" md="4">
+                  <InputField label="page.purchases.input.exemptedRecord" name="exemptedRecord" value={exemptedRecord} onChange={onInputChangeComplementary} />
+                </Colxx>
+              </Row>
+            </ContainerWithLabel>
           </Colxx>
           <Colxx xxs="12" md="4">
           <ContainerWithLabel label="page.purchases.modal.complementary.title.values">
