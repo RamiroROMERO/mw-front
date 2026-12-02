@@ -2,7 +2,7 @@
 // orden: cliente CREADO obligatorio, forma de pago, teléfono opcional y orden exonerada (constancia obligatoria). Las mismas que valida el back (PurchaseOrderDTO y
 // PurchaseOrderService): el back decide y esto solo evita una llamada que ya se sabe rechazada.
 import {
-  MAX, MAX_LINES, calculateTotals, formFromQuote, isQuoteLocked, isWithinLimit, localToday, validateLine, buildLinePayload
+  MAX, MAX_LINES, calculateTotals, formFromQuote, isWithinLimit, localToday, validateLine, buildLinePayload
 } from '../quotes/quoteRules';
 
 export { MAX, calculateTotals, isQuoteLocked, lineFromApi, lineFromProduct, productFromSearchRow, calculateLine, priceChoices, discountPercentFromValue } from '../quotes/quoteRules';

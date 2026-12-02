@@ -69,73 +69,6 @@ const Content = (props) => {
                       {isLocked && <Alert color="warning" className="mb-3">{lockedText}</Alert>}
                       <fieldset disabled={isLocked} className="border-0 p-0 m-0">
                       <Row className='mb-2'>
-                        <Colxx xxs={12} md={6}>
-                          <SimpleSelect
-                            label="table.column.seller"
-                            name="sellerId"
-                            value={sellerId}
-                            onChange={onInputChange}
-                            options={sellerList}
-                            invalid={sendForm && !!errors.sellerId}
-                            feedbackText={sendForm && (errors.sellerId || null)}
-                          />
-                        </Colxx>
-                        <Colxx xxs={12} md={6}>
-                          <SimpleSelect
-                            label="select.storeId"
-                            name="storeId"
-                            value={storeId}
-                            onChange={onInputChange}
-                            options={storeList}
-                          />
-                        </Colxx>
-                      </Row>
-                      <Row className='mb-2'>
-                        <Colxx xxs={12} md={6} lg={5}>
-                          <SimpleSelect
-                            label="page.billingPurchaseOrders.select.paymentType"
-                            name="paymentTypeId"
-                            value={paymentTypeId}
-                            onChange={onInputChange}
-                            options={paymentTypeList}
-                            invalid={sendForm && !!errors.paymentTypeId}
-                            feedbackText={sendForm && (errors.paymentTypeId || null)}
-                          />
-                        </Colxx>
-                        <Colxx xxs={12} md={6} lg={{ size: 3, offset: 4 }}>
-                          <DateCalendar
-                            label="input.date"
-                            name="date"
-                            value={date}
-                            onChange={onInputChange}
-                            disabled={isLocked}
-                            invalid={sendForm && !!errors.date}
-                            feedbackText={sendForm && (errors.date || null)}
-                          />
-                        </Colxx>
-                      </Row>
-                      <Row className='mb-2'>
-                        <Colxx xxs={12} md={3}>
-                          <Checkbox
-                            label='page.billingPurchaseOrders.checkbox.exonerated'
-                            name="isExonerated"
-                            value={!!isExonerated}
-                            onChange={onInputChange}
-                          />
-                        </Colxx>
-                        <Colxx xxs={12} md={4}>
-                          <InputField
-                            label='page.billingPurchaseOrders.input.numberExonerated'
-                            name="exonerationNumber"
-                            value={exonerationNumber}
-                            onChange={onInputChange}
-                            disabled={!isExonerated}
-                            invalid={sendForm && !!errors.exonerationNumber}
-                            feedbackText={sendForm && (errors.exonerationNumber || null)}
-                          />
-                        </Colxx>
-                      </Row>
-                      <Row>
                         <Colxx xxs={12} md={7}>
                           <ContainerWithLabel label={"select.customer"}>
                             <Row>
@@ -209,6 +142,71 @@ const Content = (props) => {
                           </ContainerWithLabel>
                         </Colxx>
                         <Colxx xxs={12} md={5}>
+                          <DateCalendar
+                            label="input.date"
+                            name="date"
+                            value={date}
+                            onChange={onInputChange}
+                            disabled={isLocked}
+                            invalid={sendForm && !!errors.date}
+                            feedbackText={sendForm && (errors.date || null)}
+                          />
+                          <div className='mt-2' />
+                          <SimpleSelect
+                            label="select.storeId"
+                            name="storeId"
+                            value={storeId}
+                            onChange={onInputChange}
+                            options={storeList}
+                          />
+                          <div className='mt-2' />
+                          <SimpleSelect
+                            label="table.column.seller"
+                            name="sellerId"
+                            value={sellerId}
+                            onChange={onInputChange}
+                            options={sellerList}
+                            invalid={sendForm && !!errors.sellerId}
+                            feedbackText={sendForm && (errors.sellerId || null)}
+                          />
+                        </Colxx>
+                      </Row>
+                      <Row className='mb-2'>
+                        <Colxx xxs={12} md={6} lg={5}>
+                          <SimpleSelect
+                            label="page.billingPurchaseOrders.select.paymentType"
+                            name="paymentTypeId"
+                            value={paymentTypeId}
+                            onChange={onInputChange}
+                            options={paymentTypeList}
+                            invalid={sendForm && !!errors.paymentTypeId}
+                            feedbackText={sendForm && (errors.paymentTypeId || null)}
+                          />
+                        </Colxx>
+                      </Row>
+                      <Row className='mb-2'>
+                        <Colxx xxs={12} md={3}>
+                          <Checkbox
+                            label='page.billingPurchaseOrders.checkbox.exonerated'
+                            name="isExonerated"
+                            value={!!isExonerated}
+                            onChange={onInputChange}
+                          />
+                        </Colxx>
+                        <Colxx xxs={12} md={4}>
+                          <InputField
+                            label='page.billingPurchaseOrders.input.numberExonerated'
+                            name="exonerationNumber"
+                            value={exonerationNumber}
+                            onChange={onInputChange}
+                            disabled={!isExonerated}
+                            invalid={sendForm && !!errors.exonerationNumber}
+                            feedbackText={sendForm && (errors.exonerationNumber || null)}
+                          />
+                        </Colxx>
+                      </Row>
+                      <Row>
+                        <Colxx xxs={12} md={12}>
                           <ContainerWithLabel label={"page.quotes.terms"}>
                             <Row>
                               <Colxx xxs={12}>
