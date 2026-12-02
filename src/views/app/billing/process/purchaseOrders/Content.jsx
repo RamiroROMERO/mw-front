@@ -69,18 +69,7 @@ const Content = (props) => {
                       {isLocked && <Alert color="warning" className="mb-3">{lockedText}</Alert>}
                       <fieldset disabled={isLocked} className="border-0 p-0 m-0">
                       <Row className='mb-2'>
-                        <Colxx xxs={12} md={4} lg={3}>
-                          <DateCalendar
-                            label="input.date"
-                            name="date"
-                            value={date}
-                            onChange={onInputChange}
-                            disabled={isLocked}
-                            invalid={sendForm && !!errors.date}
-                            feedbackText={sendForm && (errors.date || null)}
-                          />
-                        </Colxx>
-                        <Colxx xxs={12} md={4} lg={4}>
+                        <Colxx xxs={12} md={6}>
                           <SimpleSelect
                             label="table.column.seller"
                             name="sellerId"
@@ -91,7 +80,7 @@ const Content = (props) => {
                             feedbackText={sendForm && (errors.sellerId || null)}
                           />
                         </Colxx>
-                        <Colxx xxs={12} md={4} lg={5}>
+                        <Colxx xxs={12} md={6}>
                           <SimpleSelect
                             label="select.storeId"
                             name="storeId"
@@ -113,6 +102,19 @@ const Content = (props) => {
                             feedbackText={sendForm && (errors.paymentTypeId || null)}
                           />
                         </Colxx>
+                        <Colxx xxs={12} md={6} lg={{ size: 3, offset: 4 }}>
+                          <DateCalendar
+                            label="input.date"
+                            name="date"
+                            value={date}
+                            onChange={onInputChange}
+                            disabled={isLocked}
+                            invalid={sendForm && !!errors.date}
+                            feedbackText={sendForm && (errors.date || null)}
+                          />
+                        </Colxx>
+                      </Row>
+                      <Row className='mb-2'>
                         <Colxx xxs={12} md={3}>
                           <Checkbox
                             label='page.billingPurchaseOrders.checkbox.exonerated'
