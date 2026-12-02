@@ -163,7 +163,8 @@ const Purchases = (props) => {
     title: "page.purchases.modal.exonerated.title",
     open: openModalExonerated,
     setOpen: setOpenModalExonerated,
-    maxWidth: 'lg',
+    // La mitad del ancho de un modal grande (800 px).
+    dialogStyle: { maxWidth: 400 },
     data: {
       exemptedCertificate,
       exemptedNumber,
