@@ -2,7 +2,6 @@ import { Button, ModalBody, ModalFooter, Row } from "reactstrap";
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import { IntlMessages } from "@Helpers/Utils";
-import { printDocument } from '@Helpers/printDocument';
 import { RadioGroup } from "@Components/radioGroup";
 import notification from '@Containers/ui/Notifications';
 import { useForm } from "@Hooks";
@@ -11,7 +10,7 @@ import { buildCheckPrintQuery } from './checkPrintModes';
 // Impresión del cheque físico (SPEC v2-21): el back imprime lo guardado, solo los campos variables, para el papel
 // preimpreso del banco. El cheque tiene que estar guardado (`checkId`).
 export const ModalPrintCheck = ({ data, setOpen }) => {
-  const { checkId, setLoading, city: savedCity } = data;
+  const { checkId, previewPdf, checkNumber, city: savedCity } = data;
 
   const { formState, onInputChange } = useForm({
     typePrintCheck: 0,
@@ -26,9 +25,8 @@ export const ModalPrintCheck = ({ data, setOpen }) => {
       notification('warning', 'msg.print.selectType', 'alert.warning.title');
       return;
     }
-    const started = printDocument({
-      path: 'banks/process/checks', id: checkId, suffix: 'print/format', query, fileName: 'Cheque.pdf', setLoading
-    });
+    // El cheque se ve en el visor antes de imprimirlo o descargarlo.
+    const started = previewPdf({ path: 'banks/process/checks', id: checkId, suffix: 'print/format', query, valueTitle: checkNumber || checkId });
     if (started) setOpen(false);
   }
 

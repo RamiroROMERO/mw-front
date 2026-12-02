@@ -363,6 +363,7 @@ export const useChecks = ({ setLoading, lines, setLines, setEditingLineIndex }) 
     {
       propsToControlPanel,
       propsToModalViewPdf,
+      previewPdf,
       formStateIndex,
       setBulkFormIndex,
       onInputChangeIndex,
