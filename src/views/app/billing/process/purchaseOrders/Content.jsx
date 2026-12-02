@@ -140,6 +140,27 @@ const Content = (props) => {
                               </Colxx>
                             </Row>
                           </ContainerWithLabel>
+                            <Row className='mt-2'>
+                              <Colxx xxs={12} md={4}>
+                                <Checkbox
+                                  label='page.billingPurchaseOrders.checkbox.exonerated'
+                                  name="isExonerated"
+                                  value={!!isExonerated}
+                                  onChange={onInputChange}
+                                />
+                              </Colxx>
+                              <Colxx xxs={12} md={8}>
+                                <InputField
+                                  label='page.billingPurchaseOrders.input.numberExonerated'
+                                  name="exonerationNumber"
+                                  value={exonerationNumber}
+                                  onChange={onInputChange}
+                                  disabled={!isExonerated}
+                                  invalid={sendForm && !!errors.exonerationNumber}
+                                  feedbackText={sendForm && (errors.exonerationNumber || null)}
+                                />
+                              </Colxx>
+                            </Row>
                         </Colxx>
                         <Colxx xxs={12} md={5}>
                           <DateCalendar
@@ -206,27 +227,6 @@ const Content = (props) => {
                               </Colxx>
                             </Row>
                           </ContainerWithLabel>
-                        </Colxx>
-                      </Row>
-                      <Row className='mb-2'>
-                        <Colxx xxs={12} md={3}>
-                          <Checkbox
-                            label='page.billingPurchaseOrders.checkbox.exonerated'
-                            name="isExonerated"
-                            value={!!isExonerated}
-                            onChange={onInputChange}
-                          />
-                        </Colxx>
-                        <Colxx xxs={12} md={4}>
-                          <InputField
-                            label='page.billingPurchaseOrders.input.numberExonerated'
-                            name="exonerationNumber"
-                            value={exonerationNumber}
-                            onChange={onInputChange}
-                            disabled={!isExonerated}
-                            invalid={sendForm && !!errors.exonerationNumber}
-                            feedbackText={sendForm && (errors.exonerationNumber || null)}
-                          />
                         </Colxx>
                       </Row>
                     </fieldset>
