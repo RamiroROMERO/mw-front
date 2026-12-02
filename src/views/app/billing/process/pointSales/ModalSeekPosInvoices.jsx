@@ -11,7 +11,7 @@ import { INVOICES_PATH, buildInvoiceParams, invoiceState } from "./posCaptureRul
 // Supervisor de Cajas ve y reimprime las de TODOS los cajeros, con su columna de cajero y un filtro por cajero. Solo lectura: abrir una factura la muestra bloqueada.
 const ModalSeekPosInvoices = (props) => {
   const { data, setOpen } = props;
-  const { sessionId, fnSelect, isSupervisor = false, cashiers = [] } = data;
+  const { sessionId, fnSelect, isSupervisor = false, cashiers = [], search = '' } = data;
 
   const [dateStart, setDateStart] = useState('');
   const [dateEnd, setDateEnd] = useState('');
@@ -46,8 +46,8 @@ const ModalSeekPosInvoices = (props) => {
   ], [isSupervisor, textCashier, textDate, textNumber, textInvoice, textCustomer, textPayment, textState, textValue, textDoc, stateText.voided, stateText.closed, stateText.issued]);
 
   const config = useMemo(() => ({
-    url: INVOICES_PATH, columns, onSelect: fnSelect, extraParams: buildInvoiceParams({ sessionId, dateStart, dateEnd, cashierId, canFilterCashier: isSupervisor }), pageSize: 50, closeOnSelect: true
-  }), [columns, fnSelect, sessionId, dateStart, dateEnd, cashierId, isSupervisor]);
+    url: INVOICES_PATH, columns, onSelect: fnSelect, extraParams: buildInvoiceParams({ sessionId, dateStart, dateEnd, cashierId, canFilterCashier: isSupervisor, search }), pageSize: 50, closeOnSelect: true
+  }), [columns, fnSelect, sessionId, dateStart, dateEnd, cashierId, isSupervisor, search]);
 
   const onFilterChange = ({ target }) => {
     if (target.name === 'dateStart') setDateStart(target.value);

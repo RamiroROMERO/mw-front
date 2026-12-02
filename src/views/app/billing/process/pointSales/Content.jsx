@@ -11,6 +11,7 @@ import { buildPosPrintRequest, canPrint } from './posPrintRules';
 import Modal from "@Components/modal";
 import ModalSeekProducts from './ModalSeekProducts';
 import ModalSeekPosInvoices from './ModalSeekPosInvoices';
+import ModalSearchParam from '../invoicing/ModalSearchParam';
 import ModalImportInvoice from './ModalImportInvoice';
 import ModalHospitalEvents from './ModalHospitalEvents';
 import ModalHospitalCheckout from './ModalHospitalCheckout';
@@ -62,6 +63,8 @@ const PointSales = (props) => {
   const [recordSelected, setRecordSelected] = useState({});
   const [openModalProducts, setOpenModalProducts] = useState(false);
   const [openModalInvoices, setOpenModalInvoices] = useState(false);
+  const [openModalSearchParam, setOpenModalSearchParam] = useState(false);
+  const [invoiceSearchText, setInvoiceSearchText] = useState('');
   const [openModalImport, setOpenModalImport] = useState(false);
   const [openModalImportPayment, setOpenModalImportPayment] = useState(false);
   const [importInvoice, setImportInvoice] = useState(null);
@@ -245,6 +248,13 @@ const PointSales = (props) => {
     if (!dataCashBox?.cashId) {
       return;
     }
+    setOpenModalSearchParam(true);
+  }
+
+  // Como el legacy: primero se pide el dato a buscar (cliente, RTN, número de factura o interno); con dato se busca en todo el historial y sin dato salen las del día.
+  const fnAcceptSearchParam = (text) => {
+    setInvoiceSearchText(text);
+    setOpenModalSearchParam(false);
     setOpenModalInvoices(true);
   }
 
@@ -980,6 +990,15 @@ const PointSales = (props) => {
     }
   }
 
+  const propsToModalSearchParam = {
+    ModalContent: ModalSearchParam,
+    title: "page.invoicing.search.title",
+    open: openModalSearchParam,
+    setOpen: setOpenModalSearchParam,
+    maxWidth: 'sm',
+    data: { fnAccept: fnAcceptSearchParam, hint: 'page.pointSales.search.hint' }
+  }
+
   const propsToModalInvoices = {
     ModalContent: ModalSeekPosInvoices,
     title: "page.invoicing.modal.invoices.title",
@@ -990,6 +1009,7 @@ const PointSales = (props) => {
     data: {
       sessionId: dataCashBox ? dataCashBox.sessionId : 0,
       fnSelect: fnViewInvoice,
+      search: invoiceSearchText,
       // Supervisor de Cajas: ve y reimprime las facturas de todos los cajeros (el servidor lo decide por el perfil del cajero de la sesión).
       isSupervisor: Boolean(dataCashBox?.permissions?.seesAllInvoices),
       cashiers: listCashiers
@@ -1351,6 +1371,7 @@ const PointSales = (props) => {
       </div>
       <Modal {...propsToModalProducts} />
       <Modal {...propsToModalLine} />
+      <Modal {...propsToModalSearchParam} />
       <Modal {...propsToModalInvoices} />
       <Modal {...propsToModalImport} />
       <Modal {...propsToImportPayment} />

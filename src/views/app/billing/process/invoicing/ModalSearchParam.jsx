@@ -7,7 +7,7 @@ import { IntlMessages } from "@Helpers/Utils";
 // Primer paso de "Buscar factura" (como el legacy): se pide el dato a buscar (nombre o RTN del cliente, número de factura o número interno) y con eso se consulta.
 // Sin dato se abre la lista con las facturas más recientes.
 const ModalSearchParam = ({ data, setOpen }) => {
-  const { fnAccept } = data;
+  const { fnAccept, hint = 'page.invoicing.search.hint' } = data;
   const [text, setText] = useState('');
   const accept = () => { fnAccept(text.trim()); };
 
@@ -24,7 +24,7 @@ const ModalSearchParam = ({ data, setOpen }) => {
               onKeyDown={(event) => { if (event.key === 'Enter') accept(); }}
               autoFocus
             />
-            <p className="text-muted small mb-0">{IntlMessages('page.invoicing.search.hint')}</p>
+            <p className="text-muted small mb-0">{IntlMessages(hint)}</p>
           </Colxx>
         </Row>
       </ModalBody>

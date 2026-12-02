@@ -430,6 +430,7 @@ const esLang = {
   "button.search": "Buscar",
   "page.invoicing.search.title": "Buscar factura",
   "page.invoicing.search.param": "Cliente, RTN, No. de factura o No. interno",
+  "page.pointSales.search.hint": "Sin dato se muestran las facturas del día.",
   "page.invoicing.search.hint": "Sin dato se muestran las facturas más recientes.",
   "button.print": "Imprimir",
   "button.receipt": "Recepción",

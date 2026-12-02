@@ -37,10 +37,15 @@ export const invoiceState = (row) => {
 
 // Parámetros del listado: el servidor decide el día por defecto (el de la sesión) y el alcance del cajero (el cajero ve solo sus facturas; el Supervisor de Cajas ve las de
 // todos los cajeros). Solo el supervisor puede filtrar por cajero: para un cajero normal ese filtro ni se envía (el servidor igual lo ignoraría).
-export const buildInvoiceParams = ({ sessionId, dateStart, dateEnd, cashierId, canFilterCashier = false }) => {
+export const buildInvoiceParams = ({ sessionId, dateStart, dateEnd, cashierId, canFilterCashier = false, search = '', today = new Date().toISOString().slice(0, 10) }) => {
   const params = { sessionId };
   if (dateStart) params.dateStart = dateStart;
   if (dateEnd) params.dateEnd = dateEnd;
+  // Con un dato a buscar (cliente, RTN, número de factura o interno) y sin fechas elegidas se busca en todo el historial; sin dato, el día de la sesión.
+  if (String(search || '').trim()) {
+    params.search = String(search).trim();
+    if (!dateStart && !dateEnd) { params.dateStart = '1900-01-01'; params.dateEnd = today; }
+  }
   if (canFilterCashier && Number(cashierId) > 0) params.cashierId = Number(cashierId);
   return params;
 };

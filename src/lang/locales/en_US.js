@@ -428,6 +428,7 @@ const enLang = {
   "button.search": "Search",
   "page.invoicing.search.title": "Search invoice",
   "page.invoicing.search.param": "Customer, tax ID, invoice no. or internal no.",
+  "page.pointSales.search.hint": "With no value the invoices of the day are shown.",
   "page.invoicing.search.hint": "With no value the most recent invoices are shown.",
   "button.print": "Print",
   "button.receipt": "Reception",
