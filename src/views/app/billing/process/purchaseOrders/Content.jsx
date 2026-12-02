@@ -242,6 +242,7 @@ const Content = (props) => {
                           <SimpleTable
                             columns={columnDetails}
                             data={dataDetails}
+                            showEmpty
                           />
                         </Colxx>
                       </Row>
