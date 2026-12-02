@@ -62,12 +62,12 @@ export const usePurchaseOrders = ({ setLoading, setActiveTab, screenControl = {}
 
   const columnDetails = [
     { title: 'input.code', field: 'productCode', width: 15 },
-    { title: 'input.name', field: 'productName', width: 40 },
+    { title: 'input.name', field: 'productName', width: 33 },
     { title: 'input.outputUnit', field: 'unitProd', width: 15 },
     { title: 'input.qty', field: 'qty', width: 10, type: 'number' },
     { title: 'input.price', field: 'price', width: 10, type: 'currency', prefix: 'L. ' },
     { title: 'input.subtotal', field: 'subtotal', width: 15, type: 'currency', prefix: 'L. ' },
-    { title: 'table.column.options', field: 'buttons', width: 15 },
+    { title: 'table.column.options', field: 'buttons', width: 22 },
   ]
 
   const fnDeleteItem = (code, nameItem) => {
@@ -86,10 +86,10 @@ export const usePurchaseOrders = ({ setLoading, setActiveTab, screenControl = {}
   const rows = useMemo(() => dataDetails.map((line) => ({
     ...line,
     buttons: isLocked ? null : (
-      <>
+      <span className='text-nowrap'>
         <Button type='button' color='outline-primary' className='btn-circle-table me-1' onClick={() => fnEditItem(line)}> <i className='bi bi-pencil' /> </Button>
         <Button type='button' color='outline-danger' className='btn-circle-table' onClick={() => fnDeleteItem(line.tempCode, line.productName)}> <i className='bi bi-trash' /> </Button>
-      </>
+      </span>
     )
   })), [dataDetails, isLocked]);
 
