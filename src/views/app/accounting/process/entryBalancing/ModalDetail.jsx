@@ -1,4 +1,5 @@
-import { Alert, Badge, Button, ModalBody, ModalFooter, Table } from 'reactstrap';
+import { Alert, Badge, Button, ModalBody, ModalFooter } from 'reactstrap';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import { categoryMeta, statusMeta, subcategoryLabelKey, actionLabelKey } from './entryBalancingRules';
 
@@ -10,6 +11,15 @@ export const ModalDetail = ({ data, setOpen }) => {
   const lines = (detail && detail.lines) || [];
   const history = (detail && detail.history) || [];
   const header = detail && detail.header;
+
+  const columns = [
+    { title: 'page.entryBalancing.detail.line', field: 'numberLine' },
+    { title: 'page.entryBalancing.detail.account', field: 'accountNumber', cell: (l) => (l.isBlank ? <em>{IntlMessages('page.entryBalancing.detail.blankAccount')}</em> : l.accountNumber) },
+    { title: 'page.entryBalancing.table.description', field: 'description' },
+    { title: 'page.entryBalancing.table.debit', field: 'debit', align: 'right', cell: (l) => formatNumber(l.debit) },
+    { title: 'page.entryBalancing.table.credit', field: 'credit', align: 'right', cell: (l) => formatNumber(l.credit) },
+    { title: 'page.entryBalancing.detail.reconciled', field: 'reconciled', cell: (l) => (l.reconciled ? <i className="bi bi-check2" /> : '') }
+  ];
 
   return (
     <>
@@ -39,30 +49,7 @@ export const ModalDetail = ({ data, setOpen }) => {
         {item.nopda ? (
           <>
             <div className="fw-bold">{IntlMessages('page.entryBalancing.detail.lines')}</div>
-            <Table bordered size="sm" responsive>
-              <thead>
-                <tr>
-                  <th>{IntlMessages('page.entryBalancing.detail.line')}</th>
-                  <th>{IntlMessages('page.entryBalancing.detail.account')}</th>
-                  <th>{IntlMessages('page.entryBalancing.table.description')}</th>
-                  <th className="text-end">{IntlMessages('page.entryBalancing.table.debit')}</th>
-                  <th className="text-end">{IntlMessages('page.entryBalancing.table.credit')}</th>
-                  <th>{IntlMessages('page.entryBalancing.detail.reconciled')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((l) => (
-                  <tr key={l.id} className={l.isBlank ? 'table-danger' : undefined}>
-                    <td>{l.numberLine}</td>
-                    <td>{l.isBlank ? <em>{IntlMessages('page.entryBalancing.detail.blankAccount')}</em> : l.accountNumber}</td>
-                    <td>{l.description}</td>
-                    <td className="text-end">{formatNumber(l.debit)}</td>
-                    <td className="text-end">{formatNumber(l.credit)}</td>
-                    <td>{l.reconciled ? <i className="bi bi-check2" /> : ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+            <SimpleTable columns={columns} data={lines} size="sm" hover={false} wrap={false} rowIdPrefix="entry-detail" rowClassName={(l) => (l.isBlank ? 'table-danger' : undefined)} />
 
             <div className="fw-bold">{IntlMessages('page.entryBalancing.detail.history')}</div>
             {history.length === 0 && <Alert color="light" className="py-1">{IntlMessages('page.entryBalancing.detail.noHistory')}</Alert>}

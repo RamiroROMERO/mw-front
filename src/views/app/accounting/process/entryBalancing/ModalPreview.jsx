@@ -1,4 +1,5 @@
-import { Alert, Badge, Button, Input, Label, ModalBody, ModalFooter, Table } from 'reactstrap';
+import { Alert, Badge, Button, Input, Label, ModalBody, ModalFooter } from 'reactstrap';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
@@ -8,29 +9,17 @@ import {
 
 const errorText = (error) => (error ? (error.description || error.name || '') : '');
 
+const previewColumns = [
+  { header: '#', field: 'numberLine', cell: (r, idx) => r.numberLine || idx + 1 },
+  { title: 'page.entryBalancing.detail.account', field: 'accountNumber' },
+  { title: 'page.entryBalancing.table.debit', field: 'valueDebit', align: 'right', cell: (r) => formatNumber(r.valueDebit) },
+  { title: 'page.entryBalancing.table.credit', field: 'valueCredit', align: 'right', cell: (r) => formatNumber(r.valueCredit) }
+];
+
 const LinesTable = ({ rows, title }) => (
   <>
     <div className="small fw-bold mt-2">{title}</div>
-    <Table bordered size="sm" className="mb-2">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>{IntlMessages('page.entryBalancing.detail.account')}</th>
-          <th className="text-end">{IntlMessages('page.entryBalancing.table.debit')}</th>
-          <th className="text-end">{IntlMessages('page.entryBalancing.table.credit')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, idx) => (
-          <tr key={`${r.numberLine || idx}-${r.accountNumber}`}>
-            <td>{r.numberLine || idx + 1}</td>
-            <td>{r.accountNumber}</td>
-            <td className="text-end">{formatNumber(r.valueDebit)}</td>
-            <td className="text-end">{formatNumber(r.valueCredit)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
+    <SimpleTable columns={previewColumns} data={rows} size="sm" hover={false} wrap={false} className="mb-2" rowIdPrefix="preview-line" />
   </>
 );
 

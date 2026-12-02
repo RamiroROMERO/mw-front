@@ -1,4 +1,5 @@
-import { Button, ModalBody, ModalFooter, Row, Table } from 'reactstrap';
+import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages, formatDate, formatNumber } from '@Helpers/Utils';
 
@@ -7,6 +8,22 @@ import { IntlMessages, formatDate, formatNumber } from '@Helpers/Utils';
 // ya aplicó contra facturas existentes; "Agregar" abre el picker (ModalAccountPaymentsAdd).
 const ModalAccountPayments = ({ data, setOpen }) => {
   const { payments, entityLabel, fnOpenAdd, fnRemovePayment } = data;
+
+  const columns = [
+    { title: 'page.dailyItems.input.document', field: 'documentCode' },
+    { header: entityLabel, field: 'entity', cell: (row) => row.customerName || row.providerName },
+    { title: 'page.dailyItems.input.originalValue', field: 'originalValue', align: 'right', cell: (row) => formatNumber(row.originalValue) },
+    { title: 'page.dailyItems.input.appliedValue', field: 'appliedValue', align: 'right', cell: (row) => formatNumber(row.appliedValue) },
+    { title: 'page.dailyItems.input.date', field: 'date', cell: (row) => formatDate(row.date) },
+    {
+      title: 'page.invoicing.options', field: 'options', align: 'right',
+      cell: (row) => (
+        <Button type="button" className="btn-circle-table" color="danger" title={IntlMessages('button.delete')} onClick={() => fnRemovePayment(row.paymentId)}>
+          <i className="bi bi-trash" />
+        </Button>
+      )
+    }
+  ];
 
   return (
     <>
@@ -18,34 +35,7 @@ const ModalAccountPayments = ({ data, setOpen }) => {
             </Button>
           </Colxx>
           <Colxx xxs="12" style={{ maxHeight: 350, overflowY: 'auto' }}>
-            <Table bordered hover size="sm">
-              <thead>
-                <tr>
-                  <th>{IntlMessages('page.dailyItems.input.document')}</th>
-                  <th>{entityLabel}</th>
-                  <th align="right">{IntlMessages('page.dailyItems.input.originalValue')}</th>
-                  <th align="right">{IntlMessages('page.dailyItems.input.appliedValue')}</th>
-                  <th>{IntlMessages('page.dailyItems.input.date')}</th>
-                  <th>{IntlMessages('page.invoicing.options')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((row) => (
-                  <tr key={row.paymentId}>
-                    <td>{row.documentCode}</td>
-                    <td>{row.customerName || row.providerName}</td>
-                    <td align="right">{formatNumber(row.originalValue)}</td>
-                    <td align="right">{formatNumber(row.appliedValue)}</td>
-                    <td>{formatDate(row.date)}</td>
-                    <td align="right">
-                      <Button type="button" className="btn-circle-table" color="danger" title={IntlMessages('button.delete')} onClick={() => fnRemovePayment(row.paymentId)}>
-                        <i className="bi bi-trash" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+            <SimpleTable columns={columns} data={payments} size="sm" wrap={false} rowIdPrefix="payment" />
           </Colxx>
         </Row>
       </ModalBody>

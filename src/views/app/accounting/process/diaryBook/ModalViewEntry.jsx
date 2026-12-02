@@ -1,6 +1,7 @@
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages } from '@Helpers/Utils';
-import { Button, ModalBody, ModalFooter, Row, Table } from 'reactstrap';
+import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import './viewEntryTable.css';
 import { formatAccountCode } from '@Helpers/accountFormat';
 
@@ -10,6 +11,23 @@ const ModalViewEntry = ({ data, setOpen }) => {
 
   if (!entry) return null;
   const { header, lines } = entry;
+
+  const columns = [
+    { title: 'page.diaryBook.table.accountNumber', field: 'accountNumber', width: 15, cell: (line) => formatAccountCode(line.accountNumber, accountFormat) },
+    { title: 'page.diaryBook.table.accountName', field: 'accountName', width: 35 },
+    { title: 'table.column.description', field: 'description', width: 25 },
+    { title: 'page.diaryBook.table.debit', field: 'debit', width: 12.5, align: 'right', className: 'entry-number', cell: (line) => formatNumber(line.debit) },
+    { title: 'page.diaryBook.table.credit', field: 'credit', width: 12.5, align: 'right', className: 'entry-number', cell: (line) => formatNumber(line.credit) }
+  ];
+  const footer = (
+    <tfoot>
+      <tr>
+        <td colSpan={3} className="text-end">{IntlMessages('table.column.total')}</td>
+        <td className="text-end entry-number">{formatNumber(header.totalDebit)}</td>
+        <td className="text-end entry-number">{formatNumber(header.totalCredit)}</td>
+      </tr>
+    </tfoot>
+  );
 
   return (
     <>
@@ -27,35 +45,7 @@ const ModalViewEntry = ({ data, setOpen }) => {
         </Row>
         <Row>
           <Colxx xxs="12">
-            <Table borderless hover size="sm" responsive className="entry-lines-table">
-              <thead>
-                <tr>
-                  <th style={{ width: '15%' }}>{IntlMessages('page.diaryBook.table.accountNumber')}</th>
-                  <th style={{ width: '35%' }}>{IntlMessages('page.diaryBook.table.accountName')}</th>
-                  <th style={{ width: '25%' }}>{IntlMessages('table.column.description')}</th>
-                  <th className="text-end" style={{ width: '12.5%' }}>{IntlMessages('page.diaryBook.table.debit')}</th>
-                  <th className="text-end" style={{ width: '12.5%' }}>{IntlMessages('page.diaryBook.table.credit')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((line, index) => (
-                  <tr key={line.id ?? index}>
-                    <td>{formatAccountCode(line.accountNumber, accountFormat)}</td>
-                    <td>{line.accountName}</td>
-                    <td>{line.description}</td>
-                    <td className="text-end entry-number">{formatNumber(line.debit)}</td>
-                    <td className="text-end entry-number">{formatNumber(line.credit)}</td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan={3} className="text-end">{IntlMessages('table.column.total')}</td>
-                  <td className="text-end entry-number">{formatNumber(header.totalDebit)}</td>
-                  <td className="text-end entry-number">{formatNumber(header.totalCredit)}</td>
-                </tr>
-              </tfoot>
-            </Table>
+            <SimpleTable columns={columns} data={lines} size="sm" borderless wrap={false} className="entry-lines-table" rowIdPrefix="entry-line" footer={footer} />
           </Colxx>
         </Row>
       </ModalBody>
