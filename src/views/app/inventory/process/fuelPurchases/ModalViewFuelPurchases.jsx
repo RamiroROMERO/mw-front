@@ -1,79 +1,31 @@
-import { useState } from 'react'
-import { Button, ModalBody, ModalFooter, Row } from 'reactstrap'
-import { IntlMessages } from '@Helpers/Utils'
-import { Colxx } from '@Components/common/CustomBootstrap'
-import ReactTable from '@Components/reactTable'
-import { formFromPurchase } from './fuelPurchaseRules'
+import { request } from '@Helpers/core';
+import { ModalSearchDocuments } from '@Components/modalSearch';
+import { formFromPurchase } from './fuelPurchaseRules';
 
-const ModalViewFuelPurchases = ({setOpen, data}) => {
-  const {dataFuelPurchases, listDocuments, onBulkForm} = data;
+const SEARCH_COLUMNS = [
+  { label: 'table.column.no', field: 'orderNumber', width: '10%' },
+  { label: 'table.column.date', field: 'date', width: '15%', type: 'date' },
+  { label: 'table.column.noInvoice', field: 'invoiceNumber', width: '15%' },
+  { label: 'page.fuelPurchases.modal.viewFuelPurchases.table.driver', field: 'driver', width: '45%' },
+  { label: 'table.column.total', field: 'total', width: '15%', type: 'number' }
+];
 
-  const fnViewPurchase = (item)=>{
-    onBulkForm(formFromPurchase(item, listDocuments));
-    setOpen(false);
-  }
+const mapRow = (item) => ({ ...item, driver: item.driverData?.name ?? '' });
 
-  const [table] = useState({
-    title: '',
-    columns: [
-      {
-        text: IntlMessages("table.column.no"),
-        dataField: "orderNumber",
-        headerStyle: {width: "10%"}
-      },
-      {
-        text: IntlMessages("table.column.date"),
-        dataField: "date",
-        headerStyle: {width: "15%"}
-      },
-      {
-        text: IntlMessages("table.column.noInvoice"),
-        dataField: "invoiceNumber",
-        headerStyle: {width: "15%"}
-      },
-      {
-        text: IntlMessages("page.fuelPurchases.modal.viewFuelPurchases.table.driver"),
-        dataField: "driver",
-        headerStyle: {width: "45%"}
-      },
-      {
-        text: IntlMessages("table.column.total"),
-        dataField: "valueTotal",
-        headerStyle: {width: "15%"},
-        style:{textAlign: 'right'}
-      }
-    ],
-    data: dataFuelPurchases,
-    options: {
-      columnActions: "options"
-    },
-    actions: [
-      {
-        color: "primary",
-        icon: "eye",
-        toolTip: IntlMessages("button.view"),
-        onClick: fnViewPurchase,
-      }
-    ]
-  });
+// Buscar orden: el servidor pagina y busca (N° de orden, factura o motorista); la orden completa se pide al elegirla.
+const ModalViewFuelPurchases = ({ setOpen, data }) => {
+  const { listDocuments, onBulkForm, setLoading } = data;
 
-  return (
-    <>
-      <ModalBody>
-        <Row>
-          <Colxx xxs="12">
-            <ReactTable {...table}/>
-          </Colxx>
-        </Row>
-      </ModalBody>
-      <ModalFooter>
-        <Button color="danger" onClick={()=>{setOpen(false)}} >
-          <i className="bi bi-box-arrow-right"/>
-          {` ${IntlMessages('button.exit')}`}
-        </Button>
-      </ModalFooter>
-    </>
-  )
-}
+  const fnSelect = (item) => {
+    setLoading(true);
+    request.GET(`inventory/process/purchaseGas/${item.id}`, (resp) => {
+      onBulkForm(formFromPurchase(resp.data, listDocuments));
+      setOpen(false);
+      setLoading(false);
+    }, () => setLoading(false));
+  };
 
-export default ModalViewFuelPurchases
+  return <ModalSearchDocuments data={{ url: 'inventory/process/purchaseGas', columns: SEARCH_COLUMNS, onSelect: fnSelect, mapRow }} setOpen={setOpen} />;
+};
+
+export default ModalViewFuelPurchases;

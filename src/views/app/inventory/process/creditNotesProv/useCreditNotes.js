@@ -316,13 +316,9 @@ export const useCreditNotes = ({ setLoading }) => {
     setSendForm(false);
   }
 
+  // Buscar: el modal pagina y busca en el servidor (solo las columnas de la lista).
   const fnSearchCreditNotes = () => {
-    setLoading(true);
-    request.GET('inventory/process/creditNotes', (resp) => {
-      setDataCreditNotes(resp.data);
-      setOpenModalSeekCreditNotes(true);
-      setLoading(false);
-    }, () => { setLoading(false); });
+    setOpenModalSeekCreditNotes(true);
   }
 
   // La nota con su detalle (un solo GET). Una devolución sin contabilizar vuelve a leer las líneas de su compra origen para poder

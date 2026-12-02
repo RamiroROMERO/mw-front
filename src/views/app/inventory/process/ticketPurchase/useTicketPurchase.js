@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import createNotification from "@Containers/ui/Notifications";
 import { request, buildUrl, notifyError } from "@Helpers/core";
-import { formatDate, validInt } from "@Helpers/Utils";
+import { validInt } from "@Helpers/Utils";
 import { useForm, usePdfPreview } from "@Hooks"
 import {
   buildPayload, emptyForm, formFromTicket, isProcessed, lineFromOrder, lineFromServer, sumTotals, toFormValidation, validateHeader, validateLines
@@ -23,7 +23,6 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
   const [listAccounts, setListAccounts] = useState([]);
   const [listStores, setListStores] = useState([]);
   const [dataOrders, setDataOrders] = useState([]);
-  const [dataTickets, setDataTickets] = useState([]);
   const [sendForm, setSendForm] = useState(false);
   const [openModalViewTicket, setOpenModalViewTickets] = useState(false);
   const [openModalViewOrders, setOpenModalViewOrders] = useState(false);
@@ -51,30 +50,23 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
     setTicketDetail([]);
   }
 
+  // Buscar: el modal pagina y busca en el servidor (solo las columnas de la lista).
   const fnSearchDocument = () => {
-    setLoading(true);
-    request.GET('inventory/process/ticketPurchase', (resp) => {
-      const tickets = resp.data.map((item) => ({
-        ...item,
-        provider: item.providerData?.name || '',
-        dateIn: formatDate(item.date),
-        accounted: validInt(item.pdaNumber) > 0 ? 'Sí' : 'No'
-      }));
-      setDataTickets(tickets);
-      setOpenModalViewTickets(true);
-      setLoading(false);
-    }, () => { setLoading(false); });
+    setOpenModalViewTickets(true);
   }
 
   const fnViewTicket = (item) => {
     setLoading(true);
-    request.GET(`inventory/process/ticketPurchase/${item.id}/detail`, (resp) => {
-      const lines = resp.data.map(lineFromServer);
-      setTicketDetail(lines);
-      onBulkForm(formFromTicket(item, lines));
-      setSendForm(false);
-      setOpenModalViewTickets(false);
-      setLoading(false);
+    // La boleta completa y su detalle se piden al elegirla.
+    request.GET(`inventory/process/ticketPurchase/${item.id}`, (header) => {
+      request.GET(`inventory/process/ticketPurchase/${item.id}/detail`, (resp) => {
+        const lines = resp.data.map(lineFromServer);
+        setTicketDetail(lines);
+        onBulkForm(formFromTicket(header.data, lines));
+        setSendForm(false);
+        setOpenModalViewTickets(false);
+        setLoading(false);
+      }, () => { setLoading(false); });
     }, () => { setLoading(false); });
   }
 
@@ -417,7 +409,6 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
       listAccounts,
       listStores,
       dataOrders,
-      dataTickets,
       onBulkForm,
       sendForm,
       formValidation,

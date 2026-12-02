@@ -123,7 +123,6 @@ const CreditNotesProv = ({ setLoading }) => {
     setOpen: setOpenModalSeekCreditNotes,
     maxWidth: 'xl',
     data: {
-      dataCreditNotes,
       fnView: fnViewCreditNote
     }
   }

@@ -1,6 +1,6 @@
 import createNotification from '@Containers/ui/Notifications';
 import { request, notifyError } from '@Helpers/core';
-import { formatNumber, validInt } from '@Helpers/Utils';
+import { validInt } from '@Helpers/Utils';
 import { useForm, usePdfPreview } from '@Hooks'
 import { useEffect, useMemo, useState } from 'react'
 import { buildSavePayload, isProcessed, printOptions, toFormValidation, validateFuelPurchase } from './fuelPurchaseRules'
@@ -16,7 +16,6 @@ export const useFuelPurchase = ({ setLoading }) => {
   const [listAccounts, setListAccounts] = useState([]);
   const [dataCars, setDataCars] = useState([]);
   const [dataDrivers, setDataDrivers] = useState([]);
-  const [dataFuelPurchases, setdataFuelPurchases] = useState([]);
   const [sendForm, setSendForm] = useState(false);
   const [openModalAdminCars, setOpenModalAdminCars] = useState(false);
   const [openModalAdminDrivers, setOpenModalAdminDrivers] = useState(false);
@@ -67,20 +66,9 @@ export const useFuelPurchase = ({ setLoading }) => {
     setSendForm(false);
   }
 
+  // Buscar: el modal pagina y busca en el servidor (solo las columnas de la lista); la orden completa se pide al elegirla.
   const fnSearchFuelPurchases = () => {
-    setLoading(true);
-    request.GET(`inventory/process/purchaseGas`, (resp) => {
-      const purchases = resp.data.map((item) => {
-        item.driver = item.driverData?.name ?? ''
-        item.valueTotal = formatNumber(item.total, '', 2)
-        return item;
-      });
-      setdataFuelPurchases(purchases);
-      setOpenModalFuelPurchases(true);
-      setLoading(false);
-    }, () => {
-      setLoading(false);
-    });
+    setOpenModalFuelPurchases(true);
   }
 
   // Una orden procesada (con partida) solo admite cambiar las observaciones; el back decide (purchaseGas.locked.processed) y el
@@ -392,7 +380,6 @@ export const useFuelPurchase = ({ setLoading }) => {
       fnGetDataDrivers,
       dataCars,
       dataDrivers,
-      dataFuelPurchases,
       openModalFuelPurchases,
       setOpenModalFuelPurchases,
       openMsgQuestion,

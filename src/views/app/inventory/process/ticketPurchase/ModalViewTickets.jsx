@@ -1,68 +1,19 @@
-import { useState } from 'react'
-import { Button, ModalBody, ModalFooter, Row } from 'reactstrap'
-import { Colxx } from '@Components/common/CustomBootstrap'
-import { IntlMessages } from '@Helpers/Utils'
-import ReactTable from '@Components/reactTable'
+import { ModalSearchDocuments } from '@Components/modalSearch';
 
-const ModalViewTickets = ({ data, setOpen }) => {
-  const { dataTickets, fnViewTicket } = data;
+const SEARCH_COLUMNS = [
+  { label: 'table.column.date', field: 'date', width: '15%', type: 'date' },
+  { label: 'table.column.provider', field: 'provider', width: '45%' },
+  { label: 'table.column.numCai', field: 'numberCAI', width: '20%' },
+  { label: 'button.count', field: 'accounted', width: '20%', type: 'yesNo', align: 'center' }
+];
 
-  const [table] = useState({
-    title: '',
-    columns: [
-      {
-        text: IntlMessages("table.column.date"),
-        dataField: "dateIn",
-        headerStyle: { width: "15%" }
-      },
-      {
-        text: IntlMessages("table.column.provider"),
-        dataField: "provider",
-        headerStyle: { width: "45%" }
-      },
-      {
-        text: IntlMessages("table.column.numCai"),
-        dataField: "numberCAI",
-        headerStyle: { width: "20%" }
-      },
-      {
-        text: IntlMessages("button.count"),
-        dataField: "accounted",
-        headerStyle: { width: "20%" },
-        style: { textAlign: 'center' }
-      }
-    ],
-    data: dataTickets,
-    options: {
-      columnActions: "options"
-    },
-    actions: [
-      {
-        color: "primary",
-        icon: "eye",
-        toolTip: IntlMessages("button.view"),
-        onClick: (item) => { fnViewTicket(item); setOpen(false); }
-      }
-    ]
-  });
+const mapRow = (item) => ({ ...item, provider: item.providerData?.name || '', accounted: Number(item.pdaNumber) > 0 });
 
-  return (
-    <>
-      <ModalBody>
-        <Row>
-          <Colxx xxs="12">
-            <ReactTable {...table} />
-          </Colxx>
-        </Row>
-      </ModalBody>
-      <ModalFooter>
-        <Button color="danger" onClick={() => { setOpen(false) }} >
-          <i className="bi bi-box-arrow-right" />
-          {` ${IntlMessages('button.exit')}`}
-        </Button>
-      </ModalFooter>
-    </>
-  )
-}
+// Buscar boleta: el servidor pagina y busca (N° fiscal, N° interno o proveedor); la boleta completa se pide al elegirla.
+const ModalViewTickets = ({ setOpen, data }) => {
+  const { fnViewTicket } = data;
+  const select = (item) => { setOpen(false); fnViewTicket(item); };
+  return <ModalSearchDocuments data={{ url: 'inventory/process/ticketPurchase', columns: SEARCH_COLUMNS, onSelect: select, mapRow }} setOpen={setOpen} />;
+};
 
-export default ModalViewTickets
+export default ModalViewTickets;
