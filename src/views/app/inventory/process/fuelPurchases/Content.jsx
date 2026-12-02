@@ -48,7 +48,7 @@ const FuelPurchases = ({ setLoading }) => {
     title: "page.fuelPurchases.modal.adminCars.title",
     open: openModalAdminCars,
     setOpen: setOpenModalAdminCars,
-    maxWidth: 'lg',
+    maxWidth: 'md',
     data: {
       setLoading,
       fnGetDataCars,
