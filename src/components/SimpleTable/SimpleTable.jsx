@@ -2,7 +2,7 @@ import { Table } from 'reactstrap'
 import { IntlMessages } from '@Helpers/Utils'
 import { SimpleTableTD } from './SimpleTableTD'
 
-export const SimpleTable = ({ columns = [], data = [], showEmpty = false }) => {
+export const SimpleTable = ({ columns = [], data = [], showEmpty = true }) => {
   // IntlMessages es un hook: se pide siempre arriba.
   const emptyText = IntlMessages('table.noDataAvailable');
 
