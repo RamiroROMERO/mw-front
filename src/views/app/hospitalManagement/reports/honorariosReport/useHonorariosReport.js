@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { IntlMessages, formatNumber } from '@Helpers/Utils';
+import { useIntl } from 'react-intl';
+import { formatNumber } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import { useForm } from '@Hooks';
 import { request, notifyError } from '@Helpers/core';
@@ -7,41 +8,44 @@ import { TYPES, validateRange, buildRequest, toTotal } from './honorariosRules';
 
 // SPEC v2-149-sr: tres reportes (honorarios en facturas, recibos de honorarios y total por médico), todos por GET. El PDF y el Excel los arma el back con las mismas filas.
 const columnsFor = {
-  lines: () => [
-    { text: IntlMessages('table.column.date'), dataField: 'date', type: 'date' },
-    { text: IntlMessages('page.honorariosReport.table.documentNumber'), dataField: 'documentNumber' },
-    { text: IntlMessages('page.honorariosReport.table.event'), dataField: 'eventId' },
-    { text: IntlMessages('page.honorariosReport.table.patientName'), dataField: 'patientName' },
-    { text: IntlMessages('page.honorariosReport.table.insurance'), dataField: 'insuranceName' },
-    { text: IntlMessages('table.column.provider'), dataField: 'providerName' },
-    { text: IntlMessages('page.honorariosReport.table.productName'), dataField: 'productName' },
-    { text: IntlMessages('page.honorariosReport.table.qty'), dataField: 'qty', type: 'number' },
-    { text: IntlMessages('page.honorariosReport.table.price'), dataField: 'price', type: 'number' },
-    { text: IntlMessages('table.column.total'), dataField: 'total', type: 'number' },
-    { text: IntlMessages('page.honorariosReport.table.hospitalValue'), dataField: 'hospitalValue', type: 'number' }
+  lines: (t) => [
+    { text: t('table.column.date'), dataField: 'date', type: 'date' },
+    { text: t('page.honorariosReport.table.documentNumber'), dataField: 'documentNumber' },
+    { text: t('page.honorariosReport.table.event'), dataField: 'eventId' },
+    { text: t('page.honorariosReport.table.patientName'), dataField: 'patientName' },
+    { text: t('page.honorariosReport.table.insurance'), dataField: 'insuranceName' },
+    { text: t('table.column.provider'), dataField: 'providerName' },
+    { text: t('page.honorariosReport.table.productName'), dataField: 'productName' },
+    { text: t('page.honorariosReport.table.qty'), dataField: 'qty', type: 'number' },
+    { text: t('page.honorariosReport.table.price'), dataField: 'price', type: 'number' },
+    { text: t('table.column.total'), dataField: 'total', type: 'number' },
+    { text: t('page.honorariosReport.table.hospitalValue'), dataField: 'hospitalValue', type: 'number' }
   ],
-  receipts: () => [
-    { text: IntlMessages('table.column.date'), dataField: 'date', type: 'date' },
-    { text: IntlMessages('page.honorariosReport.table.receipt'), dataField: 'id' },
-    { text: IntlMessages('page.honorariosReport.table.documentNumber'), dataField: 'documentNumber' },
-    { text: IntlMessages('page.honorariosReport.table.event'), dataField: 'eventId' },
-    { text: IntlMessages('page.honorariosReport.table.patientName'), dataField: 'patientName' },
-    { text: IntlMessages('page.honorariosReport.table.insurance'), dataField: 'insuranceName' },
-    { text: IntlMessages('table.column.provider'), dataField: 'providerName' },
-    { text: IntlMessages('table.column.description'), dataField: 'description' },
-    { text: IntlMessages('page.honorariosReport.table.value'), dataField: 'value', type: 'number' },
-    { text: IntlMessages('page.honorariosReport.table.retention'), dataField: 'retention', type: 'number' },
-    { text: IntlMessages('table.column.total'), dataField: 'total', type: 'number' }
+  receipts: (t) => [
+    { text: t('table.column.date'), dataField: 'date', type: 'date' },
+    { text: t('page.honorariosReport.table.receipt'), dataField: 'id' },
+    { text: t('page.honorariosReport.table.documentNumber'), dataField: 'documentNumber' },
+    { text: t('page.honorariosReport.table.event'), dataField: 'eventId' },
+    { text: t('page.honorariosReport.table.patientName'), dataField: 'patientName' },
+    { text: t('page.honorariosReport.table.insurance'), dataField: 'insuranceName' },
+    { text: t('table.column.provider'), dataField: 'providerName' },
+    { text: t('table.column.description'), dataField: 'description' },
+    { text: t('page.honorariosReport.table.value'), dataField: 'value', type: 'number' },
+    { text: t('page.honorariosReport.table.retention'), dataField: 'retention', type: 'number' },
+    { text: t('table.column.total'), dataField: 'total', type: 'number' }
   ],
-  summary: () => [
-    { text: IntlMessages('table.column.provider'), dataField: 'providerName' },
-    { text: IntlMessages('page.honorariosReport.table.linesTotal'), dataField: 'linesTotal', type: 'number' },
-    { text: IntlMessages('page.honorariosReport.table.receiptsTotal'), dataField: 'receiptsTotal', type: 'number' },
-    { text: IntlMessages('table.column.total'), dataField: 'total', type: 'number' }
+  summary: (t) => [
+    { text: t('table.column.provider'), dataField: 'providerName' },
+    { text: t('page.honorariosReport.table.linesTotal'), dataField: 'linesTotal', type: 'number' },
+    { text: t('page.honorariosReport.table.receiptsTotal'), dataField: 'receiptsTotal', type: 'number' },
+    { text: t('table.column.total'), dataField: 'total', type: 'number' }
   ]
 };
 
 export const useHonorariosReport = ({ setLoading }) => {
+  // Un solo useIntl arriba: IntlMessages es un hook y no puede llamarse dentro de useMemo ni de las columnas.
+  const intl = useIntl();
+  const t = (id) => intl.formatMessage({ id });
   const [allData, setAllData] = useState([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState('');
@@ -63,10 +67,11 @@ export const useHonorariosReport = ({ setLoading }) => {
   }, [allData, search]);
 
   const table = useMemo(() => ({
-    title: IntlMessages('page.honorariosReport.table.title'),
-    columns: columnsFor[type](),
+    title: t('page.honorariosReport.table.title'),
+    columns: columnsFor[type](t),
     data: visible
-  }), [type, visible]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [type, visible, intl]);
 
   const fnSearchReport = (nextType = type) => {
     const invalid = validateRange({ dateStart, dateEnd });

@@ -1,11 +1,14 @@
+import { useIntl } from 'react-intl';
 import { Button, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import DateCalendar from '@Components/dateCalendar';
 import { InputField } from '@Components/inputFields';
 import { RadioGroup } from '@Components/radioGroup';
-import { IntlMessages } from '@Helpers/Utils';
 
 const HeaderReport = ({ type, typeOptions, dateStart, dateEnd, search, error, onInputChange, onTypeChange, fnSearchReport, fnExportExcel, fnPrint }) => {
+  // Un solo useIntl arriba: los textos nunca se piden dentro de condiciones (IntlMessages es un hook).
+  const intl = useIntl();
+  const t = (id) => intl.formatMessage({ id });
   return (
     <>
       <Row>
@@ -42,19 +45,19 @@ const HeaderReport = ({ type, typeOptions, dateStart, dateEnd, search, error, on
       </Row>
       {error && (
         <Row>
-          <Colxx xxs="12" className="text-danger mb-2">{IntlMessages(error)}</Colxx>
+          <Colxx xxs="12" className="text-danger mb-2">{t(error)}</Colxx>
         </Row>
       )}
       <Row>
         <Colxx xxs="12" className="div-action-button-container">
           <Button color="secondary" onClick={fnPrint}>
-            <i className="bi bi-printer" /> {IntlMessages("button.print")}
+            <i className="bi bi-printer" /> {t("button.print")}
           </Button>
           <Button color="secondary" onClick={fnExportExcel}>
-            <i className="bi bi-file-earmark-excel" /> {IntlMessages("button.export")}
+            <i className="bi bi-file-earmark-excel" /> {t("button.export")}
           </Button>
           <Button color="primary" onClick={fnSearchReport}>
-            <i className="bi bi-arrow-repeat" /> {IntlMessages("button.update")}
+            <i className="bi bi-arrow-repeat" /> {t("button.update")}
           </Button>
         </Colxx>
       </Row>
