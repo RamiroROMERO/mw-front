@@ -9,6 +9,9 @@ const DetailTable = ({ valueTotal, notes, onInputChange, ticketDetail, setTicket
 
   const { openMsgDelete, setOpenMsgDelete, fnEditProduct, fnDeleteProduct, fnDeleteOkProduct } = useDetailTable({ ticketDetail, setTicketDetail, onBulkForm, onBulkFormDeta, setOpenModalLine });
 
+  // IntlMessages es un hook: se pide siempre arriba.
+  const emptyText = IntlMessages('table.noDataAvailable');
+
   const propsToMsgDeleteProd = {
     open: openMsgDelete,
     setOpen: setOpenMsgDelete,
@@ -32,6 +35,11 @@ const DetailTable = ({ valueTotal, notes, onInputChange, ticketDetail, setTicket
               </tr>
             </thead>
             <tbody>
+              {ticketDetail.length === 0 && (
+                <tr>
+                  <td colSpan={6} className='text-center text-muted'>{emptyText}</td>
+                </tr>
+              )}
               {ticketDetail.map((item, idx) => {
                 return (
                   <tr id={`tr-table-ticketDetail-${item.id}`} key={item.id ?? idx}>
