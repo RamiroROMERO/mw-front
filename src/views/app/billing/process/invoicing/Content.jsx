@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Alert, Card, CardBody, Row } from 'reactstrap';
-import { validFloat, formatNumber, validInt, IntlMessagesFn, IntlMessages } from "@Helpers/Utils";
+import { validFloat, validInt, IntlMessagesFn, IntlMessages } from "@Helpers/Utils";
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import { request, buildUrl, notifyError } from '@Helpers/core';
 import { getErrorCode } from '@Helpers/errorMessage';
 import { useForm, usePdfPreview } from '@Hooks'
 import ControlPanel from '@Components/controlPanel';
-import TableButton from "@Components/tableButtons";
 import notification from '@Containers/ui/Notifications';
 import DateHelper from '@Helpers/DateHelper';
 import Confirmation from '@Containers/ui/confirmationMsg';
@@ -31,7 +30,7 @@ import InvoicingForm from './InvoicingForm';
 import InvoicingDetail from './InvoicingDetail';
 import InvoicingTable from './InvoicingTableProd';
 import {
-  API_PATH, CREDIT_STATUS_PATH, buildInvoicePayload, creditAlertLevel, creditWarningIds, paymentStatusColor, paymentStatusId, hasStockProblem, headerFromApi, headerFromDocument, lineFromApi, lineFromDocument, lineFromProduct, listParams, needsLotOrDate,
+  API_PATH, CREDIT_STATUS_PATH, buildInvoicePayload, creditAlertLevel, creditWarningIds, paymentStatusColor, paymentStatusId, hasStockProblem, headerFromApi, headerFromDocument, lineFromApi, lineFromDocument, lineFromProduct, needsLotOrDate,
   totalsFromLines, validateInvoice, warningTexts
 } from './invoicingRules';
 
@@ -47,7 +46,6 @@ const Invoicing = (props) => {
   const [openMsgLoadDocument, setOpenMsgLoadDocument] = useState(false);
   const [openModalSeekQuotes, setOpenModalSeekQuotes] = useState(false);
   const [invoiceDetail, setInvoiceDetail] = useState([]);
-  const [dataInvoicing, setDataInvoicing] = useState([]);
   const [openModalProducts, setOpenModalProducts] = useState(false);
   const [openModalGlobalDiscount, setOpenModalGlobalDiscount] = useState(false);
   const [openModalInvoices, setOpenModalInvoices] = useState(false);
@@ -219,23 +217,9 @@ const Invoicing = (props) => {
     });
   }
 
-  // Listado paginado del servidor (las 100 más recientes; el servidor admite `search`, `limit` y `offset`).
+  // El buscador de facturas pide al servidor sus propias páginas (con búsqueda), no una lista fija.
   const fnSearchInvoicing = () => {
-    setLoading(true);
-    request.GET(buildUrl(API_PATH, listParams()), (resp) => {
-      const invoices = resp.data.map((item) => {
-        item.value = formatNumber(item.total);
-        item.numcai = item.fiscalNumber;
-        item.stateKey = validInt(item.isVoided) === 1 ? 'voided' : validInt(item.documentId) > 0 ? 'fiscal' : 'draft';
-        item.options = <TableButton color='primary' icon='eye' fnOnClick={() => fnViewInvoice(item)} />
-        return item;
-      });
-      setDataInvoicing(invoices);
-      setOpenModalInvoices(true);
-      setLoading(false);
-    }, () => {
-      setLoading(false);
-    });
+    setOpenModalInvoices(true);
   }
 
   // Un solo POST (alta) o PUT (edición) con la cabecera y las líneas: el servidor las guarda en una transacción y calcula importes, costo y distribución
@@ -791,7 +775,7 @@ setLoading(false);
     setOpen: setOpenModalInvoices,
     maxWidth: 'xl',
     data: {
-      dataInvoicing
+      fnSelect: fnViewInvoice
     }
   }
 
