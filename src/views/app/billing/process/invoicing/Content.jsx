@@ -537,7 +537,8 @@ const Invoicing = (props) => {
       unitProd: item.unitedOut,
       stock: item.existQty,
       productTax: item.productTax ?? item.taxPercent,
-      expirationDate: item.dateOut || ''
+      // 01/01/1900 es el "sin fecha" del legacy: el campo queda vacío.
+      expirationDate: !item.dateOut || String(item.dateOut).startsWith('1900-01-01') ? '' : item.dateOut
     });
     setOpenModalLine(true);
   }
