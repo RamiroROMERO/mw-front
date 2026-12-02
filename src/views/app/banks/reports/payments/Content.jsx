@@ -1,9 +1,16 @@
-import { Card, CardBody, Row, Table } from 'reactstrap';
+import { Card, CardBody, Row } from 'reactstrap';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import HeaderReport from './HeaderReport';
 import { usePayments } from './usePayments';
+
+const appliedColumns = [
+  { title: 'table.column.nInvoice', field: 'documentCode' },
+  { title: 'table.column.beneficiary', field: 'providerName' },
+  { title: 'table.column.value', field: 'value', align: 'right', cell: (doc) => formatNumber(doc.value) }
+];
 
 const Payments = ({ setLoading }) => {
   const { table, propsToHeaderReport, selectedRow, appliedDocuments } = usePayments({ setLoading });
@@ -30,27 +37,7 @@ const Payments = ({ setLoading }) => {
             <Card>
               <CardBody>
                 <strong>{IntlMessages('page.checkRequest.title.detailRequest')}:</strong> {selectedRow.providerName} — {formatNumber(selectedRow.value)}
-                <Table bordered hover responsive size="sm" className="mt-2">
-                  <thead>
-                    <tr>
-                      <th>{IntlMessages('table.column.nInvoice')}</th>
-                      <th>{IntlMessages('table.column.beneficiary')}</th>
-                      <th align="right">{IntlMessages('table.column.value')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {appliedDocuments.map((doc, index) => (
-                      <tr key={index}>
-                        <td>{doc.documentCode}</td>
-                        <td>{doc.providerName}</td>
-                        <td align="right">{formatNumber(doc.value)}</td>
-                      </tr>
-                    ))}
-                    {appliedDocuments.length === 0 && (
-                      <tr><td colSpan={3} className="text-center text-muted">—</td></tr>
-                    )}
-                  </tbody>
-                </Table>
+                <SimpleTable columns={appliedColumns} data={appliedDocuments} size="sm" wrap={false} className="mt-2" rowIdPrefix="applied" />
               </CardBody>
             </Card>
           </Colxx>

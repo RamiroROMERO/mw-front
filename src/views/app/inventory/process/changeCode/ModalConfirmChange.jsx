@@ -1,4 +1,5 @@
-import { Button, ModalBody, ModalFooter, Row, Table } from 'reactstrap';
+import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import { useIntl } from 'react-intl';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { formatNumber } from '@Helpers/Utils';
@@ -11,6 +12,11 @@ const ModalConfirmChange = ({ data, setOpen }) => {
   const t = (id, values) => intl.formatMessage({ id }, values);
   const references = preview?.references || [];
   const nameOnly = Boolean(preview?.nameOnly);
+  const referenceColumns = [
+    { title: 'page.changeCode.column.table', field: 'table' },
+    { title: 'page.changeCode.column.field', field: 'column' },
+    { title: 'page.changeCode.column.rows', field: 'rows', align: 'right', cell: (item) => formatNumber(item.rows, '', 0) }
+  ];
 
   return (
     <>
@@ -26,24 +32,7 @@ const ModalConfirmChange = ({ data, setOpen }) => {
         {!nameOnly && (
           <Row>
             <Colxx xxs="12">
-              <Table bordered size="sm">
-                <thead>
-                  <tr>
-                    <th>{t('page.changeCode.column.table')}</th>
-                    <th>{t('page.changeCode.column.field')}</th>
-                    <th className="text-end">{t('page.changeCode.column.rows')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {references.map((item) => (
-                    <tr key={`${item.table}.${item.column}`}>
-                      <td>{item.table}</td>
-                      <td>{item.column}</td>
-                      <td className="text-end">{formatNumber(item.rows, '', 0)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
+              <SimpleTable columns={referenceColumns} data={references} size="sm" hover={false} wrap={false} rowIdPrefix="reference" />
             </Colxx>
           </Row>
         )}

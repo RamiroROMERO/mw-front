@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ModalBody, ModalFooter, Button, Row, Table } from 'reactstrap';
+import { ModalBody, ModalFooter, Button, Row } from 'reactstrap';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import { request } from '@Helpers/core';
@@ -10,6 +11,14 @@ export const ModalSchedule = ({ data, setOpen }) => {
   const { assetId, setLoading } = data;
   const [lines, setLines] = useState([]);
   const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.depreciationSchedule' });
+
+  const columns = [
+    { title: 'table.column.date', field: 'date' },
+    { title: 'page.fixedAssets.table.month', field: 'monthName' },
+    { title: 'page.fixedAssets.table.year', field: 'year' },
+    { title: 'table.column.value', field: 'value', align: 'right', cell: (line) => formatNumber(line.value) },
+    { title: 'page.fixedAssets.title.status', field: 'statusName' }
+  ];
 
   useEffect(() => {
     if (!assetId) return;
@@ -26,28 +35,7 @@ export const ModalSchedule = ({ data, setOpen }) => {
       <ModalBody style={{ maxHeight: 420, overflowY: 'auto' }}>
         <Row>
           <Colxx xxs="12">
-            <Table bordered hover responsive size="sm">
-              <thead>
-                <tr>
-                  <th>{IntlMessages('table.column.date')}</th>
-                  <th>{IntlMessages('page.fixedAssets.table.month')}</th>
-                  <th>{IntlMessages('page.fixedAssets.table.year')}</th>
-                  <th align="right">{IntlMessages('table.column.value')}</th>
-                  <th>{IntlMessages('page.fixedAssets.title.status')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lines.map((line, index) => (
-                  <tr key={index}>
-                    <td>{line.date}</td>
-                    <td>{line.monthName}</td>
-                    <td>{line.year}</td>
-                    <td align="right">{formatNumber(line.value)}</td>
-                    <td>{line.statusName}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+            <SimpleTable columns={columns} data={lines} size="sm" wrap={false} rowIdPrefix="schedule" />
           </Colxx>
         </Row>
       </ModalBody>

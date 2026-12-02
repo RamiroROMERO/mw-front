@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, ModalBody, ModalFooter, Row, Table } from 'reactstrap';
+import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
+import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
 
@@ -15,6 +16,16 @@ const ModalAddInvoices = ({ data, setOpen }) => {
     ));
   }
 
+  const columns = [
+    {
+      header: '', field: 'selected', width: 5,
+      cell: (item) => <input type="checkbox" checked={selected.some((sel) => sel.documentCode === item.documentCode)} readOnly />
+    },
+    { title: 'page.custCreditNotes.table.date', field: 'date' },
+    { title: 'page.custCreditNotes.table.invoice', field: 'documentCode' },
+    { title: 'page.custCreditNotes.table.balance', field: 'balance', align: 'right', cell: (item) => formatNumber(item.balance) }
+  ];
+
   const fnAccept = () => {
     fnConfirm(selected);
     setSelected([]);
@@ -25,28 +36,7 @@ const ModalAddInvoices = ({ data, setOpen }) => {
       <ModalBody>
         <Row>
           <Colxx xxs="12">
-            <Table bordered hover size="sm">
-              <thead>
-                <tr>
-                  <th />
-                  <th>{IntlMessages("page.custCreditNotes.table.date")}</th>
-                  <th>{IntlMessages("page.custCreditNotes.table.invoice")}</th>
-                  <th>{IntlMessages("page.custCreditNotes.table.balance")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dataPending.map((item, idx) => (
-                  <tr key={idx} style={{ cursor: 'pointer' }} onClick={() => toggleRow(item)}>
-                    <td>
-                      <input type="checkbox" checked={selected.some((sel) => sel.documentCode === item.documentCode)} readOnly />
-                    </td>
-                    <td>{item.date}</td>
-                    <td>{item.documentCode}</td>
-                    <td align="right">{formatNumber(item.balance)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+            <SimpleTable columns={columns} data={dataPending} size="sm" wrap={false} rowIdPrefix="pending" onRowClick={toggleRow} />
           </Colxx>
         </Row>
       </ModalBody>
