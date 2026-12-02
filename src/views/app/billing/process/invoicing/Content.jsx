@@ -53,6 +53,7 @@ const Invoicing = (props) => {
   const [openModalInvoices, setOpenModalInvoices] = useState(false);
   const [openModalLine, setOpenModalLine] = useState(false);
   const [currentLine, setCurrentLine] = useState({});
+  const [editingId, setEditingId] = useState(0);
   const [canEditPrice, setCanEditPrice] = useState(false);
   const [openModalPrint, setOpenModalPrint] = useState(false);
   const [openModalGenerate, setOpenModalGenerate] = useState(false);
@@ -472,6 +473,7 @@ const Invoicing = (props) => {
   // Línea nueva a partir de un producto del buscador (SPEC v2-71-sr): precios sin el ISV incluido, costo y comisión los fija el servidor.
   const fnSelectProduct = (item) => {
     const line = lineFromProduct(item, { areaId, storeId, typePrice });
+    setEditingId(0);
     setCurrentLine({ ...line, stock: line.existQty, productTax: line.taxPercent, expirationDate: '', lotCode: '', discountPercent: 0, discountId: 0, discountValue: 0 });
     setOpenModalProducts(false);
     setOpenModalLine(true);
@@ -503,14 +505,36 @@ const Invoicing = (props) => {
     }
 
     const detail = {
-      ...buildDetail({ ...line, taxValue: validFloat(line.taxValue) }, { id: new Date().getTime(), areaId, storeId, typePrice, sellerCode: '' }),
+      ...buildDetail({ ...line, taxValue: validFloat(line.taxValue) }, { id: editingId || new Date().getTime(), areaId, storeId, typePrice, sellerCode: '' }),
       unitId: validInt(line.unitId),
       unitedOut: line.unitedOut,
-      dateOut: line.expirationDate || null
+      dateOut: line.expirationDate || null,
+      // Datos que el modal de línea necesita para volver a editarla.
+      productTax: validFloat(line.productTax),
+      priceLocalMin: line.priceLocalMin,
+      priceLocalMid: line.priceLocalMid,
+      priceLocalMax: line.priceLocalMax,
+      requireExpLot: line.requireExpLot,
+      existQty: line.existQty
     };
-    setBulkFormIndex(totalsWithLine(invoiceDetail, detail, documentExo));
-    setInvoiceDetail(current => [...current, detail]);
+    const others = invoiceDetail.filter((item) => item.id !== editingId);
+    setBulkFormIndex(totalsWithLine(others, detail, documentExo));
+    setInvoiceDetail(editingId ? invoiceDetail.map((item) => (item.id === editingId ? detail : item)) : [...invoiceDetail, detail]);
+    setEditingId(0);
     setOpenModalLine(false);
+  }
+
+  // Editar una línea de una factura aún sin documento fiscal: se abre el modal de línea con sus valores y, al guardar, la reemplaza.
+  const fnEditProduct = (item) => {
+    setEditingId(item.id);
+    setCurrentLine({
+      ...item,
+      unitProd: item.unitedOut,
+      stock: item.existQty,
+      productTax: item.productTax ?? item.taxPercent,
+      expirationDate: item.dateOut || ''
+    });
+    setOpenModalLine(true);
   }
 
   const fnDeleteOkProduct = () => {
@@ -746,11 +770,11 @@ setLoading(false);
 
   const propsToModalLine = {
     ModalContent: ModalPosLine,
-    title: 'button.addProduct',
+    title: editingId ? 'button.editProduct' : 'button.addProduct',
     open: openModalLine,
     setOpen: setOpenModalLine,
     maxWidth: 'md',
-    data: { currentLine, fnSave: fnAddLine, canEditPrice, canSeeStock: true, controlStock: false, dateOutControl: hasDateOutControl, discountOptions }
+    data: { currentLine, fnSave: fnAddLine, canEditPrice, canSeeStock: true, controlStock: false, dateOutControl: hasDateOutControl, discountOptions, isEditing: editingId > 0 }
   }
 
   const propsToModalInvoices = {
@@ -939,7 +963,7 @@ setLoading(false);
 
   const propsToInvoicingTable = {
     invoiceDetail, subTotalValue, discount, subTotExeValue, subTotExoValue, subtotTaxValue, taxValueInvoice, total, onInputChangeIndex,
-    fnDeleteProduct, isInvoiceSaved, hasDateOutControl, fnOpenChangeProduct, canChangeProduct: changeProductControl.fnUpdate && !isVoided
+    fnDeleteProduct, fnEditProduct, isInvoiceSaved, hasDateOutControl, fnOpenChangeProduct, canChangeProduct: changeProductControl.fnUpdate && !isVoided
   }
 
   const propsToModalVoidInvoice = {

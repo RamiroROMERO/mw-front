@@ -572,6 +572,7 @@ const esLang = {
   "button.internalOptions": "Opciones Internas",
   "button.emailSettings": "Ajustes de Correo",
   "button.addProduct": "Agregar Producto",
+  "button.editProduct": "Editar Producto",
   "button.addService": "Agregar Servicio",
   "button.changeRoom": "Cambiar Habitación",
   "button.discharge": "Dar de Alta",

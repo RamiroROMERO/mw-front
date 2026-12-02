@@ -9,7 +9,7 @@ const InvoicingTable = (props) => {
   const intl = useIntl();
   const t = (id) => intl.formatMessage({ id });
   const { invoiceDetail, subTotalValue, discount, subTotExeValue, subTotExoValue, subtotTaxValue, taxValueInvoice, total,
-    fnDeleteProduct, isInvoiceSaved, hasDateOutControl, fnOpenChangeProduct, canChangeProduct } = props;
+    fnDeleteProduct, fnEditProduct, isInvoiceSaved, hasDateOutControl, fnOpenChangeProduct, canChangeProduct } = props;
 
   return (
     <>
@@ -58,6 +58,12 @@ const InvoicingTable = (props) => {
                               </>
                             )}
                             <td align='right'>
+                              {!isInvoiceSaved && (
+                                <Button type="button" className="btn-circle-table me-1" color="outline-primary" title={t("button.edit")}
+                                  onClick={() => { fnEditProduct(item) }} key={`buttons-edit-${idx}`}>
+                                  <i className='bi bi-pencil' />
+                                </Button>
+                              )}
                               {!isInvoiceSaved && (
                                 <Button type="button" className="btn-circle-table" color="outline-danger" title="Eliminar"
                                   onClick={() => { fnDeleteProduct(item) }} key={`buttons-${idx}`}>

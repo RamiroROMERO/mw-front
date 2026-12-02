@@ -14,7 +14,7 @@ import { calculatePosLine, discountPercentFromValue, exceedsStock, priceChoices,
 // cajero el precio solo se elige entre los del producto (el back lo vuelve a exigir). El impuesto es el del producto o 0 (línea exenta de ISV).
 const ModalPosLine = (props) => {
   const { data, setOpen } = props;
-  const { currentLine, fnSave, canEditPrice = false, canSeeStock = true, controlStock = false, discountOptions = [], dateOutControl = false } = data;
+  const { currentLine, fnSave, canEditPrice = false, canSeeStock = true, controlStock = false, discountOptions = [], dateOutControl = false, isEditing = false } = data;
 
   const [sendForm, setSendForm] = useState(false);
   const { formState, onInputChange, onBulkForm } = useForm({ ...currentLine });
@@ -167,7 +167,7 @@ const ModalPosLine = (props) => {
       <ModalFooter>
         <Button color='primary' onClick={onSave}>
           <i className='bi bi-plus' />
-          {` ${IntlMessages('button.add')}`}
+          {` ${IntlMessages(isEditing ? 'button.save' : 'button.add')}`}
         </Button>
         <Button color='danger' onClick={() => setOpen(false)}>
           <i className='bi bi-box-arrow-right' />

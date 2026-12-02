@@ -571,6 +571,7 @@ const enLang = {
   "button.internalOptions": "Internal Options",
   "button.emailSettings": "Mail Settings",
   "button.addProduct": "Add Product",
+  "button.editProduct": "Edit Product",
   "button.addService": "Add Service",
   "button.changeRoom": "Change Room",
   "button.discharge": "Discharge",
