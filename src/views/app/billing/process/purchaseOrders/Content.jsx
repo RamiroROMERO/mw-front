@@ -61,7 +61,7 @@ const Content = (props) => {
                       </NavItem>
                     </Nav>
                     <span className="text-nowrap ms-3">
-                      {IntlMessages('input.number')} <strong>{id || ''}</strong>
+                      {IntlMessages('input.number')} <strong className="fs-4">{id || ''}</strong>
                     </span>
                   </div>
                   <TabContent activeTab={activeTab}>
