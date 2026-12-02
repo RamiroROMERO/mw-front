@@ -194,7 +194,7 @@ const Purchases = (props) => {
     title: "page.purchases.modal.complementary.title",
     open: propsToComplementary.openModalComplementary,
     setOpen: propsToComplementary.setOpenModalComplementary,
-    maxWidth: 'xl',
+    maxWidth: 'lg',
     data: propsToComplementary
   }
 
