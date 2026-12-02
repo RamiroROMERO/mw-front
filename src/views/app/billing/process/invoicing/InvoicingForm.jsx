@@ -176,19 +176,24 @@ const InvoicingForm = (props) => {
           </Colxx>
           <Colxx xxs="12" xs="12" sm="12" md="12" lg="4">
             <Row>
-              <Colxx xxs="12" sm="6" md="6" lg="6">
-                <DateCalendar
-                  value={dateInProcess}
-                  disabled
-                  name="dateInProcess"
-                  label="page.invoicing.input.dateInProcess"
-                  onChange={onInputChangeIndex}
-                />
-              </Colxx>
-              <Colxx xxs="12" sm="6" md="6" lg="6">
+              {printType !== undefined && (
+                // Solo el Punto de venta maneja fecha de proceso y fecha del documento.
+                <Colxx xxs="12" sm="6" md="6" lg="6">
+                  <DateCalendar
+                    value={dateInProcess}
+                    disabled
+                    name="dateInProcess"
+                    label="page.invoicing.input.dateInProcess"
+                    onChange={onInputChangeIndex}
+                  />
+                </Colxx>
+              )}
+              <Colxx xxs="12" sm="6" md="6" lg={printType !== undefined ? 6 : 12}>
                 <DateCalendar
                   value={date}
-                  disabled
+                  // Facturación: la fecha del documento se edita mientras no tenga número fiscal ni interno.
+                  disabled={printType !== undefined || isInvoiceSaved || Boolean(numcai)}
+                  maxDate={new Date()}
                   name="date"
                   label="page.invoicing.input.dateDocument"
                   onChange={onInputChangeIndex}
