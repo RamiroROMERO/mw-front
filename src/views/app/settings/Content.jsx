@@ -1,12 +1,10 @@
 import { useNavigate } from "react-router-dom"
 import { Row } from 'reactstrap';
-import { Colxx, Separator } from '@Components/common/CustomBootstrap';
-import Breadcrumb from '@Containers/navs/Breadcrumb';
+import { Colxx } from '@Components/common/CustomBootstrap';
 import IconCard from '@Components/cards/IconCard';
 import { adminRoot } from '@Constants/defaultValues';
 
-const Production = (props) => {
-  const { match } = props;
+const Production = () => {
   const history = useNavigate();
   const propsToCard = [{
     id: 1,
@@ -70,6 +68,17 @@ const Production = (props) => {
     fnOnclick: () => {
       history(
         `${adminRoot}/settings/customerTypes`,
+        { replace: true }
+      );
+    }
+  },
+  {
+    id: 8,
+    icon: "large-icon bi bi-clock-history",
+    title: "menu.changeHistory",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/settings/changeHistory`,
         { replace: true }
       );
     }

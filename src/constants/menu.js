@@ -1393,6 +1393,11 @@ const data = [
       //   to: `${adminRoot}/settings/intercompanies`,
       // },
       {
+        icon: 'bi bi-clock-history',
+        label: 'menu.changeHistory',
+        to: `${adminRoot}/settings/changeHistory`,
+      },
+      {
         icon: 'simple-icon-people',
         label: 'menu.userAccounts',
         to: `${adminRoot}/settings/userAccounts`,
