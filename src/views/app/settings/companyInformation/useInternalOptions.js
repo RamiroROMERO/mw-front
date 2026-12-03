@@ -19,6 +19,7 @@ export const useInternalOptions = ({ companyId, setLoading, setOpen }) => {
     laboratoryControl: false,
     hospitalControl: false,
     closeControl: false,
+    costCenterControl: false,
     sellerMenu: false,
     inventoryMenu: false,
     accountingMenu: false,
@@ -50,27 +51,28 @@ export const useInternalOptions = ({ companyId, setLoading, setOpen }) => {
         onBulkForm(intData);
       }
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const fnSaveIntOptions = () => {
     setLoading(true);
     if (validInt(formState.id) === 0) {
 
-      request.POST('admin/companyInternalSettings', withoutMail(formState), res => {
+      request.POST('admin/companyInternalSettings', withoutMail(formState), () => {
         setOpen(false);
         setLoading(false);
-      }, err => {
+      }, () => {
         setOpen(false);
         setLoading(false);
       });
     } else {
-      request.PUT(`admin/companyInternalSettings/${formState.id}`, withoutMail(formState), res => {
+      request.PUT(`admin/companyInternalSettings/${formState.id}`, withoutMail(formState), () => {
         setOpen(false)
         setLoading(false);
-      }, err => {
+      }, () => {
         setOpen(false)
         setLoading(false);
       })

@@ -13,6 +13,7 @@ const DailyItems = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.dailyItems"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/accounting/process/dailyItems`))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (

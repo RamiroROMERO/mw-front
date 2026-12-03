@@ -6583,7 +6583,32 @@ const enLang = {
   "page.users.role.hint": "An access changed by hand is an own adjustment: it wins over the role and does not change when the role is edited.",
   "page.users.privileges.table.origin": "Origin",
   "page.users.privileges.table.origin.role": "Role",
-  "page.users.privileges.table.origin.manual": "Adjustment"
+  "page.users.privileges.table.origin.manual": "Adjustment",
+  "costCenter.msg.select": "Select the cost center for {dimensions} before adding the line.",
+  "costCenter.msg.lineNeeds": "Line {line} (account {account}) needs its cost center: use Edit to assign it before saving.",
+  "costCenter.msg.bulkNeeds": "{count} result line(s) were added without a cost center: assign it with Edit before saving.",
+  "costCenter.select.placeholder": "Select...",
+  "page.dailyItems.table.costCenter": "Cost center",
+  "menu.costCenters": "Cost Centers",
+  "page.companyInformation.check.costCenterControl": "Cost center control (required on result accounts)",
+  "page.costCenters.notice.noAccess": "You do not have access to this screen.",
+  "page.costCenters.form.dimension": "Dimension",
+  "page.costCenters.form.center": "Cost center",
+  "page.costCenters.input.code": "Code",
+  "page.costCenters.input.name": "Name",
+  "page.costCenters.input.active": "Active",
+  "page.costCenters.table.dimensions": "Dimensions",
+  "page.costCenters.table.centersOf": "Centers of {name}",
+  "page.costCenters.table.code": "Code",
+  "page.costCenters.table.name": "Name",
+  "page.costCenters.table.centers": "Centers (active / total)",
+  "page.costCenters.table.active": "Active",
+  "page.costCenters.button.centers": "View centers",
+  "page.costCenters.error.code.required": "Enter the code",
+  "page.costCenters.error.dimensionCode.invalid": "The dimension code is 1 to 3 letters or numbers",
+  "page.costCenters.error.centerCode.invalid": "The center code is 1 to 10 characters: letters, numbers, dot, dash and underscore",
+  "page.costCenters.error.name.invalid": "The name must be 3 to 120 characters long",
+  "page.costCenters.msg.loadError": "The cost center information could not be loaded"
 };
 
 export default enLang;

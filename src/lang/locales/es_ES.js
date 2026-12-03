@@ -6580,7 +6580,32 @@ const esLang = {
   "page.users.role.hint": "Un acceso cambiado a mano es un ajuste propio: gana sobre el rol y no cambia cuando el rol se edita.",
   "page.users.privileges.table.origin": "Origen",
   "page.users.privileges.table.origin.role": "Rol",
-  "page.users.privileges.table.origin.manual": "Ajuste"
+  "page.users.privileges.table.origin.manual": "Ajuste",
+  "costCenter.msg.select": "Seleccione el centro de costo de {dimensions} antes de agregar la línea.",
+  "costCenter.msg.lineNeeds": "La línea {line} (cuenta {account}) necesita su centro de costo: use Editar para asignarlo antes de guardar.",
+  "costCenter.msg.bulkNeeds": "Se agregaron {count} línea(s) de resultados sin centro de costo: asígnelo con Editar antes de guardar.",
+  "costCenter.select.placeholder": "Seleccione...",
+  "page.dailyItems.table.costCenter": "Centro de costo",
+  "menu.costCenters": "Centros de Costo",
+  "page.companyInformation.check.costCenterControl": "Control de Centro de Costo (obligatorio en cuentas de resultados)",
+  "page.costCenters.notice.noAccess": "No tiene acceso a esta pantalla.",
+  "page.costCenters.form.dimension": "Dimensión",
+  "page.costCenters.form.center": "Centro de costo",
+  "page.costCenters.input.code": "Código",
+  "page.costCenters.input.name": "Nombre",
+  "page.costCenters.input.active": "Activo",
+  "page.costCenters.table.dimensions": "Dimensiones",
+  "page.costCenters.table.centersOf": "Centros de {name}",
+  "page.costCenters.table.code": "Código",
+  "page.costCenters.table.name": "Nombre",
+  "page.costCenters.table.centers": "Centros (activos / total)",
+  "page.costCenters.table.active": "Activo",
+  "page.costCenters.button.centers": "Ver centros",
+  "page.costCenters.error.code.required": "Indique el código",
+  "page.costCenters.error.dimensionCode.invalid": "El código de la dimensión es de 1 a 3 letras o números",
+  "page.costCenters.error.centerCode.invalid": "El código del centro es de 1 a 10 caracteres entre letras, números, punto, guion y guion bajo",
+  "page.costCenters.error.name.invalid": "El nombre debe tener de 3 a 120 caracteres",
+  "page.costCenters.msg.loadError": "No se pudo cargar la información de centros de costo"
 };
 
 export default esLang;

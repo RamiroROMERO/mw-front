@@ -11,6 +11,8 @@ import ViewPdf from '@Components/ViewPDF/ViewPdf';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import { useDailyItems } from './useDailyItems';
 import ModalEditLine from './ModalEditLine';
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
+import { describeCenters, needsCenters } from '@Components/costCenter/costCenterRules';
 import { ModalSearchDocuments } from '@Components/modalSearch';
 import ModalAccountPayments from './ModalAccountPayments';
 import ModalAccountPaymentsAdd from './ModalAccountPaymentsAdd';
@@ -27,11 +29,12 @@ const SEARCH_COLUMNS = [
   { label: 'page.dailyItems.input.description', field: 'description', width: '45%' }
 ];
 
-const emptyLine = { accountNumber: '', description: '', reference: '', valueDebit: 0, valueCredit: 0 };
+const emptyLine = { accountNumber: '', description: '', reference: '', valueDebit: 0, valueCredit: 0, costCenters: [] };
 
 const DailyItems = ({ setLoading }) => {
   const {
     formState, onInputChange, onDocumentCodeChange, readOnly,
+    costCenters, accountTypeOf,
     lines, totals,
     listAccounts, listDocuments, listCustomers, listProviders,
     fnNew, fnSave, fnOpenSearch, fnSelectEntry,
@@ -100,7 +103,7 @@ const DailyItems = ({ setLoading }) => {
     open: openEditLineModal,
     setOpen: setOpenEditLineModal,
     maxWidth: 'md',
-    data: { line: editingLine || emptyLine, listAccounts, listCustomers, listProviders, fnUpdateLine }
+    data: { line: editingLine || emptyLine, listAccounts, listCustomers, listProviders, fnUpdateLine, costCenters, accountTypeOf }
   };
 
   const propsToControlPanel = {
@@ -339,12 +342,19 @@ const DailyItems = ({ setLoading }) => {
             </Button>
           </Colxx>
         </Row>
+        {/* Centros de costo (SPEC ERP-CRM-14): aparecen apenas se elige una cuenta de resultados con el control activo, para elegirlos ANTES de agregar la línea. */}
+        {needsCenters({ control: costCenters.control, structure: costCenters.dimensions, accountType: accountTypeOf(newLine.accountNumber) }) && (
+          <Row className="mt-2">
+            <CostCenterFields dimensions={costCenters.dimensions} value={newLine.costCenters} onChange={(centers) => setNewLine((prev) => ({ ...prev, costCenters: centers }))} disabled={readOnly} size={{ xxs: 12, sm: 3 }} />
+          </Row>
+        )}
 
         <Table bordered hover size="sm" className="mt-3">
           <thead>
             <tr>
               <th>{IntlMessages('page.dailyItems.input.account')}</th>
               <th>{IntlMessages('page.dailyItems.input.description')}</th>
+              {costCenters.control && <th>{IntlMessages('page.dailyItems.table.costCenter')}</th>}
               <th align="right">{IntlMessages('page.dailyItems.input.debit')}</th>
               <th align="right">{IntlMessages('page.dailyItems.input.credit')}</th>
               <th>{IntlMessages('page.invoicing.options')}</th>
@@ -355,6 +365,7 @@ const DailyItems = ({ setLoading }) => {
               <tr key={line.id || line.tempId || idx}>
                 <td>{line.accountName}</td>
                 <td>{line.description}</td>
+                {costCenters.control && <td>{describeCenters(costCenters.dimensions, line.costCenters)}</td>}
                 <td align="right">{formatNumber(line.valueDebit)}</td>
                 <td align="right">{formatNumber(line.valueCredit)}</td>
                 <td align="right">
@@ -371,7 +382,7 @@ const DailyItems = ({ setLoading }) => {
           </tbody>
           <tfoot>
             <tr>
-              <th colSpan="2" align="right">{IntlMessages('page.dailyItems.input.totals')}</th>
+              <th colSpan={costCenters.control ? 3 : 2} align="right">{IntlMessages('page.dailyItems.input.totals')}</th>
               <th align="right">{formatNumber(totals.totalDebit)}</th>
               <th align="right">{formatNumber(totals.totalCredit)}</th>
               <th align="right">{totals.diff !== 0 ? formatNumber(totals.diff) : ''}</th>

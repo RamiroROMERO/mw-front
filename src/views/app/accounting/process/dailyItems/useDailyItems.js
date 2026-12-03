@@ -7,6 +7,8 @@ import { validFloat, IntlMessagesFn } from '@Helpers/Utils';
 import createNotification from '@Containers/ui/Notifications';
 import { NotificationManager } from '@Components/common/react-notifications';
 import { useIntl } from 'react-intl';
+import { useCostCenterSettings } from '@Components/costCenter/useCostCenterSettings';
+import { centerProblem, centersPayload, linesNeedingCenters } from '@Components/costCenter/costCenterRules';
 import {
   DEFAULT_CURRENCY, todayLocal, lineProblem, saveProblem, totalsOf, isReadOnly, canDeleteEntry
 } from './dailyItemRules';
@@ -18,6 +20,8 @@ const DEFAULT_CURRENCY_CODE = DEFAULT_CURRENCY;
 export const useDailyItems = ({ setLoading }) => {
   const intl = useIntl();
   const t = (id) => intl.formatMessage({ id });
+  // Centros de costo (SPEC ERP-CRM-14): con el control de la empresa, una línea a una cuenta de resultados exige su centro ANTES de agregarla.
+  const costCenters = useCostCenterSettings();
   const [privileges, setPrivileges] = useState({ canEditOther: false, canDelete: false });
   const [lines, setLines] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
@@ -90,7 +94,7 @@ export const useDailyItems = ({ setLoading }) => {
 
   useEffect(() => {
     request.GET('accounting/settings/accountants/getSL', (resp) => {
-      setListAccounts(resp.data.map((item) => ({ ...buildAccountOption(item), name: item.nombre })));
+      setListAccounts(resp.data.map((item) => ({ ...buildAccountOption(item), name: item.nombre, accountType: item.tipocta })));
     }, () => { });
 
     request.GET('accounting/settings/currencies/getSL', (resp) => {
@@ -147,16 +151,34 @@ export const useDailyItems = ({ setLoading }) => {
     }, () => { setLoading(false); });
   }
 
+  const accountTypeOf = (accountNumber) => listAccounts.find((a) => a.value === accountNumber)?.accountType;
+
+  // Avisa (y devuelve true) si la línea necesita el centro de costo de alguna dimensión: así no se descubre al guardar.
+  const warnMissingCenters = (line) => {
+    const issue = centerProblem({ control: costCenters.control, structure: costCenters.dimensions, accountType: accountTypeOf(line.accountNumber), centers: line.costCenters });
+    if (!issue) return false;
+    createNotification('warning', { text: intl.formatMessage({ id: issue.id }, issue.values) }, 'alert.warning.title');
+    return true;
+  }
+
+  // Líneas que entran sin pasar por el formulario (plantilla, gasto administrativo): se avisa cuántas necesitan centro para que se asignen con Editar.
+  const warnBulkCenters = (newLines) => {
+    const pending = linesNeedingCenters({ control: costCenters.control, structure: costCenters.dimensions, lines: newLines, accountTypeOf });
+    if (pending.length > 0) createNotification('warning', { text: intl.formatMessage({ id: 'costCenter.msg.bulkNeeds' }, { count: pending.length }) }, 'alert.warning.title');
+  }
+
   const fnAddLine = (line) => {
     const problem = lineProblem(line);
     if (problem) {
       createNotification('warning', problem, 'alert.warning.title');
       return false;
     }
+    if (warnMissingCenters(line)) return false;
 
     const account = listAccounts.find((a) => a.value === line.accountNumber);
     setLines((prev) => [...prev, {
       ...line,
+      costCenters: centersPayload(line.costCenters),
       tempId: Date.now(),
       accountName: account?.label || line.accountNumber,
       valueDebit: validFloat(line.valueDebit),
@@ -176,6 +198,7 @@ export const useDailyItems = ({ setLoading }) => {
       createNotification('warning', problem, 'alert.warning.title');
       return false;
     }
+    if (warnMissingCenters(updatedLine)) return false;
     const account = listAccounts.find((a) => a.value === updatedLine.accountNumber);
     const customer = listCustomers.find((c) => c.value === validFloat(updatedLine.customerId, 0));
     const provider = listProviders.find((p) => p.value === validFloat(updatedLine.providerId, 0));
@@ -183,6 +206,7 @@ export const useDailyItems = ({ setLoading }) => {
     setLines((prev) => prev.map((l) => ((l.id || l.tempId) === key
       ? {
         ...updatedLine,
+        costCenters: centersPayload(updatedLine.costCenters),
         accountName: account?.label || updatedLine.accountNumber,
         customerName: customer?.label || '',
         providerName: provider?.label || '',
@@ -223,8 +247,14 @@ export const useDailyItems = ({ setLoading }) => {
       documentCode, documentId: validFloat(documentId, 0), date, currencyCode, description,
       advanceId: validFloat(advanceId, 0), advanceValue: validFloat(advanceValue, 0)
     };
+    const pendingCenters = linesNeedingCenters({ control: costCenters.control, structure: costCenters.dimensions, lines, accountTypeOf });
+    if (pendingCenters.length > 0) {
+      createNotification('warning', { text: intl.formatMessage({ id: 'costCenter.msg.lineNeeds' }, { line: pendingCenters[0].index, account: pendingCenters[0].accountNumber }) }, 'alert.warning.title');
+      return;
+    }
     const payloadLines = lines.map((l) => ({
       accountNumber: l.accountNumber,
+      costCenters: centersPayload(l.costCenters),
       description: l.description,
       reference: l.reference || '',
       valueDebit: l.valueDebit,
@@ -456,7 +486,7 @@ export const useDailyItems = ({ setLoading }) => {
   const fnSelectRecurring = (row) => {
     request.GET(`accounting/settings/recurringItems/${row.id}`, (resp) => {
       const { header, lines: detailLines } = resp.data;
-      setLines(detailLines.map((l) => ({
+      const recurringLines = detailLines.map((l) => ({
         tempId: Date.now() + Math.random(),
         accountNumber: l.idCtaAccount,
         accountName: l.accountName || l.idCtaAccount,
@@ -464,7 +494,9 @@ export const useDailyItems = ({ setLoading }) => {
         reference: l.referenceCode || '',
         valueDebit: validFloat(l.valDebe),
         valueCredit: validFloat(l.valHaber)
-      })));
+      }));
+      setLines(recurringLines);
+      warnBulkCenters(recurringLines);
       onBulkForm({ description: header.descrip });
       setOpenRecurringModal(false);
     }, () => { });
@@ -495,6 +527,7 @@ export const useDailyItems = ({ setLoading }) => {
         valueCredit: 0
       }));
       setLines((prev) => [...prev, ...newRows]);
+      warnBulkCenters(newRows);
       setOpenAdminExpensesModal(false);
     }, () => { });
   }
@@ -533,6 +566,7 @@ export const useDailyItems = ({ setLoading }) => {
 
   return {
     formState, onInputChange, onDocumentCodeChange, readOnly, canDelete, t,
+    costCenters, accountTypeOf,
     lines, totals,
     listAccounts, listCurrencies, listDocuments, listCustomers, listProviders,
     fnNew, fnSave, fnOpenSearch, fnSelectEntry,

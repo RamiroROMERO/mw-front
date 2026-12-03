@@ -656,6 +656,11 @@ const data = [
             label: 'menu.lockedAccounts',
             to: `${adminRoot}/accounting/settings/lockedAccounts`,
           },
+          {
+            icon: 'bi bi-diagram-3',
+            label: 'menu.costCenters',
+            to: `${adminRoot}/accounting/settings/costCenters`,
+          },
         ],
       },
       {

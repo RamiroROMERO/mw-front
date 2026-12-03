@@ -10,6 +10,7 @@ const BudgetStructure = React.lazy(() => import('@Views/app/accounting/settings/
 const IncomeStatement = React.lazy(() => import('@Views/app/accounting/settings/incomeStatement'));
 const RecurringItems = React.lazy(() => import('@Views/app/accounting/settings/recurringItems'));
 const LockedAccounts = React.lazy(() => import('@Views/app/accounting/settings/lockedAccounts'));
+const CostCenters = React.lazy(() => import('@Views/app/accounting/settings/costCenters'));
 
 const AccountingSettingsRoutes = (props) => {
   const { setLoading } = props;
@@ -42,6 +43,10 @@ const AccountingSettingsRoutes = (props) => {
       index
       path="/lockedAccounts"
       element={<LockedAccounts setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      index
+      path="/costCenters"
+      element={<CostCenters setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route path={`/*`} element={<PageNotFound />} />
   </Routes>
 }

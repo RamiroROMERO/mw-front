@@ -4,7 +4,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import IconCard from '@Components/cards/IconCard';
 import { adminRoot } from '@Constants/defaultValues';
 
-const Settings = (props) => {
+const Settings = () => {
   const history = useNavigate();
   const propsToCard = [{
     id: 1,
@@ -68,6 +68,17 @@ const Settings = (props) => {
     fnOnclick: () => {
       history(
         `${adminRoot}/accounting/settings/lockedAccounts`,
+        { replace: true }
+      );
+    }
+  },
+  {
+    id: 7,
+    icon: "large-icon bi bi-diagram-3",
+    title: "menu.costCenters",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/accounting/settings/costCenters`,
         { replace: true }
       );
     }
