@@ -1,4 +1,8 @@
 import { useIntl } from 'react-intl';
+import { useNavigate } from 'react-router-dom';
+import { Button } from 'reactstrap';
+import { adminRoot } from '@Constants/defaultValues';
+import { getPrivilegeData } from '@Helpers/Utils';
 import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import DateCalendar from '@Components/dateCalendar';
@@ -9,6 +13,8 @@ import { AlertsBar, BalanceCard, CreditCard, ProfileCard, QuotesCard, SalesCard,
 // Vista 360 de cliente (SPEC ERP-CRM-15): solo lectura. Elegir el cliente (o llegar con su enlace) carga todo en una consulta.
 const Customer360 = ({ setLoading }) => {
   const intl = useIntl();
+  const navigate = useNavigate();
+  const canCollect = Boolean(getPrivilegeData('01.02.014')?.active);
   const { customerId, date, overview, customerOptions, onCustomerSearch, onCustomerChange, onDateChange, formatNumber } = useCustomer360({ setLoading });
 
   return (
@@ -40,6 +46,13 @@ const Customer360 = ({ setLoading }) => {
       {!overview && <div className="alert alert-info">{intl.formatMessage({ id: 'page.customer360.empty' })}</div>}
       {overview && (
         <>
+          {canCollect && overview.balance.overdueCount > 0 && (
+            <div className="mb-3 text-end">
+              <Button color="primary" size="sm" onClick={() => navigate(`${adminRoot}/billing/process/collections`, { state: { customerId, customerName: overview.profile.name } })}>
+                <i className="bi bi-telephone" /> {intl.formatMessage({ id: 'button.collection' })}
+              </Button>
+            </div>
+          )}
           <AlertsBar alerts={overview.alerts} format={formatNumber} />
           <Row className="mb-3">
             <Colxx xxs="12" lg="6" className="mb-3 mb-lg-0"><ProfileCard profile={overview.profile} /></Colxx>

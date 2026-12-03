@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router-dom"
 const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
 const Customers = React.lazy(() => import("@Views/app/billing/process/customers"));
 const Customer360 = React.lazy(() => import("@Views/app/billing/process/customer360"));
+const Collections = React.lazy(() => import("@Views/app/billing/process/collections"));
 const Invoicing = React.lazy(() => import("@Views/app/billing/process/invoicing"));
 const PointSales = React.lazy(() => import("@Views/app/billing/process/pointSales"));
 const CreditNotes = React.lazy(() => import("@Views/app/billing/process/custCreditNotes"));
@@ -30,6 +31,10 @@ const BillingProcessRoutes = (props) => {
       index
       path="/customer360"
       element={<Customer360 setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      index
+      path="/collections"
+      element={<Collections setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/quotes"

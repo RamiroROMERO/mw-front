@@ -361,6 +361,11 @@ const data = [
             to: `${adminRoot}/billing/process/customer360`,
           },
           {
+            icon: 'iconsminds-telephone',
+            label: 'menu.collections',
+            to: `${adminRoot}/billing/process/collections`,
+          },
+          {
             icon: 'iconsminds-box-with-folders',
             label: 'menu.quotes',
             to: `${adminRoot}/billing/process/quotes`,
