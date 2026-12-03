@@ -103,6 +103,7 @@ const Invoicing = (props) => {
     documentExo: false,
     paymentStatus: null,
     exonerationOrderNumber: '',
+    quoteId: 0,
     documentId: 0,
     isDeleted: 0,
     nulledNotes: '',
@@ -349,7 +350,7 @@ const Invoicing = (props) => {
     const url = kind === 'order' ? `billing/process/purchaseOrders/${row.id}` : `billing/process/quotes/${row.id}`;
     request.GET(url, (resp) => {
       const document = resp.data || {};
-      const headerPatch = headerFromDocument(document);
+      const headerPatch = headerFromDocument(document, { kind });
       const sellerId = headerPatch.cashierId || cashierId;
       const sellerData = listSellers.find((item) => item.value === sellerId);
       const newLines = (document.details || []).map((line) => lineFromDocument(line, { areaId: validInt(areaId), storeId: validInt(storeId), sellerCode: sellerData ? sellerData.code : '' }));

@@ -1,6 +1,7 @@
 import { useIntl } from 'react-intl';
 import { Card, CardBody, CardTitle, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
+import { quoteStatusColor, quoteStatusId, stageColor, stageId } from '../pipeline/pipelineRules';
 import { agingBars, alertView, contactsOf, salesBars, timelineTypeId } from './customer360Rules';
 
 // Secciones de solo lectura de la Vista 360 de cliente. Un solo `useIntl` por componente (los textos no se piden dentro de condiciones).
@@ -201,6 +202,38 @@ export const TimelineCard = ({ recent, format }) => {
             </table>
           </div>
         )}
+      </CardBody>
+    </Card>
+  );
+};
+
+// Oportunidades abiertas del cliente y estado de sus últimas cotizaciones (facturada, en oportunidad o sin ligar), de `GET pipeline/customers/:id` (SPEC ERP-CRM-17).
+export const PipelineCard = ({ pipeline, format }) => {
+  const intl = useIntl();
+  const t = (id) => intl.formatMessage({ id });
+  return (
+    <Card className="mb-3">
+      <CardBody>
+        <CardTitle className="mb-3">{t('page.customer360.pipeline.title')}</CardTitle>
+        <Row>
+          <Colxx xxs="12" lg="6" className="mb-3 mb-lg-0">
+            {pipeline.opportunities.length === 0 ? <div className="text-muted">{t('page.customer360.pipeline.none')}</div> : (
+              <table className="table table-sm mb-0"><tbody>
+                {pipeline.opportunities.map((o) => (
+                  <tr key={o.id}><td>{o.title}</td><td><span className={`badge bg-${stageColor(o.stage)}`}>{t(stageId(o.stage))}</span></td><td className="text-end">{money(o.expectedValue, format)}</td><td className="text-muted small">{o.probability} %</td></tr>
+                ))}
+              </tbody></table>
+            )}
+          </Colxx>
+          <Colxx xxs="12" lg="6">
+            <div className="fw-bold mb-1">{t('page.customer360.pipeline.quotes')}</div>
+            <table className="table table-sm mb-0"><tbody>
+              {pipeline.quotes.slice(0, 8).map((q) => (
+                <tr key={q.id}><td>#{q.id}</td><td>{q.date}</td><td className="text-end">{money(q.total, format)}</td><td><span className={`badge bg-${quoteStatusColor(q.status)}`}>{t(quoteStatusId(q.status))}</span></td></tr>
+              ))}
+            </tbody></table>
+          </Colxx>
+        </Row>
       </CardBody>
     </Card>
   );

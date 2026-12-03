@@ -8,14 +8,14 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import DateCalendar from '@Components/dateCalendar';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { useCustomer360 } from './useCustomer360';
-import { AlertsBar, BalanceCard, CreditCard, ProfileCard, QuotesCard, SalesCard, TimelineCard } from './Sections';
+import { AlertsBar, BalanceCard, CreditCard, PipelineCard, ProfileCard, QuotesCard, SalesCard, TimelineCard } from './Sections';
 
 // Vista 360 de cliente (SPEC ERP-CRM-15): solo lectura. Elegir el cliente (o llegar con su enlace) carga todo en una consulta.
 const Customer360 = ({ setLoading }) => {
   const intl = useIntl();
   const navigate = useNavigate();
   const canCollect = Boolean(getPrivilegeData('01.02.014')?.active);
-  const { customerId, date, overview, customerOptions, onCustomerSearch, onCustomerChange, onDateChange, formatNumber } = useCustomer360({ setLoading });
+  const { customerId, date, overview, pipeline, customerOptions, onCustomerSearch, onCustomerChange, onDateChange, formatNumber } = useCustomer360({ setLoading });
 
   return (
     <>
@@ -60,6 +60,7 @@ const Customer360 = ({ setLoading }) => {
           </Row>
           <BalanceCard balance={overview.balance} format={formatNumber} />
           <SalesCard sales={overview.sales} format={formatNumber} />
+          {pipeline && <PipelineCard pipeline={pipeline} format={formatNumber} />}
           <Row>
             <Colxx xxs="12" lg="5" className="mb-3 mb-lg-0"><QuotesCard quotes={overview.quotes} format={formatNumber} /></Colxx>
             <Colxx xxs="12" lg="7"><TimelineCard recent={overview.recent} format={formatNumber} /></Colxx>

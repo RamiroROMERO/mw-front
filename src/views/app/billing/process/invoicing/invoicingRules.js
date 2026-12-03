@@ -98,6 +98,7 @@ export const buildInvoicePayload = (form, details, { today = localToday() } = {}
   isExonerated: truthy(form.documentExo) ? 1 : 0,
   exonerationOrderNumber: truthy(form.documentExo) ? String(form.exonerationOrderNumber ?? '').trim() : '',
   notes: String(form.notes ?? ''),
+  quoteId: num(form.quoteId), // SPEC ERP-CRM-17: cotización de origen (0 = ninguna)
   details: details.map(buildLinePayload)
 });
 
@@ -248,8 +249,11 @@ export const lineFromDocument = (line = {}, { areaId = 0, storeId = 0, sellerCod
  * Cabecera que se copia al cargar una cotización u orden en una factura nueva: cliente (con su nombre y RTN digitados), vendedor, y de la orden la exoneración con su
  * constancia. Solo trae lo que el documento tiene (no pisa con vacío); la fecha, el documento, el área y el almacén los elige el usuario.
  */
-export const headerFromDocument = (document = {}) => {
+export const headerFromDocument = (document = {}, { kind } = {}) => {
   const patch = {};
+  // SPEC ERP-CRM-17: cargar una cotización guarda su id en la factura (la back valida que exista y sea del cliente); cargar una orden lo limpia.
+  if (kind === 'quote') patch.quoteId = num(document.id);
+  else if (kind === 'order') patch.quoteId = 0;
   if (num(document.customerId) > 0) patch.customerId = num(document.customerId);
   if (!isBlank(document.customerName)) patch.customerName = String(document.customerName).trim();
   if (!isBlank(document.customerCode)) patch.customerDNI = String(document.customerCode).trim();

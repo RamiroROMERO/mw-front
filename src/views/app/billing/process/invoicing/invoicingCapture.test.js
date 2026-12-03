@@ -192,3 +192,18 @@ describe('descuento global', () => {
     expect(validateGlobalDiscount({ type: 2, value: 300 }, lines)).toBeNull();
   });
 });
+
+// SPEC ERP-CRM-17: la cotización de origen viaja en la factura.
+describe('cotización de origen de la factura', () => {
+  test('cargar una cotización guarda su id; cargar una orden lo limpia; sin tipo no lo toca', () => {
+    expect(headerFromDocument({ id: 8, customerId: 5 }, { kind: 'quote' })).toMatchObject({ quoteId: 8, customerId: 5 });
+    expect(headerFromDocument({ id: 8, customerId: 5 }, { kind: 'order' }).quoteId).toBe(0);
+    expect(headerFromDocument({ id: 8, customerId: 5 })).not.toHaveProperty('quoteId');
+  });
+  test('el cuerpo envía quoteId (0 si no hay)', () => {
+    const base = { documentCode: 'FAC', date: '2026-12-03', customerId: 5 };
+    expect(buildInvoicePayload({ ...base, quoteId: 8 }, []).quoteId).toBe(8);
+    expect(buildInvoicePayload({ ...base }, []).quoteId).toBe(0);
+    expect(buildInvoicePayload({ ...base, quoteId: 'x' }, []).quoteId).toBe(0);
+  });
+});

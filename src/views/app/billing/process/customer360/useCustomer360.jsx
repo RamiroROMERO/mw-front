@@ -4,6 +4,7 @@ import { formatNumber } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import { request, buildUrl } from '@Helpers/core';
 import { isUserSearch, isLatestRequest, SEARCH_DEBOUNCE_MS } from '../../../inventory/settings/productsCatalog/pagingRules';
+import { getPrivilegeData } from '@Helpers/Utils';
 import { BASE_PATH, isCustomerId, normalizeOverview, searchOptions, withSelected } from './customer360Rules';
 
 // Vista 360 de cliente (SPEC ERP-CRM-15): el cliente se elige con un buscador en el servidor (nombre o RTN) o llega por enlace (`location.state.customerId`, desde Clientes o Cuentas por Cobrar). El back
@@ -14,6 +15,7 @@ export const useCustomer360 = ({ setLoading }) => {
   const [date, setDate] = useState(DateHelper.format(DateHelper.now()));
   const [overview, setOverview] = useState(null);
   const [options, setOptions] = useState([]);
+  const [pipeline, setPipeline] = useState(null); // SPEC ERP-CRM-17: oportunidades abiertas y estado de las cotizaciones (solo con el privilegio del pipeline)
   const latestSearch = useRef(0);
   const latestLoad = useRef(0);
   const timer = useRef(null);
@@ -40,6 +42,10 @@ export const useCustomer360 = ({ setLoading }) => {
     if (!isCustomerId(id)) { setOverview(null); return; }
     latestLoad.current += 1;
     const requestId = latestLoad.current;
+    setPipeline(null);
+    if (getPrivilegeData('01.02.015')?.active) {
+      request.GET(`billing/process/pipeline/customers/${id}`, (res) => { if (isLatestRequest(requestId, latestLoad.current)) setPipeline(res?.data || null); }, () => { });
+    }
     setLoading(true);
     request.GET(buildUrl(`${BASE_PATH}/${id}`, { date: cutoff }), (res) => {
       if (!isLatestRequest(requestId, latestLoad.current)) return;
@@ -68,5 +74,5 @@ export const useCustomer360 = ({ setLoading }) => {
   const fnRefresh = () => load(customerId, date);
 
   const customerOptions = withSelected(options, customerId, overview?.profile?.name);
-  return { customerId, date, overview, customerOptions, onCustomerSearch, onCustomerChange, onDateChange, fnRefresh, formatNumber };
+  return { customerId, date, overview, pipeline, customerOptions, onCustomerSearch, onCustomerChange, onDateChange, fnRefresh, formatNumber };
 };
