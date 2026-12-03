@@ -14,7 +14,7 @@ Entre el 28 Sep y hoy el trabajo se fue a una **revalidación pantalla por panta
 | **0 — Blindar** | **Mayormente hecha** | Tests nómina RRHH v2-01 a v2-09 (Implementado, incl. correcciones de bugs); tests facturación v2-10/v2-12; activos fijos v2-35; revalidaciones de Bancos, Contabilidad, Impuestos, Inventario, POS, Hospital; ensayo de despliegue en 6 bases (1 dic). |
 | 0 — pendientes | **Abiertos** | (a) verificación en navegador de Bancos y Activos Fijos: sin evidencia de cierre; (b) política de backups RPO/RTO + restore test: no existe; (c) decisión sobre las 7 pantallas ocultas de RRHH: sin decisión registrada. |
 | **1 — Fundaciones** | Parcial | v2-163/v2-164 (Usuarios, Asignar accesos) son base de RBAC. Centros de costo para las 6 marcas y auditoría de entidad: no cerrados. |
-| **2 — SAR e-factura** | **Sin iniciar** | Nada en el código. Es la prioridad inmediata declarada. |
+| **2 — SAR e-factura** | **Investigada, en vigilancia** (2 dic 2026) | ERP-CRM-01: ninguna de las 6 marcas recibió notificación del SAR; no hay calendario, especificación técnica, sandbox ni exigencia de software homologado. Sin código por ahora. Informe: `mw-back/specs/migration-review/erp_crm_sar_factura_electronica.md`. |
 | **3 — ERP core** | Sin iniciar | Sin trabajo específico de Ficohsa/BAC/Atlántida; Compras (Admin/Cond. Pago/Anticipos) sigue diferido. |
 | **4 — CRM 360** | Sin iniciar | |
 | **5 — RRHH a `modules/`** | Sin iniciar | Solo existe `modules/humanResources/dashboard`; la nómina sigue en legacy, pero ya con red de tests. |
@@ -22,7 +22,7 @@ Entre el 28 Sep y hoy el trabajo se fue a una **revalidación pantalla por panta
 
 **Bloqueo transversal:** los specs `sr` están "Implementado (pendiente de aprobación)" y **ningún cambio de la migración v2 está en producción**. El orden de scripts está en `mw-back/specs/despliegue-produccion-orden-de-scripts.md`. Desplegar es el cuello de botella real antes de abrir etapas nuevas.
 
-**Próximo paso recomendado:** (1) desplegar; (2) política de backups con restore test; (3) spec de investigación SAR (requisitos y sandbox) y luego spec de implementación.
+**Próximo paso recomendado:** (1) desplegar; (2) política de backups con restore test; (3) ~~spec de investigación SAR~~ (hecha, ERP-CRM-01: no hay nada contra qué construir; vigilancia activa); seguir con la Etapa 1.
 
 ---
 
@@ -94,6 +94,14 @@ Esta etapa se adelanta respecto al v2 (que la trataba como un ítem más de comp
 - Revisar en esta misma etapa el estado de **Guía de Remisión fiscal** (memoria del proyecto: no existe como documento fiscal real en ningún lugar del sistema) — ya que "la migración completa" es prácticamente el estado actual, este es el momento de decidir si entra aquí o se descarta.
 
 **Gate de salida:** al menos un documento fiscal electrónico real (o en sandbox de SAR si aún no hay ambiente productivo) generado, firmado y validado end-to-end, con trazabilidad completa.
+
+**Estado (2 dic 2026): investigada, en vigilancia, sin código.** ERP-CRM-01 (`mw-back/specs/migration-review/erp_crm_sar_factura_electronica.md`) concluyó que:
+- La obligación de facturar en línea solo nace por notificación individual del SAR (Art. 57 reformado por Acuerdo 609-2017) y ninguna de las 6 marcas la ha recibido.
+- No hay calendario, especificación técnica, sandbox ni producción para emitir, ni exigencia de software homologado, así que el gate de salida no es alcanzable hoy.
+- Lo vigente (solicitud de rango por autoimpresor, que el contador hace en la Oficina Virtual) ya está cubierto en legacy y v2.
+- **Guía de Remisión: descartada por ahora** (cierra la decisión pendiente de esta etapa).
+- Los specs ERP-CRM-02 a 11 están listados pero condicionados a un disparador (notificación a una marca, calendario o especificación publicada, sandbox u homologación); no se redactan antes.
+- Vigilancia: buzón de la Oficina Virtual por RTN, comunicados del SAR y La Gaceta. Pendientes de personas: abrir el Comunicado SAR-32-2026 (30 nov 2026) y que cada contador confirme la categoría de contribuyente.
 
 ---
 
@@ -206,5 +214,5 @@ Backend en `modules/`, permisos. Sin exigir integración contable/tributaria, si
 ## 13. Próximos pasos inmediatos
 
 1. Empezar Etapa 0 en paralelo: (a) verificación browser de Banks/Fixed Assets, (b) fix de los 2 bugs de RRHH, (c) primer test unitario del motor de nómina.
-2. Averiguar en paralelo si SAR tiene ambiente sandbox disponible ya, para no bloquear la Etapa 2 detrás de la Etapa 0 completa.
+2. ~~Averiguar si SAR tiene ambiente sandbox disponible~~ (hecho, ERP-CRM-01: no existe; Etapa 2 en vigilancia).
 3. Definir la política de backups (RPO/RTO) como documento corto, no como proyecto — es una decisión, no una construcción larga.
