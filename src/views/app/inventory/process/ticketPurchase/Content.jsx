@@ -9,6 +9,7 @@ import ModalViewProd from '../../settings/productsCatalog/ModalViewProd';
 import ModalViewOrders from '../purchaseOrders/ModalViewOrders';
 import { useAccountingActive } from './useAccountingActive';
 import { useTicketPurchase } from './useTicketPurchase';
+import ApprovalPanel from '@Components/approvals/ApprovalPanel';
 import { useTicketDetail } from './useTicketDetail';
 import DetailProduct from './DetailProduct';
 import ModalTicketLine from './ModalTicketLine';
@@ -188,6 +189,7 @@ const TicketPurchase = ({ setLoading }) => {
             <CardBody>
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
+              <ApprovalPanel documentType="TICKET" documentId={formState.id} />
               <FormTicket {...propToFormTicket} />
               {centersRequired && (
                 <Row>

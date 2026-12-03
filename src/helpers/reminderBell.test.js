@@ -11,6 +11,8 @@ describe('campana de recordatorios', () => {
     expect(bellCount({ overdue: 2, today: 1 }, 4)).toBe(7);
     expect(bellCount({ overdue: 0, today: 0 })).toBe(0);
     expect(bellCount({ overdue: 0, today: 0 }, 3)).toBe(3);
+    expect(bellCount({ overdue: 1, today: 1 }, 1, 4)).toBe(7);
+    expect(bellCount({ overdue: 0, today: 0 }, 0, 'x')).toBe(0);
   });
   test('solo hay aviso con vencidos o de hoy', () => {
     expect(hasReminderNotice({ overdue: 0, today: 0 })).toBe(false);

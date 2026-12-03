@@ -20,7 +20,7 @@ export const InternalOptionsModal = ({ data, setOpen }) => {
 
   const {formState, onInputChange, fnSaveIntOptions} = useInternalOptions({companyId, setLoading, setOpen});
 
-  const { laboratoryControl, hospitalControl, closeControl, costCenterControl, sellerMenu, inventoryMenu, accountingMenu, bankMenu, taxesMenu, fixedAssetsMenu, rrhhMenu, hospitalMenu, laboratoryMenu,
+  const { laboratoryControl, hospitalControl, closeControl, costCenterControl, requirePurchaseOrder, sellerMenu, inventoryMenu, accountingMenu, bankMenu, taxesMenu, fixedAssetsMenu, rrhhMenu, hospitalMenu, laboratoryMenu,
     coffeeControl, farmsConrol, activitiesControl, containerControl, flourControl,
     exportControl, comercialControl, posControl, payrollSeatControl, hotelMenu, percentSAR, exchangeType, formatDate } = formState;
 
@@ -130,6 +130,14 @@ export const InternalOptionsModal = ({ data, setOpen }) => {
                     label="page.companyInformation.check.costCenterControl"
                     name="costCenterControl"
                     value={costCenterControl}
+                    onChange={onInputChange}
+                  />
+                </Colxx>
+                <Colxx xxs={12}>
+                  <Checkbox
+                    label="page.companyInformation.check.requirePurchaseOrder"
+                    name="requirePurchaseOrder"
+                    value={requirePurchaseOrder}
                     onChange={onInputChange}
                   />
                 </Colxx>

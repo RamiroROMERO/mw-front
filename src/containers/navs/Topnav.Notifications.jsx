@@ -12,6 +12,9 @@ import { adminRoot } from '@Constants/defaultValues';
 import { request } from '@Helpers/core';
 import { REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeReminders, hasReminderNotice, normalizeBellSummary, reminderNavigation } from '@Helpers/reminderBell';
 import DateHelper from '@Helpers/DateHelper';
+import ApprovalInboxModal from '@Components/approvals/ApprovalInboxModal';
+import { normalizeSummary } from '@Components/approvals/approvalRules';
+import { APPROVALS_PATH } from '@Components/approvals/useApproval';
 
 const NotificationItem = ({ title, date, data, setOpen }) => {
   const navigate = useNavigate();
@@ -63,9 +66,26 @@ const ReminderNotice = ({ summary, setOpen }) => {
   );
 };
 
+// Aprobaciones de compras que esperan la decisión del usuario (SPEC ERP-CRM-18): abre la bandeja.
+const ApprovalNotice = ({ pending, onOpen, setOpen }) => {
+  const intl = useIntl();
+  return (
+    <div className="d-flex flex-row mb-3 pb-3 border-bottom">
+      <div className="ps-3 pe-2">
+        <NavLink onClick={() => { onOpen(); setOpen(false); }} href="#">
+          <p className="font-weight-medium mb-1">{intl.formatMessage({ id: 'topnav.approvals.title' })}</p>
+          <p className="text-muted mb-0 text-small">{intl.formatMessage({ id: 'topnav.approvals.detail' }, { count: pending })}</p>
+        </NavLink>
+      </div>
+    </div>
+  );
+};
+
 const TopnavNotifications = () => {
   const [dataNotifications, setDatanotifications] = useState([]);
   const [reminderSummary, setReminderSummary] = useState({ overdue: 0, today: 0 });
+  const [approvals, setApprovals] = useState({ pending: 0 });
+  const [inboxOpen, setInboxOpen] = useState(false);
   const [openNotifications, setOpenNotifications] = useState(false);
   const toggle = () => setOpenNotifications((prevState) => !prevState);
 
@@ -79,6 +99,14 @@ const TopnavNotifications = () => {
       setDatanotifications(listProjects);
     }, () => {
     });
+  }, []);
+
+  // Aprobaciones pendientes de decidir por el usuario: al abrir y cada 5 minutos (sin privilegio: el servidor responde 0 a quien no es aprobador).
+  const loadApprovals = () => request.GET(`${APPROVALS_PATH}/pending/summary`, (resp) => setApprovals(normalizeSummary(resp?.data)), () => { });
+  useEffect(() => {
+    loadApprovals();
+    const timer = setInterval(loadApprovals, REFRESH_MS);
+    return () => clearInterval(timer);
   }, []);
 
   // Recordatorios de oportunidad: se piden al abrir y cada 5 minutos, solo con el privilegio del pipeline.
@@ -98,7 +126,7 @@ const TopnavNotifications = () => {
           color="empty"
         >
           <i className="simple-icon-bell" />
-          <span className="count">{bellCount(reminderSummary, dataNotifications.length)}</span>
+          <span className="count">{bellCount(reminderSummary, dataNotifications.length, approvals.pending)}</span>
         </DropdownToggle>
         <DropdownMenu
           className="position-absolute mt-3 scroll"
@@ -108,6 +136,7 @@ const TopnavNotifications = () => {
           <PerfectScrollbar
             options={{ suppressScrollX: true, wheelPropagation: false }}
           >
+            {approvals.pending > 0 && <ApprovalNotice pending={approvals.pending} onOpen={() => setInboxOpen(true)} setOpen={setOpenNotifications} />}
             {hasReminderNotice(reminderSummary) && <ReminderNotice summary={reminderSummary} setOpen={setOpenNotifications} />}
             {dataNotifications.map((notification, index) => {
               return <NotificationItem key={index} {...notification} data={notification} setOpen={setOpenNotifications} />;
@@ -115,6 +144,7 @@ const TopnavNotifications = () => {
           </PerfectScrollbar>
         </DropdownMenu>
       </UncontrolledDropdown>
+      <ApprovalInboxModal isOpen={inboxOpen} toggle={() => setInboxOpen(false)} onChanged={loadApprovals} />
     </div>
   );
 };

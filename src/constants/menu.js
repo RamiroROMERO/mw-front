@@ -1428,6 +1428,11 @@ const data = [
         to: `${adminRoot}/settings/roles`,
       },
       {
+        icon: 'bi bi-patch-check',
+        label: 'menu.approvalRules',
+        to: `${adminRoot}/settings/approvalRules`,
+      },
+      {
         icon: 'simple-icon-people',
         label: 'menu.userAccounts',
         to: `${adminRoot}/settings/userAccounts`,

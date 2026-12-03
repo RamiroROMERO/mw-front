@@ -15,7 +15,7 @@ export const canSeeReminders = () => {
 export const normalizeBellSummary = (data) => ({ overdue: Math.max(Number(data?.overdue) || 0, 0), today: Math.max(Number(data?.today) || 0, 0) });
 
 // Lo que suma a la campana (el aviso cuenta como un solo elemento) y si hay algo que mostrar.
-export const bellCount = (summary, otherCount = 0) => (Number(otherCount) || 0) + summary.overdue + summary.today;
+export const bellCount = (summary, otherCount = 0, approvals = 0) => (Number(otherCount) || 0) + summary.overdue + summary.today + (Number(approvals) || 0);
 export const hasReminderNotice = (summary) => summary.overdue + summary.today > 0;
 
 // Estado de navegación para abrir el pipeline directo en la pestaña de recordatorios.

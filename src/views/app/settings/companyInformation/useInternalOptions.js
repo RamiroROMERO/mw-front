@@ -20,6 +20,7 @@ export const useInternalOptions = ({ companyId, setLoading, setOpen }) => {
     hospitalControl: false,
     closeControl: false,
     costCenterControl: false,
+    requirePurchaseOrder: false,
     sellerMenu: false,
     inventoryMenu: false,
     accountingMenu: false,

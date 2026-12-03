@@ -93,6 +93,17 @@ const Production = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 10,
+    icon: "large-icon bi bi-patch-check",
+    title: "menu.approvalRules",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/settings/approvalRules`,
+        { replace: true }
+      );
+    }
   }
   // Intercompañías oculto hasta que se necesite: descomentar (y agregar la coma de la tarjeta anterior) para mostrarlo de nuevo.
   // {

@@ -7,6 +7,7 @@ import { formatDate, formatNumber, validFloat } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import notification from '@Containers/ui/Notifications';
 import ControlPanel from '@Components/controlPanel';
+import ApprovalPanel from '@Components/approvals/ApprovalPanel';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from "@Components/modal";
 import ModalViewProd from '../../settings/productsCatalog/ModalViewProd';
@@ -77,7 +78,7 @@ const PurchaseOrders = (props) => {
       setOrderDetail(ordersDeta);
       fnRecalculateTotals(ordersDeta, othersValue);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -109,11 +110,11 @@ const PurchaseOrders = (props) => {
 
     setLoading(true);
     if (id && id > 0) {
-      request.PUT(`inventory/process/purchaseOrders/${id}`, payload, (resp) => {
+      request.PUT(`inventory/process/purchaseOrders/${id}`, payload, () => {
         fnViewOrderDetail(id, payload.valueOthers);
         printOrder(id);
         setLoading(false);
-      }, (err) => {
+      }, () => {
 
         setLoading(false);
       });
@@ -123,7 +124,7 @@ const PurchaseOrders = (props) => {
         fnViewOrderDetail(resp.data.id, payload.valueOthers);
         printOrder(resp.data.id);
         setLoading(false);
-      }, (err) => {
+      }, () => {
 
         setLoading(false);
       });
@@ -159,11 +160,11 @@ const PurchaseOrders = (props) => {
   // El back borra el detalle y la orden en una transacción y rechaza una orden con compras ligadas.
   const fnOkDeletePurchaseOrder = () => {
     setLoading(true);
-    request.DELETE(`inventory/process/purchaseOrders/${id}`, (resp) => {
+    request.DELETE(`inventory/process/purchaseOrders/${id}`, () => {
       setOpenMsgDelete(false);
       fnNewPurchaseOrder();
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setOpenMsgDelete(false);
       setLoading(false);
     });
@@ -268,7 +269,7 @@ const PurchaseOrders = (props) => {
       setDataPurchases(purchases);
       setLoading(false);
       fnGetTickets(orderId, purchases);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -314,7 +315,7 @@ const PurchaseOrders = (props) => {
       })
       setListPaymentTypes(paymentMethods);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -332,7 +333,7 @@ const PurchaseOrders = (props) => {
       });
       setListProviders(providers);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -347,7 +348,7 @@ const PurchaseOrders = (props) => {
       })
       setListWorkOrders(orders);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -362,7 +363,7 @@ const PurchaseOrders = (props) => {
       });
       setListTypeDocument(documents);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -376,7 +377,7 @@ const PurchaseOrders = (props) => {
       })
       setListLedgerAccounts(listAccounts);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -564,6 +565,7 @@ const PurchaseOrders = (props) => {
             <CardBody>
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-5" />
+              <ApprovalPanel documentType="PO" documentId={formState.id} />
               <FormOrder {...propsToFormOrder} />
               <DetailProduct {...propsToDetailProduct} />
               <DetailTable {...propsToDetailTable} />
