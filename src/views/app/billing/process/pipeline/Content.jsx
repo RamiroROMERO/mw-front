@@ -8,7 +8,7 @@ import { getPrivilegeData } from '@Helpers/Utils';
 import { useCxcCustomers } from '../../../accounting/reports/cxcShared/useCxcCustomers';
 import { usePipeline } from './usePipeline';
 import {
-  OPEN_STAGES, REMINDER_FILTERS, cardReminders, displayName, forecastBars, funnelBars, reminderColor, reminderState, reminderStateId, stageColor, stageId, targetStages
+  OPEN_STAGES, REMINDER_FILTERS, cardReminders, cycleSteps, displayName, forecastBars, funnelBars, hasCycleDetail, invoiceStatusColor, invoiceStatusId, normalizeCycle, reminderColor, reminderState, reminderStateId, stageColor, stageId, targetStages
 } from './pipelineRules';
 
 // Pipeline de ventas (SPEC ERP-CRM-17). Un solo `useIntl` por componente: los textos nunca se piden dentro de condiciones.
@@ -205,7 +205,26 @@ const Pipeline = ({ setLoading }) => {
                   </span>
                 )}
               </div>
-              {detail.invoice && <div className="mb-2">{t('page.pipeline.detail.invoice')}: {detail.invoice.number} · {detail.invoice.date} · {money(detail.invoice.total)}</div>}
+              <div className="mb-2 d-flex flex-wrap gap-1 align-items-center">
+                {cycleSteps(detail.cycle).map((step, index) => (
+                  <span key={step.key}>
+                    {index > 0 && <span className="text-muted mx-1">›</span>}
+                    <Badge color={step.done ? (step.current ? 'primary' : 'success') : 'light'} className={step.done ? '' : 'text-muted'}>{t(step.labelId)}</Badge>
+                  </span>
+                ))}
+              </div>
+              {hasCycleDetail(detail.cycle) ? (
+                <div className="mb-3">
+                  {normalizeCycle(detail.cycle).invoices.map((inv) => (
+                    <div key={inv.id} className="small d-flex flex-wrap gap-2 align-items-center">
+                      <span>{t('page.pipeline.detail.invoice')}: {inv.number}</span><span>{inv.date}</span><b>{money(inv.total)}</b>
+                      <Badge color={invoiceStatusColor(inv.status)}>{t(invoiceStatusId(inv.status))}</Badge>
+                      {inv.status !== 'unknown' && <span className="text-muted">{t('page.pipeline.cycle.collected')}: {money(inv.collected)} · {t('page.pipeline.cycle.balance')}: {money(inv.balance)}</span>}
+                    </div>
+                  ))}
+                  <div className="small mt-1"><b>{t('page.pipeline.cycle.totals')}:</b> {money(detail.cycle.totals.invoiced)} · {t('page.pipeline.cycle.collected')}: {money(detail.cycle.totals.collected)} · {t('page.pipeline.cycle.balance')}: {money(detail.cycle.totals.balance)}</div>
+                </div>
+              ) : (detail.invoice && <div className="mb-2">{t('page.pipeline.detail.invoice')}: {detail.invoice.number} · {detail.invoice.date} · {money(detail.invoice.total)}</div>)}
               {canUpdate && (
                 <div className="mb-3 d-flex flex-wrap gap-1">
                   {targetStages(detail.stage).map((to) => <Button key={to} size="xs" color={stageColor(to)} onClick={() => p.openStage(detail, to)}>{t(isClosed(detail) ? 'page.pipeline.button.reopen' : stageId(to))}</Button>)}

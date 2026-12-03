@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  buildBoardParams, buildReminderListParams, buildReminderPayload, userOptions, cardReminders, initialReminder, normalizeReminders, normalizeReminderSummary, reminderColor, reminderState, reminderStateId, sellerOptions, validateReminder,
+  normalizeCycle, cycleSteps, invoiceStatusColor, invoiceStatusId, hasCycleDetail, buildBoardParams, buildReminderListParams, buildReminderPayload, userOptions, cardReminders, initialReminder, normalizeReminders, normalizeReminderSummary, reminderColor, reminderState, reminderStateId, sellerOptions, validateReminder,
   buildOpportunityPayload, buildStagePayload, displayName, forecastBars, funnelBars, initialOpportunity, normalizeBoard, normalizeForecast, opportunityToForm, quoteStatusId, stageColor, stageId, targetStages,
   validateOpportunity, validateStageChange
 } from './pipelineRules';
@@ -146,5 +146,30 @@ describe('recordatorios', () => {
     expect(cardReminders({ reminders: { open: 3, overdue: 1 } })).toEqual({ open: 3, overdue: 1 });
     expect(cardReminders({ reminders: { open: 0, overdue: 0 } })).toBeNull();
     expect(cardReminders({})).toBeNull();
+  });
+});
+
+describe('ciclo de venta', () => {
+  test('normaliza un ciclo ausente o inválido', () => {
+    expect(normalizeCycle(undefined)).toEqual({ step: 'opportunity', invoices: [], totals: { invoiced: 0, collected: 0, balance: 0, unknown: 0 } });
+    expect(normalizeCycle({ step: 'raro', invoices: 'x' }).step).toBe('opportunity');
+    expect(normalizeCycle({ step: 'invoice', invoices: [{ id: 1 }], totals: { invoiced: 5 } })).toMatchObject({ step: 'invoice', totals: { invoiced: 5, collected: 0 } });
+  });
+  test('los pasos marcan lo alcanzado y el actual', () => {
+    expect(cycleSteps({ step: 'quote' }).map((s) => [s.key, s.done, s.current])).toEqual([['opportunity', true, false], ['quote', true, true], ['invoice', false, false], ['collected', false, false]]);
+    expect(cycleSteps({ step: 'collected' }).every((s) => s.done)).toBe(true);
+    expect(cycleSteps(null)[0]).toMatchObject({ done: true, current: true, labelId: 'page.pipeline.cycle.opportunity' });
+  });
+  test('colores y textos del estado de cobro de una factura', () => {
+    expect(invoiceStatusColor('paid')).toBe('success');
+    expect(invoiceStatusColor('partial')).toBe('warning');
+    expect(invoiceStatusColor('pending')).toBe('danger');
+    expect(invoiceStatusColor('x')).toBe('secondary');
+    expect(invoiceStatusId('partial')).toBe('page.pipeline.cycle.status.partial');
+    expect(invoiceStatusId('x')).toBe('page.pipeline.cycle.status.unknown');
+  });
+  test('solo muestra el detalle si hay facturas', () => {
+    expect(hasCycleDetail({ step: 'quote', invoices: [] })).toBe(false);
+    expect(hasCycleDetail({ step: 'invoice', invoices: [{ id: 1 }] })).toBe(true);
   });
 });

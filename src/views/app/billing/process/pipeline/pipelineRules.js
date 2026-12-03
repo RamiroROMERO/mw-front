@@ -147,3 +147,21 @@ export const cardReminders = (item) => {
   const open = Number(item?.reminders?.open) || 0;
   return open > 0 ? { open, overdue: Number(item.reminders.overdue) || 0 } : null;
 };
+
+// Ciclo de venta (oportunidad -> cotización -> factura -> cobro): la API manda `cycle` en el detalle de la oportunidad.
+export const CYCLE_STEPS = ['opportunity', 'quote', 'invoice', 'collected'];
+export const normalizeCycle = (cycle) => ({
+  step: CYCLE_STEPS.includes(cycle?.step) ? cycle.step : 'opportunity',
+  invoices: Array.isArray(cycle?.invoices) ? cycle.invoices : [],
+  totals: { invoiced: 0, collected: 0, balance: 0, unknown: 0, ...(cycle?.totals || {}) }
+});
+// Pasos del ciclo con su estado: hecho (ya alcanzado) y actual (el más avanzado).
+export const cycleSteps = (cycle) => {
+  const reached = CYCLE_STEPS.indexOf(normalizeCycle(cycle).step);
+  return CYCLE_STEPS.map((key, index) => ({ key, done: index <= reached, current: index === reached, labelId: `page.pipeline.cycle.${key}` }));
+};
+const INVOICE_STATUS = { paid: 'success', partial: 'warning', pending: 'danger', unknown: 'secondary' };
+export const invoiceStatusColor = (status) => INVOICE_STATUS[status] || 'secondary';
+export const invoiceStatusId = (status) => `page.pipeline.cycle.status.${INVOICE_STATUS[status] ? status : 'unknown'}`;
+// ¿Hay algo que mostrar más allá de la oportunidad misma?
+export const hasCycleDetail = (cycle) => normalizeCycle(cycle).invoices.length > 0;
