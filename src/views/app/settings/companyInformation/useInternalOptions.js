@@ -4,7 +4,7 @@ import { validInt } from '@Helpers/Utils';
 import { useForm } from '@Hooks/useForms';
 
 // Los campos del servidor de correo se guardan solo desde su propio modal (SPEC v2-162-sr): aquí no se reenvían.
-const MAIL_FIELDS = ['mailServer', 'mailPort', 'mailSsl', 'mailEmail', 'mailUser', 'mailPass', 'mailCopy1', 'mailCopy2', 'mailCopy3', 'sendMailGenInvoice', 'sendMailGenOC', 'sendMailGenProvPayment', 'hasMailPass'];
+const MAIL_FIELDS = ['mailServer', 'mailPort', 'mailSsl', 'mailEmail', 'mailUser', 'mailPass', 'mailCopy1', 'mailCopy2', 'mailCopy3', 'sendMailGenInvoice', 'sendMailGenOC', 'sendMailGenProvPayment', 'sendMailReminders', 'reminderMailHour', 'reminderMailLast', 'hasMailPass'];
 const withoutMail = (form) => Object.fromEntries(Object.entries(form).filter(([key]) => !MAIL_FIELDS.includes(key)));
 
 export const useInternalOptions = ({ companyId, setLoading, setOpen }) => {

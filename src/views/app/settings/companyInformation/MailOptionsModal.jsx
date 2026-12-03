@@ -10,7 +10,7 @@ export const MailOptionsModal = ({ data, setOpen }) => {
 
   const { formState, onInputChange, fnSaveIntOptions, fnTestMail, sendingTest } = useMailOptionsModal({ setOpen, data });
 
-  const { mailServer, mailPort, mailSsl, mailEmail, mailUser, mailPass, mailCopy1, mailCopy2, mailCopy3, sendMailGenInvoice, sendMailGenOC, sendMailGenProvPayment } = formState;
+  const { mailServer, mailPort, mailSsl, mailEmail, mailUser, mailPass, mailCopy1, mailCopy2, mailCopy3, sendMailGenInvoice, sendMailGenOC, sendMailGenProvPayment, sendMailReminders, reminderMailHour } = formState;
 
   return (
     <>
@@ -140,6 +140,27 @@ export const MailOptionsModal = ({ data, setOpen }) => {
                     onChange={onInputChange}
                   />
                 </Colxx>
+                <Colxx xxs={12} md={6} lg={4}>
+                  <Checkbox
+                    label="page.companyInformation.modal.mailOptions.notiff.reminders"
+                    name="sendMailReminders"
+                    value={sendMailReminders}
+                    onChange={onInputChange}
+                  />
+                </Colxx>
+                {Boolean(sendMailReminders) && (
+                  <Colxx xxs={12} md={6} lg={4}>
+                    <InputField
+                      label="page.companyInformation.modal.mailOptions.reminderHour"
+                      name="reminderMailHour"
+                      type="number"
+                      min="0"
+                      max="23"
+                      value={reminderMailHour}
+                      onChange={onInputChange}
+                    />
+                  </Colxx>
+                )}
               </Row>
             </ContainerWithLabel>
           </Colxx>

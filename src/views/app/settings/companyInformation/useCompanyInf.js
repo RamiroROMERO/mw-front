@@ -78,7 +78,7 @@ export const useCompanyInf = ({ setLoading }) => {
       const data = resp.data;
       setTableData(data);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -102,7 +102,7 @@ export const useCompanyInf = ({ setLoading }) => {
         fnClearInputs();
         fnGetData();
         setLoading(false);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     } else {
@@ -122,7 +122,7 @@ export const useCompanyInf = ({ setLoading }) => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     }
@@ -155,7 +155,7 @@ export const useCompanyInf = ({ setLoading }) => {
         }
       });
       setListAccount(account);
-    }, (err) => { });
+    }, () => { });
 
     request.GET('inventory/settings/products/getSL', (resp) => {
       const products = resp.data.map((item) => {
@@ -165,7 +165,7 @@ export const useCompanyInf = ({ setLoading }) => {
         }
       });
       setListProducts(products);
-    }, (err) => { });
+    }, () => { });
   }, []);
 
   const propsToMsgDelete = { open: openMsgQuestion, setOpen: setOpenMsgQuestion, fnOnOk: fnDisableDocument, title: "alert.question.title", onResetForm }

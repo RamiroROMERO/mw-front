@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { formatNumber } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import { request, buildUrl } from '@Helpers/core';
@@ -12,7 +13,8 @@ import {
 // factura al ganar), ligar cotización y recordatorios (lista propia, aviso de vencidos y alta, cumplido y cancelado desde el detalle). Una respuesta vieja nunca pisa a una más nueva.
 export const usePipeline = ({ setLoading }) => {
   const today = DateHelper.format(DateHelper.now());
-  const [tab, setTab] = useState('board');
+  const location = useLocation();
+  const [tab, setTab] = useState(location.state?.tab === 'reminders' ? 'reminders' : 'board'); // la campana abre directo la pestaña de recordatorios
   const [search, setSearch] = useState('');
   const [sellerFilter, setSellerFilter] = useState(0);
   const [sellers, setSellers] = useState([]);

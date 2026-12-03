@@ -1,0 +1,22 @@
+import { adminRoot } from '@Constants/defaultValues';
+import { getPrivilegeData } from '@Helpers/Utils';
+
+// Aviso de recordatorios de oportunidad en la campana de la barra superior (SPEC ERP-CRM-17): vencidos y de hoy del usuario, en cualquier pantalla. Solo se consulta con el privilegio del
+// pipeline (`01.02.015`) activo; el cuerpo de `GET billing/process/pipeline/reminders/summary` es `{ overdue, today }`.
+export const REMINDERS_PRIVILEGE = '01.02.015';
+export const REMINDERS_SUMMARY_PATH = 'billing/process/pipeline/reminders/summary';
+export const REMINDERS_PATH = `${adminRoot}/billing/process/pipeline`;
+export const REFRESH_MS = 5 * 60 * 1000;
+
+export const canSeeReminders = () => {
+  try { return Boolean(getPrivilegeData(REMINDERS_PRIVILEGE)?.active); } catch { return false; }
+};
+
+export const normalizeBellSummary = (data) => ({ overdue: Math.max(Number(data?.overdue) || 0, 0), today: Math.max(Number(data?.today) || 0, 0) });
+
+// Lo que suma a la campana (el aviso cuenta como un solo elemento) y si hay algo que mostrar.
+export const bellCount = (summary, otherCount = 0) => (Number(otherCount) || 0) + summary.overdue + summary.today;
+export const hasReminderNotice = (summary) => summary.overdue + summary.today > 0;
+
+// Estado de navegación para abrir el pipeline directo en la pestaña de recordatorios.
+export const reminderNavigation = () => ({ state: { tab: 'reminders' } });

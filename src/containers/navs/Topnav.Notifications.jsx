@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from "react-router-dom";
+import { useIntl } from 'react-intl';
 import {
   UncontrolledDropdown,
   DropdownToggle,
@@ -9,9 +10,10 @@ import {
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { adminRoot } from '@Constants/defaultValues';
 import { request } from '@Helpers/core';
+import { REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeReminders, hasReminderNotice, normalizeBellSummary, reminderNavigation } from '@Helpers/reminderBell';
 import DateHelper from '@Helpers/DateHelper';
 
-const NotificationItem = ({ img, title, date, data, setOpen }) => {
+const NotificationItem = ({ title, date, data, setOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -44,8 +46,26 @@ const NotificationItem = ({ img, title, date, data, setOpen }) => {
   );
 };
 
+// Recordatorios de oportunidad del usuario (vencidos y de hoy), con enlace al pipeline (SPEC ERP-CRM-17).
+const ReminderNotice = ({ summary, setOpen }) => {
+  const navigate = useNavigate();
+  const intl = useIntl();
+  const fnOpen = () => { navigate(REMINDERS_PATH, reminderNavigation()); setOpen(false); };
+  return (
+    <div className="d-flex flex-row mb-3 pb-3 border-bottom">
+      <div className="ps-3 pe-2">
+        <NavLink onClick={fnOpen} href="#">
+          <p className="font-weight-medium mb-1">{intl.formatMessage({ id: 'topnav.reminders.title' })}</p>
+          <p className="text-muted mb-0 text-small">{intl.formatMessage({ id: 'topnav.reminders.detail' }, { overdue: summary.overdue, today: summary.today })}</p>
+        </NavLink>
+      </div>
+    </div>
+  );
+};
+
 const TopnavNotifications = () => {
   const [dataNotifications, setDatanotifications] = useState([]);
+  const [reminderSummary, setReminderSummary] = useState({ overdue: 0, today: 0 });
   const [openNotifications, setOpenNotifications] = useState(false);
   const toggle = () => setOpenNotifications((prevState) => !prevState);
 
@@ -57,8 +77,17 @@ const TopnavNotifications = () => {
         return item;
       });
       setDatanotifications(listProjects);
-    }, (err) => {
+    }, () => {
     });
+  }, []);
+
+  // Recordatorios de oportunidad: se piden al abrir y cada 5 minutos, solo con el privilegio del pipeline.
+  useEffect(() => {
+    if (!canSeeReminders()) return undefined;
+    const load = () => request.GET(REMINDERS_SUMMARY_PATH, (resp) => setReminderSummary(normalizeBellSummary(resp?.data)), () => { });
+    load();
+    const timer = setInterval(load, REFRESH_MS);
+    return () => clearInterval(timer);
   }, []);
 
   return (
@@ -69,7 +98,7 @@ const TopnavNotifications = () => {
           color="empty"
         >
           <i className="simple-icon-bell" />
-          <span className="count">{dataNotifications.length}</span>
+          <span className="count">{bellCount(reminderSummary, dataNotifications.length)}</span>
         </DropdownToggle>
         <DropdownMenu
           className="position-absolute mt-3 scroll"
@@ -79,6 +108,7 @@ const TopnavNotifications = () => {
           <PerfectScrollbar
             options={{ suppressScrollX: true, wheelPropagation: false }}
           >
+            {hasReminderNotice(reminderSummary) && <ReminderNotice summary={reminderSummary} setOpen={setOpenNotifications} />}
             {dataNotifications.map((notification, index) => {
               return <NotificationItem key={index} {...notification} data={notification} setOpen={setOpenNotifications} />;
             })}

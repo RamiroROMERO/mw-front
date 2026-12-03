@@ -6,7 +6,7 @@ import createNotification from '@Containers/ui/Notifications';
 import { NotificationManager } from '@Components/common/react-notifications';
 
 // Solo los campos de correo: las opciones internas se guardan desde su propio modal (SPEC v2-162-sr).
-const MAIL_FIELDS = ['id', 'companyId', 'mailServer', 'mailPort', 'mailSsl', 'mailEmail', 'mailUser', 'mailPass', 'mailCopy1', 'mailCopy2', 'mailCopy3', 'sendMailGenInvoice', 'sendMailGenOC', 'sendMailGenProvPayment'];
+const MAIL_FIELDS = ['id', 'companyId', 'mailServer', 'mailPort', 'mailSsl', 'mailEmail', 'mailUser', 'mailPass', 'mailCopy1', 'mailCopy2', 'mailCopy3', 'sendMailGenInvoice', 'sendMailGenOC', 'sendMailGenProvPayment', 'sendMailReminders', 'reminderMailHour'];
 const onlyMail = (form) => Object.fromEntries(Object.entries(form).filter(([key]) => MAIL_FIELDS.includes(key)));
 
 export const useMailOptionsModal = ({ data, setOpen }) => {
@@ -30,7 +30,9 @@ export const useMailOptionsModal = ({ data, setOpen }) => {
     mailCopy3: "",
     sendMailGenInvoice: false,
     sendMailGenOC: false,
-    sendMailGenProvPayment: false
+    sendMailGenProvPayment: false,
+    sendMailReminders: false,
+    reminderMailHour: 7
   });
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export const useMailOptionsModal = ({ data, setOpen }) => {
         onBulkForm(intData);
       }
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     });
   }, [])
@@ -53,18 +55,18 @@ export const useMailOptionsModal = ({ data, setOpen }) => {
     setLoading(true);
     if (validInt(formState.id) === 0) {
 
-      request.POST('admin/companyInternalSettings', onlyMail(formState), res => {
+      request.POST('admin/companyInternalSettings', onlyMail(formState), () => {
         setOpen(false);
         setLoading(false);
-      }, err => {
+      }, () => {
         setOpen(false);
         setLoading(false);
       });
     } else {
-      request.PUT(`admin/companyInternalSettings/${formState.id}`, onlyMail(formState), res => {
+      request.PUT(`admin/companyInternalSettings/${formState.id}`, onlyMail(formState), () => {
         setOpen(false)
         setLoading(false);
-      }, err => {
+      }, () => {
         setOpen(false)
         setLoading(false);
       })
