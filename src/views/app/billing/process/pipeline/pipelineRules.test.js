@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
+  buildBoardParams, buildReminderPayload, cardReminders, initialReminder, normalizeReminders, normalizeReminderSummary, reminderColor, reminderState, reminderStateId, sellerOptions, validateReminder,
   buildOpportunityPayload, buildStagePayload, displayName, forecastBars, funnelBars, initialOpportunity, normalizeBoard, normalizeForecast, opportunityToForm, quoteStatusId, stageColor, stageId, targetStages,
   validateOpportunity, validateStageChange
 } from './pipelineRules';
@@ -90,5 +91,52 @@ describe('lectura segura y gráficas', () => {
     expect(quoteStatusId('x')).toBe('page.pipeline.quoteStatus.unlinked');
     expect(displayName({ customerName: 'ACME', prospectName: 'x' })).toBe('ACME');
     expect(displayName({ prospectName: 'Ana' })).toBe('Ana');
+  });
+});
+
+describe('vendedor y tablero', () => {
+  test('opciones "código - nombre"', () => {
+    expect(sellerOptions([{ id: '3', sellerCode: 'V01', name: 'Ana' }, { id: 4, name: 'Luis' }])).toEqual([{ value: 3, label: 'V01 - Ana' }, { value: 4, label: 'Luis' }]);
+    expect(sellerOptions(undefined)).toEqual([]);
+  });
+  test('parámetros del tablero: solo lo que trae valor', () => {
+    expect(buildBoardParams({ search: ' ', sellerId: 0 })).toEqual({});
+    expect(buildBoardParams({ search: ' acme ', sellerId: '3' })).toEqual({ search: 'acme', sellerId: 3 });
+    expect(buildBoardParams({ search: '', sellerId: 'x' })).toEqual({});
+  });
+});
+
+describe('recordatorios', () => {
+  test('validación: fecha real no anterior a hoy y nota obligatoria', () => {
+    expect(validateReminder({ dueDate: TODAY, note: 'Llamar' }, TODAY)).toEqual({});
+    expect(validateReminder({ dueDate: '2026-12-02', note: 'x' }, TODAY).dueDate).toBeTruthy();
+    expect(validateReminder({ dueDate: '2026-02-30', note: 'x' }, TODAY).dueDate).toBeTruthy();
+    expect(validateReminder({ dueDate: '', note: 'x' }, TODAY).dueDate).toBeTruthy();
+    expect(validateReminder({ dueDate: TODAY, note: '  ' }, TODAY).note).toBeTruthy();
+    expect(validateReminder({ dueDate: TODAY, note: 'a'.repeat(201) }, TODAY).note).toBeTruthy();
+    expect(initialReminder(TODAY)).toEqual({ dueDate: TODAY, note: '' });
+  });
+  test('el cuerpo solo manda fecha y nota', () => {
+    expect(buildReminderPayload({ dueDate: TODAY, note: ' Llamar ', id: 5, status: 'done', userId: 9 })).toEqual({ dueDate: TODAY, note: 'Llamar' });
+  });
+  test('lectura segura de la lista y del resumen', () => {
+    expect(normalizeReminders(undefined)).toEqual({ today: '', rows: [], pagination: { totalRecords: 0, limit: 50, offset: 0 } });
+    expect(normalizeReminders({ today: TODAY, data: [{ id: 1 }], pagination: { totalRecords: 4 } }).pagination.totalRecords).toBe(4);
+    expect(normalizeReminderSummary(undefined)).toEqual({ overdue: 0, today: 0 });
+    expect(normalizeReminderSummary({ overdue: '2', today: 1 })).toEqual({ overdue: 2, today: 1 });
+  });
+  test('estado respecto a hoy y su color', () => {
+    expect(reminderState({ status: 'open', dueDate: '2026-12-02' }, TODAY)).toBe('overdue');
+    expect(reminderState({ status: 'open', dueDate: TODAY }, TODAY)).toBe('today');
+    expect(reminderState({ status: 'open', dueDate: '2026-12-04' }, TODAY)).toBe('upcoming');
+    expect(reminderState({ status: 'done', dueDate: '2026-12-02' }, TODAY)).toBe('done');
+    expect(['overdue', 'today', 'upcoming', 'done', 'cancelled', 'zz'].map(reminderColor)).toEqual(['danger', 'warning', 'info', 'success', 'secondary', 'secondary']);
+    expect(reminderStateId('overdue')).toBe('page.pipeline.reminder.state.overdue');
+    expect(reminderStateId('zz')).toBe('page.pipeline.reminder.state.upcoming');
+  });
+  test('marca de la tarjeta', () => {
+    expect(cardReminders({ reminders: { open: 3, overdue: 1 } })).toEqual({ open: 3, overdue: 1 });
+    expect(cardReminders({ reminders: { open: 0, overdue: 0 } })).toBeNull();
+    expect(cardReminders({})).toBeNull();
   });
 });

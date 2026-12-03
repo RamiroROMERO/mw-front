@@ -97,3 +97,46 @@ export const stageColor = (stage) => ({ lead: 'secondary', qualified: 'info', pr
 export const quoteStatusId = (status) => `page.pipeline.quoteStatus.${['converted', 'open', 'unlinked'].includes(status) ? status : 'unlinked'}`;
 export const quoteStatusColor = (status) => ({ converted: 'success', open: 'info', unlinked: 'secondary' }[status] || 'secondary');
 export const displayName = (o) => o.customerName || o.prospectName || '-';
+
+// Vendedores del selector (`admin/users/getSellers`): "código - nombre".
+export const sellerOptions = (rows) => (Array.isArray(rows) ? rows : []).map((r) => ({ value: Number(r.id), label: r.sellerCode ? `${r.sellerCode} - ${r.name}` : r.name }));
+
+// Parámetros del tablero: búsqueda y vendedor solo si traen valor.
+export const buildBoardParams = ({ search, sellerId }) => ({
+  ...(text(search) ? { search: text(search) } : {}),
+  ...(Number(sellerId) > 0 ? { sellerId: Number(sellerId) } : {})
+});
+
+// Recordatorio: fecha real no anterior a hoy y nota obligatoria (hasta 200 caracteres).
+export const initialReminder = (today) => ({ dueDate: today, note: '' });
+export const validateReminder = (form, today) => {
+  const errors = {};
+  if (!isDate(form.dueDate) || form.dueDate < today) errors.dueDate = 'page.pipeline.error.reminderDate';
+  if (text(form.note) === '' || text(form.note).length > 200) errors.note = 'page.pipeline.error.reminderNote';
+  return errors;
+};
+export const buildReminderPayload = (form) => ({ dueDate: text(form.dueDate), note: text(form.note) });
+
+export const normalizeReminders = (data) => ({
+  today: data?.today || '',
+  rows: Array.isArray(data?.data) ? data.data : [],
+  pagination: { totalRecords: 0, limit: 50, offset: 0, ...(data?.pagination || {}) }
+});
+export const normalizeReminderSummary = (data) => ({ overdue: Number(data?.overdue) || 0, today: Number(data?.today) || 0 });
+
+// Estado de un recordatorio respecto a hoy: vencido (rojo), de hoy (amarillo) o próximo.
+export const reminderState = (reminder, today) => {
+  if (reminder.status !== 'open') return reminder.status;
+  if (reminder.dueDate < today) return 'overdue';
+  if (reminder.dueDate === today) return 'today';
+  return 'upcoming';
+};
+export const reminderColor = (state) => ({ overdue: 'danger', today: 'warning', upcoming: 'info', done: 'success', cancelled: 'secondary' }[state] || 'secondary');
+export const reminderStateId = (state) => `page.pipeline.reminder.state.${['overdue', 'today', 'upcoming', 'done', 'cancelled'].includes(state) ? state : 'upcoming'}`;
+export const REMINDER_FILTERS = ['open', 'overdue', 'today', 'upcoming'];
+
+// Marca de una tarjeta del tablero: cuántos recordatorios abiertos y cuántos vencidos (null si no tiene).
+export const cardReminders = (item) => {
+  const open = Number(item?.reminders?.open) || 0;
+  return open > 0 ? { open, overdue: Number(item.reminders.overdue) || 0 } : null;
+};

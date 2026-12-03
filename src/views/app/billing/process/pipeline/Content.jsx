@@ -7,7 +7,9 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { getPrivilegeData } from '@Helpers/Utils';
 import { useCxcCustomers } from '../../../accounting/reports/cxcShared/useCxcCustomers';
 import { usePipeline } from './usePipeline';
-import { OPEN_STAGES, displayName, forecastBars, funnelBars, stageColor, stageId, targetStages } from './pipelineRules';
+import {
+  OPEN_STAGES, REMINDER_FILTERS, cardReminders, displayName, forecastBars, funnelBars, reminderColor, reminderState, reminderStateId, stageColor, stageId, targetStages
+} from './pipelineRules';
 
 // Pipeline de ventas (SPEC ERP-CRM-17). Un solo `useIntl` por componente: los textos nunca se piden dentro de condiciones.
 const Pipeline = ({ setLoading }) => {
@@ -27,8 +29,9 @@ const Pipeline = ({ setLoading }) => {
   return (
     <>
       <Row className="mb-3">
-        <Colxx xxs="12" md="5"><InputField name="search" label="page.pipeline.input.search" value={p.search} onChange={p.onSearchChange} maxLength={60} /></Colxx>
-        <Colxx xxs="12" md="7" className="d-flex align-items-end justify-content-end gap-2">
+        <Colxx xxs="12" md="4"><InputField name="search" label="page.pipeline.input.search" value={p.search} onChange={p.onSearchChange} maxLength={60} /></Colxx>
+        <Colxx xxs="12" md="3"><SearchSelect label="page.pipeline.input.sellerFilter" name="sellerFilter" inputValue={p.sellerFilter} options={p.sellers} onChange={p.onSellerFilterChange} isClearable /></Colxx>
+        <Colxx xxs="12" md="5" className="d-flex align-items-end justify-content-end gap-2">
           <Button color="secondary" size="sm" onClick={p.refresh}><i className="bi bi-arrow-clockwise" /> {t('page.pipeline.button.refresh')}</Button>
           {canCreate && <Button color="primary" size="sm" onClick={p.openNew}><i className="bi bi-plus-circle" /> {t('page.pipeline.button.new')}</Button>}
         </Colxx>
@@ -36,6 +39,13 @@ const Pipeline = ({ setLoading }) => {
       <Nav tabs className="mb-3">
         <NavItem><NavLink active={p.tab === 'board'} className="cursor-pointer" onClick={() => p.setTab('board')}>{t('page.pipeline.tab.board')}</NavLink></NavItem>
         <NavItem><NavLink active={p.tab === 'forecast'} className="cursor-pointer" onClick={() => p.setTab('forecast')}>{t('page.pipeline.tab.forecast')}</NavLink></NavItem>
+        <NavItem>
+          <NavLink active={p.tab === 'reminders'} className="cursor-pointer" onClick={() => p.setTab('reminders')}>
+            {t('page.pipeline.tab.reminders')}
+            {p.reminderSummary.overdue > 0 && <Badge color="danger" className="ms-1">{p.reminderSummary.overdue}</Badge>}
+            {p.reminderSummary.today > 0 && <Badge color="warning" className="ms-1">{p.reminderSummary.today}</Badge>}
+          </NavLink>
+        </NavItem>
       </Nav>
 
       {p.tab === 'board' && (
@@ -55,6 +65,12 @@ const Pipeline = ({ setLoading }) => {
                         <div className="small">{displayName(item)}</div>
                         <div className="small d-flex justify-content-between"><span>{money(item.expectedValue)}</span><span className="text-muted">{item.probability} %</span></div>
                         {item.expectedClose && <div className="small text-muted">{item.expectedClose}</div>}
+                        {cardReminders(item) && (
+                          <div className="small mt-1">
+                            <i className="bi bi-bell" /> {cardReminders(item).open}
+                            {cardReminders(item).overdue > 0 && <Badge color="danger" className="ms-1">{t('page.pipeline.reminder.overdue', { count: cardReminders(item).overdue })}</Badge>}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </CardBody>
@@ -99,6 +115,33 @@ const Pipeline = ({ setLoading }) => {
         </Row>
       )}
 
+      {p.tab === 'reminders' && (
+        <Card className="mb-3"><CardBody>
+          <div className="mb-3 d-flex flex-wrap gap-1">
+            {REMINDER_FILTERS.map((when) => <Button key={when} size="xs" color={p.reminderWhen === when ? 'primary' : 'secondary'} onClick={() => p.setReminderWhen(when)}>{t(`page.pipeline.reminder.filter.${when}`)}</Button>)}
+          </div>
+          <div className="table-responsive"><table className="table table-sm table-hover mb-0">
+            <tbody>
+              {p.reminders.rows.length === 0 && <tr><td className="text-muted">{t('page.pipeline.reminder.none')}</td></tr>}
+              {p.reminders.rows.map((r) => {
+                const state = reminderState(r, p.today);
+                return (
+                  <tr key={r.id}>
+                    <td className="text-nowrap">{r.dueDate} <Badge color={reminderColor(state)}>{t(reminderStateId(state))}</Badge></td>
+                    <td>{r.note}</td>
+                    <td className="cursor-pointer" onClick={() => p.openFromReminder(r)}>{r.opportunityTitle}<div className="small text-muted">{r.customerName}</div></td>
+                    <td className="text-end text-nowrap">
+                      {canUpdate && <i className="bi bi-check-circle text-success cursor-pointer me-2" title={t('page.pipeline.reminder.done')} onClick={() => p.fnCloseReminder(r, 'complete')} />}
+                      {canUpdate && <i className="bi bi-x-circle text-danger cursor-pointer" title={t('page.pipeline.reminder.cancel')} onClick={() => p.fnCloseReminder(r, 'cancel')} />}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table></div>
+        </CardBody></Card>
+      )}
+
       <Modal isOpen={Boolean(form)} toggle={p.closeForm} size="lg">
         <ModalHeader toggle={p.closeForm}>{form?.id ? t('page.pipeline.modal.edit') : t('page.pipeline.modal.new')}</ModalHeader>
         <ModalBody>
@@ -125,7 +168,8 @@ const Pipeline = ({ setLoading }) => {
               )}
               <Row>
                 <Colxx xxs="12" md="3"><InputField name="probability" label="page.pipeline.input.probability" value={form.probability} onChange={p.onFormChange} type="number" min="0" max="100" feedbackText={errors.probability} /></Colxx>
-                <Colxx xxs="12" md="9"><InputField name="notes" label="page.pipeline.input.notes" value={form.notes} onChange={p.onFormChange} type="textarea" rows="2" maxLength={500} feedbackText={errors.notes} /></Colxx>
+                <Colxx xxs="12" md="9"><SearchSelect label="page.pipeline.input.seller" name="sellerId" inputValue={form.sellerId} options={p.sellers} onChange={p.onSellerChange} isClearable /></Colxx>
+                <Colxx xxs="12"><InputField name="notes" label="page.pipeline.input.notes" value={form.notes} onChange={p.onFormChange} type="textarea" rows="2" maxLength={500} feedbackText={errors.notes} /></Colxx>
               </Row>
             </>
           )}
@@ -142,6 +186,7 @@ const Pipeline = ({ setLoading }) => {
           {detail && (
             <>
               <div className="mb-2"><Badge color={stageColor(detail.stage)}>{t(stageId(detail.stage))}</Badge> <b>{money(detail.expectedValue)}</b> · {detail.probability} % · {displayName(detail)}</div>
+              {detail.sellerName && <div className="small mb-2">{t('page.pipeline.input.seller')}: {detail.sellerName}</div>}
               {detail.customerId === 0 && <div className="small text-muted mb-2">{[detail.prospectPhone, detail.prospectEmail, detail.prospectAddress].filter(Boolean).join(' · ')}</div>}
               {detail.expectedClose && <div className="small mb-2">{t('page.pipeline.input.close')}: {detail.expectedClose}</div>}
               {detail.lostReason && <div className="small text-danger mb-2">{t('page.pipeline.input.lostReason')}: {detail.lostReason}</div>}
@@ -163,6 +208,30 @@ const Pipeline = ({ setLoading }) => {
                   {targetStages(detail.stage).map((to) => <Button key={to} size="xs" color={stageColor(to)} onClick={() => p.openStage(detail, to)}>{t(isClosed(detail) ? 'page.pipeline.button.reopen' : stageId(to))}</Button>)}
                   {detail.status === 'open' && <Button size="xs" color="secondary" onClick={() => p.openEdit(detail)}>{t('page.pipeline.button.edit')}</Button>}
                 </div>
+              )}
+              <div className="fw-bold mb-1">{t('page.pipeline.reminder.title')}</div>
+              <table className="table table-sm mb-2"><tbody>
+                {detail.reminders.length === 0 && <tr><td className="text-muted">{t('page.pipeline.reminder.none')}</td></tr>}
+                {detail.reminders.map((r) => {
+                  const state = reminderState(r, p.today);
+                  return (
+                    <tr key={r.id} className={r.status === 'open' ? '' : 'text-muted'}>
+                      <td className="text-nowrap">{r.dueDate} <Badge color={reminderColor(state)}>{t(reminderStateId(state))}</Badge></td>
+                      <td>{r.note}</td><td className="small">{r.userName}</td>
+                      <td className="text-end text-nowrap">
+                        {canUpdate && r.status === 'open' && <i className="bi bi-check-circle text-success cursor-pointer me-2" title={t('page.pipeline.reminder.done')} onClick={() => p.fnCloseReminder(r, 'complete')} />}
+                        {canUpdate && r.status === 'open' && <i className="bi bi-x-circle text-danger cursor-pointer" title={t('page.pipeline.reminder.cancel')} onClick={() => p.fnCloseReminder(r, 'cancel')} />}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody></table>
+              {canCreate && detail.status === 'open' && (
+                <Row className="mb-3 align-items-end">
+                  <Colxx xxs="12" md="3"><DateCalendar name="dueDate" label="page.pipeline.reminder.date" value={p.reminderForm.dueDate} onChange={p.onReminderChange} feedbackText={p.reminderErrors.dueDate} /></Colxx>
+                  <Colxx xxs="12" md="7"><InputField name="note" label="page.pipeline.reminder.note" value={p.reminderForm.note} onChange={p.onReminderChange} maxLength={200} feedbackText={p.reminderErrors.note} /></Colxx>
+                  <Colxx xxs="12" md="2"><Button color="primary" size="sm" onClick={p.fnAddReminder}>{t('page.pipeline.reminder.add')}</Button></Colxx>
+                </Row>
               )}
               <div className="fw-bold mb-1">{t('page.pipeline.detail.history')}</div>
               <table className="table table-sm mb-0"><tbody>

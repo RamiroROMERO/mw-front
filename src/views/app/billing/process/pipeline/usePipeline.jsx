@@ -4,15 +4,18 @@ import DateHelper from '@Helpers/DateHelper';
 import { request, buildUrl } from '@Helpers/core';
 import { isLatestRequest, SEARCH_DEBOUNCE_MS } from '../../../inventory/settings/productsCatalog/pagingRules';
 import {
-  BASE_PATH, buildOpportunityPayload, buildStagePayload, initialOpportunity, normalizeBoard, normalizeForecast, opportunityToForm, validateOpportunity, validateStageChange
+  BASE_PATH, buildBoardParams, buildOpportunityPayload, buildReminderPayload, buildStagePayload, initialOpportunity, initialReminder, normalizeBoard, normalizeForecast, normalizeReminders,
+  normalizeReminderSummary, opportunityToForm, sellerOptions, validateOpportunity, validateReminder, validateStageChange
 } from './pipelineRules';
 
-// Pipeline de ventas (SPEC ERP-CRM-17): tablero por etapas, pronóstico, alta y edición de oportunidades, cambio de etapa con nota (motivo al perder, factura al ganar) y ligar
-// cotización. Una respuesta vieja nunca pisa a una más nueva.
+// Pipeline de ventas (SPEC ERP-CRM-17): tablero por etapas con filtro de vendedor, pronóstico, alta y edición de oportunidades (con vendedor), cambio de etapa con nota (motivo al perder,
+// factura al ganar), ligar cotización y recordatorios (lista propia, aviso de vencidos y alta, cumplido y cancelado desde el detalle). Una respuesta vieja nunca pisa a una más nueva.
 export const usePipeline = ({ setLoading }) => {
   const today = DateHelper.format(DateHelper.now());
   const [tab, setTab] = useState('board');
   const [search, setSearch] = useState('');
+  const [sellerFilter, setSellerFilter] = useState(0);
+  const [sellers, setSellers] = useState([]);
   const [board, setBoard] = useState(normalizeBoard(undefined));
   const [forecast, setForecast] = useState(normalizeForecast(undefined));
   const [form, setForm] = useState(null); // formulario de alta o edición (null = cerrado)
@@ -20,15 +23,21 @@ export const usePipeline = ({ setLoading }) => {
   const [detail, setDetail] = useState(null);
   const [customerQuotes, setCustomerQuotes] = useState([]);
   const [stageForm, setStageForm] = useState(null); // { id, from, to, note, lostReason, invoiceId }
+  const [reminderSummary, setReminderSummary] = useState(normalizeReminderSummary(undefined));
+  const [reminderWhen, setReminderWhen] = useState('open');
+  const [reminders, setReminders] = useState(normalizeReminders(undefined));
+  const [reminderForm, setReminderForm] = useState(initialReminder(today));
+  const [sendReminder, setSendReminder] = useState(false);
   const latestBoard = useRef(0);
   const latestForecast = useRef(0);
+  const latestReminders = useRef(0);
   const timer = useRef(null);
 
-  const loadBoard = useCallback((text) => {
+  const loadBoard = useCallback((text, sellerId) => {
     latestBoard.current += 1;
     const id = latestBoard.current;
     setLoading(true);
-    request.GET(buildUrl(`${BASE_PATH}/board`, { search: String(text || '').trim() || undefined }), (res) => {
+    request.GET(buildUrl(`${BASE_PATH}/board`, buildBoardParams({ search: text, sellerId })), (res) => {
       if (!isLatestRequest(id, latestBoard.current)) return;
       setBoard(normalizeBoard(res?.data));
       setLoading(false);
@@ -43,24 +52,51 @@ export const usePipeline = ({ setLoading }) => {
     });
   }, []);
 
+  const loadReminderSummary = useCallback(() => {
+    request.GET(`${BASE_PATH}/reminders/summary`, (res) => setReminderSummary(normalizeReminderSummary(res?.data)), () => { });
+  }, []);
+
+  const loadReminders = useCallback((when) => {
+    latestReminders.current += 1;
+    const id = latestReminders.current;
+    request.GET(buildUrl(`${BASE_PATH}/reminders`, { when, limit: 100 }), (res) => {
+      if (isLatestRequest(id, latestReminders.current)) setReminders(normalizeReminders(res?.data));
+    }, () => { if (isLatestRequest(id, latestReminders.current)) setReminders(normalizeReminders(undefined)); });
+  }, []);
+
   useEffect(() => {
-    loadBoard('');
+    loadBoard('', 0);
     loadForecast();
+    loadReminderSummary();
+    request.GET('admin/users/getSellers', (res) => setSellers(sellerOptions(res?.data)), () => { });
     return () => clearTimeout(timer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const refresh = () => { loadBoard(search); loadForecast(); };
+  useEffect(() => { if (tab === 'reminders') loadReminders(reminderWhen); }, [tab, reminderWhen, loadReminders]);
+
+  const refresh = () => {
+    loadBoard(search, sellerFilter);
+    loadForecast();
+    loadReminderSummary();
+    if (tab === 'reminders') loadReminders(reminderWhen);
+  };
   const onSearchChange = (e) => {
     setSearch(e.target.value);
     clearTimeout(timer.current);
     const text = e.target.value;
-    timer.current = setTimeout(() => loadBoard(text), SEARCH_DEBOUNCE_MS);
+    timer.current = setTimeout(() => loadBoard(text, sellerFilter), SEARCH_DEBOUNCE_MS);
+  };
+  const onSellerFilterChange = (e) => {
+    const id = Number(e.target.value) || 0;
+    setSellerFilter(id);
+    loadBoard(search, id);
   };
 
   const openNew = () => { setForm(initialOpportunity()); setSendForm(false); };
   const onFormChange = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   const onCustomerChange = (e) => setForm((prev) => ({ ...prev, customerId: Number(e.target.value) || 0 }));
+  const onSellerChange = (e) => setForm((prev) => ({ ...prev, sellerId: Number(e.target.value) || 0 }));
   const closeForm = () => setForm(null);
   const errors = form && sendForm ? validateOpportunity(form, today, { isNew: !form.id }) : {};
 
@@ -81,6 +117,8 @@ export const usePipeline = ({ setLoading }) => {
 
   const openDetail = (item) => {
     setDetail(null);
+    setReminderForm(initialReminder(today));
+    setSendReminder(false);
     request.GET(`${BASE_PATH}/opportunities/${item.id}`, (res) => { setDetail(res?.data || null); loadCustomerQuotes(res?.data?.customerId); }, () => { });
   };
   const closeDetail = () => { setDetail(null); setCustomerQuotes([]); };
@@ -115,8 +153,34 @@ export const usePipeline = ({ setLoading }) => {
     }, () => setLoading(false));
   };
 
+  const onReminderChange = (e) => setReminderForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const reminderErrors = sendReminder ? validateReminder(reminderForm, today) : {};
+  const fnAddReminder = () => {
+    setSendReminder(true);
+    if (Object.keys(validateReminder(reminderForm, today)).length > 0) return;
+    setLoading(true);
+    request.POST(`${BASE_PATH}/opportunities/${detail.id}/reminders`, buildReminderPayload(reminderForm), () => {
+      setReminderForm(initialReminder(today));
+      setSendReminder(false);
+      setLoading(false);
+      reloadDetail(detail.id);
+      refresh();
+    }, () => setLoading(false));
+  };
+  // Cumplir o cancelar un recordatorio desde el detalle o desde la lista.
+  const fnCloseReminder = (reminder, action) => {
+    setLoading(true);
+    request.PUT(`${BASE_PATH}/reminders/${reminder.id}/${action}`, {}, () => {
+      setLoading(false);
+      refresh();
+      if (detail && detail.id === reminder.opportunityId) reloadDetail(detail.id);
+    }, () => setLoading(false));
+  };
+  const openFromReminder = (reminder) => openDetail({ id: reminder.opportunityId });
+
   return {
-    today, tab, setTab, search, onSearchChange, board, forecast, refresh, form, openNew, onFormChange, onCustomerChange, closeForm, errors, fnSaveOpportunity, detail, openDetail, closeDetail, openEdit,
-    customerQuotes, stageForm, openStage, onStageChange, closeStage, stageErrors, fnSaveStage, fnLinkQuote, formatNumber
+    today, tab, setTab, search, onSearchChange, sellers, sellerFilter, onSellerFilterChange, board, forecast, refresh, form, openNew, onFormChange, onCustomerChange, onSellerChange, closeForm, errors,
+    fnSaveOpportunity, detail, openDetail, closeDetail, openEdit, customerQuotes, stageForm, openStage, onStageChange, closeStage, stageErrors, fnSaveStage, fnLinkQuote, formatNumber,
+    reminderSummary, reminderWhen, setReminderWhen, reminders, reminderForm, onReminderChange, reminderErrors, fnAddReminder, fnCloseReminder, openFromReminder
   };
 };
