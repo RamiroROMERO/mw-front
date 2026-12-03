@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  isResultAccount, toCenterMap, fromCenterMap, needsCenters, missingDimensions, centerProblem, describeCenters, linesNeedingCenters, centersPayload
+  isResultApplyTo, isResultAccount, toCenterMap, fromCenterMap, needsCenters, missingDimensions, centerProblem, describeCenters, linesNeedingCenters, centersPayload
 } from './costCenterRules';
 
 const structure = [
@@ -56,5 +56,15 @@ describe('texto y líneas pendientes', () => {
     const pending = linesNeedingCenters({ control: true, structure, lines, accountTypeOf: (n) => types[n] });
     expect(pending.map((p) => p.index)).toEqual([2]);
     expect(linesNeedingCenters({ control: false, structure, lines, accountTypeOf: (n) => types[n] })).toEqual([]);
+  });
+});
+
+describe('isResultApplyTo (Aplicar a de Inventario)', () => {
+  test('Costo y Gasto van a cuentas de resultados; Inventario no', () => {
+    expect(isResultApplyTo('Costo')).toBe(true);
+    expect(isResultApplyTo(' gasto ')).toBe(true);
+    expect(isResultApplyTo('Inventario')).toBe(false);
+    expect(isResultApplyTo('')).toBe(false);
+    expect(isResultApplyTo(undefined)).toBe(false);
   });
 });

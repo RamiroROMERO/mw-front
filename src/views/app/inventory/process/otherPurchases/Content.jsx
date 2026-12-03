@@ -13,13 +13,14 @@ import Confirmation from '@Containers/ui/confirmationMsg';
 import ModalSearchOtherPurchases from './ModalSearchOtherPurchases';
 import OtherPurchaseNotices from './OtherPurchaseNotices';
 import { CASH, MAX, localToday } from './otherPurchaseRules';
+import DocumentCostCenters from '@Components/costCenter/DocumentCostCenters';
 
 const OtherPurchases = (props) => {
   const { setLoading } = props;
   const {
     listDocuments, listTaxStatNames, listProviders, listPaymentTypes, listLedgerAccounts, listWorkOrders,
     formState, formValidation, onInputChange, sendForm, propsToControlPanel, propsToModalViewPdf, openSearch, setOpenSearch, fnLoadDocument,
-    editLock, locked, paymentStatus, pendingAccounting,
+    editLock, locked, paymentStatus, pendingAccounting, costCenters,
     openMsgCancelDocument, setOpenMsgCancelDocument, fnOkCancelDocument,
     openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, accountConfirmId
   } = useOtherPurchases({ setLoading });
@@ -203,6 +204,7 @@ const OtherPurchases = (props) => {
                         feedbackText={showError(expenseCtaCodeValid)}
                       />
                     </Colxx>
+                    <Colxx xxs={12}><DocumentCostCenters costCenters={costCenters} accountCode={expenseCtaCode} /></Colxx>
                     <Colxx xxs={12} md={6} >
                       <SearchSelect
                         label="select.workOrderId"

@@ -14,6 +14,7 @@ import { IntlMessages } from '@Helpers/Utils';
 import FormInventory from './FormInventory';
 import DetailTable from '../transactions/shared/DetailTable';
 import ModalViewTransfers from '../transactions/shared/ModalViewTransfers';
+import DocumentCostCenters from '@Components/costCenter/DocumentCostCenters';
 
 const InventoryAdjustment = ({ setLoading }) => {
   const [inventoryDetail, setInventoryDetail] = useState([]);
@@ -25,7 +26,8 @@ const InventoryAdjustment = ({ setLoading }) => {
     fnOkDeleteDocument, disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess, fnProcessAdjustment,
     openModalVoid, setOpenModalVoid, fnVoidAdjustment, openMsgAddRemaining, setOpenMsgAddRemaining, fnAddRemaining, openModalAddMany, setOpenModalAddMany, fnAddManyLine, dateWarning,
     propsToModalViewPdf,
-    openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine
+    openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine,
+    costCenters, centersRequired
   } = useInventory({ inventoryDetail, setInventoryDetail, setLoading });
 
   const { sourceStoreId, documentCode, documentId, pdaNumber } = formState;
@@ -150,6 +152,7 @@ const InventoryAdjustment = ({ setLoading }) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
               <FormInventory {...propsToFormInventory} />
+              <DocumentCostCenters costCenters={costCenters} required={centersRequired} disabled={disabled} />
               {!disabled && (
                 <Row className="mb-3">
                   <Colxx xxs="12">

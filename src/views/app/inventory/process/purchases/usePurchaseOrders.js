@@ -30,7 +30,7 @@ export const usePurchaseOrders = ({ setLoading, providerId, purchaseId, purchase
       setDataOrders(orders);
       setOpenModalViewOrders(true);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -43,7 +43,7 @@ export const usePurchaseOrders = ({ setLoading, providerId, purchaseId, purchase
       setBulkForm(headerFromOrder(item));
       setOpenModalViewOrders(false);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
+import { useCostCenterSettings } from "@Components/costCenter/useCostCenterSettings";
+import { centerProblem, needsCenters } from "@Components/costCenter/costCenterRules";
 import createNotification from "@Containers/ui/Notifications";
 import { request, buildUrl, notifyError } from "@Helpers/core";
 import { validInt } from "@Helpers/Utils";
@@ -42,6 +44,11 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
   // Mismas reglas que el back (ticketPurchaseRules.js): errores por campo y sin llamar al back si alguna falla.
   const headerErrors = useMemo(() => validateHeader(formState), [formState]);
   const formValidation = useMemo(() => toFormValidation(headerErrors), [headerErrors]);
+
+  // SPEC ERP-CRM-14 (entrega C): centro de costo de la boleta cuando alguna línea va a una cuenta de resultados.
+  const costSettings = useCostCenterSettings();
+  const accountTypeOf = (code) => listAccounts.find((a) => a.value === code)?.accountType;
+  const centersRequired = ticketDetail.some((line) => Number(line.total) > 0 && needsCenters({ control: costSettings.control, structure: costSettings.dimensions, accountType: accountTypeOf(line.expenseCtaCode) }));
 
   const fnNewDocument = () => {
     onBulkForm(emptyForm());
@@ -102,7 +109,17 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
       return;
     }
 
-    const payload = buildPayload(formState, ticketDetail, { accountingActive });
+    // Antes de guardar: si alguna línea va a una cuenta de resultados y falta algún centro de costo de la boleta, se avisa cuál (el back valida igual al contabilizar).
+    if (centersRequired) {
+      const issue = centerProblem({ control: costSettings.control, structure: costSettings.dimensions, accountType: 'Gastos', centers: formState.costCenters });
+      if (issue) {
+        createNotification('warning', { text: intl.formatMessage({ id: 'costCenter.msg.selectDoc' }, issue.values) }, 'alert.warning.title');
+        return;
+      }
+    }
+
+    const built = buildPayload(formState, ticketDetail, { accountingActive });
+    const payload = centersRequired ? built : { ...built, costCenters: [] };
 
     setLoading(true);
     if (validInt(id) === 0) {
@@ -319,7 +336,8 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
       const account = resp.data.map((item) => {
         return {
           label: `${item.cta} - ${item.nombre}`,
-          value: item.cta
+          value: item.cta,
+          accountType: item.tipocta
         }
       });
       setListAccounts(account);
@@ -407,6 +425,8 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
       listProviders,
       listPaymentTypes,
       listAccounts,
+      costSettings,
+      centersRequired,
       listStores,
       dataOrders,
       onBulkForm,

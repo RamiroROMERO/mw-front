@@ -23,7 +23,7 @@ export const usePurchaseFormLists = ({ setLoading }) => {
       });
       setListDocuments(documents);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -32,7 +32,7 @@ export const usePurchaseFormLists = ({ setLoading }) => {
       const stores = resp.data;
       setListStores(stores);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -50,7 +50,7 @@ export const usePurchaseFormLists = ({ setLoading }) => {
       });
       setListProviders(providers);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -68,7 +68,7 @@ export const usePurchaseFormLists = ({ setLoading }) => {
       });
       setListPaymentTypes(filterPayments);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });

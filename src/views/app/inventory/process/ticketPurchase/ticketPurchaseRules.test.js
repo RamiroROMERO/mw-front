@@ -162,13 +162,19 @@ describe('buildPayload', () => {
   it('manda la cabecera y el detalle con los nombres del back y sin total, CAI, partida ni correlativo', () => {
     const payload = buildPayload(form, [{ ...LINE, productCode: ' HPL-1 ', nameProduct: ' CAJA ', qty: '3', price: '10.50', toInventory: true, storeId: '4' }]);
     expect(payload).toEqual({
-      documentCode: 'BCP', date: '2026-11-01', providerId: 60, paymentTypeId: 2, purchaseOrderId: 40, notes: 'obs',
+      documentCode: 'BCP', date: '2026-11-01', providerId: 60, paymentTypeId: 2, purchaseOrderId: 40, notes: 'obs', costCenters: [],
       detail: [{ productCode: 'HPL-1', name: 'CAJA', quantity: 3, price: 10.5, storeId: 4, expenseCtaCode: '6010123002', sendInv: 1 }]
     });
     ['pdaNumber', 'documentId', 'numberCAI', 'valueTotal', 'idOc', 'total'].forEach((key) => expect(payload).not.toHaveProperty(key));
     expect(payload.detail[0]).not.toHaveProperty('total');
     expect(payload.detail[0]).not.toHaveProperty('valueTotal1');
     expect(payload.detail[0]).not.toHaveProperty('contCta');
+  });
+
+  it('manda los centros de costo de la boleta solo con enteros y los de formFromTicket vuelven como lista', () => {
+    expect(buildPayload({ ...form, costCenters: [{ dimensionId: '3', centerId: '9' }, { dimensionId: 4, centerId: 0 }] }, [LINE]).costCenters).toEqual([{ dimensionId: 3, centerId: 9 }]);
+    expect(formFromTicket({ id: 1, costCenters: [{ dimensionId: 3, centerId: 9 }] }, []).costCenters).toEqual([{ dimensionId: 3, centerId: 9 }]);
+    expect(formFromTicket({ id: 1 }, []).costCenters).toEqual([]);
   });
 
   it('sin orden de compra manda 0', () => {
@@ -210,7 +216,7 @@ describe('mapeos del back', () => {
   it('formFromTicket usa los nombres nuevos y la suma de las líneas como total', () => {
     const lines = [{ total: 0.1 }, { total: 0.2 }];
     expect(formFromTicket({ id: 5, documentCode: 'BCP', documentId: 12, date: '2024-06-01', purchaseOrderId: 40, providerId: 60, paymentTypeId: 2, notes: null, pdaNumber: 100, numberCAI: '000-001-11-00000012' }, lines))
-      .toEqual({ id: 5, documentCode: 'BCP', documentId: 12, date: '2024-06-01', purchaseOrderId: 40, providerId: 60, paymentTypeId: 2, notes: '', pdaNumber: 100, numberCAI: '000-001-11-00000012', valueTotal: 0.3 });
+      .toEqual({ id: 5, documentCode: 'BCP', documentId: 12, date: '2024-06-01', purchaseOrderId: 40, providerId: 60, paymentTypeId: 2, notes: '', pdaNumber: 100, numberCAI: '000-001-11-00000012', costCenters: [], valueTotal: 0.3 });
   });
 
   it('el formulario inicial arranca con la fecha de hoy y sin selecciones', () => {

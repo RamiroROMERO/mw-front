@@ -3,6 +3,9 @@ import { request, notifyError } from '@Helpers/core';
 import { validInt } from '@Helpers/Utils';
 import { useForm, usePdfPreview } from '@Hooks'
 import { useEffect, useMemo, useState } from 'react'
+import { useIntl } from 'react-intl';
+import { useCostCenterSettings } from '@Components/costCenter/useCostCenterSettings';
+import { centerProblem, centersPayload } from '@Components/costCenter/costCenterRules';
 import { buildSavePayload, isProcessed, printOptions, toFormValidation, validateFuelPurchase } from './fuelPurchaseRules'
 
 export const useFuelPurchase = ({ setLoading }) => {
@@ -45,6 +48,7 @@ export const useFuelPurchase = ({ setLoading }) => {
     dueDate: '',
     paymentTypeId: 0,
     expenseCtaCode: '',
+    costCenters: [],
     subtotal: 0,
     discount: 0,
     tax: 0,
@@ -59,6 +63,10 @@ export const useFuelPurchase = ({ setLoading }) => {
   const formValidation = useMemo(() => toFormValidation(fieldErrors), [fieldErrors]);
 
   const { id, documentTypeId } = formState;
+  // SPEC ERP-CRM-14 (entrega C): centro de costo de la orden cuando su cuenta de gasto es de resultados.
+  const intl = useIntl();
+  const costSettings = useCostCenterSettings();
+  const accountTypeOf = (code) => listAccounts.find((a) => a.value === code)?.accountType;
 
   const fnNewFuelPurchase = () => {
     onResetForm();
@@ -86,9 +94,18 @@ export const useFuelPurchase = ({ setLoading }) => {
       }
     }
 
+    // Antes de guardar: si la cuenta de gasto es de resultados y falta algún centro de costo, se avisa cuál (el back valida igual al contabilizar).
+    if (!processed) {
+      const issue = centerProblem({ control: costSettings.control, structure: costSettings.dimensions, accountType: accountTypeOf(formState.expenseCtaCode), centers: formState.costCenters });
+      if (issue) {
+        createNotification('warning', { text: intl.formatMessage({ id: 'costCenter.msg.selectDoc' }, issue.values) }, 'alert.warning.title');
+        return;
+      }
+    }
+
     const filterDocs = listDocuments.find(item => item.value === documentTypeId);
     const documentCode = filterDocs ? filterDocs.code : "";
-    const newData = buildSavePayload(formState, documentCode);
+    const newData = processed ? buildSavePayload(formState, documentCode) : { ...buildSavePayload(formState, documentCode), costCenters: centersPayload(formState.costCenters) };
 
     setLoading(true);
     if (id === 0) {
@@ -284,7 +301,8 @@ export const useFuelPurchase = ({ setLoading }) => {
       const account = resp.data.map((item) => {
         return {
           label: `${item.cta} - ${item.nombre}`,
-          value: item.cta
+          value: item.cta,
+          accountType: item.tipocta
         }
       });
       setListAccounts(account);
@@ -348,6 +366,8 @@ export const useFuelPurchase = ({ setLoading }) => {
       listProviders,
       listPaymentTypes,
       listAccounts,
+      costSettings,
+      accountTypeOf,
       onBulkForm,
       formValidation,
       sendForm,

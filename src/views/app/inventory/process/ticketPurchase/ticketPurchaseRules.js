@@ -1,3 +1,4 @@
+import { centersPayload } from '@Components/costCenter/costCenterRules';
 // Reglas de campos de Compras por ticket (Boletas de Compra), screen-review #13. Son las mismas que aplica el back (TicketPurchaseDTO y
 // ticketPurchaseRules de modules/inventory/ticketPurchase): el back es quien decide, y esto solo evita una llamada que ya se sabe
 // rechazada y calcula el total mientras se captura. Los números y casos son los de TicketPurchaseDTO.test.js y ticketPurchaseRules.test.js.
@@ -180,7 +181,8 @@ export const emptyForm = (today = localToday()) => ({
   valueTotal: 0,
   notes: '',
   pdaNumber: 0,
-  numberCAI: ''
+  numberCAI: '',
+  costCenters: [] // SPEC ERP-CRM-14: centro de costo por defecto de la boleta
 });
 
 export const emptyLine = () => ({
@@ -204,6 +206,7 @@ export const buildPayload = (form = {}, lines = [], { accountingActive = true } 
   paymentTypeId: form.paymentTypeId,
   purchaseOrderId: asNumber(form.purchaseOrderId) > 0 ? asNumber(form.purchaseOrderId) : 0,
   notes: form.notes ?? '',
+  costCenters: centersPayload(form.costCenters),
   detail: lines.map((line) => {
     const toInventory = accountingActive && isOn(line.toInventory);
     return {
@@ -261,6 +264,7 @@ export const formFromTicket = (row = {}, lines = []) => ({
   notes: row.notes ?? '',
   pdaNumber: Number(row.pdaNumber) || 0,
   numberCAI: row.numberCAI ?? '',
+  costCenters: Array.isArray(row.costCenters) ? row.costCenters : [],
   valueTotal: sumTotals(lines)
 });
 

@@ -10,6 +10,8 @@ import {
   replaceCount, restLines, summarizeAdjustments, upsertLine, validateAdjustment, warningTexts
 } from './adjustmentRules';
 import { withAccountCodes } from '../transactions/shared/accountByApplyTo';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
+import { isResultApplyTo } from '@Components/costCenter/costCenterRules';
 
 const ADJUSTMENTS_URL = 'inventory/process/adjustments';
 const toFormValidation = (errors = {}) => Object.fromEntries(Object.entries(errors).map(([field, id]) => [`${field}Valid`, id]));
@@ -50,6 +52,9 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
 
   // Mismas reglas del DTO del back: los errores de campo se muestran junto al campo y, si hay alguno, no se llama al back.
   const fieldErrors = useMemo(() => validateAdjustment(formState, inventoryDetail), [formState, inventoryDetail]);
+  // SPEC ERP-CRM-14 (entrega C): centro de costo del documento cuando va a una cuenta de resultados.
+  const costCenters = useDocumentCostCenters();
+  const centersRequired = isResultApplyTo(formState.applyTo);
   const formValidation = useMemo(() => ({ ...baseValidation, ...toFormValidation(fieldErrors) }), [baseValidation, fieldErrors]);
 
   const state = adjustmentState({ id, isApplied, pdaNumber, status });
@@ -61,6 +66,7 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
   const dateWarning = !disabled && isNotToday(date);
 
   const fnNewDocument = () => {
+    costCenters.reset();
     onResetForm();
     setSendForm(false);
     setInventoryDetail([]);
@@ -75,6 +81,7 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
     request.GET(`${ADJUSTMENTS_URL}/${idDoc}`, (resp) => {
       const { details, ...header } = resp.data;
       onBulkForm(withAccountCodes(header));
+      costCenters.load(header.costCenters);
       setInventoryDetail(detailsFromApi(details));
       setLoading(false);
     }, () => { setLoading(false); });
@@ -87,7 +94,9 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
       if (fieldErrors.details) createNotification('warning', fieldErrors.details, 'alert.warning.title');
       return;
     }
-    const payload = buildAdjustmentPayload(formState, inventoryDetail);
+    // Antes de guardar: si el documento va a costo o gasto y falta algún centro, se avisa cuál (el back valida igual al contabilizar).
+    if (costCenters.warnMissingIf(centersRequired)) return;
+    const payload = { ...buildAdjustmentPayload(formState, inventoryDetail), costCenters: costCenters.payloadIf(centersRequired) };
     const names = new Map(inventoryDetail.map((item) => [item.productCode, item.nameProduct]));
     const onSaved = (resp) => {
       const saved = resp.data;
@@ -169,6 +178,8 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
   }
 
   const fnOpenAddMany = () => {
+    // Antes de agregar líneas: si el documento va a costo o gasto y falta algún centro de costo, se avisa cuál (así no se repite el trabajo al guardar).
+    if (costCenters.warnMissingIf(centersRequired)) return;
     if (disabled || validInt(sourceStoreId) === 0) {
       createNotification('warning', 'page.inventoryAdjustment.msg.addManyRequires', 'alert.warning.title');
       return;
@@ -184,6 +195,8 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
   const [editingLine, setEditingLine] = useState(null);
 
   const fnOpenSearch = () => {
+    // Antes de agregar líneas: si el documento va a costo o gasto y falta algún centro de costo, se avisa cuál (así no se repite el trabajo al guardar).
+    if (costCenters.warnMissingIf(centersRequired)) return;
     if (disabled || validInt(sourceStoreId) === 0) {
       createNotification('warning', 'page.inventoryAdjustment.msg.addManyRequires', 'alert.warning.title');
       return;
@@ -291,7 +304,9 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
 
   return (
     {
-      propsToControlPanel, formState, onInputChange, listDocuments, listStores, sendForm, setSendForm, isFormValid, formValidation,
+      propsToControlPanel, formState,
+      costCenters,
+      centersRequired, onInputChange, listDocuments, listStores, sendForm, setSendForm, isFormValid, formValidation,
       openModalViewInventoryAd, setOpenModalViewInventoryAd, fnGetDataDetail, openMsgDeleteDocument,
       setOpenMsgDeleteDocument, fnOkDeleteDocument, disabled, isProcessed, isVoided, isSaved, openMsgProcess, setOpenMsgProcess,
       fnProcessAdjustment, openModalVoid, setOpenModalVoid, fnVoidAdjustment, openMsgAddRemaining, setOpenMsgAddRemaining, fnAddRemaining,

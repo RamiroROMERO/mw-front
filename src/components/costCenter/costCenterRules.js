@@ -44,3 +44,6 @@ export const linesNeedingCenters = ({ control, structure, lines, accountTypeOf }
 
 // Cuerpo para el back: solo los centros elegidos, con enteros.
 export const centersPayload = (centers) => fromCenterMap(toCenterMap(centers));
+
+// Documentos de Inventario cuyo "Aplicar a" es Costo o Gasto llevan líneas de cuentas de resultados (Inventario es una cuenta de balance).
+export const isResultApplyTo = (applyTo) => ['costo', 'gasto'].includes(text(applyTo).toLowerCase());

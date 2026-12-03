@@ -11,6 +11,8 @@ import {
   requisitionState, validateRequisition, warningTexts
 } from './requisitionRules';
 import { withAccountCodes } from '../transactions/shared/accountByApplyTo';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
+import { isResultApplyTo } from '@Components/costCenter/costCenterRules';
 
 const REQUISITIONS_URL = 'inventory/process/requisitions';
 // { campo: id } -> { campoValid: id } (la forma que consumen los componentes).
@@ -61,6 +63,9 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
   }, validRequisitions);
 
   const { id, applyTo, pdaNumber, isApplied, sourceStoreId, assignStoreId, status } = formState;
+  // SPEC ERP-CRM-14 (entrega C): centro de costo del documento cuando va a una cuenta de resultados.
+  const costCenters = useDocumentCostCenters();
+  const centersRequired = isResultApplyTo(applyTo);
 
   // Mismas reglas del DTO del back ("Aplicar a" obligatorio, fecha no futura, máximos): los errores de campo se muestran junto al
   // campo y, si hay alguno, no se llama al back.
@@ -75,6 +80,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
 
   const fnNewDocument = () => {
     onResetForm();
+    costCenters.reset();
     onResetFormDeta();
     setSendForm(false);
     setRequisitionDetail([]);
@@ -90,6 +96,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
     request.GET(`${REQUISITIONS_URL}/${idReq}`, (resp) => {
       const { details, ...header } = resp.data;
       onBulkForm(withAccountCodes(header));
+      costCenters.load(header.costCenters);
       setRequisitionDetail(detailsFromApi(details));
       setLoading(false);
     }, () => {
@@ -106,7 +113,9 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
       return;
     }
 
-    const payload = buildRequisitionPayload(formState, requisitionDetail, { withEmployees: rrhhActive });
+    // Antes de guardar: si el documento va a costo o gasto y falta algún centro, se avisa cuál (el back valida igual al contabilizar).
+    if (costCenters.warnMissingIf(centersRequired)) return;
+    const payload = { ...buildRequisitionPayload(formState, requisitionDetail, { withEmployees: rrhhActive }), costCenters: costCenters.payloadIf(centersRequired) };
     const names = new Map(requisitionDetail.map((item) => [item.productCode, item.nameProduct]));
 
     const onSaved = (resp) => {
@@ -155,6 +164,8 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
 
   // "Agregar varios" (modal compartido): suma la cantidad si el producto (con el mismo empleado) ya está en el detalle.
   const fnOpenAddMany = () => {
+    // Antes de agregar líneas: si el documento va a costo o gasto y falta algún centro de costo, se avisa cuál (así no se repite el trabajo al guardar).
+    if (costCenters.warnMissingIf(centersRequired)) return;
     if (!canOpenAddMany({ sourceStoreId, assignStoreId, disabled })) {
       createNotification('warning', 'page.transfersToStores.msg.addManyRequires', 'alert.warning.title');
       return;
@@ -169,6 +180,8 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
   const [editingLine, setEditingLine] = useState(null);
 
   const fnOpenSearch = () => {
+    // Antes de agregar líneas: si el documento va a costo o gasto y falta algún centro de costo, se avisa cuál (así no se repite el trabajo al guardar).
+    if (costCenters.warnMissingIf(centersRequired)) return;
     if (!canOpenAddMany({ sourceStoreId, assignStoreId, disabled })) {
       createNotification('warning', 'page.transfersToStores.msg.addManyRequires', 'alert.warning.title');
       return;
@@ -370,6 +383,8 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
       employees,
       onEmployeeSearch,
       rrhhActive,
+      costCenters,
+      centersRequired,
       applyTo
     }
   )

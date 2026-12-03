@@ -12,6 +12,7 @@ import ModalUnpaidBill from './ModalUnpaidBill';
 import ModalSeekOriginPurchase from './ModalSeekOriginPurchase';
 import ModalSeekCreditNotesProv from './ModalSeekCreditNotesProv';
 import { useCreditNotes } from './useCreditNotes';
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
 
 const CreditNotesProv = ({ setLoading }) => {
   const {
@@ -30,7 +31,7 @@ const CreditNotesProv = ({ setLoading }) => {
     openMsgProcess, setOpenMsgProcess, fnProcessCreditNote,
     openMsgRepost, setOpenMsgRepost, fnRepostCreditNote,
     propsToControlPanel
-    , propsToModalViewPdf
+    , propsToModalViewPdf, costSettings, setBulkForm
   } = useCreditNotes({ setLoading });
 
   const { documentCode, documentId, numberCAI, accCode } = formState;
@@ -163,6 +164,11 @@ const CreditNotesProv = ({ setLoading }) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
               <FormCreditNotes {...propsToFormCreditNotes} />
+              {costSettings.control && costSettings.dimensions.length > 0 && (
+                <Row>
+                  <CostCenterFields dimensions={costSettings.dimensions} value={formState.costCenters || []} onChange={(centers) => setBulkForm({ costCenters: centers })} disabled={disabled} size={{ xxs: 12, sm: 4 }} />
+                </Row>
+              )}
               <Separator className="mt-2 mb-4" />
               {isMixedReturn && <CreditNoteMixedTable {...propsToCreditNoteMixedTable} />}
               {!isMixedReturn && isReturn && <CreditNoteProductsTable {...propsToCreditNoteProductsTable} />}

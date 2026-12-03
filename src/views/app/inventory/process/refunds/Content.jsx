@@ -15,6 +15,7 @@ import ModalSearchTransferProduct from '../transferToStores/ModalSearchTransferP
 import ModalTransferLine from '../transferToStores/ModalTransferLine';
 import { IntlMessages } from '@Helpers/Utils';
 import ModalAddManyProducts from '../transactions/shared/ModalAddManyProducts';
+import DocumentCostCenters from '@Components/costCenter/DocumentCostCenters';
 
 const Refunds = ({ setLoading }) => {
   const [refundDetail, setRefundDetail] = useState([]);
@@ -26,7 +27,8 @@ const Refunds = ({ setLoading }) => {
     openMsgDeleteDocument, setOpenMsgDeleteDocument, fnOkDeleteDocument, disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess,
     fnProcessRefund, openModalVoid, setOpenModalVoid, fnVoidRefund, openModalAddMany, setOpenModalAddMany, fnAddManyLine,
     propsToModalViewPdf,
-    openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine
+    openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine,
+    costCenters, centersRequired
   } = useRefunds({ setLoading, refundDetail, setRefundDetail });
 
   const { notes, senderName, receiverName, sourceStoreId, documentCode, documentId } = formState;
@@ -152,6 +154,7 @@ const Refunds = ({ setLoading }) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
               <FormRefunds {...propsToFormRefunds} />
+              <DocumentCostCenters costCenters={costCenters} required={centersRequired} disabled={disabled} />
               {!disabled && (
                 <Row className="mb-3">
                   <Colxx xxs="12">

@@ -15,7 +15,7 @@ import ProcessedNotice from './ProcessedNotice';
 
 const FuelPurchases = ({ setLoading }) => {
 
-  const { propsToControlPanel, formState, listCars, listDrivers, listStores, listDocuments, listProviders, listPaymentTypes, listAccounts, onInputChange, onBulkForm, formValidation, sendForm, openModalAdminCars, setOpenModalAdminCars, openModalAdminDrivers, setOpenModalAdminDrivers, fnGetDataCars, fnGetDataDrivers, dataCars, dataDrivers, openModalFuelPurchases, setOpenModalFuelPurchases, openMsgQuestion, setOpenMsgQuestion, fnOkDeleteFuelPurchase, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, processed, openModalReport, setOpenModalReport, propsToModalViewPdf } = useFuelPurchase({ setLoading });
+  const { propsToControlPanel, formState, listCars, listDrivers, listStores, listDocuments, listProviders, listPaymentTypes, listAccounts, costSettings, accountTypeOf, onInputChange, onBulkForm, formValidation, sendForm, openModalAdminCars, setOpenModalAdminCars, openModalAdminDrivers, setOpenModalAdminDrivers, fnGetDataCars, fnGetDataDrivers, dataCars, dataDrivers, openModalFuelPurchases, setOpenModalFuelPurchases, openMsgQuestion, setOpenMsgQuestion, fnOkDeleteFuelPurchase, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, processed, openModalReport, setOpenModalReport, propsToModalViewPdf } = useFuelPurchase({ setLoading });
 
   const propsToOrderDetail = {
     formState,
@@ -35,6 +35,8 @@ const FuelPurchases = ({ setLoading }) => {
     listProviders,
     listPaymentTypes,
     listAccounts,
+    costSettings,
+    accountTypeOf,
     onInputChange,
     onBulkForm,
     formValidation,

@@ -6,8 +6,10 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import DateCalendar from '@Components/dateCalendar'
 // import ReactInputMask from 'react-input-mask';
 import { useInvoiceDetail } from './useInvoiceDetail'
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
+import { needsCenters } from '@Components/costCenter/costCenterRules';
 
-const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTypes, listAccounts, onInputChange, onBulkForm, formValidation, sendForm, processed }) => {
+const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTypes, listAccounts, costSettings, accountTypeOf, onInputChange, onBulkForm, formValidation, sendForm, processed }) => {
 
   const { documentId, documentTypeId, invoiceDate, dueDate, providerId, invoiceNumber, paymentTypeId, expenseCtaCode, subtotal, discount, tax, total, notes } = formState;
 
@@ -92,6 +94,9 @@ const InvoiceDetail = ({ formState, listDocuments, listProviders, listPaymentTyp
                       feedbackText={sendForm && (expenseCtaCodeValid || null)}
                     />
                   </Colxx>
+                  {needsCenters({ control: costSettings.control, structure: costSettings.dimensions, accountType: accountTypeOf(expenseCtaCode) }) && (
+                    <CostCenterFields dimensions={costSettings.dimensions} value={formState.costCenters} onChange={(centers) => onBulkForm({ costCenters: centers })} disabled={processed} size={{ xxs: 12, sm: 6 }} />
+                  )}
                 </Row>
               </Colxx>
               <Colxx xxs="12" sm="3">

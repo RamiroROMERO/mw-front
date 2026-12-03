@@ -12,6 +12,8 @@ import {
   lineFromProduct, linesFromSelection, mergeLine, refundState, replaceLine, resetForType, validateRefund, warningTexts
 } from './refundRules';
 import { withAccountCodes } from '../transactions/shared/accountByApplyTo';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
+import { isResultApplyTo } from '@Components/costCenter/costCenterRules';
 
 const REFUNDS_URL = 'inventory/process/refunds';
 // { campo: id } -> { campoValid: id } (la forma que consumen los componentes).
@@ -63,6 +65,9 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
   }, validRefunds);
 
   const { id, sourceStoreId, pdaNumber, isApplied, status, reintType, providerId } = formState;
+  // SPEC ERP-CRM-14 (entrega C): centro de costo del documento cuando va a una cuenta de resultados.
+  const costCenters = useDocumentCostCenters();
+  const centersRequired = Number(formState.reintType) === 2 && isResultApplyTo(formState.applyTo);
 
   // Mismas reglas del DTO del back (por modo, fecha no futura, vencimiento no menor, máximos): los errores de campo se muestran junto
   // al campo y, si hay alguno, no se llama al back.
@@ -113,6 +118,7 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
   }
 
   const fnNewDocument = () => {
+    costCenters.reset();
     onResetForm();
     onResetFormDeta();
     setSendForm(false);
@@ -129,6 +135,7 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
     request.GET(`${REFUNDS_URL}/${idRefund}`, (resp) => {
       const { details, ...header } = resp.data;
       onBulkForm(withAccountCodes(header));
+      costCenters.load(header.costCenters);
       setRefundDetail(detailsFromApi(details));
       setLoading(false);
     }, () => {
@@ -144,8 +151,10 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
       if (fieldErrors.details) createNotification('warning', fieldErrors.details, 'alert.warning.title');
       return;
     }
+    // Antes de guardar: si el documento va a costo o gasto y falta algún centro, se avisa cuál (el back valida igual al contabilizar).
+    if (costCenters.warnMissingIf(centersRequired)) return;
 
-    const payload = buildRefundPayload(formState, refundDetail);
+    const payload = { ...buildRefundPayload(formState, refundDetail), costCenters: costCenters.payloadIf(centersRequired) };
     const names = new Map(refundDetail.map((item) => [item.productCode, item.nameProduct]));
 
     const onSaved = (resp) => {
@@ -190,6 +199,8 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
 
   // "Agregar varios" (modal compartido): suma la cantidad si el producto ya está en el detalle.
   const fnOpenAddMany = () => {
+    // Antes de agregar líneas: si el documento va a costo o gasto y falta algún centro de costo, se avisa cuál (así no se repite el trabajo al guardar).
+    if (costCenters.warnMissingIf(centersRequired)) return;
     if (!canOpenAddMany({ sourceStoreId, disabled })) {
       createNotification('warning', 'page.refunds.msg.addManyRequires', 'alert.warning.title');
       return;
@@ -204,6 +215,8 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
   const [editingLine, setEditingLine] = useState(null);
 
   const fnOpenSearch = () => {
+    // Antes de agregar líneas: si el documento va a costo o gasto y falta algún centro de costo, se avisa cuál (así no se repite el trabajo al guardar).
+    if (costCenters.warnMissingIf(centersRequired)) return;
     if (!canOpenAddMany({ sourceStoreId, disabled })) {
       createNotification('warning', 'page.refunds.msg.addManyRequires', 'alert.warning.title');
       return;
@@ -356,6 +369,8 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
   return (
     {
       propsToControlPanel,
+      costCenters,
+      centersRequired,
       formState,
       onInputChange,
       listDocuments,

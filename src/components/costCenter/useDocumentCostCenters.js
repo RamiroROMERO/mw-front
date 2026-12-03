@@ -23,9 +23,21 @@ export const useDocumentCostCenters = (accountTypeOf = () => undefined) => {
   }, [settings.control, settings.dimensions, accountTypeOf, centers, intl]);
 
   // Lo que se envía al back: los centros elegidos solo si la cuenta actual los necesita (si cambió a una de balance se descartan).
+  // Variante por bandera, para documentos cuya cuenta no se elige en pantalla (Requisiciones y Ajustes a Costo o Gasto, Boleta...): `required` dice si el documento
+  // lleva cuentas de resultados. Se exige un centro de cada dimensión activa (con centros).
+  const enabled = settings.control && settings.dimensions.length > 0;
+  const warnMissingIf = useCallback((required) => {
+    if (!required || !enabled) return false;
+    const issue = centerProblem({ control: settings.control, structure: settings.dimensions, accountType: 'Gastos', centers });
+    if (!issue) return false;
+    createNotification('warning', { text: intl.formatMessage({ id: 'costCenter.msg.selectDoc' }, issue.values) }, 'alert.warning.title');
+    return true;
+  }, [enabled, settings.control, settings.dimensions, centers, intl]);
+  const payloadIf = useCallback((required) => (required && enabled ? centersPayload(centers) : []), [enabled, centers]);
+
   const payloadFor = useCallback((accountCode) => (requiredFor(accountCode) ? centersPayload(centers) : []), [requiredFor, centers]);
   const reset = useCallback(() => setCenters([]), []);
   const load = useCallback((loaded) => setCenters(Array.isArray(loaded) ? loaded : []), []);
 
-  return { ...settings, centers, setCenters, requiredFor, warnMissing, payloadFor, reset, load };
+  return { ...settings, centers, setCenters, requiredFor, warnMissing, warnMissingIf, payloadIf, enabled, payloadFor, reset, load };
 };

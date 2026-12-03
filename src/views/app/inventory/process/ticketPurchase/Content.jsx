@@ -18,6 +18,7 @@ import ModalViewTickets from './ModalViewTickets';
 import ModalTicketSettings from './ModalTicketSettings';
 import ModalTicketPurchaseReport from './ModalTicketPurchaseReport';
 import ModalBulkLoadOptions from './ModalBulkLoadOptions';
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
 
 const TicketPurchase = ({ setLoading }) => {
   const [ticketDetail, setTicketDetail] = useState([]);
@@ -30,7 +31,7 @@ const TicketPurchase = ({ setLoading }) => {
   } = useTicketDetail({ accountingActive });
 
   const {
-    propsToControlPanel, formState, onInputChange, listDocuments, listProviders, listPaymentTypes, listAccounts, listStores,
+    propsToControlPanel, formState, onInputChange, listDocuments, listProviders, listPaymentTypes, listAccounts, costSettings, centersRequired, listStores,
     onBulkForm, sendForm, formValidation, processed, openModalViewTicket, setOpenModalViewTickets, dataOrders, dataTickets,
     openModalViewOrders, setOpenModalViewOrders, fnViewOrder, fnViewTicket, openMsgAccountDocument, setOpenMsgAccountDocument,
     fnOkAccountDocument, openMsgGenCai, setOpenMsgGenCai, fnOkGenCai, openMsgCancelDocument, setOpenMsgCancelDocument, fnOkCancelDocument, openModalSettings,
@@ -188,6 +189,11 @@ const TicketPurchase = ({ setLoading }) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
               <FormTicket {...propToFormTicket} />
+              {centersRequired && (
+                <Row>
+                  <CostCenterFields dimensions={costSettings.dimensions} value={formState.costCenters} onChange={(centers) => onBulkForm({ costCenters: centers })} disabled={processed} size={{ xxs: 12, sm: 6 }} />
+                </Row>
+              )}
               <DetailProduct {...propsToDetailProduct} />
               <DetailTable {...propsToDetailTable} />
             </CardBody>

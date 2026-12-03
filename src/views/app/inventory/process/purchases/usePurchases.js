@@ -10,6 +10,8 @@ import { usePurchaseAccounting } from './usePurchaseAccounting';
 import { usePurchaseAdvances } from './usePurchaseAdvances';
 import { usePurchaseProcessing } from './usePurchaseProcessing';
 import { usePurchaseComplementary } from './usePurchaseComplementary';
+import { useCostCenterSettings } from '@Components/costCenter/useCostCenterSettings';
+import { centersPayload } from '@Components/costCenter/costCenterRules';
 import { buildPurchasePayload, calculateTotals, CASH, formFromSaved, invoiceNumberChanged, lineFromServer, validateHeader } from './purchaseRules';
 import { distributionStatus } from './purchaseAdvanceRules';
 
@@ -110,6 +112,10 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
   const propsToComplementary = usePurchaseComplementary({ setLoading, fatherId: id, listProviders, listPaymentTypes });
   const { fnComplementaryInvoices } = propsToComplementary;
 
+  // SPEC ERP-CRM-14 (entrega C): con el control activo la compra puede llevar centro de costo (flete u otros recargos a cuentas de resultados). Es opcional al
+  // guardar: el back exige que no falte al contabilizar y su mensaje dice cuál.
+  const costSettings = useCostCenterSettings();
+
   const fnNewPurchase = () => {
     onResetForm();
     onResetFormDeta();
@@ -150,7 +156,10 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
     // Un solo POST o PUT con la cabecera y las líneas: el back calcula los importes, asigna el correlativo y el N° de factura final
     // (puede llevar el sufijo -1, -2 si el proveedor ya lo usó) y devuelve los totales. Una compra con error no queda a medias.
     const isNew = id === 0;
-    const payload = buildPurchasePayload(formState, purchaseDetail, { isNew });
+    const payload = {
+      ...buildPurchasePayload(formState, purchaseDetail, { isNew }),
+      ...(costSettings.control && costSettings.dimensions.length > 0 ? { costCenters: centersPayload(formState.costCenters) } : {})
+    };
     const onSaved = (resp) => {
       const saved = resp.data;
       setBulkForm(formFromSaved(saved));
@@ -262,6 +271,7 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
   }
 
   return {
+    costSettings,
     listDocuments,
     listPaymentTypes,
     listProviders,

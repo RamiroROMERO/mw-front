@@ -7,6 +7,8 @@ import notification from '@Containers/ui/Notifications';
 import { useProductOptions } from '@Views/app/inventory/settings/productsCatalog/useProductOptions';
 import { withSelectedOption } from '@Views/app/inventory/settings/productsCatalog/pagingRules';
 import { PRINT_PATH } from './creditNotePrintRules';
+import { useCostCenterSettings } from '@Components/costCenter/useCostCenterSettings';
+import { centersPayload } from '@Components/costCenter/costCenterRules';
 import {
   TYPE_DISCOUNT, TYPE_CANCEL, TYPE_RETURN, TYPE_OTHER, validateNote, buildPayload, noteState, normalizeNote, buildInvoiceLine, buildReturnLinesFromPurchase,
   setReturnQty, sumApplied, sumReturn, appliedFromPercent, percentFromApplied, isReturnType, isMixedNote, isMixedReturnNote, emptyMixedDraft, validateMixedDraft, mixedLineFromDraft,
@@ -67,6 +69,9 @@ export const useCreditNotes = ({ setLoading }) => {
   const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.supplierCreditNote' });
 
   const { id, providerId, typeId, pdaNumber, status } = formState;
+  // SPEC ERP-CRM-14 (entrega C): con el control activo la nota puede llevar centro de costo. Es opcional al guardar: el back exige que no falte al
+  // contabilizar (una cuenta de resultados) y su mensaje dice cuál.
+  const costSettings = useCostCenterSettings();
   const state = noteState({ id, pdaNumber, status });
   const isReturn = isReturnType(typeId);
   const isMixed = isMixedNote(formState);
@@ -342,6 +347,7 @@ export const useCreditNotes = ({ setLoading }) => {
         valueLps: note.valueLps,
         discountPercent: 0,
         accCode: note.accCode,
+        costCenters: note.costCenters || [],
         originInvoiceNumber: note.originInvoiceNumber,
         pdaNumber: note.pdaNumber,
         status: note.status,
@@ -403,7 +409,10 @@ export const useCreditNotes = ({ setLoading }) => {
       return;
     }
 
-    const body = buildPayload(formState, { invoices: detail1, products: detail2 });
+    const body = {
+      ...buildPayload(formState, { invoices: detail1, products: detail2 }),
+      ...(costSettings.control && costSettings.dimensions.length > 0 ? { costCenters: centersPayload(formState.costCenters) } : {})
+    };
     const onSaved = (resp) => {
       notification('success', 'msg.success.save', 'alert.success.title');
       loadNote(resp.data.id); // muestra lo que calculó y guardó el back
@@ -480,6 +489,7 @@ export const useCreditNotes = ({ setLoading }) => {
   }
 
   return {
+    costSettings,
     formState, formValidation, isFormValid, onInputChange, setBulkForm, sendForm, errors,
     listDocuments, listProviders, listAccounts, listStores,
     detail1, detail2, originPurchase,

@@ -125,6 +125,7 @@ export const formFromPurchase = (row = {}, documents = []) => {
   const document = documents.find((item) => item.code === documentCode);
   return {
     id: row.id,
+    costCenters: Array.isArray(row.costCenters) ? row.costCenters : [], // SPEC ERP-CRM-14: centro de costo de la orden
     documentId: num(row.documentId),
     documentTypeId: document ? document.value : 0,
     date: day(row.date),

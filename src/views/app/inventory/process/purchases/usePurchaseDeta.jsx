@@ -44,7 +44,7 @@ export const usePurchaseDeta = ({ setLoading, setPurchaseDetail }) => {
       const purchaseDeta = resp.data.map(lineFromServer);
       setPurchaseDetail(purchaseDeta);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });

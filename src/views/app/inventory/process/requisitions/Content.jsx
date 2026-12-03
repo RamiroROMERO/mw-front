@@ -16,6 +16,7 @@ import ModalTransferLine from '../transferToStores/ModalTransferLine';
 import { IntlMessages } from '@Helpers/Utils';
 import ModalAddManyProducts from '../transactions/shared/ModalAddManyProducts';
 import { ensureSelectedEmployee } from './requisitionRules';
+import DocumentCostCenters from '@Components/costCenter/DocumentCostCenters';
 
 const Requisitions = ({ setLoading }) => {
   const [requisitionDetail, setRequisitionDetail] = useState([]);
@@ -28,7 +29,8 @@ const Requisitions = ({ setLoading }) => {
     openModalVoid, setOpenModalVoid, fnVoidRequisition, openModalAddMany, setOpenModalAddMany, fnAddManyLine,
     employees, onEmployeeSearch,
     propsToModalViewPdf,
-    openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine
+    openModalSearch, setOpenModalSearch, openModalLine, setOpenModalLine, lineItem, editingLine, fnOpenSearch, fnSelectProduct, fnEditLine, fnAcceptLine,
+    costCenters, centersRequired
   } = useRequisitions({ setLoading, requisitionDetail, setRequisitionDetail });
 
   const { notes, senderName, receiverName, sourceStoreId, documentCode, documentId, pdaNumber } = formState;
@@ -156,6 +158,7 @@ const Requisitions = ({ setLoading }) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
               <FormRequisitions {...propsToFormRequisitions} />
+              <DocumentCostCenters costCenters={costCenters} required={centersRequired} disabled={disabled} />
               {!disabled && (
                 <Row className="mb-3">
                   <Colxx xxs="12">

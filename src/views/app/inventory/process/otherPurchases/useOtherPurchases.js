@@ -4,6 +4,7 @@ import { request, notifyError } from '@Helpers/core';
 import notification from '@Containers/ui/Notifications';
 import { validInt } from '@Helpers/Utils';
 import { useOtherPurchaseAccounting } from './useOtherPurchaseAccounting';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
 import {
   AMOUNT_FIELDS, INITIAL_FORM, NOT_LOCKED, buildPayload, calculateTotals, dueDateFor, formFromDocument, hasPendingAccounting,
   isFieldLocked, normalizeEditLock, printOptions, validateOtherPurchase
@@ -35,6 +36,9 @@ export const useOtherPurchases = ({ setLoading }) => {
   const { formState, onInputChange, onBulkForm, onResetForm } = useForm({ ...INITIAL_FORM }, {});
 
   const { id, typeFp, date, pdaNumber, expenseCtaCode } = formState;
+  // SPEC ERP-CRM-14 (entrega C): centro de costo de la factura cuando su cuenta de gasto es de resultados.
+  const accountTypeOf = (code) => listLedgerAccounts.find((a) => a.value === code)?.accountType;
+  const costCenters = useDocumentCostCenters(accountTypeOf);
 
   // Validación local (mismas reglas que el DTO del back). Se muestra por campo tras intentar guardar.
   const errors = useMemo(() => validateOtherPurchase(formState), [formState]);
@@ -75,6 +79,7 @@ export const useOtherPurchases = ({ setLoading }) => {
     setPaymentStatus(null);
     setPostedAccountCode('');
     savedAccountCode.current = '';
+    costCenters.reset();
     onResetForm();
   }
 
@@ -84,6 +89,7 @@ export const useOtherPurchases = ({ setLoading }) => {
     request.GET(`${OTHER_PURCHASES_URL}/${row.id}`, (resp) => {
       const form = formFromDocument(resp.data);
       onBulkForm(form);
+      costCenters.load(resp.data?.costCenters);
       setEditLock(normalizeEditLock(resp.data?.editLock));
       setPaymentStatus(resp.data?.paymentStatus ?? null);
       savedAccountCode.current = form.expenseCtaCode;
@@ -107,8 +113,10 @@ export const useOtherPurchases = ({ setLoading }) => {
     if (Object.keys(errors).length > 0) {
       return;
     }
+    // Antes de guardar: si la cuenta de gasto es de resultados y falta algún centro de costo, se avisa cuál (el back valida igual al contabilizar).
+    if (costCenters.warnMissing(formState.expenseCtaCode)) return;
 
-    const payload = buildPayload(formState);
+    const payload = { ...buildPayload(formState), costCenters: costCenters.payloadFor(formState.expenseCtaCode) };
     setLoading(true)
     if (validInt(id) === 0) {
       request.POST(OTHER_PURCHASES_URL, payload,
@@ -247,7 +255,8 @@ export const useOtherPurchases = ({ setLoading }) => {
       const listAccounts = resp.data.map((item) => {
         return {
           label: `${item.cta} - ${item.nombre}`,
-          value: item.cta
+          value: item.cta,
+          accountType: item.tipocta
         }
       })
       listAccounts.unshift({ value: '0', label: 'Seleccione' });
@@ -266,6 +275,7 @@ export const useOtherPurchases = ({ setLoading }) => {
   }, [])
 
   return {
+    costCenters,
     listDocuments,
     listTaxStatNames,
     listProviders,
