@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { Button, Card, CardBody, CardTitle, Row } from 'reactstrap';
+import Modal from '@Components/modal';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import ReactTable from '@Components/reactTable';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { IntlMessages } from '@Helpers/Utils';
 import { useCostCenters } from './useCostCenters';
+import ModalMissingCenters from './ModalMissingCenters';
 
 // Formulario de una dimensión o de un centro: código, nombre y activo (el código no se cambia una vez guardado: lo referencian las partidas).
 const CodeNameForm = ({ titleId, form, setForm, errors, sendForm, onSave, onClear, codeMax }) => (
@@ -37,8 +40,14 @@ const CodeNameForm = ({ titleId, form, setForm, errors, sendForm, onSave, onClea
 
 const CostCenters = ({ setLoading }) => {
   const c = useCostCenters({ setLoading });
+  const [openMissing, setOpenMissing] = useState(false);
   return (
     <>
+      <Row className="mb-3">
+        <Colxx xxs="12" className="div-action-button-container">
+          <Button color="secondary" outline onClick={() => setOpenMissing(true)}><i className="bi bi-clipboard-check" /> {IntlMessages('costCenter.missing.button')}</Button>
+        </Colxx>
+      </Row>
       <CodeNameForm titleId="page.costCenters.form.dimension" form={c.dimensionForm} setForm={c.setDimensionForm} errors={c.dimensionErrors} sendForm={c.sendDimension} onSave={c.fnSaveDimension} onClear={c.fnClearDimension} codeMax={3} />
       <Row className="mb-3"><Colxx xxs="12"><ReactTable {...c.dimensionTable} /></Colxx></Row>
       {c.detail && (
@@ -48,6 +57,7 @@ const CostCenters = ({ setLoading }) => {
         </>
       )}
       <Confirmation {...c.propsToMsgDelete} />
+      <Modal ModalContent={ModalMissingCenters} title="costCenter.missing.title" open={openMissing} setOpen={setOpenMissing} maxWidth="xl" data={{ setLoading }} />
     </>
   );
 };

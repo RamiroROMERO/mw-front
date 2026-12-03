@@ -3,8 +3,9 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import DateCalendar from '@Components/dateCalendar';
 import { SimpleSelect } from '@Components/simpleSelect';
 import { IntlMessages } from '@Helpers/Utils';
+import CenterFilter from '@Components/costCenter/CenterFilter';
 
-const HeaderReport = ({ dateStart, dateEnd, level, levels, summaryOnly, onInputChange, fnSearch, fnPrint, fnExportXlsx }) => {
+const HeaderReport = ({ dateStart, dateEnd, level, levels, summaryOnly, dimensionId, centerId, onCenterChange, onInputChange, fnSearch, fnPrint, fnExportXlsx }) => {
   return (
     <>
       <Row>
@@ -36,6 +37,7 @@ const HeaderReport = ({ dateStart, dateEnd, level, levels, summaryOnly, onInputC
           />
         </Colxx>
       </Row>
+      <CenterFilter dimensionId={dimensionId} centerId={centerId} onChange={onCenterChange} />
       <Row>
         <Colxx xxs="12" className="div-action-button-container">
           <Button color="primary" onClick={fnSearch}>

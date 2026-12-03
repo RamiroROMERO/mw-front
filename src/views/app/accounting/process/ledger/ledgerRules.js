@@ -1,3 +1,4 @@
+import { centerQuery } from '@Components/costCenter/costCenterRules';
 // Reglas de la pantalla Libro Mayor (SPEC v2-127-sr), las mismas del back (`modules/accounting/ledger/ledgerRules.js`): rango (por defecto el mes en curso), cuenta o cuentas, página y texto del rango.
 // El back es quien decide; aquí se evita el viaje y se explica el motivo.
 export const PRIVILEGE_SCREEN = '03.02.005';
@@ -45,8 +46,8 @@ export const validateQuery = ({ mode, dateStart, dateEnd, accountCode, accountCo
 };
 
 // Cuerpo de la consulta y del Excel (misma forma). `page` solo aplica a la pantalla.
-export const buildQuery = ({ mode, dateStart, dateEnd, accountCode, accountCodes }, { page } = {}) => {
-  const body = { startDate: day(dateStart), endDate: day(dateEnd) };
+export const buildQuery = ({ mode, dateStart, dateEnd, accountCode, accountCodes, dimensionId, centerId }, { page } = {}) => {
+  const body = { startDate: day(dateStart), endDate: day(dateEnd), ...centerQuery({ dimensionId, centerId }) };
   if (mode === 'multi') body.accountCodes = (accountCodes || []).filter(Boolean);
   else body.accountCode = normalizeAccount(accountCode);
   if (page) { body.page = page; body.pageSize = PAGE_SIZE; }

@@ -6,9 +6,10 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { InputLabel } from '@Components/inputLabel/InputLabel';
 import { RadioGroup } from '@Components/radioGroup';
 import { IntlMessages } from '@Helpers/Utils';
+import CenterFilter from '@Components/costCenter/CenterFilter';
 
 // Solo Excel: este reporte no tiene PDF (SPEC v2-127-sr).
-const HeaderReport = ({ mode, modeValue, modeOptions, onModeChange, dateStart, dateEnd, accountCode, listAccounts, errors = {}, sendForm = false, onInputChange, onMultiAccountsChange, fnSearch, fnExportXlsx }) => {
+const HeaderReport = ({ mode, modeValue, modeOptions, onModeChange, dateStart, dateEnd, accountCode, dimensionId, centerId, onCenterChange, listAccounts, errors = {}, sendForm = false, onInputChange, onMultiAccountsChange, fnSearch, fnExportXlsx }) => {
   const selectPlaceholder = IntlMessages('msg.select');
   return (
     <>
@@ -74,6 +75,7 @@ const HeaderReport = ({ mode, modeValue, modeOptions, onModeChange, dateStart, d
           </Button>
         </Colxx>
       </Row>
+      <CenterFilter dimensionId={dimensionId} centerId={centerId} onChange={onCenterChange} />
     </>
   );
 };

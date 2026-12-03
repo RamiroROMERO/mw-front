@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  isResultApplyTo, isResultAccount, toCenterMap, fromCenterMap, needsCenters, missingDimensions, centerProblem, describeCenters, linesNeedingCenters, centersPayload
+  centerQuery, isResultApplyTo, isResultAccount, toCenterMap, fromCenterMap, needsCenters, missingDimensions, centerProblem, describeCenters, linesNeedingCenters, centersPayload
 } from './costCenterRules';
 
 const structure = [
@@ -66,5 +66,18 @@ describe('isResultApplyTo (Aplicar a de Inventario)', () => {
     expect(isResultApplyTo('Inventario')).toBe(false);
     expect(isResultApplyTo('')).toBe(false);
     expect(isResultApplyTo(undefined)).toBe(false);
+  });
+});
+
+describe('centerQuery (filtro de los reportes)', () => {
+  test('solo envía lo elegido', () => {
+    expect(centerQuery({})).toEqual({});
+    expect(centerQuery({ dimensionId: 0, centerId: 0 })).toEqual({});
+    expect(centerQuery({ dimensionId: 3, centerId: 0 })).toEqual({ dimensionId: 3 });
+    expect(centerQuery({ dimensionId: '3', centerId: '9' })).toEqual({ dimensionId: 3, centerId: 9 });
+    expect(centerQuery()).toEqual({});
+  });
+  test('un valor no numérico no se envía', () => {
+    expect(centerQuery({ centerId: 'abc' })).toEqual({});
   });
 });

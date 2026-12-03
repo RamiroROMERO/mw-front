@@ -1,3 +1,4 @@
+import { centerQuery } from '@Components/costCenter/costCenterRules';
 // Reglas de la pantalla Libro Diario (SPEC v2-126-sr), las mismas del back (`modules/accounting/diaryBook/diaryBookRules.js`): rango de fechas (por defecto el mes en curso), cuenta, página y texto del rango.
 // El back es quien decide; aquí se evita el viaje y se explica el motivo.
 export const PRIVILEGE_SCREEN = '03.02.004';
@@ -40,8 +41,8 @@ export const validateQuery = ({ dateStart, dateEnd }) => {
 export const normalizeAccount = (accountCode) => (String(accountCode ?? '').trim() === '0' ? '' : String(accountCode ?? '').trim());
 
 // Cuerpo de la consulta y del Excel (misma forma). `page` solo aplica a la pantalla.
-export const buildQuery = ({ dateStart, dateEnd, accountCode }, { page, search } = {}) => {
-  const body = { startDate: day(dateStart), endDate: day(dateEnd), accountCode: normalizeAccount(accountCode) };
+export const buildQuery = ({ dateStart, dateEnd, accountCode, dimensionId, centerId }, { page, search } = {}) => {
+  const body = { startDate: day(dateStart), endDate: day(dateEnd), accountCode: normalizeAccount(accountCode), ...centerQuery({ dimensionId, centerId }) };
   if (search) body.search = String(search).trim();
   if (page) { body.page = page; body.pageSize = PAGE_SIZE; }
   return body;

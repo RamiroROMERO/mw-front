@@ -17,9 +17,13 @@ export const useIncomeStatementReport = ({ setLoading }) => {
     dateStart: DateHelper.format(DateHelper.startOf(today, 'month')),
     dateEnd: DateHelper.format(today),
     level: 0,
-    summaryOnly: false
+    summaryOnly: false,
+    dimensionId: 0,
+    centerId: 0
   });
-  const { dateStart, dateEnd, level, summaryOnly } = formState;
+  const { dateStart, dateEnd, level, summaryOnly, dimensionId, centerId } = formState;
+  // SPEC ERP-CRM-14 (entrega E): filtro por dimensión y centro de costo.
+  const onCenterChange = (patch) => Object.entries(patch).forEach(([name, value]) => onInputChange({ target: { name, value } }));
 
   const [levels, setLevels] = useState([]);
   const [data, setData] = useState(normalizeStatement(undefined));
@@ -43,7 +47,7 @@ export const useIncomeStatementReport = ({ setLoading }) => {
   const fnSearch = () => {
     if (!isValid()) return;
     setLoading(true);
-    request.GET(buildUrl(`${BASE_PATH}/report`, buildQuery({ dateStart, dateEnd, level })), (resp) => {
+    request.GET(buildUrl(`${BASE_PATH}/report`, buildQuery({ dateStart, dateEnd, level, dimensionId, centerId })), (resp) => {
       setData(normalizeStatement(resp.data));
       setLoading(false);
     }, () => { setLoading(false); });
@@ -52,12 +56,12 @@ export const useIncomeStatementReport = ({ setLoading }) => {
   const fnPrint = () => {
     if (!isValid()) return;
     setLoading(true);
-    request.GETPdf(`${BASE_PATH}/exportPDF`, { ...buildQuery({ dateStart, dateEnd, level }), summaryOnly }, 'EstadoDeResultado.pdf', () => setLoading(false), 'POST', () => setLoading(false));
+    request.GETPdf(`${BASE_PATH}/exportPDF`, { ...buildQuery({ dateStart, dateEnd, level, dimensionId, centerId }), summaryOnly }, 'EstadoDeResultado.pdf', () => setLoading(false), 'POST', () => setLoading(false));
   };
 
   const fnExportXlsx = () => {
     if (!isValid()) return;
-    fnExport(`${BASE_PATH}/exportXLSX`, buildQuery({ dateStart, dateEnd, level }), 'EstadoDeResultado.xlsx');
+    fnExport(`${BASE_PATH}/exportXLSX`, buildQuery({ dateStart, dateEnd, level, dimensionId, centerId }), 'EstadoDeResultado.xlsx');
   };
 
   const t = (id) => intl.formatMessage({ id });
@@ -71,7 +75,7 @@ export const useIncomeStatementReport = ({ setLoading }) => {
     rows: data.rows
   };
 
-  const propsToHeader = { dateStart, dateEnd, level, levels, summaryOnly, onInputChange, fnSearch, fnPrint, fnExportXlsx };
+  const propsToHeader = { dateStart, dateEnd, level, levels, summaryOnly, dimensionId, centerId, onCenterChange, onInputChange, fnSearch, fnPrint, fnExportXlsx };
 
   return { table, notices: data.notices, propsToHeader, formatNumber, t };
 };

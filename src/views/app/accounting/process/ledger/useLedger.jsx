@@ -32,9 +32,11 @@ export const useLedger = ({ setLoading }) => {
   const applied = useRef(null);
   const requestId = useRef(0);
 
-  const { formState, onInputChange } = useForm({ ...currentMonthRange(), accountCode: '' });
-  const { dateStart, dateEnd, accountCode } = formState;
-  const current = { mode, dateStart, dateEnd, accountCode, accountCodes: accountCodesMulti };
+  const { formState, onInputChange } = useForm({ ...currentMonthRange(), accountCode: '', dimensionId: 0, centerId: 0 });
+  const { dateStart, dateEnd, accountCode, dimensionId, centerId } = formState;
+  // SPEC ERP-CRM-14 (entrega E): filtro por dimensión y centro de costo.
+  const onCenterChange = (patch) => Object.entries(patch).forEach(([name, value]) => onInputChange({ target: { name, value } }));
+  const current = { mode, dateStart, dateEnd, accountCode, accountCodes: accountCodesMulti, dimensionId, centerId };
   const errors = useMemo(() => validateQuery({ mode, dateStart, dateEnd, accountCode, accountCodes: accountCodesMulti }), [mode, dateStart, dateEnd, accountCode, accountCodesMulti]);
 
   const clearResults = () => {
@@ -176,6 +178,9 @@ export const useLedger = ({ setLoading }) => {
     dateStart,
     dateEnd,
     accountCode,
+    dimensionId,
+    centerId,
+    onCenterChange,
     listAccounts,
     errors,
     sendForm,

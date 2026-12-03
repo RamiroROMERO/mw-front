@@ -47,3 +47,9 @@ export const centersPayload = (centers) => fromCenterMap(toCenterMap(centers));
 
 // Documentos de Inventario cuyo "Aplicar a" es Costo o Gasto llevan líneas de cuentas de resultados (Inventario es una cuenta de balance).
 export const isResultApplyTo = (applyTo) => ['costo', 'gasto'].includes(text(applyTo).toLowerCase());
+
+// Parte de la consulta de un reporte con el filtro de dimensión y centro (solo lo elegido; vacío = sin filtro). SPEC ERP-CRM-14, entrega E.
+export const centerQuery = ({ dimensionId, centerId } = {}) => ({
+  ...(Number(dimensionId) > 0 ? { dimensionId: Number(dimensionId) } : {}),
+  ...(Number(centerId) > 0 ? { centerId: Number(centerId) } : {})
+});

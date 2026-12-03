@@ -30,8 +30,10 @@ export const useDiaryBook = ({ setLoading }) => {
   const applied = useRef(null);
   const requestId = useRef(0);
 
-  const { formState, onInputChange } = useForm({ ...currentMonthRange(), accountCode: '' });
-  const { dateStart, dateEnd, accountCode } = formState;
+  const { formState, onInputChange } = useForm({ ...currentMonthRange(), accountCode: '', dimensionId: 0, centerId: 0 });
+  const { dateStart, dateEnd, accountCode, dimensionId, centerId } = formState;
+  // SPEC ERP-CRM-14 (entrega E): filtro por dimensión y centro de costo.
+  const onCenterChange = (patch) => Object.entries(patch).forEach(([name, value]) => onInputChange({ target: { name, value } }));
   const errors = useMemo(() => validateQuery({ dateStart, dateEnd }), [dateStart, dateEnd]);
 
   const fnViewEntry = (row) => {
@@ -68,7 +70,7 @@ export const useDiaryBook = ({ setLoading }) => {
       createNotification('warning', Object.values(errors)[0], 'alert.warning.title');
       return;
     }
-    applied.current = { dateStart, dateEnd, accountCode };
+    applied.current = { dateStart, dateEnd, accountCode, dimensionId, centerId };
     setCurrentPageState(1);
     load(1, searchText);
   };
@@ -93,7 +95,7 @@ export const useDiaryBook = ({ setLoading }) => {
       createNotification('warning', Object.values(errors)[0], 'alert.warning.title');
       return;
     }
-    fnExport(`${BASE_PATH}/exportXLSX`, buildQuery({ dateStart, dateEnd, accountCode }, { search: searchText }), 'LibroDiario.xlsx');
+    fnExport(`${BASE_PATH}/exportXLSX`, buildQuery({ dateStart, dateEnd, accountCode, dimensionId, centerId }, { search: searchText }), 'LibroDiario.xlsx');
   };
 
   const table = {
@@ -146,6 +148,9 @@ export const useDiaryBook = ({ setLoading }) => {
     dateStart,
     dateEnd,
     accountCode,
+    dimensionId,
+    centerId,
+    onCenterChange,
     listAccounts,
     errors,
     sendForm,

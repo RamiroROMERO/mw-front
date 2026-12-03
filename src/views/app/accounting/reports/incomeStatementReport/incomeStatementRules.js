@@ -1,4 +1,5 @@
 import { isRealDate } from '../cxcShared/cxcReportsRules';
+import { centerQuery } from '@Components/costCenter/costCenterRules';
 
 // Reglas del Estado de Resultado (SPEC v2-135-sr), las mismas del back (`modules/accounting/incomeStatementReport/incomeStatementRules.js`): ruta, validación de filtros y lectura segura de la respuesta. El back decide y
 // calcula (grupos, detalle por nivel, totales y avisos); aquí se evita el viaje y se explica el error antes de pedir.
@@ -13,7 +14,7 @@ export const validateFilter = ({ dateStart, dateEnd, level }) => {
   return '';
 };
 
-export const buildQuery = ({ dateStart, dateEnd, level }) => ({ dateStart, dateEnd, level: Number(level) });
+export const buildQuery = ({ dateStart, dateEnd, level, dimensionId, centerId }) => ({ dateStart, dateEnd, level: Number(level), ...centerQuery({ dimensionId, centerId }) });
 
 const zeroNotice = { count: 0, debit: 0, credit: 0 };
 export const normalizeStatement = (data) => ({
