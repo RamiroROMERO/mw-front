@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useIntl } from 'react-intl';
+import { useNavigate } from 'react-router-dom';
 import { request, buildUrl, notifyError } from '@Helpers/core';
 import { useForm } from '@Hooks';
 import notification from '@Containers/ui/Notifications';
 import { validInt, getPrivilegeData } from "@Helpers/Utils";
+import { CUSTOMER360_PATH, canOpenCustomer360, customer360State } from '@Helpers/customer360Link';
 import {
   ACCOUNTS_PRIVILEGE_CODE, accountsFromType, buildCustomerPayload, hasAccountsPrivilege, buildInitialForm, dropUnknownAccounts, mapCustomerToForm, shouldLookupRtn, validateCustomer
 } from './customerRules';
@@ -31,6 +33,7 @@ export const useCustomers = ({ setLoading }) => {
   const [listMunicipalities, setListMunicipalities] = useState([]);
 
   const intl = useIntl();
+  const navigate = useNavigate();
   const canUpdateAccounts = hasAccountsPrivilege(getPrivilegeData(ACCOUNTS_PRIVILEGE_CODE));
   const { formState, onInputChange, setBulkForm } = useForm(buildInitialForm());
   const errors = useMemo(() => validateCustomer(formState, { accountingActive, originalTel }), [formState, accountingActive, originalTel]);
@@ -274,6 +277,11 @@ export const useCustomers = ({ setLoading }) => {
         title: "page.customers.button.updateAccounts",
         icon: "bi bi-arrow-repeat",
         onClick: fnUpdateAccounts
+      } : null,
+      validInt(formState.id) > 0 && canOpenCustomer360() ? {
+        title: "button.customer360",
+        icon: "bi bi-person-lines-fill",
+        onClick: () => navigate(CUSTOMER360_PATH, customer360State(formState.id))
       } : null,
       {
         title: "button.export",

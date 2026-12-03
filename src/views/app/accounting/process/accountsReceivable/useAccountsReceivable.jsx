@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
+import { useNavigate } from 'react-router-dom';
+import { CUSTOMER360_PATH, canOpenCustomer360, customer360State } from '@Helpers/customer360Link';
 import { IntlMessages, getPrivilegeData } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
@@ -19,6 +21,7 @@ const DETAIL_FILE = 'DetalleCuentaPorCobrar';
 // la empresa factura en Lempiras y Dólares (`GET cxc/settings`). El detalle trae del back abono, notas, acumulado, estado, tramos y datos de cobro. La cartera manual (tipo 5) sin cobros se puede
 // editar (`fn_update`) y eliminar (`fn_delete` y el privilegio de administrador 99.20.004); el back vuelve a validar todo. Imprimir y exportar descargan lo que arma el back (en memoria).
 export const useAccountsReceivable = ({ setLoading }) => {
+  const navigate = useNavigate();
   const intl = useIntl();
   const t = (id, values) => intl.formatMessage({ id }, values);
   const { fnExport } = useExportExcel(setLoading);
@@ -206,7 +209,9 @@ export const useAccountsReceivable = ({ setLoading }) => {
       fnSaveEdit,
       fnAskDelete,
       fnPrint: fnPrintDetail,
-      fnExportXlsx: fnExportDetailXlsx
+      fnExportXlsx: fnExportDetailXlsx,
+      // SPEC ERP-CRM-15: Vista 360 del cliente (solo con el privilegio 01.02.013).
+      fnOpen360: canOpenCustomer360() && detailData ? () => { setOpenDetail(false); navigate(CUSTOMER360_PATH, customer360State(detailData.customerId)); } : null
     }
   };
 

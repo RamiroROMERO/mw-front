@@ -13,7 +13,7 @@ import { AGING_BUCKETS, canDeleteRow, canEditRow, currencyLabel, statusMessage }
 const ModalDetail = ({ data, setOpen }) => {
   const intl = useIntl();
   const t = (id, values) => intl.formatMessage({ id }, values);
-  const { detail, privileges, editing, editForm, editErrors, onEditChange, fnStartEdit, fnCancelEdit, fnSaveEdit, fnAskDelete, fnPrint, fnExportXlsx } = data;
+  const { detail, privileges, editing, editForm, editErrors, onEditChange, fnStartEdit, fnCancelEdit, fnSaveEdit, fnAskDelete, fnPrint, fnExportXlsx, fnOpen360 } = data;
 
   if (!detail) return null;
   const { customerId, customerName, customer, rows, aging, totals, date, currency } = detail;
@@ -77,6 +77,11 @@ const ModalDetail = ({ data, setOpen }) => {
             <Button color="secondary" onClick={fnExportXlsx}>
               <i className="bi bi-file-earmark-excel" /> {t('button.exportXls')}
             </Button>
+            {fnOpen360 && (
+              <Button color="primary" onClick={fnOpen360}>
+                <i className="bi bi-person-lines-fill" /> {t('button.customer360')}
+              </Button>
+            )}
           </Colxx>
         </Row>
         {editing && (
