@@ -6584,6 +6584,8 @@ const enLang = {
   "page.users.privileges.table.origin": "Origin",
   "page.users.privileges.table.origin.role": "Role",
   "page.users.privileges.table.origin.manual": "Adjustment",
+  "costCenter.documentOrAreaLabel": "Cost center (leave empty if the area already has a default)",
+  "costCenter.defaultLabel": "Default cost center (optional)",
   "costCenter.msg.selectDoc": "Select the cost center for {dimensions} of the document before saving.",
   "costCenter.msg.select": "Select the cost center for {dimensions} before adding the line.",
   "costCenter.msg.lineNeeds": "Line {line} (account {account}) needs its cost center: use Edit to assign it before saving.",

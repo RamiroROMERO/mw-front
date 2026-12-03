@@ -10,6 +10,9 @@ import { InputField } from "@Components/inputFields";
 import DateCalendar from '@Components/dateCalendar';
 import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
+import { centersPayload } from '@Components/costCenter/costCenterRules';
 import { creditWarningIds } from './invoicingRules';
 import { invoicePrintOptions } from './invoicePrintRules';
 import { PAYMENTS_PATH, needsPayments, buildRows, validatePayments, buildPayments } from './invoicePaymentRules';
@@ -19,6 +22,9 @@ const ModalGenerateInvoice = (props) => {
   const { id, subTotalValue, discount, subTotExeValue, subTotExoValue, subtotTaxValue, taxValueInvoice, total, currency, documentType,
     setLoading, onInputChangeIndex } = data;
 
+  // SPEC ERP-CRM-14 (entrega D): con el control activo las líneas de ingresos exigen un centro: el del documento o, si no se elige, el del área de facturación.
+  // Se envía solo lo elegido (vacío = que decida el área); si ninguno existe, el back responde cuál falta.
+  const costCenters = useDocumentCostCenters();
   const [documentGenerated, setDocumentGenerated] = useState(false);
   const [stockShortages, setStockShortages] = useState([]);
 
@@ -69,7 +75,8 @@ const ModalGenerateInvoice = (props) => {
       exonerationOrderNumber: exemptedCertificate,
       exonerationSerial: exemptedNumber,
       exonerationRegistry: exemptedRecord,
-      ...(askPayments ? { payments: buildPayments(paymentRows) } : {})
+      ...(askPayments ? { payments: buildPayments(paymentRows) } : {}),
+      ...(costCenters.enabled && centersPayload(costCenters.centers).length ? { costCenters: centersPayload(costCenters.centers) } : {})
     }, (resp) => {
       const newDocument = {
         cai: resp.data.cai,
@@ -294,6 +301,17 @@ const ModalGenerateInvoice = (props) => {
             </ContainerWithLabel>
           </Colxx>
         </Row>
+        {costCenters.enabled && (
+          <Row>
+            <Colxx xxs="12">
+              <ContainerWithLabel label="costCenter.documentOrAreaLabel">
+                <Row>
+                  <CostCenterFields dimensions={costCenters.dimensions} value={costCenters.centers} onChange={costCenters.setCenters} disabled={documentGenerated} size={{ xxs: 12, lg: 6 }} />
+                </Row>
+              </ContainerWithLabel>
+            </Colxx>
+          </Row>
+        )}
         {askPayments && (
           <Row>
             <Colxx xxs="12">

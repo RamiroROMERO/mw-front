@@ -6,11 +6,12 @@ import { InputField } from '@Components/inputFields';
 import { Checkbox } from '@Components/checkbox';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
+import DefaultCostCenters from '@Components/costCenter/DefaultCostCenters';
 import { MAX_NAME } from './billingAreaRules';
 
 // Formulario de Áreas de facturación (fac_areas.sc2). Obligatorios con `*` (nombre, bodega, documento, precios y, con Contabilidad activa, la cuenta de ingreso);
 // `feedbackText` recibe la CLAVE de traducción (el componente la traduce). Los campos con buscador F1 del legacy (las cuentas) se conservan como combos con búsqueda.
-const BillingAreasDetail = ({ formState, listDocument, listLedgerAccount, listStores, onInputChange, sendForm, errors, accountingActive, isHospitalControl }) => {
+const BillingAreasDetail = ({ formState, listDocument, listLedgerAccount, listStores, onInputChange, sendForm, errors, accountingActive, isHospitalControl, defaultCenters }) => {
 
   const { name, incomeCtaCode, discountCtaCode, taxCtaCode, receivableCtaCode, shortageCtaCode, storeId, codeDocument, localPriceType, outsiderPriceType, isDefault, useBilling, useRrhh,
     useFixedAsset, isHospital, fourteenthCtaCode, noticeCtaCode, severanceCtaCode, thirteenthCtaCode, vacationCtaCode, depreciationCostCtaCode, depreciationCtaCode, status } = formState;
@@ -176,6 +177,7 @@ const BillingAreasDetail = ({ formState, listDocument, listLedgerAccount, listSt
           </Row>
         </Colxx>
       </Row>
+      <DefaultCostCenters defaults={defaultCenters} />
     </>
   )
 }

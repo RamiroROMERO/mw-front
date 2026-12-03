@@ -18,6 +18,8 @@ import notification from "@Containers/ui/Notifications";
 import {
   CASH_MOVEMENT_PATH, MOVEMENT_IN, MOVEMENT_OUT, typesFor, needsAccount, validateMovement, buildPayload, canEdit, canVoid, buildListQuery
 } from "./cashMovementRules";
+import { useDocumentCostCenters } from "@Components/costCenter/useDocumentCostCenters";
+import DocumentCostCenters from "@Components/costCenter/DocumentCostCenters";
 
 const EMPTY = { id: 0, movementType: MOVEMENT_OUT, documentCode: "", date: "", beneficDNI: "", beneficName: "", description: "", typeId: 0, value: "", outCtaCode: "" };
 
@@ -41,6 +43,10 @@ const ModalCashOut = (props) => {
   const errors = useMemo(() => (sendForm ? validateMovement(formState, { types: settings.types }) : {}), [sendForm, formState, settings.types]);
   const typeOptions = useMemo(() => typesFor(settings.types, movementType), [settings.types, movementType]);
   const askAccount = needsAccount(settings.types, typeId);
+  // SPEC ERP-CRM-14 (entrega D): la cuenta contra del movimiento (la del tipo de gasto o la elegida) puede ser de resultados; entonces pide el centro de costo ANTES de guardar.
+  const accountTypeOf = (code) => listLedgerAccount.find((item) => item.value === code)?.accountType;
+  const costCenters = useDocumentCostCenters(accountTypeOf);
+  const contraCode = askAccount ? outCtaCode : (settings.types.find((item) => item.id === Number(typeId))?.expenseCta || "");
   const editable = id === 0 || canEdit(current);
 
   const fnGetCashOut = (showAll = false) => {
@@ -66,6 +72,7 @@ const ModalCashOut = (props) => {
 
   const fnNew = () => {
     onResetForm();
+    costCenters.reset();
     setCurrent(null);
     setSendForm(false);
     setActiveTab("1");
@@ -76,6 +83,7 @@ const ModalCashOut = (props) => {
     request.GET(buildUrl(`${CASH_MOVEMENT_PATH}/${item.id}`, { sessionId }), (resp) => {
       const full = resp.data;
       setCurrent(full);
+      costCenters.load(full.costCenters);
       setBulkForm({ ...EMPTY, ...full, value: String(full.value), outCtaCode: needsAccount(settings.types, full.typeId) ? full.outCtaCode : "" });
       setSendForm(false);
       setActiveTab("1");
@@ -86,6 +94,7 @@ const ModalCashOut = (props) => {
   const fnSave = () => {
     setSendForm(true);
     if (Object.keys(validateMovement(formState, { types: settings.types })).length > 0) return;
+    if (costCenters.warnMissing(contraCode)) return;
     setLoading(true);
     const isNew = id === 0;
     const onSuccess = () => {
@@ -98,8 +107,8 @@ const ModalCashOut = (props) => {
     };
     const onError = () => setLoading(false);
     const url = buildUrl(isNew ? CASH_MOVEMENT_PATH : `${CASH_MOVEMENT_PATH}/${id}`, { sessionId });
-    if (isNew) request.POST(url, buildPayload(formState), onSuccess, onError);
-    else request.PUT(url, buildPayload(formState, { isNew: false }), onSuccess, onError);
+    if (isNew) request.POST(url, { ...buildPayload(formState), costCenters: costCenters.payloadFor(contraCode) }, onSuccess, onError);
+    else request.PUT(url, { ...buildPayload(formState, { isNew: false }), costCenters: costCenters.payloadFor(contraCode) }, onSuccess, onError);
   };
 
   const fnPrint = (format) => previewPdf({ path: CASH_MOVEMENT_PATH, id, query: { sessionId, format }, valueTitle: id });
@@ -288,6 +297,7 @@ const ModalCashOut = (props) => {
                       </Colxx>
                     )}
                   </Row>
+                  <DocumentCostCenters costCenters={costCenters} accountCode={contraCode} disabled={!editable} size={{ xxs: 12, sm: 6 }} />
                 </ContainerWithLabel>
               </Colxx>
             </Row>

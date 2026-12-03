@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm, usePdfPreview } from '@Hooks';
 import { request } from '@Helpers/core';
 import { assignState, buildAssignPayload, validateAssign } from './assignRules';
+import { useDefaultCenters } from '@Components/costCenter/useDefaultCenters';
 
 // Cada campo se valida con las mismas reglas del back (assignRules.js); el mensaje es la clave de traducción de la regla (la traduce el campo).
 const BASE = { date: '2000-01-01', assetId: 1, assetValue: 1, responsibleId: 1, areaId: 1 };
@@ -34,18 +35,22 @@ export const useAssign = ({ setLoading }) => {
   }, validAssign);
 
   const { id } = formStateIndex;
+  // SPEC ERP-CRM-14 (entrega D): centro de costo por defecto de la asignación; la depreciación lo usa para el gasto del activo.
+  const defaultCenters = useDefaultCenters('fixedAssets/process/assign');
   const state = assignState(formStateIndex);
   const isLocked = state.locked;
 
   const fnNewAssign = () => {
     setSendForm(false);
     onResetFormIndex();
+    defaultCenters.reset();
   };
 
   const fnLoadAssign = (assignId) => {
     setLoading(true);
     request.GET(`fixedAssets/process/assign/${assignId}`, (resp) => {
       setBulkFormIndex(resp.data);
+      defaultCenters.load(assignId);
       setSendForm(false);
       setLoading(false);
     }, () => setLoading(false));
@@ -82,12 +87,12 @@ export const useAssign = ({ setLoading }) => {
     setLoading(true);
     if (id > 0) {
       request.PUT(`fixedAssets/process/assign/${id}`, { header: buildAssignPayload(formStateIndex) }, () => {
-        fnLoadAssign(id);
+        defaultCenters.save(id, () => fnLoadAssign(id));
         setLoading(false);
       }, () => setLoading(false));
     } else {
       request.POST('fixedAssets/process/assign', { header: buildAssignPayload(formStateIndex) }, (resp) => {
-        fnLoadAssign(resp.data.id);
+        defaultCenters.save(resp.data.id, () => fnLoadAssign(resp.data.id));
         setLoading(false);
       }, () => setLoading(false));
     }
@@ -181,6 +186,7 @@ export const useAssign = ({ setLoading }) => {
     formValidationIndex,
     sendForm,
     isLocked,
+    defaultCenters,
     fnOpenAssetPicker,
     openModalAsset,
     setOpenModalAsset,

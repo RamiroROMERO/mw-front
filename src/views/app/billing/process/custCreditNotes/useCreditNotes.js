@@ -5,6 +5,8 @@ import DateHelper from '@Helpers/DateHelper';
 import { validFloat, validInt } from '@Helpers/Utils';
 import notification from '@Containers/ui/Notifications';
 import { findHeaderProblem, findDetailProblem, buildNotePayload, isNoteLocked, calculateReturnLine, PRINT_PATH } from './creditNoteRules';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
+import { centersPayload } from '@Components/costCenter/costCenterRules';
 
 export const TYPE_DISCOUNT = 1;
 export const TYPE_CANCEL = 2;
@@ -268,8 +270,12 @@ export const useCreditNotes = ({ setLoading, screenControl }) => {
     if (updated.length === 0) setOriginInvoice(null);
   }
 
+  // SPEC ERP-CRM-14 (entrega D): la cuenta de ingresos de la nota es de resultados. Centro opcional: si no se elige, una devolución usa el del área; el back dice cuál falta.
+  const costCenters = useDocumentCostCenters();
+
   const fnNewCreditNote = () => {
     onResetForm();
+    costCenters.reset();
     setDetail1([]);
     setDetail2([]);
     setOriginInvoice(null);
@@ -428,7 +434,7 @@ export const useCreditNotes = ({ setLoading, screenControl }) => {
   const fnProcessCreditNote = () => {
     setOpenMsgProcess(false);
     setLoading(true);
-    request.POST(`billing/process/creditNotes/process/${id}`, {}, (resp) => {
+    request.POST(`billing/process/creditNotes/process/${id}`, costCenters.enabled && centersPayload(costCenters.centers).length ? { costCenters: centersPayload(costCenters.centers) } : {}, (resp) => {
       setBulkForm({
         pdaNumber: resp.data.numberPDA,
         documentId: resp.data.documentId || formState.documentId,
@@ -487,6 +493,7 @@ export const useCreditNotes = ({ setLoading, screenControl }) => {
   }
 
   return {
+    costCenters,
     formState, formValidation, onInputChange, setBulkForm, sendForm,
     listTypeDocuments, listCustomers, listAccounts,
     detail1, detail2, originInvoice,

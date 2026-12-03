@@ -12,11 +12,12 @@ import { useAssign } from './useAssign';
 import { ModalSelectAsset } from './ModalSelectAsset';
 import { ModalViewAssign } from './ModalViewAssign';
 import { ModalFinishAssign } from './ModalFinishAssign';
+import DefaultCostCenters from '@Components/costCenter/DefaultCostCenters';
 
 const Content = ({ setLoading }) => {
   const {
     propsToControlPanel, formStateIndex, onInputChangeIndex, responsibleList, areaList, formValidationIndex,
-    sendForm, isLocked, fnOpenAssetPicker, openModalAsset, setOpenModalAsset, assetList, fnSelectAsset,
+    sendForm, isLocked, defaultCenters, fnOpenAssetPicker, openModalAsset, setOpenModalAsset, assetList, fnSelectAsset,
     openModalView, setOpenModalView, fnViewAssign, openModalFinish, setOpenModalFinish,
     fnFinishAssign, propsToMsgDelete, assignDate, propsToModalViewPdf
   } = useAssign({ setLoading });
@@ -116,6 +117,7 @@ const Content = ({ setLoading }) => {
                   <InputField name="notes" label="page.fixedAssets.input.notes" type="textarea" value={notes} onChange={onInputChangeIndex} disabled={isLocked} maxLength={2000} />
                 </Colxx>
               </Row>
+              <DefaultCostCenters defaults={defaultCenters} disabled={isLocked} />
               {dateEnd && (
                 <Row className="mt-2">
                   <Colxx xxs="12" md="3">

@@ -849,7 +849,8 @@ const PointSales = (props) => {
       const listAccounts = resp.data.map((item) => {
         return {
           label: `${item.cta} - ${item.nombre}`,
-          value: item.cta
+          value: item.cta,
+          accountType: item.tipocta
         }
       })
       setListLedgerAccount(listAccounts);

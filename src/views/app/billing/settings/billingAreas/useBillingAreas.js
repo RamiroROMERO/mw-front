@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { request, buildUrl } from '@Helpers/core';
 import { useForm } from '@Hooks';
+import { useDefaultCenters } from '@Components/costCenter/useDefaultCenters';
 import { INITIAL_AREA_FORM, buildAreaPayload, mapAreaToForm, validateArea } from './billingAreaRules';
 
 // Áreas de facturación (fac_areas.sc2). Validación por campo con las mismas reglas del back (billingAreaRules.js): un filtro inválido se marca y NO llama al back.
@@ -22,10 +23,13 @@ const useBillingAreas = ({ setLoading }) => {
   const { formState, onInputChange, onResetForm, setBulkForm } = useForm({ ...INITIAL_AREA_FORM });
   const errors = useMemo(() => validateArea(formState, { accountingActive }), [formState, accountingActive]);
   const { id } = formState;
+  // SPEC ERP-CRM-14 (entrega D): centro de costo por defecto del área; lo usan las facturas cuando no traen el suyo.
+  const defaultCenters = useDefaultCenters('admin/areas');
 
   const fnClearInputs = () => {
     setSendForm(false);
     onResetForm();
+    defaultCenters.reset();
   }
 
   const fnDeleteItem = () => {
@@ -56,15 +60,19 @@ const useBillingAreas = ({ setLoading }) => {
     setLoading(true);
     if (id && id > 0) {
       request.PUT(`admin/areas/${id}`, data, () => {
-        fnClearInputs();
-        setLoading(false);
+        defaultCenters.save(id, () => {
+          fnClearInputs();
+          setLoading(false);
+        });
       }, () => {
         setLoading(false);
       });
     } else {
-      request.POST('admin/areas', data, () => {
-        fnClearInputs();
-        setLoading(false);
+      request.POST('admin/areas', data, (resp) => {
+        defaultCenters.save(resp?.data?.id, () => {
+          fnClearInputs();
+          setLoading(false);
+        });
       }, () => {
         setLoading(false);
       });
@@ -74,6 +82,7 @@ const useBillingAreas = ({ setLoading }) => {
   const fnViewDocument = (item) => {
     setSendForm(false);
     setBulkForm(mapAreaToForm(item));
+    defaultCenters.load(item.id);
     setOpenModalViewDocument(false);
   }
 
@@ -133,7 +142,8 @@ const useBillingAreas = ({ setLoading }) => {
     sendForm,
     errors,
     accountingActive,
-    isHospitalControl
+    isHospitalControl,
+    defaultCenters
   };
 
   return {

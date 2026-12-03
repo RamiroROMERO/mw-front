@@ -13,6 +13,7 @@ import ModalAddInvoices from './ModalAddInvoices';
 import ModalSeekOriginInvoice from './ModalSeekOriginInvoice';
 import ModalSeekCreditNotes from './ModalSeekCreditNotes';
 import { useCreditNotes } from './useCreditNotes';
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
 
 const CustCreditNotes = ({ setLoading, screenControl }) => {
   const {
@@ -30,6 +31,7 @@ const CustCreditNotes = ({ setLoading, screenControl }) => {
     openMsgProcess, setOpenMsgProcess, fnProcessCreditNote,
     openMsgDelete, setOpenMsgDelete, fnDeleteCreditNote,
     hasDualCurrency, propsToControlPanel, propsToModalViewPdf
+    , costCenters
   } = useCreditNotes({ setLoading, screenControl });
 
   const { documentCode, documentId, numberCAI } = formState;
@@ -157,6 +159,17 @@ const CustCreditNotes = ({ setLoading, screenControl }) => {
                         options={listAccounts}
                         disabled={disabled}
                       />
+                    </ContainerWithLabel>
+                  </Colxx>
+                </Row>
+              )}
+              {costCenters.enabled && (
+                <Row>
+                  <Colxx xxs={12}>
+                    <ContainerWithLabel label="costCenter.documentOrAreaLabel">
+                      <Row>
+                        <CostCenterFields dimensions={costCenters.dimensions} value={costCenters.centers} onChange={costCenters.setCenters} disabled={disabled} size={{ xxs: 12, sm: 6 }} />
+                      </Row>
                     </ContainerWithLabel>
                   </Colxx>
                 </Row>

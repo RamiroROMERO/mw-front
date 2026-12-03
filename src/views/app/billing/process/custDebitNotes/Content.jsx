@@ -11,6 +11,8 @@ import DebitNoteInvoicesTable from './DebitNoteInvoicesTable';
 import DebitNoteProductsTable from './DebitNoteProductsTable';
 import ModalSeekDebitNotes from './ModalSeekDebitNotes';
 import { useDebitNotes } from './useDebitNotes';
+import { ContainerWithLabel } from '@Components/containerWithLabel';
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
 
 const CustDebitNotes = ({ setLoading, screenControl }) => {
   const {
@@ -28,6 +30,7 @@ const CustDebitNotes = ({ setLoading, screenControl }) => {
     openMsgProcess, setOpenMsgProcess, fnProcessDebitNote,
     openMsgDelete, setOpenMsgDelete, fnDeleteDebitNote,
     propsToControlPanel, propsToModalViewPdf
+    , costCenters
   } = useDebitNotes({ setLoading, screenControl });
 
   const { documentCode, documentId, numberCAI } = formState;
@@ -143,6 +146,17 @@ const CustDebitNotes = ({ setLoading, screenControl }) => {
               {isAdjustment
                 ? <DebitNoteProductsTable {...propsToDebitNoteProductsTable} />
                 : <DebitNoteInvoicesTable {...propsToDebitNoteInvoicesTable} />}
+              {costCenters.enabled && (
+                <Row>
+                  <Colxx xxs={12}>
+                    <ContainerWithLabel label="costCenter.documentOrAreaLabel">
+                      <Row>
+                        <CostCenterFields dimensions={costCenters.dimensions} value={costCenters.centers} onChange={costCenters.setCenters} disabled={disabled} size={{ xxs: 12, sm: 6 }} />
+                      </Row>
+                    </ContainerWithLabel>
+                  </Colxx>
+                </Row>
+              )}
             </CardBody>
           </Card>
         </Colxx>
