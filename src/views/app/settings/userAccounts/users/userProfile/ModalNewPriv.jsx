@@ -17,12 +17,6 @@ const ModalNewPriv = (props) => {
   const [showOptions, setShowOptions] = useState('block');
   const [colPrivileges, setColPrivileges] = useState('8');
 
-  const mapSetValue = {
-    optCreate: { setValue: setOptCreate },
-    optUpdate: { setValue: setOptUpdate },
-    optDelete: { setValue: setOptDelete }
-  }
-
   const fnChangePrivilegesSel = (list) => {
     const filterCheked = list.filter(item => item.checked === true);
     setListPrivSelected(filterCheked);
@@ -36,11 +30,6 @@ const ModalNewPriv = (props) => {
       return item;
     });
     fnChangePrivilegesSel(list);
-  }
-
-  const handleInputChange = e => {
-    const value = e.target.type === "checkbox" ? e.target.checked : e.target.value
-    mapSetValue[e.target.name].setValue(!value)
   }
 
   const fnAssignPrivileges = () => {
@@ -68,11 +57,11 @@ const ModalNewPriv = (props) => {
     };
 
     setLoading(true);
-    request.POST('admin/userModules', newData, (resp) => {
+    request.POST('admin/userModules', newData, () => {
       fnGetData();
       setOpen(false);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -90,6 +79,7 @@ const ModalNewPriv = (props) => {
     });
     setModulesFilter(filterModule);
     fnChangePrivilegesSel(filterModule);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

@@ -43,11 +43,11 @@ const ModalEditPriv = (props) => {
     };
 
     setLoading(true);
-    request.PUT(`admin/userModules/${currentItemPriv.id}`, newData, (resp) => {
+    request.PUT(`admin/userModules/${currentItemPriv.id}`, newData, () => {
       fnGetData();
       setOpen(false);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -58,6 +58,7 @@ const ModalEditPriv = (props) => {
     } else {
       setShowOptions('none');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

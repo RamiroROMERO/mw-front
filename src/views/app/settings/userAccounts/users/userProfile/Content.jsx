@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from "react-router-dom";
+import { useIntl } from 'react-intl';
 import { Card, CardBody, CardTitle, Row, Button, Nav, NavItem, NavLink, TabContent, TabPane } from 'reactstrap';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import classnames from 'classnames';
@@ -17,6 +18,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import Modal from "@Components/modal";
 import ModalNewPriv from "./ModalNewPriv";
 import ModalEditPriv from './ModalEditPriv';
+import RoleAssignment from './RoleAssignment';
 import { RadioGroup } from '@Components/radioGroup';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import ProfileImage from '@Components/profileImage/ProfileImage';
@@ -24,6 +26,7 @@ import { PATH_FILES } from '/src/helpers/pathFiles';
 
 const UserProfile = (props) => {
   const { setLoading } = props;
+  const intl = useIntl();
   const history = useNavigate();
   const userData = useLocation().state
   const [listUserType, setListUserType] = useState([]);
@@ -43,10 +46,7 @@ const UserProfile = (props) => {
   const [imgUser, setImgUser] = useState();
   const [sendForm, setSendForm] = useState(false);
   const [sendFormPass, setSendFormPass] = useState(false);
-  const [userId, setUserId] = useState(userData.id || 0);
-  const hiddenFileInput = React.useRef(null);
-
-  const [confSingIn, setConfSignIn] = useState(false);
+  const [userId] = useState(userData.id || 0);
 
   const userProfileValid = {
     typeId: [(val) => validInt(val) > 0, "msg.required.select.userType"]
@@ -58,19 +58,19 @@ const UserProfile = (props) => {
     validNewPassword: [(val) => val !== "", "msg.required.input.validNewPassword"]
   }
 
-  const { formState, formValidation, isFormValid, setBulkForm, onResetForm, onInputChange } = useForm({
+  const { formState, formValidation, isFormValid, onInputChange } = useForm({
     typeId: userData.typeId ? userData.typeId : 0,
     status: userData.status ? userData.status : true
   }, userProfileValid);
 
-  const { formState: formStatePass, formValidation: formValidationPass, isFormValid: isFormValidPass, setBulkForm: setBulkFormPass, onResetForm: onResetFormPass, onInputChange: onInputChangePass } = useForm({
+  const { formState: formStatePass, formValidation: formValidationPass, isFormValid: isFormValidPass, onResetForm: onResetFormPass, onInputChange: onInputChangePass } = useForm({
     oldPassword: '',
     newPassword: '',
     validNewPassword: ''
   }, userPassValid);
 
 
-  const { formState: formStateSettings, formValidation: formValidationSetting, isFormValid: isFormValidSetting, onBulkForm: onBulkFormSettings, onResetForm: onResetFormSettings, onInputChange: onInputChangeSettings } = useForm({
+  const { formState: formStateSettings, onBulkForm: onBulkFormSettings, onInputChange: onInputChangeSettings } = useForm({
     isCashier: false,
     isSeller: false,
     isLogIn: false,
@@ -129,12 +129,13 @@ const UserProfile = (props) => {
   const [tableGeneralPriv, setTableGeneralPriv] = useState({
     title: IntlMessages("page.users.privileges.table.title"),
     columns: [
-      { text: IntlMessages("page.users.privileges.table.code"), dataField: "code", headerStyle: { 'width': '20%' } },
-      { text: IntlMessages("page.users.privileges.table.name"), dataField: "name", headerStyle: { 'width': '40%' } },
-      { text: IntlMessages("page.users.privileges.table.create"), dataField: "createIcon", isIcon: true, headerStyle: { 'width': '10%' } },
-      { text: IntlMessages("page.users.privileges.table.update"), dataField: "updateIcon", isIcon: true, headerStyle: { 'width': '10%' } },
-      { text: IntlMessages("page.users.privileges.table.delete"), dataField: "deleteIcon", isIcon: true, headerStyle: { 'width': '10%' } },
-      { text: IntlMessages("page.users.privileges.table.status"), dataField: "statusIcon", headerStyle: { 'width': '10%' } }
+      { text: IntlMessages("page.users.privileges.table.code"), dataField: "code", headerStyle: { 'width': '15%' } },
+      { text: IntlMessages("page.users.privileges.table.name"), dataField: "name", headerStyle: { 'width': '31%' } },
+      { text: IntlMessages("page.users.privileges.table.create"), dataField: "createIcon", isIcon: true, headerStyle: { 'width': '9%' } },
+      { text: IntlMessages("page.users.privileges.table.update"), dataField: "updateIcon", isIcon: true, headerStyle: { 'width': '9%' } },
+      { text: IntlMessages("page.users.privileges.table.delete"), dataField: "deleteIcon", isIcon: true, headerStyle: { 'width': '9%' } },
+      { text: IntlMessages("page.users.privileges.table.status"), dataField: "statusIcon", headerStyle: { 'width': '10%' } },
+      { text: IntlMessages("page.users.privileges.table.origin"), dataField: "originLabel", headerStyle: { 'width': '17%' } }
     ],
     data: [],
     options: {
@@ -165,9 +166,10 @@ const UserProfile = (props) => {
   const [tableAdminPriv, setTableAdminPriv] = useState({
     title: IntlMessages("page.users.privileges.table.title"),
     columns: [
-      { text: IntlMessages("page.users.privileges.table.code"), dataField: "code", headerStyle: { 'width': '40%' } },
-      { text: IntlMessages("page.users.privileges.table.name"), dataField: "name", headerStyle: { 'width': '50%' } },
-      { text: IntlMessages("page.users.privileges.table.status"), dataField: "statusIcon", headerStyle: { 'width': '10%' } }
+      { text: IntlMessages("page.users.privileges.table.code"), dataField: "code", headerStyle: { 'width': '30%' } },
+      { text: IntlMessages("page.users.privileges.table.name"), dataField: "name", headerStyle: { 'width': '40%' } },
+      { text: IntlMessages("page.users.privileges.table.status"), dataField: "statusIcon", headerStyle: { 'width': '10%' } },
+      { text: IntlMessages("page.users.privileges.table.origin"), dataField: "originLabel", headerStyle: { 'width': '20%' } }
     ],
     data: [],
     options: {
@@ -202,8 +204,8 @@ const UserProfile = (props) => {
     });
     if (generalPriv && generalPriv.length > 0) {
       const dataGenPriv = generalPriv.map((item) => {
-        item.code = item.code
         item.name = item?.adminModulesDetail?.name || ""
+        item.originLabel = intl.formatMessage({ id: item.origin === 'role' ? 'page.users.privileges.table.origin.role' : 'page.users.privileges.table.origin.manual' })
         item.createIcon = item.fnCreate === true ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
         item.updateIcon = item.fnUpdate === true ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
         item.deleteIcon = item.fnDelete === true ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
@@ -226,8 +228,8 @@ const UserProfile = (props) => {
     });
     if (adminPriv && adminPriv.length > 0) {
       const dataAdminPriv = adminPriv.map((item) => {
-        item.code = item.code
         item.name = item?.adminModulesDetail?.name || ""
+        item.originLabel = intl.formatMessage({ id: item.origin === 'role' ? 'page.users.privileges.table.origin.role' : 'page.users.privileges.table.origin.manual' })
         item.statusIcon = item.active === true ? <i className="medium-icon bi bi-check2-square" /> :
           <i className="medium-icon bi bi-square" />
         return item;
@@ -259,7 +261,7 @@ const UserProfile = (props) => {
       });
       setListModulesDetail(filterPriv);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
 
@@ -280,10 +282,10 @@ const UserProfile = (props) => {
     }
 
     setLoading(true);
-    request.PUT(`admin/users/${userData.id}`, data, (resp) => {
+    request.PUT(`admin/users/${userData.id}`, data, () => {
       setSendForm(false);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -304,11 +306,11 @@ const UserProfile = (props) => {
 
         fnFilterByModule(activeFirstTab, userModules);
         setLoading(false);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
     request.GET(`admin/users/${userId}`, resp => {
@@ -317,7 +319,7 @@ const UserProfile = (props) => {
       onBulkFormSettings({
         isCashier, isSeller, isLogIn, cashierEditInvoice, cashierNullInvoice, cashierRePrintInvoice, cashierEditPrice, cashierType, sellerIsSupervisor, sellerCode, sellerMinPercentCommiss, sellerMedPercentCommiss, sellerMaxPercentCommiss, sellerApplyCommiss
       })
-    }, err => { });
+    }, () => { });
   }
 
   useEffect(() => {
@@ -331,12 +333,13 @@ const UserProfile = (props) => {
       });
       setListUserType(listUserTypes);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
     fnGetData();
 
     fnGetProfileImage(userData.img);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const propsToModalPrivileges = {
@@ -385,14 +388,14 @@ const UserProfile = (props) => {
       const dataImage = {
         img: nameImg
       }
-      request.PUT(`admin/users/${userData.id}`, dataImage, (resp2) => {
+      request.PUT(`admin/users/${userData.id}`, dataImage, () => {
         fnGetProfileImage(nameImg);
 
         setLoading(false);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
-    }, err => { });
+    }, () => { });
   };
 
   const fnBack = () => {
@@ -418,11 +421,11 @@ const UserProfile = (props) => {
       newPassword,
       validNewPassword
     }
-    request.PUT(isOwn ? `admin/users/changePassword/${userData.id}` : `admin/users/resetPassword/${userData.id}`, isOwn ? dataPass : { newPassword }, (resp) => {
+    request.PUT(isOwn ? `admin/users/changePassword/${userData.id}` : `admin/users/resetPassword/${userData.id}`, isOwn ? dataPass : { newPassword }, () => {
       setSendFormPass(false);
       onResetFormPass();
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -430,11 +433,11 @@ const UserProfile = (props) => {
   const fnDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`admin/userModules/${currentItemPriv.id}`, (resp) => {
+    request.DELETE(`admin/userModules/${currentItemPriv.id}`, () => {
       fnGetData();
       setCurrentItemPriv({});
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -443,9 +446,9 @@ const UserProfile = (props) => {
     if (validInt(userId) === 0) return;
 
     setLoading(true);
-    request.PUT(`admin/users/${userId}`, formStateSettings, res => {
+    request.PUT(`admin/users/${userId}`, formStateSettings, () => {
       setLoading(false);
-    }, err => {
+    }, () => {
       setLoading(false);
     })
 
@@ -756,6 +759,7 @@ const UserProfile = (props) => {
           </Card>
         </Colxx>
       </Row>
+      {getPrivilegeData('99.20.011')?.active && <RoleAssignment userId={userData.id} setLoading={setLoading} onApplied={fnGetData} />}
       <Row>
         <Colxx xxs="12">
           <Card className="mb-4">

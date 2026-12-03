@@ -82,6 +82,17 @@ const Production = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 9,
+    icon: "large-icon bi bi-person-badge",
+    title: "menu.roles",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/settings/roles`,
+        { replace: true }
+      );
+    }
   }
   // Intercompañías oculto hasta que se necesite: descomentar (y agregar la coma de la tarjeta anterior) para mostrarlo de nuevo.
   // {

@@ -11,6 +11,7 @@ const Currency = React.lazy(() => import('@Views/app/settings/currency'));
 const ProviderTypes = React.lazy(() => import('@Views/app/settings/providerTypes'));
 const CustomerTypes = React.lazy(() => import('@Views/app/settings/customerTypes'));
 const ChangeHistory = React.lazy(() => import('@Views/app/settings/changeHistory'));
+const Roles = React.lazy(() => import('@Views/app/settings/roles'));
 // Intercompañías oculto hasta que se necesite: descomentar este import y su ruta para mostrarlo de nuevo.
 // const Intercompanies = React.lazy(() => import('@Views/app/settings/intercompanies'));
 const UserAccounts = React.lazy(() => import('@Views/app/settings/userAccounts'));
@@ -52,6 +53,9 @@ const SettingsRoutes = (props) => {
     <Route
       path={`/providerTypes`}
       element={<ProviderTypes {...props} setLoading={setLoading} match={{ isExact: true, params: {} }} />} />
+    <Route
+      path={`/roles`}
+      element={<Roles {...props} setLoading={setLoading} match={{ isExact: true, params: {} }} />} />
     <Route
       path={`/changeHistory`}
       element={<ChangeHistory {...props} setLoading={setLoading} match={{ isExact: true, params: {} }} />} />
