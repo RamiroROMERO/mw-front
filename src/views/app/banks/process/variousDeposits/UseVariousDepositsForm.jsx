@@ -1,5 +1,6 @@
 import { Row, Button, Alert } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
+import DocumentCostCenters from '@Components/costCenter/DocumentCostCenters';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { InputField } from '@Components/inputFields';
 import DateCalendar from '@Components/dateCalendar';
@@ -10,7 +11,7 @@ export const UseVariousDepositsForm = (props) => {
   const intl = useIntl();
   const t = (id) => intl.formatMessage({ id });
   const {
-    formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, listCustomer,
+    formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, costCenters, listCustomer,
     formValidationIndex, sendForm, fnSelectAdvance, fnRemoveAdvance, isPosted, canEditPosted
   } = props;
 
@@ -112,6 +113,7 @@ export const UseVariousDepositsForm = (props) => {
                 feedbackText={sendForm && idCtaContValid || null}
               />
             </Colxx>
+            <Colxx xxs="12"><DocumentCostCenters costCenters={costCenters} accountCode={idCtaCont} /></Colxx>
             <Colxx xxs="12" xs="7" md="8">
               <SearchSelect
                 name="customerId"

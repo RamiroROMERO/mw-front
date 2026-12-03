@@ -5,6 +5,9 @@ import { InputField } from '@Components/inputFields'
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import { IntlMessages, validFloat, formatNumber } from "@Helpers/Utils";
 import { formatAccountCode } from '@Helpers/accountFormat';
+import { useIntl } from 'react-intl';
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
+import { describeCenters, needsCenters } from '@Components/costCenter/costCenterRules';
 
 // Nombre de la cuenta de una línea: el de la opción del selector ("código - nombre", con el candado si está bloqueada) sin el código; una línea cargada de la DB solo trae el código.
 const accountName = (line, listAccount) => {
@@ -14,11 +17,15 @@ const accountName = (line, listAccount) => {
 };
 
 export const UseDetailForm = ({
-  formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail, fnAddItem,
+  formStateDetail, onInputChangeDetail, listAccount, costCenters, setLineCenters, accountFormat, formValidationDetail, sendFormDetail, fnAddItem,
   lines, fnEditLine, fnRemoveLine, editingLineIndex
 }) => {
+  const intl = useIntl();
+  const costCenterTitle = intl.formatMessage({ id: 'page.dailyItems.table.costCenter' }); // un hook no se llama dentro de una condición
   const { idCtaCont, valueDebit, valueCredit, description, referenceCode } = formStateDetail;
   const { idCtaContValid } = formValidationDetail;
+  const accountType = (listAccount || []).find((account) => account.value === idCtaCont)?.accountType;
+  const showCenters = needsCenters({ control: costCenters.control, structure: costCenters.dimensions, accountType });
 
   return (
     <>
@@ -38,6 +45,7 @@ export const UseDetailForm = ({
                   feedbackText={sendFormDetail && idCtaContValid || null}
                 />
               </Colxx>
+              {showCenters && <CostCenterFields dimensions={costCenters.dimensions} value={formStateDetail.costCenters} onChange={setLineCenters} size={{ xxs: 12, sm: 6 }} />}
               <Colxx xxs="6" xs="6" sm="3" lg="3">
                 <InputField
                   name="valueDebit"
@@ -92,6 +100,7 @@ export const UseDetailForm = ({
               <tr>
                 <th>{IntlMessages("page.checks.table.account")}</th>
                 <th>{IntlMessages("page.checks.input.description")}</th>
+                {costCenters.control && <th>{costCenterTitle}</th>}
                 <th className='d-sm-none-table-cell text-end'>{IntlMessages("page.checks.input.debito")}</th>
                 <th className='d-sm-none-table-cell text-end'>{IntlMessages("page.checks.input.credito")}</th>
                 <th>{IntlMessages("table.column.options")}</th>
@@ -102,6 +111,7 @@ export const UseDetailForm = ({
                 <tr key={index}>
                   <td>{[formatAccountCode(line.idCtaCont, accountFormat), accountName(line, listAccount)].filter(Boolean).join(' - ')}</td>
                   <td>{line.description}</td>
+                  {costCenters.control && <td>{describeCenters(costCenters.dimensions, line.costCenters)}</td>}
                   <td className='d-sm-none-table-cell text-end'>{formatNumber(validFloat(line.valueDebit), '', 2)}</td>
                   <td className='d-sm-none-table-cell text-end'>{formatNumber(validFloat(line.valueCredit), '', 2)}</td>
                   <td>

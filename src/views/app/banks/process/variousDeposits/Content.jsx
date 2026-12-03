@@ -20,14 +20,14 @@ const VariousDeposits = (props) => {
   const { setLoading, canEditPosted } = props;
 
   const {
-    propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
+    propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, costCenters,
     listCustomer, formValidationIndex, sendForm, openModalViewDeposits, setOpenModalViewDeposits,
     fnViewDeposit, openModalAdvance, setOpenModalAdvance, pendingAdvances,
     fnSelectAdvance, fnApplyAdvance, fnRemoveAdvance, isPosted, propsToMsgEditPosted, propsToMsgDelete
   } = useVariousDeposits({ setLoading, canEditPosted });
 
   const propsToDepositsForm = {
-    formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, listCustomer,
+    formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, costCenters, listCustomer,
     formValidationIndex, sendForm, fnSelectAdvance, fnRemoveAdvance, isPosted, canEditPosted
   }
 

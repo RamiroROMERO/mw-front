@@ -1,11 +1,12 @@
 import { Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { InputField } from '@Components/inputFields';
 import DateCalendar from '@Components/dateCalendar';
 
 export const UseCustomerDepositsForm = (props) => {
-  const { formStateIndex, onInputChangeIndex, listDocto, listBanks, listCustomer, listAccount, formValidationIndex, sendForm, isApplied, problem } = props;
+  const { formStateIndex, onInputChangeIndex, listDocto, listBanks, listCustomer, listAccount, formValidationIndex, sendForm, isApplied, problem, costCenters, centersRequired } = props;
 
   const {
     date, documentCode, documentId, bankCode, bankAccountName, depositNumber, description,
@@ -159,6 +160,11 @@ export const UseCustomerDepositsForm = (props) => {
               isDisabled={isApplied}
             />
           </Colxx>
+          {centersRequired && (
+            <Colxx xxs="12">
+              <CostCenterFields dimensions={costCenters.dimensions} value={costCenters.centers} onChange={costCenters.setCenters} disabled={isApplied} size={{ xxs: 12 }} />
+            </Colxx>
+          )}
           <Colxx xxs="6" xs="6" sm="6" md="6" lg="12">
             <InputField
               name="exchangeRate"

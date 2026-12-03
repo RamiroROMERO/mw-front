@@ -40,7 +40,7 @@ const Transfers = (props) => {
   } = useTransfers({ setLoading, lines, setLines, setEditingLineIndex });
 
   const {
-    formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail,
+    formStateDetail, onInputChangeDetail, listAccount, costCenters, setLineCenters, accountFormat, formValidationDetail, sendFormDetail,
     fnAddItem, fnEditLine, fnRemoveLine
   } = useTransfersDetail({ setLoading, lines, setLines, editingLineIndex, setEditingLineIndex });
 
@@ -50,7 +50,7 @@ const Transfers = (props) => {
   }
 
   const propsToDetailForm = {
-    formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail, fnAddItem,
+    formStateDetail, onInputChangeDetail, listAccount, costCenters, setLineCenters, accountFormat, formValidationDetail, sendFormDetail, fnAddItem,
     lines, fnEditLine, fnRemoveLine, editingLineIndex
   }
 

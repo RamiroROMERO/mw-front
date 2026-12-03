@@ -24,6 +24,7 @@ export const buildAccountOption = (item, { allowed = canUseBlockedAccounts() } =
     label: `${blocked ? `${LOCK_MARK} ` : ''}${item.cta} - ${item.nombre}`,
     value: item.cta,
     blocked,
-    isDisabled: blocked && !allowed
+    isDisabled: blocked && !allowed,
+    accountType: item.tipocta // tipo de cuenta (Ingresos, Costos, Gastos exigen centro de costo con el control activo)
   };
 };

@@ -13,7 +13,7 @@ const Transfers = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.transfers"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/banks/process/transfers`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>

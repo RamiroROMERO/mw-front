@@ -4,6 +4,9 @@ import { request } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
 import { validFloat } from '@Helpers/Utils';
 import notification from '@Containers/ui/Notifications';
+import { useIntl } from 'react-intl';
+import { useCostCenterSettings } from '@Components/costCenter/useCostCenterSettings';
+import { centerProblem } from '@Components/costCenter/costCenterRules';
 
 const emptyLine = {
   idCtaCont: '',
@@ -13,10 +16,13 @@ const emptyLine = {
   description: '',
   referenceCode: '',
   customerId: '',
-  providerId: ''
+  providerId: '',
+  costCenters: []
 }
 
 export const useChecksDetail = ({ setLoading, lines, setLines, editingLineIndex, setEditingLineIndex }) => {
+  const intl = useIntl();
+  const costCenters = useCostCenterSettings(); // SPEC ERP-CRM-14 (entrega B): centro de costo de cada línea de resultados
   const [listAccount, setListLedgerAccount] = useState([]);
   const [sendFormDetail, setSendFormDetail] = useState(false);
   const [accountFormat, setAccountFormat] = useState(''); // formato de cuentas del catálogo (cont_ctas_set) para mostrar los códigos como en el legacy
@@ -36,6 +42,12 @@ export const useChecksDetail = ({ setLoading, lines, setLines, editingLineIndex,
     }
 
     const accountOption = listAccount.find((a) => a.value === formStateDetail.idCtaCont);
+    // Antes de agregar la línea: si la cuenta es de resultados y falta algún centro de costo, se avisa cuál.
+    const issue = centerProblem({ control: costCenters.control, structure: costCenters.dimensions, accountType: accountOption?.accountType, centers: formStateDetail.costCenters });
+    if (issue) {
+      notification('warning', { text: intl.formatMessage({ id: issue.id }, issue.values) }, 'alert.warning.title');
+      return;
+    }
     const newLine = { ...formStateDetail, accountName: accountOption?.label || formStateDetail.accountName };
 
     if (editingLineIndex !== null) {
@@ -51,7 +63,7 @@ export const useChecksDetail = ({ setLoading, lines, setLines, editingLineIndex,
 
   const fnEditLine = (index) => {
     setEditingLineIndex(index);
-    setBulkFormDetail(lines[index]);
+    setBulkFormDetail({ ...lines[index], costCenters: lines[index].costCenters || [] });
     setSendFormDetail(false);
   }
 
@@ -80,6 +92,8 @@ export const useChecksDetail = ({ setLoading, lines, setLines, editingLineIndex,
       onResetFormDetail,
       formStateDetail,
       listAccount,
+      costCenters,
+      setLineCenters: (centers) => setBulkFormDetail({ costCenters: centers }),
       accountFormat,
       isFormValidDetail,
       sendFormDetail,

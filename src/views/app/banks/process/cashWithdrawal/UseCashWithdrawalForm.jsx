@@ -1,11 +1,12 @@
 import { Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
+import DocumentCostCenters from '@Components/costCenter/DocumentCostCenters';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { InputField } from '@Components/inputFields';
 import DateCalendar from '@Components/dateCalendar';
 
 export const UseCashWithdrawalForm = (props) => {
-  const { formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, formValidationIndex, sendForm } = props;
+  const { formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, costCenters, formValidationIndex, sendForm } = props;
 
   const { date, documentCode, bankCode, bankAccountName, description, referenceCode, idCtaCont, value, exchangeRate } = formStateIndex;
   const { dateValid, documentCodeValid, bankCodeValid, idCtaContValid, descriptionValid, referenceCodeValid } = formValidationIndex;
@@ -79,6 +80,7 @@ export const UseCashWithdrawalForm = (props) => {
               feedbackText={sendForm && idCtaContValid || null}
             />
           </Colxx>
+            <Colxx xxs="12"><DocumentCostCenters costCenters={costCenters} accountCode={idCtaCont} /></Colxx>
         </Row>
       </Colxx>
       <Colxx xxs="12" xs="12" sm="12" md="12" lg="4">

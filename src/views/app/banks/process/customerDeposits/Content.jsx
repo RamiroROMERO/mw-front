@@ -23,11 +23,11 @@ const CustomerDeposits = (props) => {
     propsToControlPanel, propsToModalViewPdf, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
     listCustomer, formValidationIndex, sendForm, lines, fnUpdateLine, fnRemoveLine,
     fnOpenInvoicesPicker, openModalInvoices, setOpenModalInvoices, pendingInvoices, fnApplyInvoice,
-    openModalView, setOpenModalView, fnViewDeposit, propsToMsgDelete, isApplied, totals, problem
+    openModalView, setOpenModalView, fnViewDeposit, propsToMsgDelete, isApplied, totals, problem, costCenters, centersRequired
   } = useCustomerDeposits({ setLoading });
 
   const propsToDepositForm = {
-    formStateIndex, onInputChangeIndex, listDocto, listBanks, listCustomer, listAccount, formValidationIndex, sendForm, isApplied, problem
+    formStateIndex, onInputChangeIndex, listDocto, listBanks, listCustomer, listAccount, costCenters, centersRequired, formValidationIndex, sendForm, isApplied, problem
   }
 
   const propsToLinesTable = {

@@ -6581,6 +6581,7 @@ const esLang = {
   "page.users.privileges.table.origin": "Origen",
   "page.users.privileges.table.origin.role": "Rol",
   "page.users.privileges.table.origin.manual": "Ajuste",
+  "costCenter.msg.selectDoc": "Seleccione el centro de costo de {dimensions} del documento antes de guardar.",
   "costCenter.msg.select": "Seleccione el centro de costo de {dimensions} antes de agregar la línea.",
   "costCenter.msg.lineNeeds": "La línea {line} (cuenta {account}) necesita su centro de costo: use Editar para asignarlo antes de guardar.",
   "costCenter.msg.bulkNeeds": "Se agregaron {count} línea(s) de resultados sin centro de costo: asígnelo con Editar antes de guardar.",

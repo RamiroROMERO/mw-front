@@ -13,7 +13,7 @@ const CashWithdrawal = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.cashWithdrawal"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/banks/process/cashWithdrawal`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>

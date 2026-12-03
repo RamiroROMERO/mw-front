@@ -3,6 +3,7 @@ import { useForm, usePdfPreview } from '@Hooks'
 import { validFloat } from '@Helpers/Utils';
 import { request } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
 import notification from '@Containers/ui/Notifications';
 import {
   calculateDepositTotals, findDepositProblem, isFutureDate, resolveMaxShortagePercent, warningTexts
@@ -65,6 +66,10 @@ export const useCustomerDeposits = ({ setLoading }) => {
 
   const { id, bankCode, customerId, pdaNumber, value, idCtaCxP } = formStateIndex;
   const isApplied = Number(pdaNumber) > 0;
+  // SPEC ERP-CRM-14 (entrega B): el centro de costo del documento se exige si alguna cuenta de su partida que no es de balance (la de la diferencia
+  // o la de una deducción) es de resultados. Las demás líneas (banco, cuenta por cobrar) no lo llevan.
+  const accountTypeOf = (code) => listAccount.find((a) => a.value === code)?.accountType;
+  const costCenters = useDocumentCostCenters(accountTypeOf);
 
   // Diferencia en vivo (SPEC v2-22): valor del depósito − (aplicado − deducciones). Positiva = sobrante, negativa = faltante.
   const totals = useMemo(() => calculateDepositTotals({ value: validFloat(value), lines }), [value, lines]);
@@ -80,9 +85,17 @@ export const useCustomerDeposits = ({ setLoading }) => {
     return false;
   }
 
+  const accountsInUse = [
+    ...(Number(totals.difference) !== 0 && idCtaCxP ? [idCtaCxP] : []),
+    ...lines.filter((l) => validFloat(l.deductionValue) > 0 && l.deductionAccount).map((l) => l.deductionAccount)
+  ];
+  const centersAccount = accountsInUse.find((code) => costCenters.requiredFor(code));
+  const centersRequired = Boolean(centersAccount);
+
   const fnNewDeposit = () => {
     setSendForm(false);
     onResetFormIndex();
+    costCenters.reset();
     setLines([]);
   };
 
@@ -91,6 +104,7 @@ export const useCustomerDeposits = ({ setLoading }) => {
     request.GET(`banks/process/customerDeposits/${depositId}`, (resp) => {
       const { header, lines: lineData } = resp.data;
       setBulkFormIndex(header);
+      costCenters.load(header.costCenters);
       setLines(lineData.map((l) => ({
         documentCode: l.documentCode, date: l.date, originalValue: l.docValue,
         appliedValue: l.docValuePayment, deductionValue: l.docValueDeduction,
@@ -121,8 +135,10 @@ export const useCustomerDeposits = ({ setLoading }) => {
     setSendForm(true);
     if (!isFormValidIndex) return;
     if (!fnCheckDeposit()) return;
+    // Antes de guardar: cuentas de resultados en uso (diferencia o deducciones) y centro de costo faltante.
+    if (accountsInUse.some((code) => costCenters.requiredFor(code)) && costCenters.warnMissing(accountsInUse.find((code) => costCenters.requiredFor(code)))) return;
 
-    const payload = { header: formStateIndex, lines };
+    const payload = { header: { ...formStateIndex, costCenters: centersRequired ? costCenters.payloadFor(centersAccount) : [] }, lines };
     setLoading(true);
     if (id > 0) {
       request.PUT(`banks/process/customerDeposits/${id}`, payload, (resp) => {
@@ -273,6 +289,8 @@ export const useCustomerDeposits = ({ setLoading }) => {
     listBanks,
     listAccount,
     listCustomer,
+    costCenters,
+    centersRequired,
     formValidationIndex,
     sendForm,
     totals,

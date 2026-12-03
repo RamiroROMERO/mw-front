@@ -42,7 +42,7 @@ const Checks = (props) => {
   } = useChecks({ setLoading, lines, setLines, setEditingLineIndex });
 
   const {
-    formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail,
+    formStateDetail, onInputChangeDetail, listAccount, costCenters, setLineCenters, accountFormat, formValidationDetail, sendFormDetail,
     fnAddItem, fnEditLine, fnRemoveLine
   } = useChecksDetail({ setLoading, lines, setLines, editingLineIndex, setEditingLineIndex });
 
@@ -51,7 +51,7 @@ const Checks = (props) => {
   }
 
   const propsToDetailForm = {
-    formStateDetail, onInputChangeDetail, listAccount, accountFormat, formValidationDetail, sendFormDetail, fnAddItem,
+    formStateDetail, onInputChangeDetail, listAccount, costCenters, setLineCenters, accountFormat, formValidationDetail, sendFormDetail, fnAddItem,
     lines, fnEditLine, fnRemoveLine, editingLineIndex
   }
 

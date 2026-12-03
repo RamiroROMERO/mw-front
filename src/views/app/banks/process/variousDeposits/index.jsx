@@ -18,7 +18,7 @@ const VariousDeposits = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.variousDeposits"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/banks/process/variousDeposits`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>

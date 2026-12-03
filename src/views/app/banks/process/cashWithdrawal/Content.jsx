@@ -18,13 +18,13 @@ const CashWithdrawal = (props) => {
   const { setLoading } = props;
 
   const {
-    propsToControlPanel, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount,
+    propsToControlPanel, formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, costCenters,
     formValidationIndex, sendForm, openModalView, setOpenModalView, fnViewWithdrawal,
     propsToMsgDelete, propsToModalViewPdf
   } = useCashWithdrawal({ setLoading });
 
   const propsToForm = {
-    formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, formValidationIndex, sendForm
+    formStateIndex, onInputChangeIndex, listDocto, listBanks, listAccount, costCenters, formValidationIndex, sendForm
   }
 
   const propsToModalView = {

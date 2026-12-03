@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useForm, usePdfPreview } from '@Hooks'
 import { request, buildUrl } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
 import notification from '@Containers/ui/Notifications';
 import { isPostedDeposit, resolveSaveAction } from './variousDepositRules';
 
@@ -51,16 +52,21 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
   }, validDeposit)
 
   const { id, bankCode, customerId } = formStateIndex;
+  // SPEC ERP-CRM-14 (entrega B): centro de costo del documento cuando la cuenta elegida es de resultados.
+  const accountTypeOf = (code) => listAccount.find((a) => a.value === code)?.accountType;
+  const costCenters = useDocumentCostCenters(accountTypeOf);
 
   const fnNewDeposit = () => {
     setSendForm(false);
     onResetFormIndex();
+    costCenters.reset();
   };
 
   const fnLoadDeposit = (depositId) => {
     setLoading(true);
     request.GET(`banks/process/deposits/${depositId}`, (resp) => {
       setBulkFormIndex(resp.data);
+      costCenters.load(resp.data.costCenters);
       setSendForm(false);
       setLoading(false);
     }, () => setLoading(false));
@@ -80,7 +86,7 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
   // Guarda en el back. Editar un depósito YA contabilizado regenera su asiento y el libro de bancos y exige el privilegio
   // 99.20.006 (SPEC v2-24): sin él el back responde 403 y `request.PUT` muestra su mensaje traducido.
   const fnPersistDeposit = () => {
-    const payload = { header: formStateIndex };
+    const payload = { header: { ...formStateIndex, costCenters: costCenters.payloadFor(formStateIndex.idCtaCont) } };
     setLoading(true);
     if (id > 0) {
       const wasPosted = isPosted;
@@ -100,6 +106,8 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
   const fnSaveDeposit = () => {
     setSendForm(true);
     if (!isFormValidIndex) return;
+    // Antes de guardar: si la cuenta es de resultados y falta algun centro de costo, se avisa cual (el back valida igual).
+    if (costCenters.warnMissing(formStateIndex.idCtaCont)) return;
 
     // Un depósito contabilizado regenera la partida al guardarse y exige el privilegio 99.20.006: con permiso se pide
     // confirmación; sin él se avisa sin llamar al back (que respondería 403 `user.forbidden.editPosted`).
@@ -249,6 +257,7 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
     listDocto,
     listBanks,
     listAccount,
+    costCenters,
     listCustomer,
     formValidationIndex,
     sendForm,

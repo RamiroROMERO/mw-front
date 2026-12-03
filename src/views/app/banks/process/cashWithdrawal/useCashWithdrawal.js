@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useForm, usePdfPreview } from '@Hooks'
 import { request } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
 import notification from '@Containers/ui/Notifications';
 
 export const useCashWithdrawal = ({ setLoading }) => {
@@ -40,16 +41,21 @@ export const useCashWithdrawal = ({ setLoading }) => {
   }, validWithdrawal)
 
   const { id, bankCode } = formStateIndex;
+  // SPEC ERP-CRM-14 (entrega B): centro de costo del documento cuando la cuenta elegida es de resultados.
+  const accountTypeOf = (code) => listAccount.find((a) => a.value === code)?.accountType;
+  const costCenters = useDocumentCostCenters(accountTypeOf);
 
   const fnNewWithdrawal = () => {
     setSendForm(false);
     onResetFormIndex();
+    costCenters.reset();
   };
 
   const fnLoadWithdrawal = (withdrawalId) => {
     setLoading(true);
     request.GET(`banks/process/cashOut/${withdrawalId}`, (resp) => {
       setBulkFormIndex(resp.data);
+      costCenters.load(resp.data.costCenters);
       setSendForm(false);
       setLoading(false);
     }, () => setLoading(false));
@@ -67,8 +73,10 @@ export const useCashWithdrawal = ({ setLoading }) => {
   const fnSaveWithdrawal = () => {
     setSendForm(true);
     if (!isFormValidIndex) return;
+    // Antes de guardar: si la cuenta es de resultados y falta algún centro de costo, se avisa cuál (el back valida igual).
+    if (costCenters.warnMissing(formStateIndex.idCtaCont)) return;
 
-    const payload = { header: formStateIndex };
+    const payload = { header: { ...formStateIndex, costCenters: costCenters.payloadFor(formStateIndex.idCtaCont) } };
     setLoading(true);
     if (id > 0) {
       request.PUT(`banks/process/cashOut/${id}`, payload, () => {
@@ -168,6 +176,7 @@ export const useCashWithdrawal = ({ setLoading }) => {
     listDocto,
     listBanks,
     listAccount,
+    costCenters,
     formValidationIndex,
     sendForm,
     openModalView,

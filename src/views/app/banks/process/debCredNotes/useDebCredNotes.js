@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useForm, usePdfPreview } from '@Hooks'
 import { request } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
+import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
 import notification from '@Containers/ui/Notifications';
 
 export const useDebCredNotes = ({ setLoading }) => {
@@ -39,16 +40,21 @@ export const useDebCredNotes = ({ setLoading }) => {
   }, validNote)
 
   const { id, bankCode } = formStateIndex;
+  // SPEC ERP-CRM-14 (entrega B): centro de costo del documento cuando la cuenta elegida es de resultados.
+  const accountTypeOf = (code) => listAccount.find((a) => a.value === code)?.accountType;
+  const costCenters = useDocumentCostCenters(accountTypeOf);
 
   const fnNewNote = () => {
     setSendForm(false);
     onResetFormIndex();
+    costCenters.reset();
   };
 
   const fnLoadNote = (noteId) => {
     setLoading(true);
     request.GET(`banks/process/debCred/${noteId}`, (resp) => {
       setBulkFormIndex(resp.data);
+      costCenters.load(resp.data.costCenters);
       setSendForm(false);
       setLoading(false);
     }, () => setLoading(false));
@@ -66,8 +72,10 @@ export const useDebCredNotes = ({ setLoading }) => {
   const fnSaveNote = () => {
     setSendForm(true);
     if (!isFormValidIndex) return;
+    // Antes de guardar: si la cuenta es de resultados y falta algun centro de costo, se avisa cual (el back valida igual).
+    if (costCenters.warnMissing(formStateIndex.idCtaCont)) return;
 
-    const payload = { header: formStateIndex };
+    const payload = { header: { ...formStateIndex, costCenters: costCenters.payloadFor(formStateIndex.idCtaCont) } };
     setLoading(true);
     if (id > 0) {
       request.PUT(`banks/process/debCred/${id}`, payload, () => {
@@ -169,6 +177,7 @@ export const useDebCredNotes = ({ setLoading }) => {
     listDocto,
     listBanks,
     listAccount,
+    costCenters,
     formValidationIndex,
     sendForm,
     openModalView,

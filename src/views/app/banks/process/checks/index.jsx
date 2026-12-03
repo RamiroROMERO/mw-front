@@ -13,7 +13,7 @@ const Checks = (props) => {
   useEffect(() => {
     dispatch(onTitleEdit("menu.checks"))
     dispatch(onBreadcrumbEdit(`${adminRoot}/banks/process/checks`))
-  }, [])
+  }, [dispatch])
 
   return (
     <Suspense fallback={<div className="loading" />}>
