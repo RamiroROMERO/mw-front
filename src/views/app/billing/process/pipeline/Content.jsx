@@ -117,7 +117,9 @@ const Pipeline = ({ setLoading }) => {
 
       {p.tab === 'reminders' && (
         <Card className="mb-3"><CardBody>
-          <div className="mb-3 d-flex flex-wrap gap-1">
+          <div className="mb-3 d-flex flex-wrap gap-1 align-items-center">
+            <Button size="xs" color={p.reminderScope === 'mine' ? 'dark' : 'secondary'} outline={p.reminderScope !== 'mine'} onClick={() => p.setReminderScope('mine')}>{t('page.pipeline.reminder.scope.mine')}</Button>
+            <Button size="xs" color={p.reminderScope === 'all' ? 'dark' : 'secondary'} outline={p.reminderScope !== 'all'} className="me-3" onClick={() => p.setReminderScope('all')}>{t('page.pipeline.reminder.scope.all')}</Button>
             {REMINDER_FILTERS.map((when) => <Button key={when} size="xs" color={p.reminderWhen === when ? 'primary' : 'secondary'} onClick={() => p.setReminderWhen(when)}>{t(`page.pipeline.reminder.filter.${when}`)}</Button>)}
           </div>
           <div className="table-responsive"><table className="table table-sm table-hover mb-0">
@@ -129,6 +131,7 @@ const Pipeline = ({ setLoading }) => {
                   <tr key={r.id}>
                     <td className="text-nowrap">{r.dueDate} <Badge color={reminderColor(state)}>{t(reminderStateId(state))}</Badge></td>
                     <td>{r.note}</td>
+                    <td className="small text-muted">{r.userName}</td>
                     <td className="cursor-pointer" onClick={() => p.openFromReminder(r)}>{r.opportunityTitle}<div className="small text-muted">{r.customerName}</div></td>
                     <td className="text-end text-nowrap">
                       {canUpdate && <i className="bi bi-check-circle text-success cursor-pointer me-2" title={t('page.pipeline.reminder.done')} onClick={() => p.fnCloseReminder(r, 'complete')} />}
@@ -229,7 +232,8 @@ const Pipeline = ({ setLoading }) => {
               {canCreate && detail.status === 'open' && (
                 <Row className="mb-3 align-items-end">
                   <Colxx xxs="12" md="3"><DateCalendar name="dueDate" label="page.pipeline.reminder.date" value={p.reminderForm.dueDate} onChange={p.onReminderChange} feedbackText={p.reminderErrors.dueDate} /></Colxx>
-                  <Colxx xxs="12" md="7"><InputField name="note" label="page.pipeline.reminder.note" value={p.reminderForm.note} onChange={p.onReminderChange} maxLength={200} feedbackText={p.reminderErrors.note} /></Colxx>
+                  <Colxx xxs="12" md="4"><InputField name="note" label="page.pipeline.reminder.note" value={p.reminderForm.note} onChange={p.onReminderChange} maxLength={200} feedbackText={p.reminderErrors.note} /></Colxx>
+                  <Colxx xxs="12" md="3"><SearchSelect label="page.pipeline.reminder.assignTo" name="userId" inputValue={p.reminderForm.userId} options={p.users} onChange={p.onReminderUserChange} isClearable /></Colxx>
                   <Colxx xxs="12" md="2"><Button color="primary" size="sm" onClick={p.fnAddReminder}>{t('page.pipeline.reminder.add')}</Button></Colxx>
                 </Row>
               )}

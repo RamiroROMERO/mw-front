@@ -5,7 +5,7 @@ import { request, buildUrl } from '@Helpers/core';
 import { isLatestRequest, SEARCH_DEBOUNCE_MS } from '../../../inventory/settings/productsCatalog/pagingRules';
 import {
   BASE_PATH, buildBoardParams, buildOpportunityPayload, buildReminderPayload, buildStagePayload, initialOpportunity, initialReminder, normalizeBoard, normalizeForecast, normalizeReminders,
-  normalizeReminderSummary, opportunityToForm, sellerOptions, validateOpportunity, validateReminder, validateStageChange
+  normalizeReminderSummary, opportunityToForm, sellerOptions, userOptions, buildReminderListParams, validateOpportunity, validateReminder, validateStageChange
 } from './pipelineRules';
 
 // Pipeline de ventas (SPEC ERP-CRM-17): tablero por etapas con filtro de vendedor, pronóstico, alta y edición de oportunidades (con vendedor), cambio de etapa con nota (motivo al perder,
@@ -24,6 +24,8 @@ export const usePipeline = ({ setLoading }) => {
   const [customerQuotes, setCustomerQuotes] = useState([]);
   const [stageForm, setStageForm] = useState(null); // { id, from, to, note, lostReason, invoiceId }
   const [reminderSummary, setReminderSummary] = useState(normalizeReminderSummary(undefined));
+  const [users, setUsers] = useState([]);
+  const [reminderScope, setReminderScope] = useState('mine'); // mine = los míos, all = los de todos (asignados a otros incluidos)
   const [reminderWhen, setReminderWhen] = useState('open');
   const [reminders, setReminders] = useState(normalizeReminders(undefined));
   const [reminderForm, setReminderForm] = useState(initialReminder(today));
@@ -56,10 +58,10 @@ export const usePipeline = ({ setLoading }) => {
     request.GET(`${BASE_PATH}/reminders/summary`, (res) => setReminderSummary(normalizeReminderSummary(res?.data)), () => { });
   }, []);
 
-  const loadReminders = useCallback((when) => {
+  const loadReminders = useCallback((when, scope) => {
     latestReminders.current += 1;
     const id = latestReminders.current;
-    request.GET(buildUrl(`${BASE_PATH}/reminders`, { when, limit: 100 }), (res) => {
+    request.GET(buildUrl(`${BASE_PATH}/reminders`, buildReminderListParams({ when, scope })), (res) => {
       if (isLatestRequest(id, latestReminders.current)) setReminders(normalizeReminders(res?.data));
     }, () => { if (isLatestRequest(id, latestReminders.current)) setReminders(normalizeReminders(undefined)); });
   }, []);
@@ -69,17 +71,18 @@ export const usePipeline = ({ setLoading }) => {
     loadForecast();
     loadReminderSummary();
     request.GET('admin/users/getSellers', (res) => setSellers(sellerOptions(res?.data)), () => { });
+    request.GET('admin/users/getSL', (res) => setUsers(userOptions(res?.data)), () => { });
     return () => clearTimeout(timer.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { if (tab === 'reminders') loadReminders(reminderWhen); }, [tab, reminderWhen, loadReminders]);
+  useEffect(() => { if (tab === 'reminders') loadReminders(reminderWhen, reminderScope); }, [tab, reminderWhen, reminderScope, loadReminders]);
 
   const refresh = () => {
     loadBoard(search, sellerFilter);
     loadForecast();
     loadReminderSummary();
-    if (tab === 'reminders') loadReminders(reminderWhen);
+    if (tab === 'reminders') loadReminders(reminderWhen, reminderScope);
   };
   const onSearchChange = (e) => {
     setSearch(e.target.value);
@@ -154,6 +157,7 @@ export const usePipeline = ({ setLoading }) => {
   };
 
   const onReminderChange = (e) => setReminderForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const onReminderUserChange = (e) => setReminderForm((prev) => ({ ...prev, userId: Number(e.target.value) || 0 }));
   const reminderErrors = sendReminder ? validateReminder(reminderForm, today) : {};
   const fnAddReminder = () => {
     setSendReminder(true);
@@ -181,6 +185,6 @@ export const usePipeline = ({ setLoading }) => {
   return {
     today, tab, setTab, search, onSearchChange, sellers, sellerFilter, onSellerFilterChange, board, forecast, refresh, form, openNew, onFormChange, onCustomerChange, onSellerChange, closeForm, errors,
     fnSaveOpportunity, detail, openDetail, closeDetail, openEdit, customerQuotes, stageForm, openStage, onStageChange, closeStage, stageErrors, fnSaveStage, fnLinkQuote, formatNumber,
-    reminderSummary, reminderWhen, setReminderWhen, reminders, reminderForm, onReminderChange, reminderErrors, fnAddReminder, fnCloseReminder, openFromReminder
+    reminderSummary, reminderWhen, setReminderWhen, reminderScope, setReminderScope, users, onReminderUserChange, reminders, reminderForm, onReminderChange, reminderErrors, fnAddReminder, fnCloseReminder, openFromReminder
   };
 };

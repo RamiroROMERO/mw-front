@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  buildBoardParams, buildReminderPayload, cardReminders, initialReminder, normalizeReminders, normalizeReminderSummary, reminderColor, reminderState, reminderStateId, sellerOptions, validateReminder,
+  buildBoardParams, buildReminderListParams, buildReminderPayload, userOptions, cardReminders, initialReminder, normalizeReminders, normalizeReminderSummary, reminderColor, reminderState, reminderStateId, sellerOptions, validateReminder,
   buildOpportunityPayload, buildStagePayload, displayName, forecastBars, funnelBars, initialOpportunity, normalizeBoard, normalizeForecast, opportunityToForm, quoteStatusId, stageColor, stageId, targetStages,
   validateOpportunity, validateStageChange
 } from './pipelineRules';
@@ -114,10 +114,18 @@ describe('recordatorios', () => {
     expect(validateReminder({ dueDate: '', note: 'x' }, TODAY).dueDate).toBeTruthy();
     expect(validateReminder({ dueDate: TODAY, note: '  ' }, TODAY).note).toBeTruthy();
     expect(validateReminder({ dueDate: TODAY, note: 'a'.repeat(201) }, TODAY).note).toBeTruthy();
-    expect(initialReminder(TODAY)).toEqual({ dueDate: TODAY, note: '' });
+    expect(initialReminder(TODAY)).toEqual({ dueDate: TODAY, note: '', userId: 0 });
   });
-  test('el cuerpo solo manda fecha y nota', () => {
-    expect(buildReminderPayload({ dueDate: TODAY, note: ' Llamar ', id: 5, status: 'done', userId: 9 })).toEqual({ dueDate: TODAY, note: 'Llamar' });
+  test('el cuerpo manda fecha y nota, y el usuario solo si se eligió otro', () => {
+    expect(buildReminderPayload({ dueDate: TODAY, note: ' Llamar ', id: 5, status: 'done', userId: 0 })).toEqual({ dueDate: TODAY, note: 'Llamar' });
+    expect(buildReminderPayload({ dueDate: TODAY, note: 'x', userId: '9' })).toEqual({ dueDate: TODAY, note: 'x', userId: 9 });
+    expect(buildReminderPayload({ dueDate: TODAY, note: 'x', userId: 'abc' })).toEqual({ dueDate: TODAY, note: 'x' });
+  });
+  test('usuarios para asignar y parámetros de la lista', () => {
+    expect(userOptions([{ id: '3', name: 'Ana' }, { id: 4, name: 'Luis' }])).toEqual([{ value: 3, label: 'Ana' }, { value: 4, label: 'Luis' }]);
+    expect(userOptions(undefined)).toEqual([]);
+    expect(buildReminderListParams({ when: 'overdue', scope: 'mine' })).toEqual({ when: 'overdue', limit: 100 });
+    expect(buildReminderListParams({ when: 'open', scope: 'all' })).toEqual({ when: 'open', limit: 100, scope: 'all' });
   });
   test('lectura segura de la lista y del resumen', () => {
     expect(normalizeReminders(undefined)).toEqual({ today: '', rows: [], pagination: { totalRecords: 0, limit: 50, offset: 0 } });

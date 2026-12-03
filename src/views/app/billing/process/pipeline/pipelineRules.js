@@ -108,14 +108,21 @@ export const buildBoardParams = ({ search, sellerId }) => ({
 });
 
 // Recordatorio: fecha real no anterior a hoy y nota obligatoria (hasta 200 caracteres).
-export const initialReminder = (today) => ({ dueDate: today, note: '' });
+export const initialReminder = (today) => ({ dueDate: today, note: '', userId: 0 });
 export const validateReminder = (form, today) => {
   const errors = {};
   if (!isDate(form.dueDate) || form.dueDate < today) errors.dueDate = 'page.pipeline.error.reminderDate';
   if (text(form.note) === '' || text(form.note).length > 200) errors.note = 'page.pipeline.error.reminderNote';
   return errors;
 };
-export const buildReminderPayload = (form) => ({ dueDate: text(form.dueDate), note: text(form.note) });
+// `userId` solo viaja si se eligió a otro usuario (0 = quien lo crea).
+export const buildReminderPayload = (form) => ({ dueDate: text(form.dueDate), note: text(form.note), ...(Number(form.userId) > 0 ? { userId: Number(form.userId) } : {}) });
+
+// Usuarios activos para asignar un recordatorio (`admin/users/getSL`): "nombre".
+export const userOptions = (rows) => (Array.isArray(rows) ? rows : []).map((r) => ({ value: Number(r.id), label: r.name }));
+
+// Parámetros de la lista: `scope` (mine o all) solo si no es el de por defecto.
+export const buildReminderListParams = ({ when, scope, limit = 100 }) => ({ when, limit, ...(scope === 'all' ? { scope: 'all' } : {}) });
 
 export const normalizeReminders = (data) => ({
   today: data?.today || '',
