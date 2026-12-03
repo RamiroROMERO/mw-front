@@ -20,6 +20,7 @@ const CxPCashInvoices = React.lazy(() => import('@Views/app/accounting/reports/c
 const CxPPeriodSummary = React.lazy(() => import('@Views/app/accounting/reports/cxpPeriodSummary'));
 const CxPProjection = React.lazy(() => import('@Views/app/accounting/reports/cxpProjection'));
 const IncomeStatementReport = React.lazy(() => import('@Views/app/accounting/reports/incomeStatementReport'));
+const IncomeStatementByCenter = React.lazy(() => import('@Views/app/accounting/reports/incomeStatementByCenter'));
 const BalanceGeneral = React.lazy(() => import('@Views/app/accounting/reports/balanceGeneral'));
 const TrialBalance = React.lazy(() => import('@Views/app/accounting/reports/trialBalance'));
 const BudgetExecution = React.lazy(() => import('@Views/app/accounting/reports/budgetExecution'));
@@ -96,6 +97,9 @@ const AccountingReportsRoutes = (props) => {
       index
       path="/incomeStatementReport"
       element={<IncomeStatementReport setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      path="/incomeStatementByCenter"
+      element={<IncomeStatementByCenter setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/balanceGeneral"

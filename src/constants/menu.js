@@ -803,6 +803,11 @@ const data = [
             to: `${adminRoot}/accounting/reports/incomeStatementReport`,
           },
           {
+            icon: 'iconsminds-bar-chart-4',
+            label: 'menu.incomeStatementByCenter',
+            to: `${adminRoot}/accounting/reports/incomeStatementByCenter`,
+          },
+          {
             icon: 'iconsminds-financial',
             label: 'menu.balanceGeneral',
             to: `${adminRoot}/accounting/reports/balanceGeneral`,
