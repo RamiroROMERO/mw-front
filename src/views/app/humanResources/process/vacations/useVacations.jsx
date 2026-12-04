@@ -52,7 +52,7 @@ export const useVacations = ({ setLoading, screenControl }) => {
       return;
     }
     setLoading(true);
-    request.GET('rrhh/process/vacations', (resp) => {
+    request.GET('rrhh/vacations', (resp) => {
       const vacations = resp.data.map((item) => {
         item.employee = item.rrhhEmployee ? `${item.rrhhEmployee.firstName}  ${item.rrhhEmployee.secondName}  ${item.rrhhEmployee.lastName}
         ${item.rrhhEmployee.secondLastName}` : ""
@@ -88,7 +88,7 @@ export const useVacations = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/process/vacations', newData, (resp) => {
+      request.POST('rrhh/vacations', newData, (resp) => {
         onInputChange({ target: { name: 'id', value: resp.data.id } });
         setSendForm(false);
         setLoading(false);
@@ -102,7 +102,7 @@ export const useVacations = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/vacations/${id}`, newData, () => {
+      request.PUT(`rrhh/vacations/${id}`, newData, () => {
         setSendForm(false);
         setLoading(false);
       }, (err) => {
@@ -122,7 +122,7 @@ export const useVacations = ({ setLoading, screenControl }) => {
         id,
         userName: userData.name
       }
-      request.GETPdf('rrhh/process/vacations/exportPDFVacation', dataPrint, 'Solicitud de Vacaciones.pdf', (err) => {
+      request.GETPdf('rrhh/vacations/exportPDFVacation', dataPrint, 'Solicitud de Vacaciones.pdf', (err) => {
 
         setLoading(false);
       });
@@ -142,7 +142,7 @@ export const useVacations = ({ setLoading, screenControl }) => {
   const fnConfirmDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/vacations/${id}`, () => {
+    request.DELETE(`rrhh/vacations/${id}`, () => {
       onResetForm();
       setLoading(false);
     }, (err) => {

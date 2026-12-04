@@ -373,7 +373,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
     } else {
 
       // mostrar modal para seleccionar los empleados a los que se les generara la planilla
-      request.GET(buildUrl('rrhh/process/vacations/getVacationByProject', { status: 1, projectId }), (resp) => {
+      request.GET(buildUrl('rrhh/vacations/getVacationByProject', { status: 1, projectId }), (resp) => {
         const employees = resp.data.map((item) => {
           item.id = item.employeeId
           item.daysToPay = 0

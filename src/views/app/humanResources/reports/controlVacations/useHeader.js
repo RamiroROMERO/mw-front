@@ -34,7 +34,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       reportTitle: "Control de Vacaciones",
       nameXLSXFile: "ControlDeVacaciones.xlsx",
     };
-    await fnExport("rrhh/process/vacations/exportReportXLXS", data, "ControlDeVacaciones.xlsx");
+    await fnExport("rrhh/vacations/exportReportXlsx", data, "ControlDeVacaciones.xlsx");
   }
 
   const fnGetData = () => {
@@ -51,7 +51,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       isFreeAction: true
     }
 
-    let url = `rrhh/process/vacations/getVacations`;
+    let url = `rrhh/vacations/getVacations`;
 
     if (employeeId > 0) {
       url = `${url}?employeeId=${employeeId}`;

@@ -49,7 +49,7 @@ const ModalVacations = ({ setOpen, data }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/vacations', { employeeId }), (resp) => {
+    request.GET(buildUrl('rrhh/vacations', { employeeId }), (resp) => {
       const vacations = resp.data.map((item) => {
         item.authorizedBy = item.rrhhAuthorized ? `${item.rrhhAuthorized.firstName}  ${item.rrhhAuthorized.secondName}  ${item.rrhhAuthorized.lastName}
         ${item.rrhhAuthorized.secondLastName}` : ""

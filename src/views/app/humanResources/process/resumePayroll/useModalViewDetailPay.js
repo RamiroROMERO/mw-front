@@ -722,7 +722,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
         // eliminar vacaciones ingresadas
         if (typePayroll === 4) {
           setLoading(true);
-          request.DELETE(buildUrl('rrhh/process/vacations', { payrollId: idInc }), () => {
+          request.DELETE(buildUrl('rrhh/vacations', { payrollId: idInc }), () => {
             setLoading(false);
           }, (err) => {
 
@@ -892,7 +892,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
     }
 
     setLoading(true);
-    request.POST('rrhh/process/vacations', newData, (resp) => {
+    request.POST('rrhh/vacations', newData, (resp) => {
       setLoading(false);
     }, (err) => {
 
@@ -938,7 +938,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
     }
 
     setLoading(true);
-    request.PUT(buildUrl('rrhh/process/vacations', { payrollId: idPayrollIncome }), newData, (resp) => {
+    request.PUT(buildUrl('rrhh/vacations', { payrollId: idPayrollIncome }), newData, (resp) => {
       setLoading(false);
     }, (err) => {
 
