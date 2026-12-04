@@ -6902,7 +6902,22 @@ const esLang = {
   "page.costCenters.error.dimensionCode.invalid": "El código de la dimensión es de 1 a 3 letras o números",
   "page.costCenters.error.centerCode.invalid": "El código del centro es de 1 a 10 caracteres entre letras, números, punto, guion y guion bajo",
   "page.costCenters.error.name.invalid": "El nombre debe tener de 3 a 120 caracteres",
-  "page.costCenters.msg.loadError": "No se pudo cargar la información de centros de costo"
+  "page.costCenters.msg.loadError": "No se pudo cargar la información de centros de costo",
+  "attachments.title": "Adjuntos",
+  "attachments.button.add": "Adjuntar archivo",
+  "attachments.button.open": "Abrir",
+  "attachments.button.delete": "Eliminar",
+  "attachments.empty": "Este documento no tiene archivos adjuntos",
+  "attachments.hint": "Máximo {maxFileMb} MB por archivo y {maxFiles} archivos por documento. Permitidos: {extensions}",
+  "attachments.working": "Procesando...",
+  "attachments.msg.uploaded": "Archivo adjuntado correctamente",
+  "attachments.msg.uploadError": "No se pudo adjuntar el archivo",
+  "attachments.msg.downloadError": "No se pudo abrir el adjunto",
+  "attachments.error.required": "Seleccione el archivo que desea adjuntar",
+  "attachments.error.type": "El tipo de archivo .{ext} no está permitido",
+  "attachments.error.empty": "El archivo está vacío",
+  "attachments.error.size": "El archivo supera el máximo de {maxFileMb} MB",
+  "attachments.error.limit": "El documento ya tiene {maxFiles} adjuntos, el máximo permitido"
 };
 
 export default esLang;

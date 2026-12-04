@@ -456,6 +456,37 @@ const request = {
       return undefined;
     }
   },
+  // Sube UN archivo con campos de texto (multipart), p. ej. un adjunto de un documento. Sin Content-Type: el navegador arma el límite del multipart. Un rechazo del back
+  // muestra su mensaje real (mismo criterio que POST); `showMessage` en false deja el aviso a quien llama.
+  uploadFile: (url, fields = {}, file, fnSuccess, fnError, showMessage = true) => {
+    if (!file) return;
+    const formData = new FormData();
+    Object.entries(fields).forEach(([key, value]) => formData.append(key, String(value)));
+    formData.append('file', file);
+    const token = fnGetToken();
+    fetchWithTimeout(`${urlAPI}${url}`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` },
+      body: formData
+    }, 120000)
+      .then(parseResponse)
+      .then((response) => {
+        if (response.status === 'success' || response.status === 200) {
+          if (typeof fnSuccess === 'function') fnSuccess(response);
+        } else {
+          if (typeof fnError === 'function') fnError(response);
+          if (showMessage) notifyError(response, 'msg.upload.record.error');
+          console.error(response);
+        }
+        return response;
+      })
+      .catch((err) => {
+        if (typeof fnError === 'function') fnError(err);
+        if (showMessage) notifyError(err, 'msg.upload.record.error');
+        console.error(err);
+        return err;
+      });
+  },
   uploadFiles: (url, files = [], fnSuccess, fnError) => {
     if (files.length <= 0) {
       return;

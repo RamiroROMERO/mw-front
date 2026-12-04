@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AttachmentsPanel from '@Components/attachments/AttachmentsPanel';
 import { Alert, Button, Card, CardBody, Nav, NavItem, NavLink, Row, TabContent, TabPane } from 'reactstrap';
 import classnames from 'classnames';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
@@ -294,6 +295,7 @@ const Content = (props) => {
                   </ContainerWithLabel>
                 </Colxx>
               </Row>
+              <div className="mt-3"><AttachmentsPanel documentType="QUOTE" documentId={id} /></div>
             </CardBody>
           </Card>
         </Colxx>

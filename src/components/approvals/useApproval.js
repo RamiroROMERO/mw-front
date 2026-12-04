@@ -18,9 +18,9 @@ export const useApproval = ({ documentType, documentId, onChanged, refreshKey = 
     let alive = true;
     request.GET(buildUrl(`${APPROVALS_PATH}/state`, { documentType, documentId }), (res) => { if (alive) setState(normalizeState(res?.data)); }, () => { if (alive) setState(normalizeState(null)); });
     return () => { alive = false; };
-  }, [documentType, documentId, refreshKey]);
+  }, [documentType, documentId]);
 
-  useEffect(() => refresh(), [refresh]);
+  useEffect(() => refresh(), [refresh, refreshKey]);
 
   const done = (res) => { setBusy(false); setState(normalizeState(res?.data)); if (onChanged) onChanged(); };
   const fail = () => setBusy(false);

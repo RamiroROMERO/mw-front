@@ -6905,7 +6905,22 @@ const enLang = {
   "page.costCenters.error.dimensionCode.invalid": "The dimension code is 1 to 3 letters or numbers",
   "page.costCenters.error.centerCode.invalid": "The center code is 1 to 10 characters: letters, numbers, dot, dash and underscore",
   "page.costCenters.error.name.invalid": "The name must be 3 to 120 characters long",
-  "page.costCenters.msg.loadError": "The cost center information could not be loaded"
+  "page.costCenters.msg.loadError": "The cost center information could not be loaded",
+  "attachments.title": "Attachments",
+  "attachments.button.add": "Attach file",
+  "attachments.button.open": "Open",
+  "attachments.button.delete": "Delete",
+  "attachments.empty": "This document has no attached files",
+  "attachments.hint": "Maximum {maxFileMb} MB per file and {maxFiles} files per document. Allowed: {extensions}",
+  "attachments.working": "Processing...",
+  "attachments.msg.uploaded": "File attached successfully",
+  "attachments.msg.uploadError": "The file could not be attached",
+  "attachments.msg.downloadError": "The attachment could not be opened",
+  "attachments.error.required": "Select the file you want to attach",
+  "attachments.error.type": "The file type .{ext} is not allowed",
+  "attachments.error.empty": "The file is empty",
+  "attachments.error.size": "The file exceeds the {maxFileMb} MB maximum",
+  "attachments.error.limit": "The document already has {maxFiles} attachments, the maximum allowed"
 };
 
 export default enLang;
