@@ -401,7 +401,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
 
   const fnGetAttendance = () => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/proccess/attendanceControl/findDetail', { employeeId, dateStart, dateEnd, turnId }), (resp) => {
+    request.GET(buildUrl('rrhh/attendance/findDetail', { employeeId, dateStart, dateEnd, turnId }), (resp) => {
       setDataAttendance(resp.data);
       setLoading(false);
     }, (err) => {

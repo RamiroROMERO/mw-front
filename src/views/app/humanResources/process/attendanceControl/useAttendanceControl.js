@@ -117,7 +117,7 @@ export const useAttendanceControl = ({ setLoading }) => {
     });
 
     setLoading(true);
-    request.POST('rrhh/proccess/attendanceControl/createMany', dataToSave, (resp) => {
+    request.POST('rrhh/attendance/createMany', dataToSave, (resp) => {
       fnClearInputs();
       setLoading(false);
     }, (err) => {

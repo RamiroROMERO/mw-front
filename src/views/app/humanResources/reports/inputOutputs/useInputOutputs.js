@@ -19,7 +19,7 @@ export const useInputOutputs = ({ setLoading, adminControl }) => {
       return;
     }
     setLoading(true);
-    request.GET(buildUrl('rrhh/proccess/attendanceControl', { date }), (resp) => {
+    request.GET(buildUrl('rrhh/attendance', { date }), (resp) => {
       const data = resp.data.map(item => {
         item.employeeName = item.rrhhEmployee ? `${item.rrhhEmployee.firstName}  ${item.rrhhEmployee.secondName}  ${item.rrhhEmployee.lastName} ${item.rrhhEmployee.secondLastName}` : ""
         return item
