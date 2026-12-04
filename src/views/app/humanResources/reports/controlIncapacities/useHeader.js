@@ -50,7 +50,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       reportTitle: "Control de Incapacidades",
       nameXLSXFile: "ControlDeIncapacidades.xlsx",
     };
-    await fnExport("rrhh/reports/exportIncapacitiesXLXS", data, "ControlDeIncapacidades.xlsx");
+    await fnExport("rrhh/hrReports/exportIncapacitiesXlsx", data, "ControlDeIncapacidades.xlsx");
   }
 
   const fnGetData = () => {
@@ -67,7 +67,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       isFreeAction: true
     }
 
-    let url = `rrhh/reports/getIncapacitiesByMonth?status=1`;
+    let url = `rrhh/hrReports/getIncapacitiesByMonth?status=1`;
 
     if (employeeId > 0) {
       url = `${url}&employeeId=${employeeId}`;

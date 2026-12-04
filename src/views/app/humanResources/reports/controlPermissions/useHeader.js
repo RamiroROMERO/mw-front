@@ -51,7 +51,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       reportTitle: "Control de Permisos",
       nameXLSXFile: "ControlDePermisos.xlsx",
     };
-    await fnExport("rrhh/reports/exportPermissionstXLXS", data, "ControlDePermisos.xlsx");
+    await fnExport("rrhh/hrReports/exportPermissionsXlsx", data, "ControlDePermisos.xlsx");
   }
 
   const fnGetData = () => {
@@ -68,7 +68,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       isFreeAction: true
     }
 
-    let url = `rrhh/reports/getPermissionsByMonth?status=1`;
+    let url = `rrhh/hrReports/getPermissionsByMonth?status=1`;
 
     if (employeeId > 0) {
       url = `${url}&employeeId=${employeeId}`;

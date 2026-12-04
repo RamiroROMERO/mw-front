@@ -80,7 +80,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport, l
       reportTitle: "Control de Ingresos Quincenales",
       nameXLSXFile: "ControlIngresosQuincenales.xlsx",
     };
-    await fnExport("rrhh/reports/getOthersIncomesXLSX", data, "ControlIngresosQuincenales.xlsx");
+    await fnExport("rrhh/hrReports/getOthersIncomesXlsx", data, "ControlIngresosQuincenales.xlsx");
   }
 
   const fnGetData = () => {
@@ -97,7 +97,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport, l
       isFreeAction: true
     }
 
-    let url = `rrhh/reports/getOthersIncomes?status=1`;
+    let url = `rrhh/hrReports/getOthersIncomes?status=1`;
 
     if (projectId > 0) {
       url = `${url}&projectId=${projectId}`;

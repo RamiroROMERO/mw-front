@@ -50,7 +50,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       reportTitle: "Historial de Pagos",
       nameXLSXFile: "HistorialDePagos.xlsx",
     };
-    await fnExport("rrhh/reports/exportPaymentsHistoryXLSX", data, "HistorialDePagos.xlsx");
+    await fnExport("rrhh/hrReports/exportPaymentsHistoryXlsx", data, "HistorialDePagos.xlsx");
   }
 
   const fnGetData = () => {
@@ -67,7 +67,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       isFreeAction: true
     }
 
-    let url = `rrhh/reports/getPaymentsHistory?status=1`;
+    let url = `rrhh/hrReports/getPaymentsHistory?status=1`;
 
     if (employeeId > 0) {
       url = `${url}&employeeId=${employeeId}`;
