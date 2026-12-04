@@ -241,7 +241,7 @@ const BiweeklyPayroll = ({ setLoading }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/jobPositions', (resp) => {
+    request.GET('rrhh/catalogs/jobPositions', (resp) => {
       const positions = resp.data.map((item) => {
         return {
           value: item.id,
@@ -256,7 +256,7 @@ const BiweeklyPayroll = ({ setLoading }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/paymentMethods', (resp) => {
+    request.GET('rrhh/catalogs/paymentMethods', (resp) => {
       const paymentMethod = resp.data;
       setListPaymentMethod(paymentMethod);
       setLoading(false);

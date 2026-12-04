@@ -4,7 +4,7 @@ export const API_URLS = {
   "HOTEL_PROC_QUOTES": 'hotel/process/quotes',
   "HOTEL_PROC_QUOTE_DETAIL": 'hotel/process/quoteDetails',
   "HOTEL_PROC_QUOTES_FULL": 'hotel/process/quotes/full',
-  "RRHH_SET_DEDUCTIONS_DEFAULT": 'rrhh/settings/deducionDefaults',
+  "RRHH_SET_DEDUCTIONS_DEFAULT": 'rrhh/catalogs/deductionDefaults',
   "RRHH_PROC_MEETING_NOTICES": 'rrhh/process/meetingNotices',
   "RRHH_PROC_ABSENCES": 'rrhh/process/absences',
   "RRHH_PROC_CALCULATION_BENEFITS": 'rrhh/hrReports/calculationBenefits',

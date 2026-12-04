@@ -333,7 +333,7 @@ export const usePaymentPlans = ({ setLoading, screenControl }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/deductionTypes', (resp) => {
+    request.GET('rrhh/catalogs/deductionTypes', (resp) => {
       const listTypes = resp.data.map((item) => {
         return {
           label: item.name,

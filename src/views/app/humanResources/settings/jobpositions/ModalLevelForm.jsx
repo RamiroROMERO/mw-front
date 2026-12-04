@@ -31,7 +31,7 @@ const LevelForm = (props) => {
 
     if (id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/jobPositionLevels/${id}`, newdata, () => {
+      request.PUT(`rrhh/catalogs/jobPositionLevels/${id}`, newdata, () => {
         setOpen(false);
         onResetForm();
         fnLevels();
@@ -46,7 +46,7 @@ const LevelForm = (props) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/settings/jobPositionLevels', newdata, () => {
+      request.POST('rrhh/catalogs/jobPositionLevels', newdata, () => {
         setOpen(false);
         onResetForm();
         fnLevels();

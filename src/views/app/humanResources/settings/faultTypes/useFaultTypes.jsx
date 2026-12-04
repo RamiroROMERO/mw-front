@@ -27,7 +27,7 @@ export const useFaultTypes = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/settings/faulTypes', (resp) => {
+    request.GET('rrhh/catalogs/faultTypes', (resp) => {
       const data = resp.data.map((item) => {
         item.classificationName = item.rrhhFaulClassification?.name || ''
         item.statusIcon = validInt(item.status) === 1 ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
@@ -58,7 +58,7 @@ export const useFaultTypes = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/settings/faulTypes/${id}`, formState, () => {
+      request.PUT(`rrhh/catalogs/faultTypes/${id}`, formState, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -72,7 +72,7 @@ export const useFaultTypes = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/settings/faulTypes', formState, () => {
+      request.POST('rrhh/catalogs/faultTypes', formState, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -90,7 +90,7 @@ export const useFaultTypes = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/faulTypes/${formState.id}`, data, () => {
+      request.PUT(`rrhh/catalogs/faultTypes/${formState.id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -103,7 +103,7 @@ export const useFaultTypes = ({ setLoading, screenControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/settings/faulClassifications', (resp) => {
+    request.GET('rrhh/catalogs/faultClassifications', (resp) => {
       const company = resp.data.map((item) => {
         return {
           label: item.name,

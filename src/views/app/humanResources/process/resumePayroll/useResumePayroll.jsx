@@ -505,7 +505,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/deductionTypes', (resp) => {
+    request.GET('rrhh/catalogs/deductionTypes', (resp) => {
       const listTypes = resp.data.map((item) => {
         return {
           label: item.name,
@@ -535,7 +535,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/jobPositions', (resp) => {
+    request.GET('rrhh/catalogs/jobPositions', (resp) => {
       const positions = resp.data.map((item) => {
         return {
           value: item.id,
@@ -550,7 +550,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/paymentMethods', (resp) => {
+    request.GET('rrhh/catalogs/paymentMethods', (resp) => {
       const paymentMethod = resp.data;
       setListPaymentMethod(paymentMethod);
       setLoading(false);
@@ -575,7 +575,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/payrollDayTypes', (resp) => {
+    request.GET('rrhh/catalogs/payrollDayTypes', (resp) => {
       const listTypes = resp.data.map((item) => {
         return {
           label: item.name,

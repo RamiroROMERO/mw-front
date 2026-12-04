@@ -29,7 +29,7 @@ export const useTaxCalculation = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/settings/setISR', (resp) => {
+    request.GET('rrhh/catalogs/isr', (resp) => {
       const data = resp.data;
       setDataCalculation(data);
       setLoading(false);
@@ -64,7 +64,7 @@ export const useTaxCalculation = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/settings/setISR/${id}`, data, () => {
+      request.PUT(`rrhh/catalogs/isr/${id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -78,7 +78,7 @@ export const useTaxCalculation = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/settings/setISR', data, () => {
+      request.POST('rrhh/catalogs/isr', data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -96,7 +96,7 @@ export const useTaxCalculation = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/setISR/${formState.id}`, data, () => {
+      request.PUT(`rrhh/catalogs/isr/${formState.id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);

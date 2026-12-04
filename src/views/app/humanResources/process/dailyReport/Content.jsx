@@ -275,7 +275,7 @@ const DailyReport = ({ setLoading }) => {
 
       setLoading(false);
     });
-    request.GET('rrhh/settings/payrollDayTypes', (resp) => {
+    request.GET('rrhh/catalogs/payrollDayTypes', (resp) => {
       const dayTypes = resp.data.map((item) => {
         return {
           value: item.id,

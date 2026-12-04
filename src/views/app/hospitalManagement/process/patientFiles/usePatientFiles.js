@@ -194,7 +194,7 @@ export const usePatientFiles = ({ setLoading }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/settings/nationalities', (resp) => {
+    request.GET('rrhh/catalogs/nationalities', (resp) => {
       const data = resp.data.map((item) => {
         item.value = item.id
         item.label = item.name
@@ -207,7 +207,7 @@ export const usePatientFiles = ({ setLoading }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/genders', (resp) => {
+    request.GET('rrhh/catalogs/genders', (resp) => {
       const data = resp.data.map((item) => {
         item.value = item.id
         item.label = item.name
@@ -220,7 +220,7 @@ export const usePatientFiles = ({ setLoading }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/civilStatuses', (resp) => {
+    request.GET('rrhh/catalogs/civilStatuses', (resp) => {
       const data = resp.data.map((item) => {
         item.value = item.id
         item.label = item.name

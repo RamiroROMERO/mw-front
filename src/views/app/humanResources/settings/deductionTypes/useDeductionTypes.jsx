@@ -31,7 +31,7 @@ export const useDeductionTypes = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/settings/deductionTypes', (resp) => {
+    request.GET('rrhh/catalogs/deductionTypes', (resp) => {
       const data = resp.data.map((item) => {
         item.ctaAccount = item.contCta?.name || ''
         item.statusIcon = validBool(item.status) ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
@@ -56,7 +56,7 @@ export const useDeductionTypes = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/settings/deductionTypes', formState, () => {
+      request.POST('rrhh/catalogs/deductionTypes', formState, () => {
         setLoading(false);
         fnGetData();
         fnClear();
@@ -68,7 +68,7 @@ export const useDeductionTypes = ({ setLoading, screenControl }) => {
         notification('warning', 'msg.alert.unauthorizedUser', 'alert.warning.title');
         return;
       }
-      request.PUT(`rrhh/settings/deductionTypes/${id}`, formState, () => {
+      request.PUT(`rrhh/catalogs/deductionTypes/${id}`, formState, () => {
         setLoading(false);
         fnGetData();
         fnClear();
@@ -85,7 +85,7 @@ export const useDeductionTypes = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/deductionTypes/${formState.id}`, data, () => {
+      request.PUT(`rrhh/catalogs/deductionTypes/${formState.id}`, data, () => {
         fnGetData();
         fnClear();
         setLoading(false);

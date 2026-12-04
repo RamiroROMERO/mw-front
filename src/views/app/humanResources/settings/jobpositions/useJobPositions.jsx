@@ -31,7 +31,7 @@ export const useJobPositions = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/settings/jobPositions', (resp) => {
+    request.GET('rrhh/catalogs/jobPositions', (resp) => {
       const data = resp.data.map((item) => {
         item.statusIcon = validInt(item.status) === 1 ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
         item.levelName = item.rrhhJobPositionLevel?.name || '';
@@ -47,7 +47,7 @@ export const useJobPositions = ({ setLoading, screenControl }) => {
 
   const fnLevels = () => {
     setLoading(true)
-    request.GET('rrhh/settings/jobPositionLevels?status=1', (resp) => {
+    request.GET('rrhh/catalogs/jobPositionLevels?status=1', (resp) => {
       const employees = resp.data.map((item) => {
         return {
           value: item.id,
@@ -88,7 +88,7 @@ export const useJobPositions = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/settings/jobPositions/${id}`, newdata, () => {
+      request.PUT(`rrhh/catalogs/jobPositions/${id}`, newdata, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -102,7 +102,7 @@ export const useJobPositions = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/settings/jobPositions', newdata, () => {
+      request.POST('rrhh/catalogs/jobPositions', newdata, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -120,7 +120,7 @@ export const useJobPositions = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/jobPositions/${formState.id}`, data, () => {
+      request.PUT(`rrhh/catalogs/jobPositions/${formState.id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);

@@ -28,7 +28,7 @@ export const useVacations = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/settings/setVacations', (resp) => {
+    request.GET('rrhh/catalogs/vacations', (resp) => {
       const data = resp.data.map((item) => {
         item.statusIcon = validInt(item.status) === 1 ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
         return item;
@@ -58,7 +58,7 @@ export const useVacations = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/settings/setVacations/${id}`, formState, () => {
+      request.PUT(`rrhh/catalogs/vacations/${id}`, formState, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -72,7 +72,7 @@ export const useVacations = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/settings/setVacations', formState, () => {
+      request.POST('rrhh/catalogs/vacations', formState, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -90,7 +90,7 @@ export const useVacations = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/setVacations/${formState.id}`, data, () => {
+      request.PUT(`rrhh/catalogs/vacations/${formState.id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);

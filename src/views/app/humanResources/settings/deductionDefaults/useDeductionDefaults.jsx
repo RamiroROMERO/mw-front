@@ -111,7 +111,7 @@ export const useDeductionDefaults = ({ setLoading, screenControl }) => {
     fnGetData();
 
     setLoading(true);
-    request.GET('rrhh/settings/deductionTypes/getSL', (resp) => {
+    request.GET('rrhh/catalogs/deductionTypes/getSL', (resp) => {
       const data = resp.data.map((item) => {
         return {
           label: item.name,

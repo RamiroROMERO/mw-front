@@ -142,7 +142,7 @@ export const useIncomes = ({ setLoading, screenControl }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/payrollDayTypes', (resp) => {
+    request.GET('rrhh/catalogs/payrollDayTypes', (resp) => {
       const listTypes = resp.data.map((item) => {
         return {
           label: item.name,

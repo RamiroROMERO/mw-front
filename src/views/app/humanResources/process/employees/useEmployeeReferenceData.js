@@ -103,7 +103,7 @@ export const useEmployeeReferenceData = ({ setLoading }) => {
       setLoading(false);
     });
     setLoading(true);
-    request.GET('rrhh/settings/jobPositions', (resp) => {
+    request.GET('rrhh/catalogs/jobPositions', (resp) => {
       const positions = resp.data.map((item) => {
         return {
           value: item.id,

@@ -95,7 +95,7 @@ export const useBiweeklys = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/overtimes/${formState.id}`, data, () => {
+      request.PUT(`rrhh/catalogs/overtimes/${formState.id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);

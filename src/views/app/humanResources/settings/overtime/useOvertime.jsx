@@ -30,7 +30,7 @@ export const useOvertime = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/settings/overtimes', (resp) => {
+    request.GET('rrhh/catalogs/overtimes', (resp) => {
       const data = resp.data.map((item) => {
         item.journalIdName = item.journalId === 1 ? "Diurna" : item.journalId === 2 ? "Nocturna" : "Mixta"
         item.percentValueItem = validInt(item.percentValue)
@@ -62,7 +62,7 @@ export const useOvertime = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/settings/overtimes/${formState.id}`, formState, () => {
+      request.PUT(`rrhh/catalogs/overtimes/${formState.id}`, formState, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -76,7 +76,7 @@ export const useOvertime = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/settings/overtimes', formState, () => {
+      request.POST('rrhh/catalogs/overtimes', formState, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -94,7 +94,7 @@ export const useOvertime = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/overtimes/${formState.id}`, data, () => {
+      request.PUT(`rrhh/catalogs/overtimes/${formState.id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);

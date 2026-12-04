@@ -26,7 +26,7 @@ export const useDaysTypes = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/settings/payrollDayTypes', (resp) => {
+    request.GET('rrhh/catalogs/payrollDayTypes', (resp) => {
       const data = resp.data.map((item) => {
         item.ctaAccount = item.contCta?.name || ''
         item.statusIcon = validBool(item.status) ? <i className="medium-icon bi bi-check2-square" /> : <i className="medium-icon bi bi-square" />
@@ -56,7 +56,7 @@ export const useDaysTypes = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/settings/payrollDayTypes', formState, () => {
+      request.POST('rrhh/catalogs/payrollDayTypes', formState, () => {
         setLoading(false);
         fnGetData();
         fnClear();
@@ -69,7 +69,7 @@ export const useDaysTypes = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/settings/payrollDayTypes/${id}`, formState, () => {
+      request.PUT(`rrhh/catalogs/payrollDayTypes/${id}`, formState, () => {
         setLoading(false);
         fnGetData();
         fnClear();
@@ -86,7 +86,7 @@ export const useDaysTypes = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/payrollDayTypes/${formState.id}`, data, () => {
+      request.PUT(`rrhh/catalogs/payrollDayTypes/${formState.id}`, data, () => {
         fnGetData();
         fnClear();
         setLoading(false);

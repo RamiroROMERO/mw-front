@@ -322,7 +322,7 @@ export const useAdmonitions = ({ setLoading, screenControl }) => {
       setLoading(false);
     });
     setLoading(true);
-    request.GET('rrhh/settings/faulTypes', (resp) => {
+    request.GET('rrhh/catalogs/faultTypes', (resp) => {
       const faulTypes = resp.data.map((item) => {
         return {
           value: item.id,
@@ -337,7 +337,7 @@ export const useAdmonitions = ({ setLoading, screenControl }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/admonitionTypes', (resp) => {
+    request.GET('rrhh/catalogs/admonitionTypes', (resp) => {
       const admonitionTypes = resp.data.map((item) => {
         return {
           value: item.id,
@@ -351,7 +351,7 @@ export const useAdmonitions = ({ setLoading, screenControl }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/settings/adminitionDocumentTypes', (resp) => {
+    request.GET('rrhh/catalogs/admonitionDocumentTypes', (resp) => {
       const documentsTypes = resp.data.map((item) => {
         return {
           value: item.id,

@@ -31,7 +31,7 @@ export const useNeighborhoodTax = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/settings/setetNeighborhoodTax', (resp) => {
+    request.GET('rrhh/catalogs/neighborhoodTax', (resp) => {
       const data = resp.data;
       setDataTax(data);
       setLoading(false);
@@ -67,7 +67,7 @@ export const useNeighborhoodTax = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/settings/setetNeighborhoodTax/${id}`, data, () => {
+      request.PUT(`rrhh/catalogs/neighborhoodTax/${id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -81,7 +81,7 @@ export const useNeighborhoodTax = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/settings/setetNeighborhoodTax', data, () => {
+      request.POST('rrhh/catalogs/neighborhoodTax', data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -99,7 +99,7 @@ export const useNeighborhoodTax = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/settings/setetNeighborhoodTax/${formState.id}`, data, () => {
+      request.PUT(`rrhh/catalogs/neighborhoodTax/${formState.id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);

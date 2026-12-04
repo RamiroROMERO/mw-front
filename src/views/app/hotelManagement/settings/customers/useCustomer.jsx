@@ -124,7 +124,7 @@ export const useCustomer = ({ setLoading, screenControl }) => {
       setLoading(false);
     });
 
-    request.GET('rrhh/settings/genders/getSl', (resp) => {
+    request.GET('rrhh/catalogs/genders/getSl', (resp) => {
       const genders = resp.data.map(item => {
         return {
           label: item.name,
