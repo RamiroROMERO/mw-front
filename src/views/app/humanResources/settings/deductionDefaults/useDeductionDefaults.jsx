@@ -125,7 +125,7 @@ export const useDeductionDefaults = ({ setLoading, screenControl }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/process/projects', (resp) => {
+    request.GET('rrhh/projects', (resp) => {
       const projectsList = resp.data.map((item) => {
         return {
           id: item.id,

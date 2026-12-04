@@ -32,7 +32,7 @@ const DetailTable = ({ id, dataProjects, listProjects, listCustomers, setBulkFor
   const fnDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/projects/${id}`, (resp) => {
+    request.DELETE(`rrhh/projects/${id}`, (resp) => {
       fnGetData();
       onResetForm();
       setLoading(false);

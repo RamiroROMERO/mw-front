@@ -130,7 +130,7 @@ export const useModalProjects = ({ employeeId, turnId, listProjects, setLoading,
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/projectDetail', { employeeId }), (resp) => {
+    request.GET(buildUrl('rrhh/projectDetail', { employeeId }), (resp) => {
       const dataProjects = resp.data.map((item) => {
         item.customer = item?.facCliente?.name || ""
         item.nameProject = item?.rrhhProject?.name || ""
@@ -168,13 +168,13 @@ export const useModalProjects = ({ employeeId, turnId, listProjects, setLoading,
 
     if (id === 0) {
       setLoading(true);
-      request.POST('rrhh/process/projectDetail', newData, (resp) => {
+      request.POST('rrhh/projectDetail', newData, (resp) => {
         onInputChange({ target: { name: 'id', value: resp.data.id } });
         const dataUpdate = {
           corre: nextCode
         }
         setLoading(true);
-        request.PUT(`rrhh/process/projects/${projectId}`, dataUpdate, () => {
+        request.PUT(`rrhh/projects/${projectId}`, dataUpdate, () => {
           setLoading(false);
           fnGetProjects();
         }, (err) => {
@@ -190,7 +190,7 @@ export const useModalProjects = ({ employeeId, turnId, listProjects, setLoading,
       });
     } else {
       setLoading(true);
-      request.PUT(`rrhh/process/projectDetail/${id}`, newData, () => {
+      request.PUT(`rrhh/projectDetail/${id}`, newData, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
@@ -203,7 +203,7 @@ export const useModalProjects = ({ employeeId, turnId, listProjects, setLoading,
   const fnDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/projectDetail/${id}`, (resp) => {
+    request.DELETE(`rrhh/projectDetail/${id}`, (resp) => {
       fnGetData();
       onResetForm();
       setLoading(false);

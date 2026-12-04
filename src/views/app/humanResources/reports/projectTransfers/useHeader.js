@@ -23,7 +23,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       projectId,
       userName: userData.name
     }
-    request.GETPdf('rrhh/process/projectDetail/exportPDFProjectTransfers', dataPrint, 'Reporte de Traslado de Proyectos.pdf', (err) => {
+    request.GETPdf('rrhh/projectDetail/exportPDFProjectTransfers', dataPrint, 'Reporte de Traslado de Proyectos.pdf', (err) => {
 
       setLoading(false);
     });
@@ -48,7 +48,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
     }
 
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/projectDetail/findProjectTransfers', { projectId }), (resp) => {
+    request.GET(buildUrl('rrhh/projectDetail/findProjectTransfers', { projectId }), (resp) => {
       const projectDeta = resp.data.map((item, idx) => {
         item.num = idx + 1
         item.workShifts = item.rrhhSchedule?.name || ''

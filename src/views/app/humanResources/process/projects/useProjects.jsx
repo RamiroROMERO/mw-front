@@ -40,7 +40,7 @@ export const useProjects = ({ setLoading, screenControl, adminControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/process/projects', (resp) => {
+    request.GET('rrhh/projects', (resp) => {
       const projects = resp.data.map((item) => {
         item.customer = item.facCliente ? item.facCliente.name : ''
         item.statusIcon = item.status === 1 ? <i className="medium-icon bi bi-check2-square" /> :
@@ -80,7 +80,7 @@ export const useProjects = ({ setLoading, screenControl, adminControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/process/projects', formState, (resp) => {
+      request.POST('rrhh/projects', formState, (resp) => {
         onInputChange({ target: { name: 'id', value: resp.data.id } });
         fnGetData();
         onResetForm();
@@ -97,7 +97,7 @@ export const useProjects = ({ setLoading, screenControl, adminControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/projects/${id}`, formState, () => {
+      request.PUT(`rrhh/projects/${id}`, formState, () => {
         fnGetData();
         onResetForm();
         setSendForm(false);
@@ -117,7 +117,7 @@ export const useProjects = ({ setLoading, screenControl, adminControl }) => {
   const fnOkDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/projects/${id}`, () => {
+    request.DELETE(`rrhh/projects/${id}`, () => {
       fnGetData();
       onResetForm();
       setLoading(false);

@@ -383,7 +383,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
 
   const fnGetProjectEmployee = (idEmpl) => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/projectDetail', { employeeId: idEmpl, status: 1 }), (resp) => {
+    request.GET(buildUrl('rrhh/projectDetail', { employeeId: idEmpl, status: 1 }), (resp) => {
       const dataProjects = resp.data;
       setCodeEmployee(dataProjects[0]?.codeEmployee || 0);
       setLoading(false);

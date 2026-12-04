@@ -62,7 +62,7 @@ export const useModalChangeStatus = ({ setLoading, employeeId, statusEmployee, s
           status: false
         }
         setLoading(true);
-        request.PUT(buildUrl('rrhh/process/projectDetail', { employeeId }), projectUpdate, () => {
+        request.PUT(buildUrl('rrhh/projectDetail', { employeeId }), projectUpdate, () => {
           setLoading(false);
         }, (err) => {
 

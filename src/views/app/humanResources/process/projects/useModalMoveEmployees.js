@@ -63,7 +63,7 @@ const useModalMoveEmployees = ({ setLoading, listProjects, fnGetProjects }) => {
 
   const fnGetData = (idProject) => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/projectDetail', { projectId: idProject, status: 1 }), (resp) => {
+    request.GET(buildUrl('rrhh/projectDetail', { projectId: idProject, status: 1 }), (resp) => {
       const projectDeta = resp.data.map((item) => {
         item.employee = `${item.rrhhEmployee?.firstName || ''} ${item.rrhhEmployee?.secondName || ''} ${item.rrhhEmployee?.lastName || ''} ${item.rrhhEmployee?.secondLastName || ''}`
         item.workShifts = item.rrhhSchedule?.name || ''
@@ -113,11 +113,11 @@ const useModalMoveEmployees = ({ setLoading, listProjects, fnGetProjects }) => {
     }
 
     setLoading(true);
-    request.POST('rrhh/process/projectDetail/createMany', newData, (resp) => {
+    request.POST('rrhh/projectDetail/createMany', newData, (resp) => {
       //actualizar proyecto anterior
       selectedItems.forEach(element => {
         setLoading(true);
-        request.PUT(`rrhh/process/projectDetail/${element.id}`, dataUpdate, () => {
+        request.PUT(`rrhh/projectDetail/${element.id}`, dataUpdate, () => {
           setLoading(false);
         }, (err) => {
 
@@ -130,7 +130,7 @@ const useModalMoveEmployees = ({ setLoading, listProjects, fnGetProjects }) => {
         corre: nextCodeP
       }
       setLoading(true);
-      request.PUT(`rrhh/process/projects/${projectId}`, dataUpdate2, () => {
+      request.PUT(`rrhh/projects/${projectId}`, dataUpdate2, () => {
         setLoading(false);
         fnGetProjects();
       }, (err) => {

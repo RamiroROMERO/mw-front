@@ -51,7 +51,7 @@ export const useProjectTransfers = ({ setLoading, adminControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/process/projects', (resp) => {
+    request.GET('rrhh/projects', (resp) => {
       const projects = resp.data.map((item) => {
         return {
           id: item.id,

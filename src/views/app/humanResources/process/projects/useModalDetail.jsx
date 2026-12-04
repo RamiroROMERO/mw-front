@@ -51,7 +51,7 @@ export const useModalDetail = ({ currentItem, setLoading, fnGetProjects, screenC
   const fnConfirmDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/projectDetail/${id}`, (resp) => {
+    request.DELETE(`rrhh/projectDetail/${id}`, (resp) => {
       fnGetData();
       onResetForm();
       setLoading(false);
@@ -124,7 +124,7 @@ export const useModalDetail = ({ currentItem, setLoading, fnGetProjects, screenC
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/projectDetail', { projectId: currentItem.id, status: 1 }), (resp) => {
+    request.GET(buildUrl('rrhh/projectDetail', { projectId: currentItem.id, status: 1 }), (resp) => {
       const projectDeta = resp.data.map((item) => {
         item.workShifts = item.rrhhSchedule?.name || ''
         item.employee = `${item.rrhhEmployee?.firstName || ''} ${item.rrhhEmployee?.secondName || ''} ${item.rrhhEmployee?.lastName || ''} ${item.rrhhEmployee?.secondLastName || ''}`
@@ -164,7 +164,7 @@ export const useModalDetail = ({ currentItem, setLoading, fnGetProjects, screenC
         return;
       }
       setLoading(true);
-      request.POST('rrhh/process/projectDetail', newData, (resp) => {
+      request.POST('rrhh/projectDetail', newData, (resp) => {
         onInputChange({ target: { name: 'id', value: resp.data.id } });
         fnGetData();
         onResetForm();
@@ -175,7 +175,7 @@ export const useModalDetail = ({ currentItem, setLoading, fnGetProjects, screenC
           corre: nextCode
         }
         setLoading(true);
-        request.PUT(`rrhh/process/projects/${currentItem.id}`, dataUpdate, () => {
+        request.PUT(`rrhh/projects/${currentItem.id}`, dataUpdate, () => {
           setLoading(false);
           const nextCodeP = validFloat(nextCode) + 1;
           const codeEmpl = `${currentItem.code}-${nextCodeP}`;
@@ -199,7 +199,7 @@ export const useModalDetail = ({ currentItem, setLoading, fnGetProjects, screenC
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/projectDetail/${id}`, newData, () => {
+      request.PUT(`rrhh/projectDetail/${id}`, newData, () => {
         fnGetData();
         onResetForm();
         setSendForm(false);

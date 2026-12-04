@@ -238,7 +238,7 @@ export const usePaymentBenefits = ({ setLoading, screenControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/process/projectDetail?status=1', (resp) => {
+    request.GET('rrhh/projectDetail?status=1', (resp) => {
       const employees = resp.data.map((item) => {
         return {
           value: item.employeeId,
@@ -254,7 +254,7 @@ export const usePaymentBenefits = ({ setLoading, screenControl }) => {
     });
 
     setLoading(true);
-    request.GET('rrhh/process/projects', (resp) => {
+    request.GET('rrhh/projects', (resp) => {
       const projectsList = resp.data.map((item) => {
         return {
           id: item.id,

@@ -179,7 +179,7 @@ const DailyPayroll = ({ setLoading }) => {
       setLoading(false);
     });
     setLoading(true);
-    request.GET('rrhh/process/projects', (resp) => {
+    request.GET('rrhh/projects', (resp) => {
       const projects = resp.data.map((item) => {
         return {
           label: item.name,

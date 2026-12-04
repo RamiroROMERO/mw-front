@@ -26,7 +26,7 @@ export const useHeader = ({ setLoading, table, setTable, listCustomers, enableGe
     const customer = e.target.value;
 
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/projects', { customerId: customer }), (resp) => {
+    request.GET(buildUrl('rrhh/projects', { customerId: customer }), (resp) => {
       const projects = resp.data.map((item) => {
         return {
           id: item.id,
@@ -66,7 +66,7 @@ export const useHeader = ({ setLoading, table, setTable, listCustomers, enableGe
       reportTitle: "Empleados por Cliente",
       nameXLSXFile: "EmpleadosPorCliente.xlsx",
     };
-    await fnExport("rrhh/process/projectDetail/exportReportXLXS", data, "EmpleadosPorCliente.xlsx");
+    await fnExport("rrhh/projectDetail/exportReportXlsx", data, "EmpleadosPorCliente.xlsx");
   }
 
   const fnGetData = () => {
@@ -78,7 +78,7 @@ export const useHeader = ({ setLoading, table, setTable, listCustomers, enableGe
     if (!isFormValid) {
       return;
     }
-    let url = `rrhh/process/projectDetail?customerId=${customerId}&status=1`;
+    let url = `rrhh/projectDetail?customerId=${customerId}&status=1`;
 
     if (projectId > 0) {
       url = `${url}&projectId=${projectId}`;
