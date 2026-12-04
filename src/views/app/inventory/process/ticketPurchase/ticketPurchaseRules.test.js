@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   MAX_AMOUNT, toCents, round2, localToday, isValidCalendarDate, checkAmount, calculateLineTotal, lineTotalFits, lineTotalOrZero, sumTotals,
   validateHeader, validateLine, validateLines, toFormValidation, emptyForm, emptyLine, buildPayload, lineFromServer, lineFromOrder,
-  formFromTicket, isProcessed, applyAccountToAll
+  formFromTicket, isProcessed, applyAccountToAll, withSavedDocument
 } from './ticketPurchaseRules';
 
 // Los casos son los de TicketPurchaseDTO.test.js y ticketPurchaseRules.test.js del back.
@@ -236,5 +236,21 @@ describe('mapeos del back', () => {
     expect(result.map((l) => l.expenseCtaCode)).toEqual(['B', 'B']);
     expect(lines[0].expenseCtaCode).toBe('A');
     expect(applyAccountToAll(lines, '')).toBe(lines);
+  });
+
+  it('withSavedDocument agrega el documento guardado si no está en la lista, sin mutarla', () => {
+    const options = [{ value: 'BCP', code: 'BCP', label: 'BCP | Boletas' }];
+    const result = withSavedDocument(options, 'CPA');
+    expect(result).toHaveLength(2);
+    expect(result[1]).toEqual({ value: 'CPA', code: 'CPA', label: 'CPA' });
+    expect(options).toHaveLength(1);
+  });
+
+  it('withSavedDocument no duplica uno que ya está ni agrega nada sin documento', () => {
+    const options = [{ value: 'BCP', code: 'BCP', label: 'BCP | Boletas' }];
+    expect(withSavedDocument(options, ' BCP ')).toBe(options);
+    expect(withSavedDocument(options, '')).toBe(options);
+    expect(withSavedDocument(options, null)).toBe(options);
+    expect(withSavedDocument([], 'CPA')).toEqual([{ value: 'CPA', code: 'CPA', label: 'CPA' }]);
   });
 });

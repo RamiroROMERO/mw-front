@@ -272,4 +272,12 @@ export const formFromTicket = (row = {}, lines = []) => ({
 export const isProcessed = (form = {}) => Number(form.pdaNumber) > 0;
 
 // "Aplicar cuenta a todos": pone la cuenta en todas las líneas (el grid se guarda recién al pulsar Guardar).
+// Opciones del combo de documento. Una boleta guardada con un documento que hoy no califica (no usa inventario o CAI) lo seguía mostrando vacío:
+// se agrega el código guardado para que se vea. No cambia lo que se puede elegir en una boleta nueva.
+export const withSavedDocument = (options = [], documentCode = '') => {
+  const code = text(documentCode);
+  if (!code || options.some((item) => text(item.value) === code)) return options;
+  return [...options, { value: code, code, label: code }];
+};
+
 export const applyAccountToAll = (lines = [], expenseCtaCode = '') => (text(expenseCtaCode) ? lines.map((line) => ({ ...line, expenseCtaCode: text(expenseCtaCode) })) : lines);

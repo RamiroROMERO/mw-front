@@ -3,7 +3,7 @@ import { Colxx } from '@Components/common/CustomBootstrap'
 import { InputField } from '@Components/inputFields'
 import DateCalendar from '@Components/dateCalendar'
 import SearchSelect from '@Components/SearchSelect/SearchSelect'
-import { localToday } from './ticketPurchaseRules'
+import { localToday, withSavedDocument } from './ticketPurchaseRules'
 
 // Cabecera de la boleta. Obligatorios (marcados con *): documento, proveedor, forma de pago y fecha (no futura), igual que el DTO del back.
 // Una boleta guardada no cambia de tipo de documento (el legacy deshabilita el combo al abrirla) y una contabilizada no se modifica.
@@ -21,7 +21,7 @@ const FormTicket = ({ id, documentCode, documentId, providerId, paymentTypeId, d
               label='page.ticketPurchase.label.documentRequired'
               name='documentCode'
               inputValue={documentCode}
-              options={listDocuments}
+              options={withSavedDocument(listDocuments, documentCode)}
               onChange={onInputChange}
               isDisabled={processed || Number(id) > 0}
               invalid={sendForm && !!documentCodeValid}
