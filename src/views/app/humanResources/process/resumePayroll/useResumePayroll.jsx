@@ -159,7 +159,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
 
   const fnViewDetailPayroll = (idPayroll) => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/weeklyPayrollDetails/payrollDetail', { fatherId: idPayroll }), (resp) => {
+    request.GET(buildUrl('rrhh/weeklyPayrollDetails/payrollDetail', { fatherId: idPayroll }), (resp) => {
       const payrollDeta = resp.data.map((item, idx) => {
         item.num = idx + 1
         item.employee = `${item.rrhhEmployee?.firstName} ${item.rrhhEmployee?.secondName} ${item.rrhhEmployee?.lastName} ${item.rrhhEmployee?.secondLastName}` || ''

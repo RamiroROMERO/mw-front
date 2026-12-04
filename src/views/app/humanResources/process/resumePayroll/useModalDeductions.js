@@ -81,7 +81,7 @@ export const useModalDeductions = ({ idPayroll, dataDetailPayroll, setLoading, s
       }
 
       setLoading(true);
-      request.PUT(`rrhh/process/weeklyPayrollDetails/${element.value}`, dataUpdate, () => {
+      request.PUT(`rrhh/weeklyPayrollDetails/${element.value}`, dataUpdate, () => {
         setLoading(false);
       }, (err) => {
 
@@ -90,7 +90,7 @@ export const useModalDeductions = ({ idPayroll, dataDetailPayroll, setLoading, s
     });
 
     setLoading(true);
-    request.POST('rrhh/process/weeklyPayrollDeductions/createMany', newData, (resp) => {
+    request.POST('rrhh/weeklyPayrollDeductions/createMany', newData, (resp) => {
       onResetForm();
       setSelectedItems([]);
       fnViewDetailPayroll(idPayroll);

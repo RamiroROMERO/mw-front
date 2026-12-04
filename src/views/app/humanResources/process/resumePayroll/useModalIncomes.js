@@ -85,7 +85,7 @@ export const useModalIncomes = ({ idPayroll, dataDetailPayroll, setLoading, setO
       }
 
       setLoading(true);
-      request.PUT(`rrhh/process/weeklyPayrollDetails/${element.value}`, dataUpdate, () => {
+      request.PUT(`rrhh/weeklyPayrollDetails/${element.value}`, dataUpdate, () => {
         setLoading(false);
       }, (err) => {
 
@@ -94,7 +94,7 @@ export const useModalIncomes = ({ idPayroll, dataDetailPayroll, setLoading, setO
     });
 
     setLoading(true);
-    request.POST('rrhh/process/weeklyPayrollIncomes/createMany', newData, (resp) => {
+    request.POST('rrhh/weeklyPayrollIncomes/createMany', newData, (resp) => {
       onResetForm();
       setSelectedItems([]);
       fnViewDetailPayroll(idPayroll);

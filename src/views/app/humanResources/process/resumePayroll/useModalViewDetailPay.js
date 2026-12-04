@@ -377,7 +377,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
 
   const fnGetDeductions = () => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/weeklyPayrollDeductions', { fatherId: id }), (resp) => {
+    request.GET(buildUrl('rrhh/weeklyPayrollDeductions', { fatherId: id }), (resp) => {
       const deductions = resp.data;
       setExtDeducDetail(deductions);
       setLoading(false);
@@ -389,7 +389,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
 
   const fnGetIncomes = () => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/weeklyPayrollIncomes', { fatherId: id }), (resp) => {
+    request.GET(buildUrl('rrhh/weeklyPayrollIncomes', { fatherId: id }), (resp) => {
       const incomes = resp.data;
       setIncomesDetail(incomes);
       setLoading(false);
@@ -444,7 +444,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
 
     if (idExtDeducc === 0) {
       setLoading(true);
-      request.POST('rrhh/process/weeklyPayrollDeductions', newDeduction, (resp) => {
+      request.POST('rrhh/weeklyPayrollDeductions', newDeduction, (resp) => {
         setSendFormDeduc(false);
         onResetFormDeduc();
         fnGetDeductions();
@@ -457,7 +457,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
         }
 
         setLoading(true);
-        request.PUT(`rrhh/process/weeklyPayrollDetails/${id}`, newTotals, () => {
+        request.PUT(`rrhh/weeklyPayrollDetails/${id}`, newTotals, () => {
           fnViewDetailPayroll(currentItemDeta.fatherId);
           setLoading(false);
         }, (err) => {
@@ -472,7 +472,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
       });
     } else {
       setLoading(true);
-      request.PUT(`rrhh/process/weeklyPayrollDeductions/${idExtDeducc}`, newDeduction, (resp) => {
+      request.PUT(`rrhh/weeklyPayrollDeductions/${idExtDeducc}`, newDeduction, (resp) => {
         setSendFormDeduc(false);
         onResetFormDeduc();
         fnGetDeductions();
@@ -485,7 +485,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
         }
 
         setLoading(true);
-        request.PUT(`rrhh/process/weeklyPayrollDetails/${id}`, newTotals, () => {
+        request.PUT(`rrhh/weeklyPayrollDetails/${id}`, newTotals, () => {
           fnViewDetailPayroll(currentItemDeta.fatherId);
           setLoading(false);
         }, (err) => {
@@ -529,7 +529,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
 
     if (idExtDeducc > 0) {
       setLoading(true);
-      request.DELETE(`rrhh/process/weeklyPayrollDeductions/${idExtDeducc}`, (resp) => {
+      request.DELETE(`rrhh/weeklyPayrollDeductions/${idExtDeducc}`, (resp) => {
         onResetFormDeduc();
         setSendFormDeduc(false);
 
@@ -541,7 +541,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
         }
 
         setLoading(true);
-        request.PUT(`rrhh/process/weeklyPayrollDetails/${id}`, newTotals, () => {
+        request.PUT(`rrhh/weeklyPayrollDetails/${id}`, newTotals, () => {
           fnViewDetailPayroll(currentItemDeta.fatherId);
           setLoading(false);
         }, (err) => {
@@ -596,7 +596,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
 
     if (idInc === 0) {
       setLoading(true);
-      request.POST('rrhh/process/weeklyPayrollIncomes', newIncome, (resp) => {
+      request.POST('rrhh/weeklyPayrollIncomes', newIncome, (resp) => {
         setSendFormIncomes(false);
         onResetFormIncomes();
         fnGetIncomes();
@@ -609,7 +609,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
         }
 
         setLoading(true);
-        request.PUT(`rrhh/process/weeklyPayrollDetails/${id}`, newTotals, () => {
+        request.PUT(`rrhh/weeklyPayrollDetails/${id}`, newTotals, () => {
           fnViewDetailPayroll(currentItemDeta.fatherId);
           setLoading(false);
         }, (err) => {
@@ -628,7 +628,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
       });
     } else {
       setLoading(true);
-      request.PUT(`rrhh/process/weeklyPayrollIncomes/${idInc}`, newIncome, (resp) => {
+      request.PUT(`rrhh/weeklyPayrollIncomes/${idInc}`, newIncome, (resp) => {
         setSendFormIncomes(false);
         onResetFormIncomes();
         fnGetIncomes();
@@ -640,7 +640,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
           totalPayment: totalPay
         }
 
-        request.PUT(`rrhh/process/weeklyPayrollDetails/${id}`, newTotals, () => {
+        request.PUT(`rrhh/weeklyPayrollDetails/${id}`, newTotals, () => {
           fnViewDetailPayroll(currentItemDeta.fatherId);
           setLoading(false);
         }, (err) => {
@@ -698,7 +698,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
 
     if (idInc > 0) {
       setLoading(true);
-      request.DELETE(`rrhh/process/weeklyPayrollIncomes/${idInc}`, (resp) => {
+      request.DELETE(`rrhh/weeklyPayrollIncomes/${idInc}`, (resp) => {
         onResetFormIncomes();
         setSendFormIncomes(false);
 
@@ -710,7 +710,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
         }
 
         setLoading(true);
-        request.PUT(`rrhh/process/weeklyPayrollDetails/${id}`, newTotals, () => {
+        request.PUT(`rrhh/weeklyPayrollDetails/${id}`, newTotals, () => {
           fnViewDetailPayroll(currentItemDeta.fatherId);
           setLoading(false);
         }, (err) => {
@@ -787,7 +787,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
 
     if (id === 0) {
       setLoading(true);
-      request.POST('rrhh/process/weeklyPayrollDetails', newData, (resp) => {
+      request.POST('rrhh/weeklyPayrollDetails', newData, (resp) => {
         fnViewDetailPayroll(idPayroll);
 
         // actualizar estado de la cuota del prestamo
@@ -807,7 +807,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
         extDeducDetail.forEach(newItem => {
           newItem.fatherId = resp.data.id
           setLoading(true);
-          request.POST('rrhh/process/weeklyPayrollDeductions', newItem, (resp) => {
+          request.POST('rrhh/weeklyPayrollDeductions', newItem, (resp) => {
             fnGetDeductions();
             setLoading(false);
           }, (err) => {
@@ -820,7 +820,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
         incomesDetail.forEach(newIncome => {
           newIncome.fatherId = resp.data.id
           setLoading(true);
-          request.POST('rrhh/process/weeklyPayrollIncomes', newIncome, (resp) => {
+          request.POST('rrhh/weeklyPayrollIncomes', newIncome, (resp) => {
             fnGetIncomes();
             setLoading(false);
           }, (err) => {
@@ -837,7 +837,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
       });
     } else {
       setLoading(true);
-      request.PUT(`rrhh/process/weeklyPayrollDetails/${id}`, formState, () => {
+      request.PUT(`rrhh/weeklyPayrollDetails/${id}`, formState, () => {
         fnViewDetailPayroll(currentItemDeta.fatherId);
         setOpen(false);
         setLoading(false);

@@ -21,7 +21,7 @@ const ModalEditValues = ({ data, setOpen }) => {
     }
 
     setLoading(true);
-    request.PUT(`rrhh/process/weeklyPayrollDetails/${currentItemDeta.id}`, newData, () => {
+    request.PUT(`rrhh/weeklyPayrollDetails/${currentItemDeta.id}`, newData, () => {
       fnViewDetailPayroll(currentItemDeta.fatherId);
       setOpen(false);
       setLoading(false);

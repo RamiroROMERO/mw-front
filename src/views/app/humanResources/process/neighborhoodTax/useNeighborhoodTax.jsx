@@ -99,7 +99,7 @@ export const useNeighborhoodTax = ({ setLoading, typePayroll, screenControl }) =
 
   const fnViewDetailPayroll = (idPayroll) => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/weeklyPayrollDetails/payrollDetail', { fatherId: idPayroll }), (resp) => {
+    request.GET(buildUrl('rrhh/weeklyPayrollDetails/payrollDetail', { fatherId: idPayroll }), (resp) => {
       const payrollDeta = resp.data.map(item => {
         item.employee = `${item.rrhhEmployee?.firstName} ${item.rrhhEmployee?.secondName} ${item.rrhhEmployee?.lastName} ${item.rrhhEmployee?.secondLastName}` || ''
         item.jobPosition = item.rrhhJobPosition?.name || ''
