@@ -189,7 +189,6 @@ const TicketPurchase = ({ setLoading }) => {
             <CardBody>
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-4" />
-              <ApprovalPanel documentType="TICKET" documentId={formState.id} />
               <FormTicket {...propToFormTicket} />
               {centersRequired && (
                 <Row>
@@ -198,6 +197,7 @@ const TicketPurchase = ({ setLoading }) => {
               )}
               <DetailProduct {...propsToDetailProduct} />
               <DetailTable {...propsToDetailTable} />
+              <div className="mt-3"><ApprovalPanel documentType="TICKET" documentId={formState.id} /></div>
             </CardBody>
           </Card>
         </Colxx>

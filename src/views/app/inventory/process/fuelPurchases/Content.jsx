@@ -116,9 +116,9 @@ const FuelPurchases = ({ setLoading }) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-5" />
               <ProcessedNotice processed={processed} pdaNumber={formState.pdaNumber} />
-              <ApprovalPanel documentType="FUEL" documentId={formState.id} />
               <OrderDetail {...propsToOrderDetail} />
               <InvoiceDetail {...propsToInvoiceDetail} />
+              <div className="mt-3"><ApprovalPanel documentType="FUEL" documentId={formState.id} /></div>
             </CardBody>
           </Card>
         </Colxx>
