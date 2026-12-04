@@ -45,7 +45,7 @@ const ModalPermissions = ({ setOpen, data }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/permissions', { employeeId }), (resp) => {
+    request.GET(buildUrl('rrhh/permissions', { employeeId }), (resp) => {
       const permissions = resp.data.map((item) => {
         item.authorizedBy = item.rrhhAuthorizer ? `${item.rrhhAuthorizer.firstName}  ${item.rrhhAuthorizer.secondName}  ${item.rrhhAuthorizer.lastName}
         ${item.rrhhAuthorizer.secondLastName}` : ""

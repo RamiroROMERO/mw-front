@@ -54,7 +54,7 @@ export const usePermissions = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/process/permissions', (resp) => {
+    request.GET('rrhh/permissions', (resp) => {
       const permissions = resp.data.map((item) => {
         item.employee = item.rrhhEmployee ? `${item.rrhhEmployee.firstName}  ${item.rrhhEmployee.secondName}  ${item.rrhhEmployee.lastName}
         ${item.rrhhEmployee.secondLastName}` : ""
@@ -107,7 +107,7 @@ export const usePermissions = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/process/permissions', newData, (resp) => {
+      request.POST('rrhh/permissions', newData, (resp) => {
         onInputChange({ target: { name: 'id', value: resp.data.id } });
         setSendForm(false);
         setLoading(false);
@@ -121,7 +121,7 @@ export const usePermissions = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/permissions/${id}`, newData, () => {
+      request.PUT(`rrhh/permissions/${id}`, newData, () => {
         setSendForm(false);
         setLoading(false);
       }, (err) => {
@@ -141,7 +141,7 @@ export const usePermissions = ({ setLoading, screenControl }) => {
         id,
         userName: userData.name
       }
-      request.GETPdf('rrhh/process/permissions/exportPDFPermission', dataPrint, 'Solicitud de Permiso.pdf', (err) => {
+      request.GETPdf('rrhh/permissions/exportPDFPermission', dataPrint, 'Solicitud de Permiso.pdf', (err) => {
 
         setLoading(false);
       });
@@ -161,7 +161,7 @@ export const usePermissions = ({ setLoading, screenControl }) => {
   const fnConfirmDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/permissions/${id}`, (resp) => {
+    request.DELETE(`rrhh/permissions/${id}`, (resp) => {
       onResetForm();
       setLoading(false);
     }, (err) => {

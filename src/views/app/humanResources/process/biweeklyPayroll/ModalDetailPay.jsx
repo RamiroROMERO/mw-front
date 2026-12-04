@@ -352,7 +352,7 @@ const ModalDetailPay = ({ setOpen, data }) => {
 
         // buscar permisos
         setLoading(true);
-        request.GET(buildUrl('rrhh/process/permissions/findByDate', { dateStart, dateEnd, employeeId: employee }), (resp) => {
+        request.GET(buildUrl('rrhh/permissions/findByDate', { dateStart, dateEnd, employeeId: employee }), (resp) => {
           const permissions = resp.data.map(item => {
             const daysDiff = DateHelper.diff(item.dateEnd, item.dateStart, 'day');
             const hoursDiff = DateHelper.diff(item.dateEnd, item.dateStart, 'hour', true);
