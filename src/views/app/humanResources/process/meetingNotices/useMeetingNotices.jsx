@@ -45,8 +45,8 @@ export const useMeetingNotices = ({ setLoading, screenControl }) => {
       const data = resp.data.map((item) => {
         item.employee = `${item.employeeData.firstName} ${item.employeeData.secondName} ${item.employeeData.lastName}
         ${item.employeeData.secondLastName}`
-        item.dateMeet = item.date.toString().slice(0, 10)
-        item.date = item.date.substring(0, 19);
+        item.dateMeet = item.date ? item.date.toString().slice(0, 10) : ''
+        item.date = item.date ? item.date.substring(0, 19) : '';
         item.statusIcon = item.status === true ? <i className="medium-icon bi bi-check2-square" /> :
           <i className="medium-icon bi bi-square" />
         return item;
