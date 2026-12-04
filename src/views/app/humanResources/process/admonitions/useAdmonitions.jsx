@@ -167,7 +167,7 @@ export const useAdmonitions = ({ setLoading, screenControl }) => {
           const editData = {
             status: 0
           }
-          request.PUT(`rrhh/process/employees/${employeeId}`, editData, () => {
+          request.PUT(`rrhh/employees/${employeeId}`, editData, () => {
             setLoading(false);
           }, (err) => {
 
@@ -219,7 +219,7 @@ export const useAdmonitions = ({ setLoading, screenControl }) => {
         const editData = {
           status: 0
         }
-        request.PUT(`rrhh/process/employees/${employeeId}`, editData, () => {
+        request.PUT(`rrhh/employees/${employeeId}`, editData, () => {
           setOpenMsgDismissal(false);
           setLoading(false);
         }, (err) => {
@@ -303,7 +303,7 @@ export const useAdmonitions = ({ setLoading, screenControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/process/employees/findSL', (resp) => {
+    request.GET('rrhh/employees/findSL', (resp) => {
       const employees = resp.data.map((item) => {
         return {
           value: item.id,

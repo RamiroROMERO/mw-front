@@ -152,7 +152,7 @@ export const useProofWork = ({ setLoading, screenControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/process/employees/findSL', (resp) => {
+    request.GET('rrhh/employees/findSL', (resp) => {
       const employees = resp.data.map((item) => {
         return {
           value: item.id,

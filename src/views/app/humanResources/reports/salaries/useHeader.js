@@ -53,7 +53,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       reportTitle: "Reporte de Salarios y Cuentas Bancarias",
       nameXLSXFile,
     };
-    await fnExport("rrhh/process/employees/exportReportXlsx", data, nameXLSXFile);
+    await fnExport("rrhh/employees/exportReportXlsx", data, nameXLSXFile);
   }
 
   const fnGetData = () => {
@@ -70,7 +70,7 @@ export const useHeader = ({ setLoading, table, setTable, enableGenerateReport })
       isFreeAction: true
     }
 
-    let url = `rrhh/process/employees?status=1`;
+    let url = `rrhh/employees?status=1`;
 
     if (employeeId > 0) {
       url = `${url}&id=${employeeId}`;

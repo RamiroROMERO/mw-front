@@ -155,7 +155,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/process/employees', (resp) => {
+    request.GET('rrhh/employees', (resp) => {
       const employees = resp.data.map((item) => {
         item.name = `${item.firstName}  ${item.secondName}  ${item.lastName}  ${item.secondLastName}`
         item.statusIcon = item.status === 1 ? <i className="medium-icon bi bi-check2-square" /> :
@@ -256,7 +256,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
         return;
       }
       setLoading(true);
-      request.GET(buildUrl('rrhh/process/employees', { dni }), (resp) => {
+      request.GET(buildUrl('rrhh/employees', { dni }), (resp) => {
         const employees = resp.data;
         setLoading(false);
 
@@ -265,7 +265,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
           return;
         }
 
-        request.POST('rrhh/process/employees', newData, (resp) => {
+        request.POST('rrhh/employees', newData, (resp) => {
           onInputChange({ target: { name: 'id', value: resp.data.id } });
           setLoading(false);
           fnGetAreaManager();
@@ -302,7 +302,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/employees/${id}`, newData, () => {
+      request.PUT(`rrhh/employees/${id}`, newData, () => {
         setLoading(false);
         fnGetAreaManager();
       }, (err) => {
@@ -322,7 +322,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
         id,
         userName: userData.name
       }
-      request.GETPdf('rrhh/process/employees/exportPDFEmployee', dataPrint, 'Ficha de Empleado.pdf', () => {
+      request.GETPdf('rrhh/employees/exportPDFEmployee', dataPrint, 'Ficha de Empleado.pdf', () => {
         setLoading(false);
       });
     }
@@ -335,7 +335,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
     }
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/employees/${id}`, () => {
+    request.DELETE(`rrhh/employees/${id}`, () => {
       onResetForm();
       setLoading(false);
     }, (err) => {
@@ -374,7 +374,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
       { id }
     ]
     if (id > 0) {
-      request.GETPdf('rrhh/process/employees/exportPDFCarnet', { employeesId }, 'Carnet de Empleado.pdf', (err) => {
+      request.GETPdf('rrhh/employees/exportPDFCarnet', { employeesId }, 'Carnet de Empleado.pdf', (err) => {
 
         setLoading(false);
       });
@@ -421,7 +421,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
       id
     }
 
-    request.GETPdfUrl('rrhh/process/employees/exportPDFInclusionSheet', dataPrint, (resp) => {
+    request.GETPdfUrl('rrhh/employees/exportPDFInclusionSheet', dataPrint, (resp) => {
       setDocumentPath(resp);
       setOpenViewFile(true);
     }, (err) => {
@@ -444,7 +444,7 @@ export const useEmployees = ({ setLoading, screenControl, adminControl }) => {
       id
     }
 
-    request.GETPdfUrl('rrhh/process/employees/exportPDFExclusionSheet', dataPrint, (resp) => {
+    request.GETPdfUrl('rrhh/employees/exportPDFExclusionSheet', dataPrint, (resp) => {
       setDocumentPath(resp);
       setOpenViewFile(true);
     }, (err) => {

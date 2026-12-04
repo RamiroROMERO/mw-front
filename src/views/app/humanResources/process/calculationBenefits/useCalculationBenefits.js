@@ -12,7 +12,7 @@ export const useCalculationBenefits = ({ setLoading, adminControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/process/employees/findSL?status=1', (resp) => {
+    request.GET('rrhh/employees/findSL?status=1', (resp) => {
       const employees = resp.data.map((item) => {
         item.value = item.id
         item.label = `${item.firstName} ${item.secondName} ${item.lastName} ${item.secondLastName}`

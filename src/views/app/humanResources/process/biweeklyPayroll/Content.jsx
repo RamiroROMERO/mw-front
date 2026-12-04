@@ -210,7 +210,7 @@ const BiweeklyPayroll = ({ setLoading }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/process/employees/findForPayroll', (resp) => {
+    request.GET('rrhh/employees/findForPayroll', (resp) => {
       const employees = resp.data.map((item) => {
         item.value = item.id
         item.label = `${item.firstName} ${item.secondName} ${item.lastName} ${item.secondLastName}`

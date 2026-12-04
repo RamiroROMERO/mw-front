@@ -10,7 +10,7 @@ export const useBirthdaysMonth = ({ setLoading }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/process/employees?status=1', (resp) => {
+    request.GET('rrhh/employees?status=1', (resp) => {
       const employees = resp.data.map((item) => {
         const numColor = Math.floor(Math.random() * 39);
         const colorCode = fnGetRandomColor(numColor);

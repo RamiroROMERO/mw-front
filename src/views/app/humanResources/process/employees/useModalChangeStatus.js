@@ -45,7 +45,7 @@ export const useModalChangeStatus = ({ setLoading, employeeId, statusEmployee, s
       fnClearInputs();
 
       // actualizar estado en el perfil del usuario
-      request.PUT(`rrhh/process/employees/${employeeId}`, dataUpdate, () => {
+      request.PUT(`rrhh/employees/${employeeId}`, dataUpdate, () => {
         setLoading(false);
         setOpen();
 

@@ -64,7 +64,7 @@ export const useModalViewEmployees = ({setLoading}) => {
       reportTitle: "Reporte de Empleados",
       nameXLSXFile,
     };
-    await fnExport("rrhh/process/employees/exportReportXlsx", data, nameXLSXFile);
+    await fnExport("rrhh/employees/exportReportXlsx", data, nameXLSXFile);
   }
 
   return (

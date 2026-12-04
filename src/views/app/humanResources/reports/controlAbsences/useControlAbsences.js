@@ -60,7 +60,7 @@ export const useControlAbsences = ({ setLoading, adminControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/process/employees/findSL?status=1', (resp) => {
+    request.GET('rrhh/employees/findSL?status=1', (resp) => {
       const employees = resp.data.map((item) => {
         return {
           value: item.id,

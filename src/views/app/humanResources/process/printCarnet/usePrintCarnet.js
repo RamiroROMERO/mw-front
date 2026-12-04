@@ -67,7 +67,7 @@ export const usePrintCarnet = ({ setLoading, screenControl }) => {
       return;
     }
 
-    request.GETPdf('rrhh/process/employees/exportPDFCarnet', { employeesId: employeesSelected }, 'Carnet de Empleado.pdf', (err) => {
+    request.GETPdf('rrhh/employees/exportPDFCarnet', { employeesId: employeesSelected }, 'Carnet de Empleado.pdf', (err) => {
 
       setLoading(false);
     });
@@ -75,7 +75,7 @@ export const usePrintCarnet = ({ setLoading, screenControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('rrhh/process/employees/findSL?status=1', (resp) => {
+    request.GET('rrhh/employees/findSL?status=1', (resp) => {
       const employees = resp.data.map((item) => {
         return {
           value: item.id,

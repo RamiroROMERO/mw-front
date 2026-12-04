@@ -25,7 +25,7 @@ export const useModalChangeSalary = ({ setLoading }) => {
     }
 
     setLoading(true);
-    request.PUT(buildUrl('rrhh/process/employees', { jobPositionId }), { defaultSalary: salary }, () => {
+    request.PUT(buildUrl('rrhh/employees', { jobPositionId }), { defaultSalary: salary }, () => {
       onResetForm();
       setSendForm(false);
       setLoading(false);

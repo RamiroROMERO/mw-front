@@ -21,7 +21,7 @@ export const useEmployeeReferenceData = ({ setLoading }) => {
 
   const fnGetAreaManager = () => {
     setLoading(true);
-    request.GET('rrhh/process/employees/findSL?areaManager=1', (resp) => {
+    request.GET('rrhh/employees/findSL?areaManager=1', (resp) => {
       const immediateBoss = resp.data.map((item) => {
         return {
           value: item.id,
