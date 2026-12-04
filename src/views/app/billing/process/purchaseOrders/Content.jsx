@@ -316,7 +316,7 @@ const Content = (props) => {
                   </ContainerWithLabel>
                 </Colxx>
               </Row>
-              <div className="mt-3"><AttachmentsPanel documentType="CUSTOMER_PO" documentId={id} /></div>
+              <div className="mt-3"><AttachmentsPanel documentType="CUSTOMER_PO" documentId={id} canUpload={Boolean(screenControl.fnUpdate)} canDelete={Boolean(screenControl.fnDelete)} /></div>
             </CardBody>
           </Card>
         </Colxx>
