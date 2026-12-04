@@ -79,7 +79,7 @@ export const usePaymentBenefits = ({ setLoading, screenControl }) => {
       return;
     }
     setLoading(true);
-    request.GET('rrhh/process/benefitsPaymentPlans', (resp) => {
+    request.GET('rrhh/benefitsPaymentPlans', (resp) => {
       const payments = resp.data.map((item) => {
         item.employee = `${item?.employeeData?.firstName || ""} ${item?.employeeData?.secondName || ""} ${item?.employeeData?.lastName || ""} ${item?.employeeData?.secondLastName || ""}`
         item.startDate = item.startDate === null ? '1900-01-01' : item.startDate
@@ -98,7 +98,7 @@ export const usePaymentBenefits = ({ setLoading, screenControl }) => {
 
   const fnViewPaymentDetail = (idPay) => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/benefitsPaymentPlanDetails', { idFather: idPay }), (resp) => {
+    request.GET(buildUrl('rrhh/benefitsPaymentPlanDetails', { idFather: idPay }), (resp) => {
       const paymentsDeta = resp.data.map((item) => {
         item.statusIcon = item.status === true ? <i className="medium-icon bi bi-check2-square" /> :
           <i className="medium-icon bi bi-square" />
@@ -152,14 +152,14 @@ export const usePaymentBenefits = ({ setLoading, screenControl }) => {
         }
 
         setLoading(true);
-        request.POST('rrhh/process/benefitsPaymentPlans', newData, (resp) => {
+        request.POST('rrhh/benefitsPaymentPlans', newData, (resp) => {
           onInputChange({ target: { name: 'id', value: resp.data.id } });
           setSendForm(false);
           setLoading(false);
           // Generar cuotas
           const dataDetail = { id: resp.data.id }
           setLoading(true);
-          request.POST(`rrhh/process/benefitsPaymentPlans/generateCuotes`, dataDetail, (resp2) => {
+          request.POST(`rrhh/benefitsPaymentPlans/generateCuotes`, dataDetail, (resp2) => {
             setDataPayDetail(resp2.data);
             setLoading(false);
           }, (err) => {
@@ -178,7 +178,7 @@ export const usePaymentBenefits = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/benefitsPaymentPlans/${id}`, updateData, () => {
+      request.PUT(`rrhh/benefitsPaymentPlans/${id}`, updateData, () => {
         setSendForm(false);
         setLoading(false);
       }, (err) => {
@@ -206,7 +206,7 @@ export const usePaymentBenefits = ({ setLoading, screenControl }) => {
     const editData = {
       status: 0
     }
-    request.PUT(`rrhh/process/benefitsPaymentPlans/${id}`, editData, () => {
+    request.PUT(`rrhh/benefitsPaymentPlans/${id}`, editData, () => {
       fnNewPayment();
       setLoading(false);
     }, (err) => {
@@ -228,7 +228,7 @@ export const usePaymentBenefits = ({ setLoading, screenControl }) => {
   const fnOkDelete = () => {
     setOpenMsgDelete(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/benefitsPaymentPlans/${id}`, (resp) => {
+    request.DELETE(`rrhh/benefitsPaymentPlans/${id}`, (resp) => {
       fnNewPayment();
       setLoading(false);
     }, (err) => {

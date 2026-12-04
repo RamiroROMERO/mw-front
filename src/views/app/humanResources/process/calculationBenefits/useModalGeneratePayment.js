@@ -85,14 +85,14 @@ export const useModalGeneratePayment = ({employeeId, totalBenefits, setLoading, 
       }
 
       setLoading(true);
-      request.POST('rrhh/process/benefitsPaymentPlans', newData, (resp) => {
+      request.POST('rrhh/benefitsPaymentPlans', newData, (resp) => {
         onInputChange({ target: { name: 'id', value: resp.data.id } });
         setSendForm(false);
         setLoading(false);
         // Generar cuotas
         const dataDetail = { id: resp.data.id }
         setLoading(true);
-        request.POST(`rrhh/process/benefitsPaymentPlans/generateCuotes`, dataDetail, (resp2) => {
+        request.POST(`rrhh/benefitsPaymentPlans/generateCuotes`, dataDetail, (resp2) => {
           setOpen(false);
           setLoading(false);
         }, (err) => {
@@ -103,7 +103,7 @@ export const useModalGeneratePayment = ({employeeId, totalBenefits, setLoading, 
       });
     } else {
       setLoading(true);
-      request.PUT(`rrhh/process/benefitsPaymentPlans/${id}`, updateData, () => {
+      request.PUT(`rrhh/benefitsPaymentPlans/${id}`, updateData, () => {
         setSendForm(false);
         setLoading(false);
       }, (err) => {

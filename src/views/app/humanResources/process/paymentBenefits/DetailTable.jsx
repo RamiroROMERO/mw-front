@@ -21,7 +21,7 @@ const DetailTable = ({id, dataPayDetail, setLoading, fnViewPaymentDetail}) => {
     const editData = {
       status: 1
     }
-    request.PUT(`rrhh/process/benefitsPaymentPlanDetails/${idQuote}`, editData, () => {
+    request.PUT(`rrhh/benefitsPaymentPlanDetails/${idQuote}`, editData, () => {
       fnViewPaymentDetail(id);
       setLoading(false);
     }, (err) => {
