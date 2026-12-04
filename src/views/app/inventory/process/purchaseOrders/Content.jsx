@@ -565,11 +565,11 @@ const PurchaseOrders = (props) => {
             <CardBody>
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-5" />
-              <ApprovalPanel documentType="PO" documentId={formState.id} />
               <FormOrder {...propsToFormOrder} />
               <DetailProduct {...propsToDetailProduct} />
               <DetailTable {...propsToDetailTable} />
               <FooterOrder {...propsToFooterOrder} />
+              <div className="mt-3"><ApprovalPanel documentType="PO" documentId={formState.id} /></div>
             </CardBody>
           </Card>
         </Colxx>
