@@ -113,7 +113,7 @@ export const usePaymentPlans = ({ setLoading, screenControl }) => {
       return;
     }
     setLoading(true);
-    request.GET('rrhh/process/paymentPlans', (resp) => {
+    request.GET('rrhh/paymentPlans', (resp) => {
       const paymentPlans = resp.data.map((item) => {
         item.employee = `${item.rrhhEmployee.firstName} ${item.rrhhEmployee.secondName} ${item.rrhhEmployee.lastName}
         ${item.rrhhEmployee.secondLastName}`
@@ -133,7 +133,7 @@ export const usePaymentPlans = ({ setLoading, screenControl }) => {
 
   const fnViewPaymentPlans = (idPlan) => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/paymentPlanDetails', { fatherId: idPlan }), (resp) => {
+    request.GET(buildUrl('rrhh/paymentPlanDetails', { fatherId: idPlan }), (resp) => {
       const paymentPlanDeta = resp.data.map((item, idx) => {
         item.quota = idx + 1
         item.statusIcon = item.status === 1 ? <i className="medium-icon bi bi-check2-square" /> :
@@ -196,13 +196,13 @@ export const usePaymentPlans = ({ setLoading, screenControl }) => {
         }
 
         setLoading(true);
-        request.POST('rrhh/process/paymentPlans', newData, (resp) => {
+        request.POST('rrhh/paymentPlans', newData, (resp) => {
           onInputChange({ target: { name: 'id', value: resp.data.id } });
           setSendForm(false);
           setLoading(false);
           // Generar cuotas
           setLoading(true);
-          request.POST(`rrhh/process/paymentPlans/generateDetail/${resp.data.id}`, newData, () => {
+          request.POST(`rrhh/paymentPlans/generateDetail/${resp.data.id}`, newData, () => {
             fnViewPaymentPlans(resp.data.id);
             setLoading(false);
           }, (err) => {
@@ -221,7 +221,7 @@ export const usePaymentPlans = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/paymentPlans/${id}`, updateData, () => {
+      request.PUT(`rrhh/paymentPlans/${id}`, updateData, () => {
         setSendForm(false);
         setLoading(false);
       }, (err) => {
@@ -249,7 +249,7 @@ export const usePaymentPlans = ({ setLoading, screenControl }) => {
     const editData = {
       status: 0
     }
-    request.PUT(`rrhh/process/paymentPlans/${id}`, editData, () => {
+    request.PUT(`rrhh/paymentPlans/${id}`, editData, () => {
       fnNewPaymentPlan();
       setLoading(false);
     }, (err) => {
@@ -274,12 +274,12 @@ export const usePaymentPlans = ({ setLoading, screenControl }) => {
       status: 0,
       isLiquidate: 1
     }
-    request.PUT(`rrhh/process/paymentPlans/${id}`, editDataPlan, () => {
+    request.PUT(`rrhh/paymentPlans/${id}`, editDataPlan, () => {
       setLoading(true);
       const editData = {
         status: 1
       }
-      request.PUT(buildUrl('rrhh/process/paymentPlanDetails', { fatherId: id }), editData, () => {
+      request.PUT(buildUrl('rrhh/paymentPlanDetails', { fatherId: id }), editData, () => {
         fnViewPaymentPlans(id);
         setLoading(false);
       }, (err) => {
@@ -307,7 +307,7 @@ export const usePaymentPlans = ({ setLoading, screenControl }) => {
   const fnOkDelete = () => {
     setOpenMsgDelete(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/paymentPlans/${id}`, (resp) => {
+    request.DELETE(`rrhh/paymentPlans/${id}`, (resp) => {
       fnNewPaymentPlan();
       setLoading(false);
     }, (err) => {

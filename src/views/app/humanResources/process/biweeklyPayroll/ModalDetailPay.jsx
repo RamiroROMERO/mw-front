@@ -301,7 +301,7 @@ const ModalDetailPay = ({ setOpen, data }) => {
     const dateStart = findBiweek.dateIn;
     const dateEnd = findBiweek.dateOut;
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/paymentPlans/getQuoteByDate', { dateStart, dateEnd, employeeId }), (resp) => {
+    request.GET(buildUrl('rrhh/paymentPlans/getQuoteByDate', { dateStart, dateEnd, employeeId }), (resp) => {
       const loans = resp.data;
       getDeductions(loans);
       setDataLoans(loans)
@@ -347,7 +347,7 @@ const ModalDetailPay = ({ setOpen, data }) => {
 
       // buscar prestamos
       setLoading(true);
-      request.GET(buildUrl('rrhh/process/paymentPlans/getQuoteByDate', { dateStart, dateEnd, employeeId: employee }), (resp) => {
+      request.GET(buildUrl('rrhh/paymentPlans/getQuoteByDate', { dateStart, dateEnd, employeeId: employee }), (resp) => {
         const loans = resp.data;
 
         // buscar permisos
@@ -554,7 +554,7 @@ const ModalDetailPay = ({ setOpen, data }) => {
           let dataUpdate = { status: 1 }
           let id = dataLoans[0].id;
           setLoading(true);
-          request.PUT(`rrhh/process/paymentPlanDetails/${id}`, dataUpdate, () => {
+          request.PUT(`rrhh/paymentPlanDetails/${id}`, dataUpdate, () => {
             setLoading(false);
           }, (err) => {
 

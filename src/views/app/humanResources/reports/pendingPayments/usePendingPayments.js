@@ -96,7 +96,7 @@ export const usePendingPayments = ({ setLoading, adminControl }) => {
       reportTitle: "Control de Pagos",
       nameXLSXFile: "ControlDePagos.xlsx",
     };
-    await fnExport("rrhh/process/paymentPlans/exportReportXLXS", data, "ControlDePagos.xlsx");
+    await fnExport("rrhh/paymentPlans/exportReportXlsx", data, "ControlDePagos.xlsx");
   }
 
   const fnGetData = () => {
@@ -113,7 +113,7 @@ export const usePendingPayments = ({ setLoading, adminControl }) => {
       isFreeAction: true
     }
 
-    let url = `rrhh/process/paymentPlans/getPendingPayment?status=1`;
+    let url = `rrhh/paymentPlans/getPendingPayment?status=1`;
 
     if (projectId > 0) {
       url = `${url}&projectId=${projectId}`;

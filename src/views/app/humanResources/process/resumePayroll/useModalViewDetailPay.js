@@ -795,7 +795,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
           let dataUpdate = { status: 1 }
           let id = dataLoans[0].id;
           setLoading(true);
-          request.PUT(`rrhh/process/paymentPlanDetails/${id}`, dataUpdate, () => {
+          request.PUT(`rrhh/paymentPlanDetails/${id}`, dataUpdate, () => {
             setLoading(false);
           }, (err) => {
 
