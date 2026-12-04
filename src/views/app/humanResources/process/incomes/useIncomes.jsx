@@ -92,7 +92,7 @@ export const useIncomes = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/process/incomes', (resp) => {
+    request.GET('rrhh/incomes', (resp) => {
       const incomes = resp.data.map((item) => {
         item.employee = item.rrhhEmployee ? `${item.rrhhEmployee.firstName} ${item.rrhhEmployee.secondName}
         ${item.rrhhEmployee.lastName} ${item.rrhhEmployee.secondLastName}` : ''
@@ -111,7 +111,7 @@ export const useIncomes = ({ setLoading, screenControl }) => {
   const fnConfirmDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/incomes/${id}`, () => {
+    request.DELETE(`rrhh/incomes/${id}`, () => {
       fnGetData();
       onResetForm();
       setLoading(false);

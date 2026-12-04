@@ -75,7 +75,7 @@ export const useDetailDeductions = ({ id, projectId, setProjectId, onResetForm, 
         return;
       }
       setLoading(true);
-      request.POST('rrhh/process/deductions/createMany', newData, () => {
+      request.POST('rrhh/deductions/createMany', newData, () => {
         fnGetData();
         fnClearInputs();
         setProjectId(0);
@@ -92,7 +92,7 @@ export const useDetailDeductions = ({ id, projectId, setProjectId, onResetForm, 
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/deductions/${id}`, updateData, () => {
+      request.PUT(`rrhh/deductions/${id}`, updateData, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);

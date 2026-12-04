@@ -79,7 +79,7 @@ export const useDetailIncomes = ({ id, projectId, setProjectId, onResetForm, lis
         return;
       }
       setLoading(true);
-      request.POST('rrhh/process/incomes/createMany', newData, () => {
+      request.POST('rrhh/incomes/createMany', newData, () => {
         fnGetData();
         fnClearInputs();
         setProjectId(0);
@@ -96,7 +96,7 @@ export const useDetailIncomes = ({ id, projectId, setProjectId, onResetForm, lis
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/incomes/${id}`, updateData, () => {
+      request.PUT(`rrhh/incomes/${id}`, updateData, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);

@@ -70,7 +70,7 @@ export const useDeductions = ({ setLoading, screenControl }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET('rrhh/process/deductions', (resp) => {
+    request.GET('rrhh/deductions', (resp) => {
       const deductions = resp.data.map((item) => {
         item.employee = item.rrhhEmployee ? `${item.rrhhEmployee.firstName} ${item.rrhhEmployee.secondName}
         ${item.rrhhEmployee.lastName} ${item.rrhhEmployee.secondLastName}` : ''
@@ -100,7 +100,7 @@ export const useDeductions = ({ setLoading, screenControl }) => {
   const fnConfirmDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/deductions/${id}`, () => {
+    request.DELETE(`rrhh/deductions/${id}`, () => {
       fnGetData();
       onResetForm();
       setLoading(false);
