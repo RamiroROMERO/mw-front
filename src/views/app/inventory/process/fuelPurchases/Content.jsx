@@ -16,7 +16,7 @@ import ApprovalPanel from '@Components/approvals/ApprovalPanel';
 
 const FuelPurchases = ({ setLoading }) => {
 
-  const { propsToControlPanel, formState, listCars, listDrivers, listStores, listDocuments, listProviders, listPaymentTypes, listAccounts, costSettings, accountTypeOf, onInputChange, onBulkForm, formValidation, sendForm, openModalAdminCars, setOpenModalAdminCars, openModalAdminDrivers, setOpenModalAdminDrivers, fnGetDataCars, fnGetDataDrivers, dataCars, dataDrivers, openModalFuelPurchases, setOpenModalFuelPurchases, openMsgQuestion, setOpenMsgQuestion, fnOkDeleteFuelPurchase, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, processed, openModalReport, setOpenModalReport, propsToModalViewPdf } = useFuelPurchase({ setLoading });
+  const { propsToControlPanel, formState, listCars, listDrivers, listStores, listDocuments, listProviders, listPaymentTypes, listAccounts, costSettings, accountTypeOf, onInputChange, onBulkForm, formValidation, sendForm, openModalAdminCars, setOpenModalAdminCars, openModalAdminDrivers, setOpenModalAdminDrivers, fnGetDataCars, fnGetDataDrivers, dataCars, dataDrivers, openModalFuelPurchases, setOpenModalFuelPurchases, openMsgQuestion, setOpenMsgQuestion, fnOkDeleteFuelPurchase, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, approvalVersion, processed, openModalReport, setOpenModalReport, propsToModalViewPdf } = useFuelPurchase({ setLoading });
 
   const propsToOrderDetail = {
     formState,
@@ -118,7 +118,7 @@ const FuelPurchases = ({ setLoading }) => {
               <ProcessedNotice processed={processed} pdaNumber={formState.pdaNumber} />
               <OrderDetail {...propsToOrderDetail} />
               <InvoiceDetail {...propsToInvoiceDetail} />
-              <div className="mt-3"><ApprovalPanel documentType="FUEL" documentId={formState.id} /></div>
+              <div className="mt-3"><ApprovalPanel documentType="FUEL" documentId={formState.id} refreshKey={approvalVersion} /></div>
             </CardBody>
           </Card>
         </Colxx>

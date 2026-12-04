@@ -20,6 +20,7 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
   const intl = useIntl();
 
   const [listDocuments, setListDocuments] = useState([]);
+  const [approvalVersion, setApprovalVersion] = useState(0);
   const [listProviders, setListProviders] = useState([]);
   const [listPaymentTypes, setListPaymentTypes] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
@@ -130,6 +131,7 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
       }, () => { setLoading(false); });
     } else {
       request.PUT(`inventory/process/ticketPurchase/${id}`, payload, () => {
+        setApprovalVersion((value) => value + 1);
         setSendForm(false);
         setLoading(false);
       }, () => { setLoading(false); });
@@ -421,6 +423,7 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
       propsToModalViewPdf,
       formState,
       onInputChange,
+      approvalVersion,
       listDocuments,
       listProviders,
       listPaymentTypes,

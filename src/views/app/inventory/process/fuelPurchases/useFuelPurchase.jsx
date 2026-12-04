@@ -13,6 +13,7 @@ export const useFuelPurchase = ({ setLoading }) => {
   const [listDrivers, setListDrivers] = useState([]);
   const [listStores, setListStores] = useState([]);
   const [listDocuments, setListDocuments] = useState([]);
+  const [approvalVersion, setApprovalVersion] = useState(0);
   const [listProviders, setListProviders] = useState([]);
   const [listPaymentTypes, setListPaymenTypes] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
@@ -118,6 +119,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       });
     } else {
       request.PUT(`inventory/process/purchaseGas/${id}`, newData, () => {
+        setApprovalVersion((value) => value + 1);
         setSendForm(false);
         setLoading(false);
       }, () => {
@@ -387,6 +389,7 @@ export const useFuelPurchase = ({ setLoading }) => {
       openMsgAccountDocument,
       setOpenMsgAccountDocument,
       fnOkAccountDocument,
+      approvalVersion,
       processed,
       onResetForm,
       openModalReport,

@@ -6,8 +6,9 @@ import { buildDecision, normalizeState, validateReason } from './approvalRules';
 export const APPROVALS_PATH = 'inventory/process/approvals';
 
 // Estado de aprobación de UN documento (orden de compra, combustible o boleta) y las acciones del usuario: pedir, cancelar, aprobar o rechazar (SPEC ERP-CRM-18). El servidor decide todo;
-// aquí solo se pide y se refresca. `documentId` en 0 = documento sin guardar (no consulta).
-export const useApproval = ({ documentType, documentId, onChanged }) => {
+// aquí solo se pide y se refresca. `documentId` en 0 = documento sin guardar (no consulta). `refreshKey` cambia cuando la pantalla guardó el
+// documento: guardar uno aprobado cancela su aprobación en el back y el panel debe volver a pedir el estado.
+export const useApproval = ({ documentType, documentId, onChanged, refreshKey = 0 }) => {
   const [state, setState] = useState(normalizeState(null));
   const [busy, setBusy] = useState(false);
   const userId = Number(getCurrentUser()?.id) || 0;
@@ -17,7 +18,7 @@ export const useApproval = ({ documentType, documentId, onChanged }) => {
     let alive = true;
     request.GET(buildUrl(`${APPROVALS_PATH}/state`, { documentType, documentId }), (res) => { if (alive) setState(normalizeState(res?.data)); }, () => { if (alive) setState(normalizeState(null)); });
     return () => { alive = false; };
-  }, [documentType, documentId]);
+  }, [documentType, documentId, refreshKey]);
 
   useEffect(() => refresh(), [refresh]);
 

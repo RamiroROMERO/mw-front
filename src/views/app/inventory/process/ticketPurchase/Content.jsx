@@ -32,7 +32,7 @@ const TicketPurchase = ({ setLoading }) => {
   } = useTicketDetail({ accountingActive });
 
   const {
-    propsToControlPanel, formState, onInputChange, listDocuments, listProviders, listPaymentTypes, listAccounts, costSettings, centersRequired, listStores,
+    propsToControlPanel, formState, onInputChange, approvalVersion, listDocuments, listProviders, listPaymentTypes, listAccounts, costSettings, centersRequired, listStores,
     onBulkForm, sendForm, formValidation, processed, openModalViewTicket, setOpenModalViewTickets, dataOrders, dataTickets,
     openModalViewOrders, setOpenModalViewOrders, fnViewOrder, fnViewTicket, openMsgAccountDocument, setOpenMsgAccountDocument,
     fnOkAccountDocument, openMsgGenCai, setOpenMsgGenCai, fnOkGenCai, openMsgCancelDocument, setOpenMsgCancelDocument, fnOkCancelDocument, openModalSettings,
@@ -197,7 +197,7 @@ const TicketPurchase = ({ setLoading }) => {
               )}
               <DetailProduct {...propsToDetailProduct} />
               <DetailTable {...propsToDetailTable} />
-              <div className="mt-3"><ApprovalPanel documentType="TICKET" documentId={formState.id} /></div>
+              <div className="mt-3"><ApprovalPanel documentType="TICKET" documentId={formState.id} refreshKey={approvalVersion} /></div>
             </CardBody>
           </Card>
         </Colxx>

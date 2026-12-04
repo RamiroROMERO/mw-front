@@ -6,10 +6,10 @@ import { useApproval } from './useApproval';
 
 // Panel de aprobación de un documento (SPEC ERP-CRM-18): estado, historia, y las acciones que le tocan al usuario. Solo aparece si el tipo de documento tiene reglas de aprobación. Un solo
 // useIntl arriba: los textos nunca se piden dentro de condiciones.
-const ApprovalPanel = ({ documentType, documentId, onChanged }) => {
+const ApprovalPanel = ({ documentType, documentId, onChanged, refreshKey = 0 }) => {
   const intl = useIntl();
   const t = (id, values) => intl.formatMessage({ id }, values);
-  const { state, busy, userId, fnRequest, fnCancel, fnDecide } = useApproval({ documentType, documentId, onChanged });
+  const { state, busy, userId, fnRequest, fnCancel, fnDecide } = useApproval({ documentType, documentId, onChanged, refreshKey });
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   if (!state.required) return null;

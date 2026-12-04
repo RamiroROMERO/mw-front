@@ -27,6 +27,7 @@ import {
 const PurchaseOrders = (props) => {
   const { setLoading } = props;
   const [listProviders, setListProviders] = useState([]);
+  const [approvalVersion, setApprovalVersion] = useState(0);
   const [listPaymenTypes, setListPaymentTypes] = useState([]);
   const [orderDetail, setOrderDetail] = useState([]);
   const [listWorkOrders, setListWorkOrders] = useState([]);
@@ -111,6 +112,7 @@ const PurchaseOrders = (props) => {
     setLoading(true);
     if (id && id > 0) {
       request.PUT(`inventory/process/purchaseOrders/${id}`, payload, () => {
+        setApprovalVersion((value) => value + 1);
         fnViewOrderDetail(id, payload.valueOthers);
         printOrder(id);
         setLoading(false);
@@ -569,7 +571,7 @@ const PurchaseOrders = (props) => {
               <DetailProduct {...propsToDetailProduct} />
               <DetailTable {...propsToDetailTable} />
               <FooterOrder {...propsToFooterOrder} />
-              <div className="mt-3"><ApprovalPanel documentType="PO" documentId={formState.id} /></div>
+              <div className="mt-3"><ApprovalPanel documentType="PO" documentId={formState.id} refreshKey={approvalVersion} /></div>
             </CardBody>
           </Card>
         </Colxx>
