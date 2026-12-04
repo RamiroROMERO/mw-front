@@ -121,7 +121,7 @@ export const useModalViewDetailPay = ({ idPayroll, typePayroll, dateStart, dateE
 
     // buscar ingresos y deducciones externas para el empleado seleccionado
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/weeklyPayrolls/getIncomesDeductions', { dateStart, dateEnd, employeeId }), (resp) => {
+    request.GET(buildUrl('rrhh/payroll/getIncomesDeductions', { dateStart, dateEnd, employeeId }), (resp) => {
       const detail = resp.data[0];
 
       onBulkForm({

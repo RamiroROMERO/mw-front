@@ -79,7 +79,7 @@ export const useNeighborhoodTax = ({ setLoading, typePayroll, screenControl }) =
     setProjectName(filterProjects ? filterProjects.label : '');
 
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/weeklyPayrolls', { customerId, projectId, typeId: typePayroll }), (resp) => {
+    request.GET(buildUrl('rrhh/payroll', { customerId, projectId, typeId: typePayroll }), (resp) => {
       const payrollWeekly = resp.data.map((item) => {
         item.dateVal = formatDate(item.date)
         item.startDate = formatDate(item.dateStart)
@@ -140,7 +140,7 @@ export const useNeighborhoodTax = ({ setLoading, typePayroll, screenControl }) =
     }
 
     setLoading(true);
-    request.POST('rrhh/process/weeklyPayrolls/generateNeighborhoodPayroll', newData, (resp) => {
+    request.POST('rrhh/payroll/generateNeighborhoodPayroll', newData, (resp) => {
       if (validInt(resp.data.id) > 0) {
         onInputChange({ target: { name: 'id', value: resp.data.id } });
       }
@@ -179,7 +179,7 @@ export const useNeighborhoodTax = ({ setLoading, typePayroll, screenControl }) =
         reportTitle: "Planilla de Impuesto Vecinal",
         nameXLSXFile: "Planilla de Impuesto Vecinal.xlsx",
       };
-      await fnExport("rrhh/process/weeklyPayrolls/exportPayrollXLXS", data, "Planilla de Impuesto Vecinal.xlsx");
+      await fnExport("rrhh/payroll/exportPayrollXLSX", data, "Planilla de Impuesto Vecinal.xlsx");
     }
   }
 

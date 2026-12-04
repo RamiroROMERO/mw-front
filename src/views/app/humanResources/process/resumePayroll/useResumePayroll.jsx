@@ -98,7 +98,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
     setProjectName(filterProjects ? filterProjects.label : '');
 
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/weeklyPayrolls', { customerId, projectId, typeId: typePayroll, status: 1 }), (resp) => {
+    request.GET(buildUrl('rrhh/payroll', { customerId, projectId, typeId: typePayroll, status: 1 }), (resp) => {
       const payrollWeekly = resp.data.map((item) => {
         item.dateVal = formatDate(item.date)
         item.startDate = formatDate(item.dateStart)
@@ -139,7 +139,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
     setProjectName(filterProjects ? filterProjects.label : '');
 
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/weeklyPayrolls', { customerId, projectId, typeId: typePayroll, status: 1, isConfidential: filterConfidential }), (resp) => {
+    request.GET(buildUrl('rrhh/payroll', { customerId, projectId, typeId: typePayroll, status: 1, isConfidential: filterConfidential }), (resp) => {
       const payrollWeekly = resp.data.map((item) => {
         item.dateVal = formatDate(item.date)
         item.startDate = formatDate(item.dateStart)
@@ -280,7 +280,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
         reportTitle: "Planilla Quincenal",
         nameXLSXFile: "Planilla.xlsx",
       };
-      await fnExport("rrhh/process/weeklyPayrolls/exportPayrollXLXS", data, "Planilla.xlsx");
+      await fnExport("rrhh/payroll/exportPayrollXLSX", data, "Planilla.xlsx");
     }
   }
 
@@ -296,7 +296,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
         id
       }
 
-      request.GETPdf('rrhh/process/weeklyPayrolls/exportPDFPayroll', dataPrint, 'Planilla Quincenal.pdf', (err) => {
+      request.GETPdf('rrhh/payroll/exportPDFPayroll', dataPrint, 'Planilla Quincenal.pdf', (err) => {
 
         setLoading(false);
       });
@@ -341,7 +341,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
       //   return;
       // }
       // setLoading(true);
-      // request.POST('rrhh/process/weeklyPayrolls/generatePayroll', newData, (resp) => {
+      // request.POST('rrhh/payroll/generatePayroll', newData, (resp) => {
       //   if (validInt(resp.data.id) > 0) {
       //     onInputChange({ target: { name: 'id', value: resp.data.id } });
       //   }
@@ -359,7 +359,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
         return;
       }
       setLoading(true);
-      request.POST('rrhh/process/weeklyPayrolls/generateOtherPayroll', newData, (resp) => {
+      request.POST('rrhh/payroll/generateOtherPayroll', newData, (resp) => {
         if (validInt(resp.data.id) > 0) {
           onInputChange({ target: { name: 'id', value: resp.data.id } });
         }
@@ -413,7 +413,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
       userName: userData.name
     }
 
-    request.GETPdfUrl('rrhh/process/weeklyPayrolls/exportPDFReceipt', dataPrint, (resp) => {
+    request.GETPdfUrl('rrhh/payroll/exportPDFReceipt', dataPrint, (resp) => {
       setDocumentPath(resp);
       setOpenViewFile(true);
     }, (err) => {
@@ -459,7 +459,7 @@ export const useResumePayroll = ({ setLoading, typePayroll, screenControl, admin
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/process/weeklyPayrolls/${formState.id}`, data, () => {
+      request.PUT(`rrhh/payroll/${formState.id}`, data, () => {
         fnNewPayroll();
         setLoading(false);
       }, (err) => {

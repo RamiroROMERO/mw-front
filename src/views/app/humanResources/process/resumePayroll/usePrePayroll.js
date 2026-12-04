@@ -116,7 +116,7 @@ export const usePrePayroll = ({listProjects, listTypeDeductions, listEmployees, 
     }
     setLoading(true);
     //obtener los valores antes de guardar la planilla
-    request.GET(buildUrl('rrhh/process/weeklyPayrolls/getPrePayroll', { customerId, projectId, dateStart, dateEnd }), (resp) => {
+    request.GET(buildUrl('rrhh/payroll/getPrePayroll', { customerId, projectId, dateStart, dateEnd }), (resp) => {
       const {detailPayroll, totals} = resp.data;
       const payrollDeta = detailPayroll.map((item, idx) => {
         item.num = idx + 1
@@ -162,7 +162,7 @@ export const usePrePayroll = ({listProjects, listTypeDeductions, listEmployees, 
     }
 
     setLoading(true);
-    request.POST('rrhh/process/weeklyPayrolls/generatePayroll', newData, (resp) => {
+    request.POST('rrhh/payroll/generatePayroll', newData, (resp) => {
       if (validInt(resp.data.id) > 0) {
         onBulkForm(resp.data);
       }

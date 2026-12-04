@@ -62,7 +62,7 @@ const ModalSelectEmployees = ({ setOpen, data }) => {
     }
 
     if (filterEmployees.length > 0) {
-      request.POST('rrhh/process/weeklyPayrolls/generateVacationPayroll', newData, (resp) => {
+      request.POST('rrhh/payroll/generateVacationPayroll', newData, (resp) => {
         if (validInt(resp.data.id) > 0) {
           onInputChange({ target: { name: 'id', value: resp.data.id } });
         }
