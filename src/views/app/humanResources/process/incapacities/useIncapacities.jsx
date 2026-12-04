@@ -52,7 +52,7 @@ export const useIncapacities = ({ setLoading, screenControl }) => {
       return;
     }
     setLoading(true);
-    request.GET('rrhh/process/incapacities', (resp) => {
+    request.GET('rrhh/incapacities', (resp) => {
       const incapacities = resp.data.map((item) => {
         item.startDisability = item.startDisability === "0000-00-00" ? "1900-01-01" : item.startDisability
         item.endDisability = item.endDisability === "0000-00-00" ? "1900-01-01" : item.endDisability
@@ -83,7 +83,7 @@ export const useIncapacities = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.POST('rrhh/process/incapacities', formState, (resp) => {
+      request.POST('rrhh/incapacities', formState, (resp) => {
         onInputChange({ target: { name: 'id', value: resp.data.id } });
         setSendForm(false);
         setLoading(false);
@@ -97,7 +97,7 @@ export const useIncapacities = ({ setLoading, screenControl }) => {
         return;
       }
       setLoading(true);
-      request.PUT(`rrhh/process/incapacities/${id}`, formState, () => {
+      request.PUT(`rrhh/incapacities/${id}`, formState, () => {
         setSendForm(false);
         setLoading(false);
       }, (err) => {
@@ -120,7 +120,7 @@ export const useIncapacities = ({ setLoading, screenControl }) => {
   const fnConfirmDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`rrhh/process/incapacities/${id}`, (resp) => {
+    request.DELETE(`rrhh/incapacities/${id}`, (resp) => {
       onResetForm();
       setLoading(false);
     }, (err) => {
@@ -134,7 +134,7 @@ export const useIncapacities = ({ setLoading, screenControl }) => {
         id
       }
 
-      request.GETPdfUrl('rrhh/process/incapacities/exportPDFIncapacities' , dataPrint, (resp) => {
+      request.GETPdfUrl('rrhh/incapacities/exportPDFIncapacities' , dataPrint, (resp) => {
         setDocumentPath(resp);
         setOpenViewFile(true);
       }, (err) => {

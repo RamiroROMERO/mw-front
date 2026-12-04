@@ -55,7 +55,7 @@ const ModalIncapacities = ({ setOpen, data }) => {
 
   const fnGetData = () => {
     setLoading(true);
-    request.GET(buildUrl('rrhh/process/incapacities', { employeeId }), (resp) => {
+    request.GET(buildUrl('rrhh/incapacities', { employeeId }), (resp) => {
       const incapacities = resp.data.map((item) => {
         item.startDisability = item.startDisability === "0000-00-00" ? "1900-01-01" : item.startDisability
         item.endDisability = item.endDisability === "0000-00-00" ? "1900-01-01" : item.endDisability
