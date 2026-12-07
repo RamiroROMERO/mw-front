@@ -266,8 +266,8 @@ export const useOtherPurchases = ({ setLoading }) => {
       setLoading(false);
     });
 
-    request.GET('accounting/process/workOrders', (resp) => {
-      const workOrders = resp.data.map((item) => ({ label: item.description, value: item.id }));
+    request.GET('accounting/process/projects/getSL', (resp) => {
+      const workOrders = resp.data.map((item) => ({ label: item.name, value: item.id }));
       workOrders.unshift({ value: '0', label: 'Seleccione' });
       setListWorkOrders(workOrders);
     }, () => { });

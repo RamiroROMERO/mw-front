@@ -624,8 +624,8 @@ const data = [
         subs: [
           {
             icon: 'bi bi-clipboard-check',
-            label: 'menu.workOrders',
-            to: `${adminRoot}/accounting/process/workOrders`,
+            label: 'menu.projects',
+            to: `${adminRoot}/accounting/process/projects`,
           },
           {
             icon: 'iconsminds-financial',

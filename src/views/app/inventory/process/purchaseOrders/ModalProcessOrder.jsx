@@ -257,7 +257,7 @@ const ModalProcessOrder = ({ data, setOpen }) => {
       const filterWorkOrder = listWorkOrders.filter((item) => {
         return item.value === validInt(workOrderId);
       });
-      newValues.expenseCtaCode = filterWorkOrder[0].idCtaCont;
+      newValues.expenseCtaCode = filterWorkOrder[0].costCtaCode;
     }
 
     setDataProducts(newDetail);

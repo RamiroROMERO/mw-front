@@ -7,12 +7,12 @@ import Breadcrumb from '@Containers/navs/Breadcrumb';
 const Content = React.lazy(() =>
   import('./Content')
 );
-const WorkOrders = (props) => {
+const Projects = (props) => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(onTitleEdit("menu.workOrders"))
-    dispatch(onBreadcrumbEdit(`${adminRoot}/accounting/process/workOrders`))
+    dispatch(onTitleEdit("menu.projects"))
+    dispatch(onBreadcrumbEdit(`${adminRoot}/accounting/process/projects`))
   }, [])
 
   return (
@@ -23,4 +23,4 @@ const WorkOrders = (props) => {
   )
 };
 
-export default WorkOrders;
+export default Projects;

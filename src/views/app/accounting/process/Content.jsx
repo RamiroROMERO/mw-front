@@ -12,10 +12,10 @@ const Process = (props) => {
     {
       id: 1,
       icon: "large-icon bi bi-clipboard-check",
-      title: "menu.workOrders",
+      title: "menu.projects",
       fnOnclick: () => {
         navigate(
-          `${adminRoot}/accounting/process/workOrders`,
+          `${adminRoot}/accounting/process/projects`,
           { replace: true }
         );
       }

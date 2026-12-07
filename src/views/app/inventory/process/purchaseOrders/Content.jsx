@@ -340,12 +340,12 @@ const PurchaseOrders = (props) => {
       setLoading(false);
     });
     setLoading(true);
-    request.GET(`accounting/process/workOrders`, (resp) => {
+    request.GET('accounting/process/projects/getSL', (resp) => {
       const orders = resp.data.map((item) => {
         return {
-          label: item.description,
+          label: item.name,
           value: item.id,
-          idCtaCont: item.idCtaCont
+          costCtaCode: item.costCtaCode
         }
       })
       setListWorkOrders(orders);
