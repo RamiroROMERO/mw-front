@@ -8,11 +8,12 @@ import ProjectDetail from './ProjectDetail';
 import ModalViewProjects from './ModalViewProjects';
 import ModalCloseProject from './ModalCloseProject';
 import ModalProjectBudget from './ModalProjectBudget';
+import ModalProjectEstimates from './ModalProjectEstimates';
 
 const Projects = (props) => {
   const { setLoading } = props;
   const {
-    tableData, openModalView, setOpenModalView, fnView, propsToControlPanel, propsToDetail, propsToMsgDelete, propsToMsgAction, openModalClose, setOpenModalClose, closeData, openModalBudget, setOpenModalBudget, budgetData
+    tableData, openModalView, setOpenModalView, fnView, propsToControlPanel, propsToDetail, propsToMsgDelete, propsToMsgAction, openModalClose, setOpenModalClose, closeData, openModalBudget, setOpenModalBudget, budgetData, openModalEstimates, setOpenModalEstimates, estimatesData
   } = useProjects({ setLoading });
 
   const propsToModalView = {
@@ -41,6 +42,15 @@ const Projects = (props) => {
     data: budgetData
   };
 
+  const propsToModalEstimates = {
+    ModalContent: ModalProjectEstimates,
+    title: 'page.accProjects.estimate.title',
+    open: openModalEstimates,
+    setOpen: setOpenModalEstimates,
+    maxWidth: 'xl',
+    data: estimatesData
+  };
+
   return (
     <>
       <Row>
@@ -59,6 +69,7 @@ const Projects = (props) => {
       <Modal {...propsToModalView} />
       <Modal {...propsToModalClose} />
       <Modal {...propsToModalBudget} />
+      <Modal {...propsToModalEstimates} />
     </>
   );
 };

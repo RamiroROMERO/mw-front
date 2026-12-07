@@ -7,14 +7,16 @@ import DateCalendar from '@Components/dateCalendar';
 import DefaultCostCenters from '@Components/costCenter/DefaultCostCenters';
 import { formatNumber } from '@Helpers/Utils';
 import { useIntl } from 'react-intl';
-import { MAX_NAME, PHASE_COLOR, PHASE_TEXT, kindOptions } from './projectRules';
+import { KINDS, MAX_NAME, PHASE_COLOR, PHASE_TEXT, kindOptions } from './projectRules';
 
 // Formulario de Proyectos (Órdenes de Trabajo). `feedbackText` recibe la CLAVE de traducción (el componente la traduce). Un proyecto Cerrado o Anulado se ve en solo lectura.
-const ProjectDetail = ({ formState, onInputChange, errors, sendForm, listAccounts, listUsers, defaultCenters, editable, saved }) => {
+const ProjectDetail = ({ formState, onInputChange, errors, sendForm, listAccounts, listUsers, listCustomers = [], defaultCenters, editable, saved, contractLocked = false }) => {
   const intl = useIntl();
-  const { name, description, kind, costCtaCode, responsibleId, startDate, budgetAmount, phase, closeDate, total } = formState;
+  const { name, description, kind, costCtaCode, responsibleId, startDate, budgetAmount, phase, closeDate, total, customerId, contractAmount, advanceAmount, retentionPercent, taxPercent, incomeCtaCode, advanceCtaCode, retentionCtaCode } = formState;
   const error = (field) => (sendForm ? errors[field] : undefined);
   const disabled = !editable;
+  const isExternal = Number(kind) === KINDS.EXTERNAL;
+  const contractDisabled = disabled || contractLocked;
 
   return (
     <>
@@ -69,6 +71,41 @@ const ProjectDetail = ({ formState, onInputChange, errors, sendForm, listAccount
             invalid={!!error('description')} feedbackText={error('description')} />
         </Colxx>
       </Row>
+      {isExternal && (
+        <>
+          <hr />
+          <h6 className="mb-3">{intl.formatMessage({ id: 'page.accProjects.contract.title' })}</h6>
+          {contractLocked && <div className="alert alert-info py-2">{intl.formatMessage({ id: 'page.accProjects.contract.locked' })}</div>}
+          <Row>
+            <Colxx xxs={12} md={6}>
+              <SearchSelect label="page.accProjects.contract.customer" name="customerId" inputValue={Number(customerId) || 0} options={listCustomers} onChange={onInputChange} isDisabled={contractDisabled}
+                invalid={!!error('customerId')} feedbackText={error('customerId')} />
+            </Colxx>
+            {[['contractAmount', contractAmount, 'page.accProjects.contract.amount'], ['advanceAmount', advanceAmount, 'page.accProjects.contract.advance']].map(([field, value, label]) => (
+              <Colxx xxs={12} sm={6} md={3} key={field}>
+                <InputField name={field} label={label} value={value} onChange={onInputChange} type="number" min="0" step="0.01" disabled={contractDisabled}
+                  invalid={!!error(field)} feedbackText={error(field)} />
+              </Colxx>
+            ))}
+          </Row>
+          <Row>
+            {[['retentionPercent', retentionPercent, 'page.accProjects.contract.retention'], ['taxPercent', taxPercent, 'page.accProjects.contract.tax']].map(([field, value, label]) => (
+              <Colxx xxs={12} sm={6} md={3} key={field}>
+                <InputField name={field} label={label} value={value} onChange={onInputChange} type="number" min="0" max="100" step="0.01" disabled={contractDisabled}
+                  invalid={!!error(field)} feedbackText={error(field)} />
+              </Colxx>
+            ))}
+          </Row>
+          <Row>
+            {[['incomeCtaCode', incomeCtaCode, 'page.accProjects.contract.incomeAccount'], ['advanceCtaCode', advanceCtaCode, 'page.accProjects.contract.advanceAccount'], ['retentionCtaCode', retentionCtaCode, 'page.accProjects.contract.retentionAccount']].map(([field, value, label]) => (
+              <Colxx xxs={12} md={4} key={field}>
+                <SearchSelect label={label} name={field} inputValue={value} options={listAccounts} onChange={onInputChange} isDisabled={contractDisabled}
+                  invalid={!!error(field)} feedbackText={error(field)} />
+              </Colxx>
+            ))}
+          </Row>
+        </>
+      )}
       <DefaultCostCenters defaults={defaultCenters} disabled={disabled} />
     </>
   );

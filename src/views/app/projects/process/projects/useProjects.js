@@ -5,7 +5,7 @@ import { useForm } from '@Hooks';
 import createNotification from '@Containers/ui/Notifications';
 import { useDefaultCenters } from '@Components/costCenter/useDefaultCenters';
 import {
-  INITIAL_PROJECT_FORM, PROJECTS_PATH, PROJECTS_PRIVILEGE, REOPEN_PRIVILEGE, ACTION_PHASE, buildProjectPayload, mapProjectToForm, validateProject, validateCloseDate, phaseActions, isProjectEditable, localToday,
+  INITIAL_PROJECT_FORM, KINDS, PROJECTS_PATH, PROJECTS_PRIVILEGE, REOPEN_PRIVILEGE, ACTION_PHASE, buildProjectPayload, mapProjectToForm, validateProject, validateCloseDate, phaseActions, isProjectEditable, localToday,
   userOptions, accountOptions
 } from './projectRules';
 
@@ -41,6 +41,8 @@ export const useProjects = ({ setLoading }) => {
   const [openMsgAction, setOpenMsgAction] = useState(false);
   const [openModalClose, setOpenModalClose] = useState(false);
   const [openModalBudget, setOpenModalBudget] = useState(false);
+  const [openModalEstimates, setOpenModalEstimates] = useState(false);
+  const [listCustomers, setListCustomers] = useState([]);
   const canReopen = useMemo(canReopenProjects, []);
 
   const { formState, onInputChange, onResetForm, setBulkForm } = useForm({ ...INITIAL_PROJECT_FORM });
@@ -78,6 +80,8 @@ export const useProjects = ({ setLoading }) => {
     setBulkForm(mapProjectToForm(item));
     defaultCenters.load(item.id);
     setOpenModalView(false);
+    // La lista no trae si el proyecto ya tiene estimaciones (bloquea el contrato): se completa con la ficha.
+    request.GET(`${PROJECTS_PATH}/${item.id}`, (resp) => setBulkForm(mapProjectToForm(resp.data)), () => { });
   };
 
   const fnSave = () => {
@@ -147,6 +151,7 @@ export const useProjects = ({ setLoading }) => {
       setListAccounts(accountOptions(resp.data));
       setLoading(false);
     }, () => setLoading(false));
+    request.GET('billing/settings/customers/getSL', (resp) => setListCustomers((Array.isArray(resp.data) ? resp.data : []).map((c) => ({ value: Number(c.id), label: `${c.id} | ${c.name}` }))), () => { });
     request.GET('admin/users/getSL', (resp) => setListUsers(userOptions(resp.data)), () => { });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -158,7 +163,10 @@ export const useProjects = ({ setLoading }) => {
     fnSave,
     fnDelete: fnAskDelete,
     buttonsHome: actions.map((action) => ({ icon: ACTION_ICON[action], title: `page.accProjects.action.${action}`, onClick: () => fnAction(action) })),
-    buttonsOptions: saved ? [{ icon: 'bi bi-cash-coin', title: 'page.accProjects.budget.button', onClick: () => setOpenModalBudget(true) }] : [],
+    buttonsOptions: [
+      ...(saved ? [{ icon: 'bi bi-cash-coin', title: 'page.accProjects.budget.button', onClick: () => setOpenModalBudget(true) }] : []),
+      ...(saved && Number(formState.kind) === KINDS.EXTERNAL ? [{ icon: 'bi bi-receipt-cutoff', title: 'page.accProjects.estimate.button', onClick: () => setOpenModalEstimates(true) }] : [])
+    ],
     buttonsAdmin: [],
     disableTab: [false, true, true]
   };
@@ -169,7 +177,10 @@ export const useProjects = ({ setLoading }) => {
     setOpenModalView,
     fnView,
     propsToControlPanel,
-    propsToDetail: { formState, onInputChange, errors, sendForm, listAccounts, listUsers, defaultCenters, editable, saved },
+    propsToDetail: { formState, onInputChange, errors, sendForm, listAccounts, listUsers, listCustomers, defaultCenters, editable, saved, contractLocked: saved && Boolean(formState.hasEstimates) },
+    openModalEstimates,
+    setOpenModalEstimates,
+    estimatesData: { projectId: Number(id), kind: formState.kind, phase, startDate: formState.startDate, onChanged: () => fnLoadProject(id) },
     propsToMsgDelete: { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDelete, title: 'page.accProjects.msg.confirm.void' },
     propsToMsgAction: { open: openMsgAction, setOpen: setOpenMsgAction, fnOnOk: fnConfirmAction, title: `page.accProjects.msg.confirm.${pendingAction || 'start'}` },
     openModalClose,

@@ -34,12 +34,52 @@ export const INITIAL_PROJECT_FORM = Object.freeze({
   responsibleId: 0,
   startDate: '',
   budgetAmount: '',
+  customerId: 0,
+  contractAmount: '',
+  advanceAmount: '',
+  retentionPercent: '',
+  taxPercent: '',
+  incomeCtaCode: '',
+  advanceCtaCode: '',
+  retentionCtaCode: '',
+  hasEstimates: false,
   phase: '',
   closeDate: '',
   total: 0
 });
 
 const text = (value) => String(value ?? '').trim();
+
+// Contrato del proyecto externo (parte E): mismas reglas que valida el back (externalRules.validateContract).
+const moneyText = (value) => (value === undefined || value === null || Number(value) === 0 ? '' : String(Number(value)));
+const isMoney = (value) => Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= MAX_BUDGET && Math.abs(Number(value) * 100 - Math.round(Number(value) * 100)) < 1e-6;
+const isPercent = (value) => Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 100 && Math.abs(Number(value) * 100 - Math.round(Number(value) * 100)) < 1e-6;
+const orZero = (value) => (text(value) === '' ? 0 : value);
+
+export const validateContractFields = (form = {}) => {
+  const errors = {};
+  if (!(Number(form.customerId) > 0)) errors.customerId = 'page.accProjects.error.contract.customer';
+  if (text(form.contractAmount) === '' || !isMoney(form.contractAmount) || Number(form.contractAmount) <= 0) errors.contractAmount = 'page.accProjects.error.contract.amount';
+  if (!isMoney(orZero(form.advanceAmount)) || Number(orZero(form.advanceAmount)) > Number(form.contractAmount || 0)) errors.advanceAmount = 'page.accProjects.error.contract.advance';
+  if (!isPercent(orZero(form.retentionPercent))) errors.retentionPercent = 'page.accProjects.error.contract.percent';
+  if (!isPercent(orZero(form.taxPercent))) errors.taxPercent = 'page.accProjects.error.contract.percent';
+  if (!text(form.incomeCtaCode)) errors.incomeCtaCode = 'page.accProjects.error.contract.account';
+  if (Number(orZero(form.advanceAmount)) > 0 && !text(form.advanceCtaCode)) errors.advanceCtaCode = 'page.accProjects.error.contract.account';
+  if (Number(orZero(form.retentionPercent)) > 0 && !text(form.retentionCtaCode)) errors.retentionCtaCode = 'page.accProjects.error.contract.account';
+  return errors;
+};
+
+// Sin anticipo o sin retención sus cuentas no se envían (el back las deja en blanco).
+export const buildContractPayload = (form = {}) => ({
+  customerId: Number(form.customerId),
+  contractAmount: Number(form.contractAmount),
+  advanceAmount: Number(orZero(form.advanceAmount)),
+  retentionPercent: Number(orZero(form.retentionPercent)),
+  taxPercent: Number(orZero(form.taxPercent)),
+  incomeCtaCode: text(form.incomeCtaCode),
+  advanceCtaCode: Number(orZero(form.advanceAmount)) > 0 ? text(form.advanceCtaCode) : '',
+  retentionCtaCode: Number(orZero(form.retentionPercent)) > 0 ? text(form.retentionCtaCode) : ''
+});
 
 // Fecha de calendario YYYY-MM-DD válida (sin depender de la zona horaria).
 export const isCalendarDate = (value) => {
@@ -67,11 +107,13 @@ export const validateProject = (form = {}) => {
   else if (!isCalendarDate(form.startDate)) errors.startDate = 'page.accProjects.error.startDate.invalid';
   const budget = text(form.budgetAmount);
   if (budget !== '' && !(Number.isFinite(Number(budget)) && Number(budget) >= 0 && Number(budget) <= MAX_BUDGET)) errors.budgetAmount = 'page.accProjects.error.budgetAmount.invalid';
+  if (Number(form.kind) === KINDS.EXTERNAL) Object.assign(errors, validateContractFields(form));
   return errors;
 };
 
 // Cuerpo para el back: solo lo editable (el estado, el cierre y el total cambian con sus acciones).
 export const buildProjectPayload = (form) => ({
+  ...(Number(form.kind) === KINDS.EXTERNAL ? buildContractPayload(form) : {}),
   name: text(form.name).replace(/\s+/g, ' '),
   description: text(form.description),
   kind: Number(form.kind) || KINDS.INTERNAL,
@@ -90,6 +132,15 @@ export const mapProjectToForm = (item = {}) => ({
   responsibleId: Number(item.responsibleId) || 0,
   startDate: text(item.startDate).slice(0, 10),
   budgetAmount: item.budgetAmount === undefined || item.budgetAmount === null ? '' : String(Number(item.budgetAmount)),
+  customerId: Number(item.customerId) || 0,
+  contractAmount: moneyText(item.contractAmount),
+  advanceAmount: moneyText(item.advanceAmount),
+  retentionPercent: moneyText(item.retentionPercent),
+  taxPercent: moneyText(item.taxPercent),
+  incomeCtaCode: item.incomeCtaCode || '',
+  advanceCtaCode: item.advanceCtaCode || '',
+  retentionCtaCode: item.retentionCtaCode || '',
+  hasEstimates: Boolean(item.hasEstimates),
   phase: item.phase || PHASES.OPEN,
   closeDate: text(item.closeDate).slice(0, 10) === NO_DATE ? '' : text(item.closeDate).slice(0, 10),
   total: Number(item.total) || 0

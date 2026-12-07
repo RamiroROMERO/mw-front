@@ -41,8 +41,8 @@ describe('validateProject (mismas reglas del back)', () => {
 
 describe('payload y mapeo', () => {
   test('buildProjectPayload normaliza y solo manda lo editable (nunca estado, cierre ni total)', () => {
-    const payload = buildProjectPayload({ ...valid, name: '  Reparación   de Oficina  ', responsibleId: '7', kind: '2', budgetAmount: '', phase: 'CERRADO', closeDate: '2026-01-01', total: 9, id: 4 });
-    expect(payload).toEqual({ name: 'Reparación de Oficina', description: 'x', kind: 2, costCtaCode: '5010102025', responsibleId: 7, startDate: '2026-12-01', budgetAmount: 0 });
+    const payload = buildProjectPayload({ ...valid, name: '  Reparación   de Oficina  ', responsibleId: '7', kind: '1', budgetAmount: '', phase: 'CERRADO', closeDate: '2026-01-01', total: 9, id: 4 });
+    expect(payload).toEqual({ name: 'Reparación de Oficina', description: 'x', kind: 1, costCtaCode: '5010102025', responsibleId: 7, startDate: '2026-12-01', budgetAmount: 0 });
     ['phase', 'closeDate', 'total', 'id'].forEach((key) => expect(payload).not.toHaveProperty(key));
   });
   test('mapProjectToForm convierte la fila del back y oculta la fecha de "sin cierre"', () => {
@@ -102,5 +102,29 @@ describe('opciones de los combos', () => {
   });
   test('tipos de proyecto con su traducción', () => {
     expect(kindOptions((k) => k)).toEqual([{ id: KINDS.INTERNAL, name: 'page.accProjects.kind.internal' }, { id: KINDS.EXTERNAL, name: 'page.accProjects.kind.external' }]);
+  });
+});
+
+describe('contrato del proyecto externo (parte E)', () => {
+  const contract = { customerId: 4, contractAmount: '1000', advanceAmount: '200', retentionPercent: '5', taxPercent: '15', incomeCtaCode: '4010', advanceCtaCode: '2010', retentionCtaCode: '1020' };
+  test('un proyecto externo exige cliente, monto, ISV/retención válidos y las cuentas pedidas', () => {
+    const ext = { ...valid, kind: 2 };
+    expect(validateProject({ ...ext, ...contract })).toEqual({});
+    expect(Object.keys(validateProject(ext))).toEqual(expect.arrayContaining(['customerId', 'contractAmount', 'incomeCtaCode']));
+    expect(validateProject({ ...ext, ...contract, advanceAmount: '2000' }).advanceAmount).toBeTruthy();
+    expect(validateProject({ ...ext, ...contract, retentionPercent: '101' }).retentionPercent).toBeTruthy();
+    expect(validateProject({ ...ext, ...contract, advanceCtaCode: '' }).advanceCtaCode).toBeTruthy();
+  });
+  test('sin anticipo ni retención no se piden sus cuentas; uno interno no valida contrato', () => {
+    expect(validateProject({ ...valid, kind: 2, ...contract, advanceAmount: '', retentionPercent: '', advanceCtaCode: '', retentionCtaCode: '' })).toEqual({});
+    expect(validateProject({ ...valid, kind: 1 })).toEqual({});
+  });
+  test('el payload externo manda el contrato; sin anticipo o retención sus cuentas van en blanco', () => {
+    expect(buildProjectPayload({ ...valid, kind: 2, ...contract })).toMatchObject({ kind: 2, customerId: 4, contractAmount: 1000, advanceAmount: 200, retentionPercent: 5, taxPercent: 15, incomeCtaCode: '4010', advanceCtaCode: '2010', retentionCtaCode: '1020' });
+    expect(buildProjectPayload({ ...valid, kind: 2, ...contract, advanceAmount: '', retentionPercent: '' })).toMatchObject({ advanceAmount: 0, advanceCtaCode: '', retentionPercent: 0, retentionCtaCode: '' });
+    expect(buildProjectPayload({ ...valid, kind: 1, ...contract })).not.toHaveProperty('contractAmount');
+  });
+  test('mapProjectToForm trae el contrato y si ya tiene estimaciones', () => {
+    expect(mapProjectToForm({ kind: 2, customerId: 4, contractAmount: '1000.00', advanceAmount: '0.00', hasEstimates: 1 })).toMatchObject({ customerId: 4, contractAmount: '1000', advanceAmount: '', hasEstimates: true });
   });
 });
