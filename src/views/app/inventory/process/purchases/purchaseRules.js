@@ -43,6 +43,9 @@ export const lastSixAsNumber = (invoiceNumber) => {
 export const resolveDateOut = ({ typeFp, date, dateOut }) => (Number(typeFp) === CASH ? date : dateOut);
 
 // Facturas complementarias y de combustible usan el mismo modelo, pero no exigen almacén.
+// SPEC v2-177-sr parte C: una compra directa (con proyecto o con cuenta de costo/gasto) no tiene almacén ni se aplica a inventario.
+export const isDirectPurchase = (form = {}) => Number(form.workOrderId) > 0 || text(form.expenseCtaCode) !== '';
+
 const isMainPurchase = (form) => !(isFlag(form.isExpense) || isFlag(form.doctoComb));
 
 // Validación del encabezado. Devuelve { campo: idDeTraducción } solo con los que fallan. El CAI es opcional.
@@ -62,7 +65,7 @@ export const validateHeader = (form, now = new Date()) => {
   if (text(form.cai).length > MAX_CAI) errors.cai = 'msg.purchase.maxLength';
 
   if (!isPositiveInt(form.providerId)) errors.providerId = 'msg.required.select.provider';
-  if (isMainPurchase(form) && !isPositiveInt(form.storeId)) errors.storeId = 'msg.required.select.storeId';
+  if (isMainPurchase(form) && !isDirectPurchase(form) && !isPositiveInt(form.storeId)) errors.storeId = 'msg.required.select.storeId';
   if (!isPositiveInt(form.paymentTypeId)) errors.paymentTypeId = 'msg.required.select.paymentType';
   if (![CASH, CREDIT].includes(Number(form.typeFp))) errors.typeFp = 'msg.required.select.typePurchase';
 
@@ -144,7 +147,10 @@ export const buildPurchasePayload = (form, lines, { isNew = true } = {}) => ({
   providerId: form.providerId,
   cai: form.cai,
   invoiceNumber: text(form.invoiceNumber),
-  storeId: form.storeId,
+  storeId: isDirectPurchase(form) ? 0 : form.storeId,
+  // Con proyecto la cuenta es la del proyecto: no se manda otra.
+  workOrderId: Number(form.workOrderId) > 0 ? Number(form.workOrderId) : 0,
+  expenseCtaCode: Number(form.workOrderId) > 0 ? '' : text(form.expenseCtaCode),
   typeFp: Number(form.typeFp),
   dateOut: resolveDateOut(form),
   paymentTypeId: form.paymentTypeId,

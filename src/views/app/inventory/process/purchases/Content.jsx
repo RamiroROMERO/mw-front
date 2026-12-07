@@ -28,9 +28,9 @@ const Purchases = (props) => {
 
   const { formStateDeta, formValidationDeta, onInputChangeDeta, onResetFormDeta, setBulkFormDeta, openModalProducts, openModalLine, setOpenModalLine, setOpenModalProducts, fnViewProducts, fnSelectProduct } = usePurchaseDeta({ setLoading, setPurchaseDetail })
 
-  const { listDocuments, listPaymentTypes, listProviders, listStores, propsToControlPanel, propsToModalViewPdf, openModalPurchases, setOpenModalPurchases, openMsgCancelPurchase, setOpenMsgCancelPurchase, fnOkCancelPurchase, sendForm, formState, formValidation, onInputChange, setBulkForm, fnSelectPurchase, sendFormDeta, setSendFormDeta, dataOrders, openModalViewOrders, setOpenModalViewOrders, fnViewOrder, openMsgReplaceDetail, setOpenMsgReplaceDetail, fnOkReplaceDetail, openModalApplyInventory, setOpenModalApplyInventory, applyInventoryRows, fnUpdateApplyInventoryRow, fnConfirmApplyInventory, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, openModalExonerated, setOpenModalExonerated, openModalImportation, setOpenModalImportation, propsToComplementary, propsToAdvances, processing, costSettings } = usePurchases({ setLoading, onResetFormDeta, purchaseDetail, setPurchaseDetail })
+  const { listDocuments, listPaymentTypes, listProviders, listStores, listProjects, listAccounts, propsToControlPanel, propsToModalViewPdf, openModalPurchases, setOpenModalPurchases, openMsgCancelPurchase, setOpenMsgCancelPurchase, fnOkCancelPurchase, sendForm, formState, formValidation, onInputChange, setBulkForm, fnSelectPurchase, sendFormDeta, setSendFormDeta, dataOrders, openModalViewOrders, setOpenModalViewOrders, fnViewOrder, openMsgReplaceDetail, setOpenMsgReplaceDetail, fnOkReplaceDetail, openModalApplyInventory, setOpenModalApplyInventory, applyInventoryRows, fnUpdateApplyInventoryRow, fnConfirmApplyInventory, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, openModalExonerated, setOpenModalExonerated, openModalImportation, setOpenModalImportation, propsToComplementary, propsToAdvances, processing, costSettings } = usePurchases({ setLoading, onResetFormDeta, purchaseDetail, setPurchaseDetail })
 
-  const { documentCode, storeId, providerId, paymentTypeId, cai, invoiceNumber, date, dateOut, requestedBy, purchaseOrderId,
+  const { documentCode, storeId, workOrderId, expenseCtaCode, providerId, paymentTypeId, cai, invoiceNumber, date, dateOut, requestedBy, purchaseOrderId,
     typeFp, valueSubtotal, valueDiscount, valueExempt, valueExonerated, valueTaxable, valueTax, freight, otherCharges, valueTotal, bonification,
     exemptedCertificate, exemptedNumber, exemptedRecord, importNumberDua, importTicket, importCif, importDai, importSelectiveTax } = formState;
 
@@ -41,6 +41,10 @@ const Purchases = (props) => {
     documentId: formState.documentId > 0 ? formState.documentId : '',
     documentCode,
     storeId,
+    workOrderId,
+    expenseCtaCode,
+    listProjects,
+    listAccounts,
     providerId,
     paymentTypeId,
     cai,

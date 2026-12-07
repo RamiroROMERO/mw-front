@@ -10,6 +10,8 @@ export const usePurchaseFormLists = ({ setLoading }) => {
   const [listStores, setListStores] = useState([]);
   const [listProviders, setListProviders] = useState([]);
   const [listPaymentTypes, setListPaymentTypes] = useState([]);
+  const [listProjects, setListProjects] = useState([]);
+  const [listAccounts, setListAccounts] = useState([]);
 
   useEffect(() => {
     setLoading(true);
@@ -72,7 +74,14 @@ export const usePurchaseFormLists = ({ setLoading }) => {
 
       setLoading(false);
     });
+    // SPEC v2-177-sr parte C: proyectos abiertos y cuentas de movimiento para la compra directa.
+    request.GET('accounting/process/projects/getSL', (resp) => {
+      setListProjects(resp.data.map((item) => ({ value: item.id, label: item.name })));
+    }, () => { });
+    request.GET('accounting/settings/accountants/getSL?status=1', (resp) => {
+      setListAccounts(resp.data.filter((item) => Number(item.opera) === 1).map((item) => ({ value: item.cta, label: `${item.cta} - ${item.nombre}` })));
+    }, () => { });
   }, []);
 
-  return { listDocuments, listStores, listProviders, listPaymentTypes };
+  return { listDocuments, listStores, listProviders, listPaymentTypes, listProjects, listAccounts };
 };

@@ -12,12 +12,12 @@ import { usePurchaseProcessing } from './usePurchaseProcessing';
 import { usePurchaseComplementary } from './usePurchaseComplementary';
 import { useCostCenterSettings } from '@Components/costCenter/useCostCenterSettings';
 import { centersPayload } from '@Components/costCenter/costCenterRules';
-import { buildPurchasePayload, calculateTotals, CASH, formFromSaved, invoiceNumberChanged, lineFromServer, validateHeader } from './purchaseRules';
+import { buildPurchasePayload, calculateTotals, CASH, formFromSaved, invoiceNumberChanged, isDirectPurchase, lineFromServer, validateHeader } from './purchaseRules';
 import { distributionStatus } from './purchaseAdvanceRules';
 
 export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setPurchaseDetail }) => {
 
-  const { listDocuments, listStores, listProviders, listPaymentTypes } = usePurchaseFormLists({ setLoading });
+  const { listDocuments, listStores, listProviders, listPaymentTypes, listProjects, listAccounts } = usePurchaseFormLists({ setLoading });
   const [openModalPurchases, setOpenModalPurchases] = useState(false);
   const [openMsgCancelPurchase, setOpenMsgCancelPurchase] = useState(false);
   const [openModalExonerated, setOpenModalExonerated] = useState(false);
@@ -36,6 +36,7 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
     cai: '',
     invoiceNumber: '',
     storeId: 0,
+    workOrderId: 0,
     valueSubtotal: 0,
     valueDiscount: 0,
     valueExonerated: 0,
@@ -226,7 +227,9 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
       {
         title: "button.applyInventory",
         icon: "bi bi-check2",
-        onClick: fnApplyInventory
+        onClick: fnApplyInventory,
+        // SPEC v2-177-sr parte C: una compra directa (proyecto o cuenta de costo/gasto) no pasa por inventario.
+        disabled: isDirectPurchase(formState)
       },
       {
         title: "button.count",
@@ -276,6 +279,8 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
     listPaymentTypes,
     listProviders,
     listStores,
+    listProjects,
+    listAccounts,
     propsToControlPanel,
     propsToModalViewPdf,
     openModalPurchases,

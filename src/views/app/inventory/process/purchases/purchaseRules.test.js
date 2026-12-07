@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   CASH, CREDIT, validateHeader, validateLine, calculatePurchaseLine, calculateTotals, lastSixAsNumber, isFutureDate,
-  resolveDateOut, buildPurchasePayload, buildDetailLine, packFactor, toBaseUnits, formFromSaved, invoiceNumberChanged, lineFromServer, lineFromOrder, headerFromOrder, processOrderLines, buildProcessOrderPayload, lineFromProduct, existenceInStore
+  resolveDateOut, buildPurchasePayload, buildDetailLine, packFactor, toBaseUnits, formFromSaved, invoiceNumberChanged, lineFromServer, lineFromOrder, headerFromOrder, processOrderLines, buildProcessOrderPayload, lineFromProduct, existenceInStore, isDirectPurchase
 } from './purchaseRules';
 
 // Los casos y los números son los de PurchaseDTO.test.js y PurchaseDetailDTO.test.js del back.
@@ -190,11 +190,11 @@ describe('calculateTotals', () => {
 describe('payloads: compra completa con details (SPEC v2-22-sr)', () => {
   const FORM = {
     ...HEADER, id: 5, documentId: 7, cai: '', valueSubtotal: 1, valueDiscount: 0, valueExonerated: 0, valueExempt: 1, valueTaxable: 0,
-    valueTax: 0, freight: 0, otherCharges: 0, valueTotal: 1, expenseCtaCode: 'X', purchaseOrderId: 0, requestedBy: '', description: '',
+    valueTax: 0, freight: 0, otherCharges: 0, valueTotal: 1, expenseCtaCode: '', purchaseOrderId: 0, requestedBy: '', description: '',
     providerType: 1, exemptedCertificate: '', exemptedNumber: '', exemptedRecord: '', importNumberDua: '', importTicket: '',
     importCif: 0, importDai: 0, importSelectiveTax: 0, state: 'Cerrada', forma: 2, pdaNumber: 9
   };
-  const SERVER_FIELDS = ['documentId', 'subtotal', 'discount', 'tax', 'total', 'valueExonerated', 'valueExempt', 'valueTaxable', 'state', 'forma', 'pdaNumber', 'expenseCtaCode', 'typeDocto', 'id'];
+  const SERVER_FIELDS = ['documentId', 'subtotal', 'discount', 'tax', 'total', 'valueExonerated', 'valueExempt', 'valueTaxable', 'state', 'forma', 'pdaNumber', 'typeDocto', 'id'];
 
   it('la cabecera usa los nombres del back y trae las líneas en details', () => {
     const body = buildPurchasePayload(FORM, [LINE]);
@@ -364,9 +364,9 @@ describe('"Procesar" una orden: una sola llamada', () => {
     });
     expect(body.details).toHaveLength(2);
   });
-  it('no manda importes, correlativo ni cuenta de gasto: los decide el back', () => {
+  it('no manda importes ni correlativo: los decide el back (la cuenta de gasto sí va, es la de la compra directa)', () => {
     const body = buildProcessOrderPayload(FORM, PRODUCTS);
-    ['subtotal', 'subTotal', 'tax', 'total', 'discount', 'documentId', 'valueTaxable', 'valueExempt', 'valueExonerated', 'state', 'forma', 'expenseCtaCode'].forEach(
+    ['subtotal', 'subTotal', 'tax', 'total', 'discount', 'documentId', 'valueTaxable', 'valueExempt', 'valueExonerated', 'state', 'forma'].forEach(
       (key) => expect(body[key]).toBeUndefined()
     );
   });
@@ -409,5 +409,27 @@ describe('existencia del almacén (getStock)', () => {
     expect(existenceInStore({ applies: false, rows: [], total: 0 }, 1)).toBe(0);
     expect(existenceInStore(undefined, 1)).toBe(0);
     expect(existenceInStore({ applies: true }, 1)).toBe(0);
+  });
+});
+
+describe('compra directa (SPEC v2-177-sr parte C)', () => {
+  const base = { documentCode: 'CPA', date: '2026-08-10', providerId: 6, invoiceNumber: '000-001-01-00000123', paymentTypeId: 2, typeFp: 2, dateOut: '2026-09-10', storeId: 0 };
+  it('isDirectPurchase: con proyecto o con cuenta de costo/gasto', () => {
+    expect(isDirectPurchase({ workOrderId: 4 })).toBe(true);
+    expect(isDirectPurchase({ workOrderId: '4' })).toBe(true);
+    expect(isDirectPurchase({ expenseCtaCode: '6010199009' })).toBe(true);
+    expect(isDirectPurchase({ workOrderId: 0, expenseCtaCode: '  ' })).toBe(false);
+    expect(isDirectPurchase()).toBe(false);
+  });
+  it('el almacén es obligatorio solo si la compra va a inventario', () => {
+    expect(validateHeader(base).storeId).toBe('msg.required.select.storeId');
+    expect(validateHeader({ ...base, workOrderId: 4 }).storeId).toBeUndefined();
+    expect(validateHeader({ ...base, expenseCtaCode: '6010199009' }).storeId).toBeUndefined();
+  });
+  it('el cuerpo manda almacén 0 en una compra directa y, con proyecto, ninguna cuenta propia', () => {
+    const form = { ...base, storeId: 3 };
+    expect(buildPurchasePayload(form, [])).toMatchObject({ storeId: 3, workOrderId: 0, expenseCtaCode: '' });
+    expect(buildPurchasePayload({ ...form, workOrderId: '4', expenseCtaCode: '6010199009' }, [])).toMatchObject({ storeId: 0, workOrderId: 4, expenseCtaCode: '' });
+    expect(buildPurchasePayload({ ...form, expenseCtaCode: ' 6010199009 ' }, [])).toMatchObject({ storeId: 0, workOrderId: 0, expenseCtaCode: '6010199009' });
   });
 });

@@ -34,7 +34,7 @@ const ModalProcessOrder = ({ data, setOpen }) => {
     expenseCtaCode: [(val) => val !== "", "msg.required.select.noCtaExpense"]
   }
 
-  const { formState, formValidation, isFormValid, onInputChange, onResetForm, setBulkForm } = useForm({
+  const { formState, formValidation, isFormValid, onInputChange, setBulkForm } = useForm({
     id: 0,
     documentCode: "",
     documentId: 0,
@@ -57,13 +57,13 @@ const ModalProcessOrder = ({ data, setOpen }) => {
     typeFp: 0,
   }, purchaseOrdersValid);
 
-  const { id, documentCode, idProvider, providerType, cai, invoiceNumber, date, dateOut, expenseCtaCode, subTotal, valueExempt, valueTaxable, valueExonerated,
+  const { documentCode, idProvider, providerType, cai, invoiceNumber, date, dateOut, expenseCtaCode, subTotal, valueExempt, valueTaxable, valueExonerated,
     discount, tax, otherCharges, freight, total, typeFp } = formState;
 
   const { documentCodeValid, caiValid, invoiceNumberValid, dateValid, dateOutValid, idProviderValid, typeFpValid, totalValid,
     expenseCtaCodeValid } = formValidation;
 
-  const [table, setTable] = useState({
+  const [table] = useState({
     title: "",
     columns: [
       {
@@ -168,7 +168,10 @@ const ModalProcessOrder = ({ data, setOpen }) => {
       purchaseOrderId,
       requestedBy,
       description,
-      providerType
+      providerType,
+      // La compra nace directa: va a la cuenta del proyecto de la orden (si lo tiene) o a la cuenta de gasto elegida; no pasa por inventario.
+      workOrderId: validInt(workOrderId),
+      expenseCtaCode
     }, dataProducts);
 
     setSendForm(false);
@@ -179,30 +182,8 @@ const ModalProcessOrder = ({ data, setOpen }) => {
       fnGetDocuments(purchaseOrderId);
       fnViewOrderDetail(purchaseOrderId);
       setOpen(false);
-      if (validInt(workOrderId) > 0) {
-        // guardar detalle de orden de trabajo si existe
-        const detailWorkOrder = {
-          fatherId: workOrderId,
-          providerId: idProvider,
-          documentId: saved.documentId,
-          documentCode,
-          date,
-          subtotal: subTotal,
-          discount,
-          valGrav: valueTaxable,
-          valExent: valueExempt,
-          valTax: tax,
-          valOthers: otherCharges + freight,
-          total
-        }
-        request.POST('accounting/process/workOrderDetail', detailWorkOrder, () => {
-          setLoading(false)
-        }, () => {
-          setLoading(false);
-        }, false);
-      } else {
-        setLoading(false);
-      }
+      // SPEC v2-177-sr parte C: la compra directa se imputa al proyecto en el back al contabilizar; ya no se guarda el detalle desde aquí.
+      setLoading(false);
     }, () => {
       setLoading(false);
     });

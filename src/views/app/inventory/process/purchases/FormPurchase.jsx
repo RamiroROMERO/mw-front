@@ -10,13 +10,15 @@ import { ContainerWithLabel } from '@Components/containerWithLabel'
 import { useIntl } from 'react-intl'
 import { validInt } from '@Helpers/Utils'
 import { isFieldLocked } from './purchaseProcessingRules'
+import { isDirectPurchase } from './purchaseRules'
 
-const FormPurchase = ({ documentId, documentCode, storeId, providerId, paymentTypeId, cai, invoiceNumber, date, dateOut, requestedBy, purchaseOrderId,
+const FormPurchase = ({ documentId, documentCode, storeId, workOrderId, expenseCtaCode, listProjects, listAccounts, providerId, paymentTypeId, cai, invoiceNumber, date, dateOut, requestedBy, purchaseOrderId,
   typeFp, listDocuments, listStores, listProviders, listPaymentTypes, onInputChange, setBulkForm, formValidation, sendForm, processing }) => {
 
   const { documentCodeValid, providerIdValid, caiValid, invoiceNumberValid, storeIdValid, paymentTypeIdValid, dateValid, dateOutValid, typeFpValid } = formValidation;
   const intl = useIntl();
   const isCash = validInt(typeFp) === 1;
+  const isDirect = isDirectPurchase({ workOrderId, expenseCtaCode });
   // SPEC v2-29-sr: en una compra procesada los campos contables se deshabilitan; quedan editables el CAI y el solicitante.
   const locked = (field) => isFieldLocked(processing, field);
 
@@ -144,6 +146,34 @@ const FormPurchase = ({ documentId, documentCode, storeId, providerId, paymentTy
                 />
               </Colxx>
               <Colxx xxs="12">
+                <SearchSelect
+                  label="page.purchases.select.projectId"
+                  name="workOrderId"
+                  inputValue={Number(workOrderId) || 0}
+                  options={listProjects}
+                  onChange={onInputChange}
+                  isDisabled={locked('workOrderId')}
+                />
+              </Colxx>
+              {!(Number(workOrderId) > 0) && (
+                <Colxx xxs="12">
+                  <SearchSelect
+                    label="page.purchases.select.expenseCtaCode"
+                    name="expenseCtaCode"
+                    inputValue={expenseCtaCode || ''}
+                    options={listAccounts}
+                    onChange={onInputChange}
+                    isDisabled={locked('expenseCtaCode')}
+                  />
+                </Colxx>
+              )}
+              {isDirect && (
+                <Colxx xxs="12">
+                  <small className="text-muted d-block mb-2">{intl.formatMessage({ id: 'page.purchases.directNotice' })}</small>
+                </Colxx>
+              )}
+              {!isDirect && (
+              <Colxx xxs="12">
                 <SimpleSelect
                   name="storeId"
                   label="page.purchases.input.storeIdRequired"
@@ -155,6 +185,7 @@ const FormPurchase = ({ documentId, documentCode, storeId, providerId, paymentTy
                   feedbackText={sendForm && (storeIdValid || null)}
                 />
               </Colxx>
+              )}
               <Colxx xxs="12">
                 <SearchSelect
                   label='page.purchases.select.paymentMethodRequired'

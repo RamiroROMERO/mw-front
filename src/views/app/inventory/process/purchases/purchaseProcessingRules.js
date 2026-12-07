@@ -8,7 +8,7 @@ export const NOT_PROCESSED = Object.freeze({ isProcessed: false, reasons: Object
 
 // Campos del formulario que el back rechaza cambiar en una compra procesada (mismos de `LOCKED_FIELDS` del back).
 // Siguen editables: CAI, solicitante y los datos de exoneración e importación (modales).
-export const LOCKED_FORM_FIELDS = ['providerId', 'invoiceNumber', 'storeId', 'paymentTypeId', 'date', 'dateOut', 'typeFp', 'purchaseOrderId'];
+export const LOCKED_FORM_FIELDS = ['providerId', 'invoiceNumber', 'storeId', 'paymentTypeId', 'date', 'dateOut', 'typeFp', 'purchaseOrderId', 'workOrderId', 'expenseCtaCode'];
 
 // Solo una compra ya guardada tiene estado que consultar.
 export const shouldFetchProcessing = (id) => Number.isInteger(Number(id)) && Number(id) > 0;

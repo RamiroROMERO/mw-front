@@ -71,7 +71,7 @@ describe('isFieldLocked', () => {
   });
 
   test('los campos bloqueados son los de la spec', () => {
-    expect(LOCKED_FORM_FIELDS).toEqual(['providerId', 'invoiceNumber', 'storeId', 'paymentTypeId', 'date', 'dateOut', 'typeFp', 'purchaseOrderId']);
+    expect(LOCKED_FORM_FIELDS).toEqual(['providerId', 'invoiceNumber', 'storeId', 'paymentTypeId', 'date', 'dateOut', 'typeFp', 'purchaseOrderId', 'workOrderId', 'expenseCtaCode']);
   });
 });
 
