@@ -7,11 +7,12 @@ import { useProjects } from './useProjects';
 import ProjectDetail from './ProjectDetail';
 import ModalViewProjects from './ModalViewProjects';
 import ModalCloseProject from './ModalCloseProject';
+import ModalProjectBudget from './ModalProjectBudget';
 
 const Projects = (props) => {
   const { setLoading } = props;
   const {
-    tableData, openModalView, setOpenModalView, fnView, propsToControlPanel, propsToDetail, propsToMsgDelete, propsToMsgAction, openModalClose, setOpenModalClose, closeData
+    tableData, openModalView, setOpenModalView, fnView, propsToControlPanel, propsToDetail, propsToMsgDelete, propsToMsgAction, openModalClose, setOpenModalClose, closeData, openModalBudget, setOpenModalBudget, budgetData
   } = useProjects({ setLoading });
 
   const propsToModalView = {
@@ -31,6 +32,15 @@ const Projects = (props) => {
     data: closeData
   };
 
+  const propsToModalBudget = {
+    ModalContent: ModalProjectBudget,
+    title: 'page.accProjects.budget.title',
+    open: openModalBudget,
+    setOpen: setOpenModalBudget,
+    maxWidth: 'lg',
+    data: budgetData
+  };
+
   return (
     <>
       <Row>
@@ -48,6 +58,7 @@ const Projects = (props) => {
       <Confirmation {...propsToMsgAction} />
       <Modal {...propsToModalView} />
       <Modal {...propsToModalClose} />
+      <Modal {...propsToModalBudget} />
     </>
   );
 };

@@ -150,6 +150,7 @@ export const buildPurchasePayload = (form, lines, { isNew = true } = {}) => ({
   storeId: isDirectPurchase(form) ? 0 : form.storeId,
   // Con proyecto la cuenta es la del proyecto: no se manda otra.
   workOrderId: Number(form.workOrderId) > 0 ? Number(form.workOrderId) : 0,
+  rubroId: Number(form.workOrderId) > 0 && Number(form.rubroId) > 0 ? Number(form.rubroId) : 0, // SPEC v2-177-sr parte D
   expenseCtaCode: Number(form.workOrderId) > 0 ? '' : text(form.expenseCtaCode),
   typeFp: Number(form.typeFp),
   dateOut: resolveDateOut(form),

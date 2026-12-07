@@ -150,6 +150,7 @@ export const buildOrderPayload = (form, details) => ({
   expectedDate: text(form.expectedDate) === '' ? EMPTY_DATE : form.expectedDate,
   creditDays: validIntOrZero(form.creditDays),
   workOrderId: validIntOrZero(form.workOrderId),
+  rubroId: validIntOrZero(form.workOrderId) > 0 ? validIntOrZero(form.rubroId) : 0, // SPEC v2-177-sr parte D
   valueOthers: num(form.valueOthers),
   descriptionOthers: text(form.descriptionOthers),
   details: details.map((line) => ({

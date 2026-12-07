@@ -1,0 +1,66 @@
+// Reportes de proyectos (SPEC v2-177-sr parte D). Mismas validaciones que el back (validateProjectReportQuery): un filtro inválido se marca y NO llama al back.
+export const REPORTS_PATH = 'projects/reports/projectReports';
+export const MAX_RANGE_DAYS = 3660;
+
+export const REPORT_TYPES = Object.freeze([
+  { id: 'statement', label: 'page.projectReports.type.statement', file: 'Estado del Proyecto', needsProject: true, dates: false,
+    columns: [{ field: 'rubro', label: 'page.projectReports.col.rubro' }, { field: 'budget', label: 'page.projectReports.col.budget', number: true }, { field: 'committed', label: 'page.projectReports.col.committed', number: true },
+      { field: 'executed', label: 'page.projectReports.col.executed', number: true }, { field: 'available', label: 'page.projectReports.col.available', number: true, signed: true }] },
+  { id: 'movements', label: 'page.projectReports.type.movements', file: 'Movimientos del Proyecto', needsProject: true, dates: true,
+    columns: [{ field: 'date', label: 'page.projectReports.col.date' }, { field: 'document', label: 'page.projectReports.col.document' }, { field: 'number', label: 'page.projectReports.col.number' },
+      { field: 'description', label: 'page.projectReports.col.description' }, { field: 'rubro', label: 'page.projectReports.col.rubro' }, { field: 'total', label: 'page.projectReports.col.total', number: true }] },
+  { id: 'list', label: 'page.projectReports.type.list', file: 'Listado de Proyectos', needsProject: false, dates: false,
+    columns: [{ field: 'name', label: 'page.projectReports.col.project' }, { field: 'responsible', label: 'page.projectReports.col.responsible' }, { field: 'phase', label: 'page.projectReports.col.phase' },
+      { field: 'startDate', label: 'page.projectReports.col.startDate' }, { field: 'budget', label: 'page.projectReports.col.budget', number: true }, { field: 'committed', label: 'page.projectReports.col.committed', number: true },
+      { field: 'executed', label: 'page.projectReports.col.executed', number: true }, { field: 'available', label: 'page.projectReports.col.available', number: true, signed: true }] }
+]);
+
+export const typeOf = (id) => REPORT_TYPES.find((t) => t.id === id) || REPORT_TYPES[0];
+
+const text = (v) => String(v ?? '').trim();
+
+export const isCalendarDate = (value) => {
+  const t = text(value).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return false;
+  const [y, m, d] = t.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+};
+
+const daysBetween = (a, b) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86400000);
+
+// { campo: claveDeTraducción }; vacío = válido. Los movimientos aceptan rango opcional (si viene una fecha vienen las dos).
+export const validateReport = (typeId, form = {}) => {
+  const def = typeOf(typeId);
+  const errors = {};
+  if (def.needsProject && !(Number(form.projectId) > 0)) errors.projectId = 'page.projectReports.error.project';
+  if (def.dates && (text(form.dateStart) !== '' || text(form.dateEnd) !== '')) {
+    const start = text(form.dateStart).slice(0, 10);
+    const end = text(form.dateEnd).slice(0, 10);
+    if (!isCalendarDate(start)) errors.dateStart = 'page.projectReports.error.date';
+    if (!isCalendarDate(end)) errors.dateEnd = 'page.projectReports.error.date';
+    if (!errors.dateStart && !errors.dateEnd) {
+      if (start > end) errors.dateEnd = 'page.projectReports.error.range';
+      else if (daysBetween(start, end) > MAX_RANGE_DAYS) errors.dateEnd = 'page.projectReports.error.tooLarge';
+    }
+  }
+  return errors;
+};
+
+// URL y parámetros (en `params`, nunca escritos en la URL: GETPdf agrega `?` + data).
+export const buildReportRequest = (typeId, form = {}, format = 'json') => {
+  const def = typeOf(typeId);
+  const params = {};
+  if (def.needsProject) params.projectId = Number(form.projectId);
+  if (def.dates && text(form.dateStart) !== '' && text(form.dateEnd) !== '') { params.dateStart = text(form.dateStart).slice(0, 10); params.dateEnd = text(form.dateEnd).slice(0, 10); }
+  if (format === 'pdf' || format === 'xlsx') params.format = format;
+  return { url: `${REPORTS_PATH}/${def.id}`, params, fileName: `${def.file}.${format === 'xlsx' ? 'xlsx' : 'pdf'}` };
+};
+
+export const normalizeReport = (data) => ({
+  rows: Array.isArray(data?.rows) ? data.rows : [],
+  totals: data?.totals && typeof data.totals === 'object' ? data.totals : {}
+});
+
+// Un disponible negativo es sobregiro: se avisa en la fila, no bloquea nada.
+export const isOverrun = (value) => Number(value) < 0;

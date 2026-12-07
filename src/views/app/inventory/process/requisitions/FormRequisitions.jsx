@@ -1,6 +1,7 @@
 import { Row } from 'reactstrap'
 import { Colxx } from '@Components/common/CustomBootstrap'
-import SearchSelect from '@Components/SearchSelect/SearchSelect'
+import SearchSelect from '@Components/SearchSelect/SearchSelect'
+import ProjectRubroSelect from '@Components/projectRubro/ProjectRubroSelect';
 import DateCalendar from '@Components/dateCalendar'
 import { InputField } from '@Components/inputFields'
 import { ContainerWithLabel } from '@Components/containerWithLabel'
@@ -15,7 +16,7 @@ const APPLY_TO_OPTIONS = [
   { id: 'Gasto', name: 'Gasto' }
 ]
 
-const FormRequisitions = ({documentId, documentCode, sourceStoreId, originCtaCode, assignStoreId, assignCtaCode, applyTo, workOrderId, date, physicalNumber, listDocuments, listStores, listDestinations, listProjects, onInputChange, formValidation, sendForm, listAccounts, onBulkForm, disabled, isProcessed, isVoided, pdaNumber}) => {
+const FormRequisitions = ({documentId, documentCode, sourceStoreId, originCtaCode, assignStoreId, assignCtaCode, applyTo, workOrderId, rubroId, date, physicalNumber, listDocuments, listStores, listDestinations, listProjects, onInputChange, formValidation, sendForm, listAccounts, onBulkForm, disabled, isProcessed, isVoided, pdaNumber}) => {
   const intl = useIntl();
 
   const {documentCodeValid, sourceStoreIdValid, assignStoreIdValid, dateValid, physicalNumberValid, applyToValid} = formValidation;
@@ -154,6 +155,9 @@ const FormRequisitions = ({documentId, documentCode, sourceStoreId, originCtaCod
             {Number(workOrderId) > 0 && (
               <small className="text-muted d-block mb-2">{intl.formatMessage({ id: 'page.requisitions.projectNotice' })}</small>
             )}
+          </Colxx>
+          <Colxx xxs="12" xs="6" sm="12">
+            <ProjectRubroSelect workOrderId={workOrderId} rubroId={rubroId} onChange={onInputChange} isDisabled={disabled} />
           </Colxx>
           {isVoided && (
             <Colxx xxs="12">

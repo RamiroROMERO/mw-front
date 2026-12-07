@@ -786,6 +786,19 @@ const data = [
     to: `${adminRoot}/projects/process/projects`,
     subs: [
       {
+        id: 'projects-settings',
+        icon: 'simple-icon-settings',
+        label: 'menu.submenu.settings',
+        to: `${adminRoot}/projects/settings/projectRubros`,
+        subs: [
+          {
+            icon: 'bi bi-tags',
+            label: 'menu.projectRubros',
+            to: `${adminRoot}/projects/settings/projectRubros`,
+          },
+        ],
+      },
+      {
         id: 'projects-process',
         icon: 'simple-icon-layers',
         label: 'menu.submenu.process',
@@ -795,6 +808,19 @@ const data = [
             icon: 'bi bi-clipboard-check',
             label: 'menu.projects',
             to: `${adminRoot}/projects/process/projects`,
+          },
+        ],
+      },
+      {
+        id: 'projects-reports',
+        icon: 'simple-icon-chart',
+        label: 'menu.submenu.reports',
+        to: `${adminRoot}/projects/reports/projectReports`,
+        subs: [
+          {
+            icon: 'bi bi-graph-up',
+            label: 'menu.projectReports',
+            to: `${adminRoot}/projects/reports/projectReports`,
           },
         ],
       },

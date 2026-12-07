@@ -91,7 +91,7 @@ export const validateOtherPurchase = (form = {}, { today = localToday() } = {}) 
 
 // Campos de la cabecera que se envían (el resto lo fija el back: isExpense, fatherId, correlativo, partida, almacén, estado...).
 const PAYLOAD_TEXT = ['documentCode', 'invoiceNumber', 'cai', 'requestedBy', 'description', 'expenseCtaCode', 'exemptedCertificate', 'exemptedNumber', 'exemptedRecord'];
-const PAYLOAD_INTS = ['providerId', 'providerType', 'typeTax', 'typeFp', 'paymentTypeId', 'workOrderId'];
+const PAYLOAD_INTS = ['providerId', 'providerType', 'typeTax', 'typeFp', 'paymentTypeId', 'workOrderId', 'rubroId'];
 const PAYLOAD_MONEY = ['subtotal', 'discount', 'valueExonerated', 'valueExempt', 'valueTaxable', 'tax', 'freight', 'otherCharges', 'total'];
 
 // Cuerpo del POST o PUT: el documento completo, con textos recortados y números. Nunca `id`, `documentId`, `pdaNumber` ni
@@ -101,13 +101,14 @@ export const buildPayload = (form = {}) => {
   PAYLOAD_TEXT.forEach((field) => { payload[field] = text(form[field]); });
   PAYLOAD_INTS.forEach((field) => { payload[field] = isBlank(form[field]) ? 0 : Number(form[field]); });
   if (!payload.providerType) payload.providerType = SUPPLIER;
+  if (!(payload.workOrderId > 0)) payload.rubroId = 0; // el rubro solo existe con proyecto (SPEC v2-177-sr parte D)
   PAYLOAD_MONEY.forEach((field) => { payload[field] = num(form[field]); });
   return payload;
 };
 
 export const INITIAL_FORM = Object.freeze({
   id: 0, documentCode: '', documentId: 0, typeTax: 0, providerId: 0, providerType: SUPPLIER, paymentTypeId: 0, purchaseOrderId: 0,
-  workOrderId: 0, cai: '', invoiceNumber: '', date: '', dateOut: '', typeFp: 0, description: '', exemptedCertificate: '',
+  workOrderId: 0, rubroId: 0, cai: '', invoiceNumber: '', date: '', dateOut: '', typeFp: 0, description: '', exemptedCertificate: '',
   exemptedNumber: '', exemptedRecord: '', requestedBy: '', expenseCtaCode: '', pdaNumber: 0, status: 0, subtotal: 0, discount: 0,
   valueExonerated: 0, valueExempt: 0, valueTaxable: 0, tax: 0, freight: 0, otherCharges: 0, total: 0
 });

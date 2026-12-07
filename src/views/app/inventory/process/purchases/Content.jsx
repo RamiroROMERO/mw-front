@@ -30,7 +30,7 @@ const Purchases = (props) => {
 
   const { listDocuments, listPaymentTypes, listProviders, listStores, listProjects, listAccounts, propsToControlPanel, propsToModalViewPdf, openModalPurchases, setOpenModalPurchases, openMsgCancelPurchase, setOpenMsgCancelPurchase, fnOkCancelPurchase, sendForm, formState, formValidation, onInputChange, setBulkForm, fnSelectPurchase, sendFormDeta, setSendFormDeta, dataOrders, openModalViewOrders, setOpenModalViewOrders, fnViewOrder, openMsgReplaceDetail, setOpenMsgReplaceDetail, fnOkReplaceDetail, openModalApplyInventory, setOpenModalApplyInventory, applyInventoryRows, fnUpdateApplyInventoryRow, fnConfirmApplyInventory, openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, openModalExonerated, setOpenModalExonerated, openModalImportation, setOpenModalImportation, propsToComplementary, propsToAdvances, processing, costSettings } = usePurchases({ setLoading, onResetFormDeta, purchaseDetail, setPurchaseDetail })
 
-  const { documentCode, storeId, workOrderId, expenseCtaCode, providerId, paymentTypeId, cai, invoiceNumber, date, dateOut, requestedBy, purchaseOrderId,
+  const { documentCode, storeId, workOrderId, rubroId, expenseCtaCode, providerId, paymentTypeId, cai, invoiceNumber, date, dateOut, requestedBy, purchaseOrderId,
     typeFp, valueSubtotal, valueDiscount, valueExempt, valueExonerated, valueTaxable, valueTax, freight, otherCharges, valueTotal, bonification,
     exemptedCertificate, exemptedNumber, exemptedRecord, importNumberDua, importTicket, importCif, importDai, importSelectiveTax } = formState;
 
@@ -42,6 +42,7 @@ const Purchases = (props) => {
     documentCode,
     storeId,
     workOrderId,
+    rubroId,
     expenseCtaCode,
     listProjects,
     listAccounts,

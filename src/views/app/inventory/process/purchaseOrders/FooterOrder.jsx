@@ -1,11 +1,12 @@
 import { Colxx } from '@Components/common/CustomBootstrap'
 import { InputField } from '@Components/inputFields'
-import SearchSelect from '@Components/SearchSelect/SearchSelect'
+import SearchSelect from '@Components/SearchSelect/SearchSelect'
+import ProjectRubroSelect from '@Components/projectRubro/ProjectRubroSelect';
 import { formatNumber } from '@Helpers/Utils'
 import { Row } from 'reactstrap'
 import { MAX_APPLICANT, MAX_DESCRIPTION_OTHERS } from './purchaseOrderRules'
 
-const FooterOrder = ({applicantName, workOrderId, notes, valueExonerated, valueExempt, valueTaxed, valueDiscount, valueTax,
+const FooterOrder = ({applicantName, workOrderId, rubroId, notes, valueExonerated, valueExempt, valueTaxed, valueDiscount, valueTax,
   valueOthers, valueTotal, descriptionOthers, listWorkOrders, orderDetail, onInputChange, fnRecalculateTotals, errors}) => {
 
   // Legacy (fnCalculateTotals): "Otros Recargos" es el único total que se captura a mano,
@@ -38,6 +39,9 @@ const FooterOrder = ({applicantName, workOrderId, notes, valueExonerated, valueE
               options={listWorkOrders}
               onChange={onInputChange}
             />
+          </Colxx>
+          <Colxx xxs="12" lg="6">
+            <ProjectRubroSelect workOrderId={workOrderId} rubroId={rubroId} onChange={onInputChange} />
           </Colxx>
           <Colxx xxs="12">
             <InputField

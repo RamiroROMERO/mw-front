@@ -37,6 +37,7 @@ export const usePurchases = ({ setLoading, onResetFormDeta, purchaseDetail, setP
     invoiceNumber: '',
     storeId: 0,
     workOrderId: 0,
+    rubroId: 0,
     valueSubtotal: 0,
     valueDiscount: 0,
     valueExonerated: 0,

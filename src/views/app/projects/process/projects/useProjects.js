@@ -5,11 +5,19 @@ import { useForm } from '@Hooks';
 import createNotification from '@Containers/ui/Notifications';
 import { useDefaultCenters } from '@Components/costCenter/useDefaultCenters';
 import {
-  INITIAL_PROJECT_FORM, PROJECTS_PATH, REOPEN_PRIVILEGE, ACTION_PHASE, buildProjectPayload, mapProjectToForm, validateProject, validateCloseDate, phaseActions, isProjectEditable, localToday,
+  INITIAL_PROJECT_FORM, PROJECTS_PATH, PROJECTS_PRIVILEGE, REOPEN_PRIVILEGE, ACTION_PHASE, buildProjectPayload, mapProjectToForm, validateProject, validateCloseDate, phaseActions, isProjectEditable, localToday,
   userOptions, accountOptions
 } from './projectRules';
 
 const ACTION_ICON = { start: 'bi bi-play-circle', suspend: 'bi bi-pause-circle', resume: 'bi bi-play-circle', close: 'bi bi-lock', reopen: 'bi bi-unlock' };
+
+const canWriteProjects = () => {
+  try {
+    return Boolean(getPrivilegeData(PROJECTS_PRIVILEGE).fnUpdate);
+  } catch {
+    return false;
+  }
+};
 
 const canReopenProjects = () => {
   try {
@@ -32,6 +40,7 @@ export const useProjects = ({ setLoading }) => {
   const [pendingAction, setPendingAction] = useState('');
   const [openMsgAction, setOpenMsgAction] = useState(false);
   const [openModalClose, setOpenModalClose] = useState(false);
+  const [openModalBudget, setOpenModalBudget] = useState(false);
   const canReopen = useMemo(canReopenProjects, []);
 
   const { formState, onInputChange, onResetForm, setBulkForm } = useForm({ ...INITIAL_PROJECT_FORM });
@@ -149,7 +158,7 @@ export const useProjects = ({ setLoading }) => {
     fnSave,
     fnDelete: fnAskDelete,
     buttonsHome: actions.map((action) => ({ icon: ACTION_ICON[action], title: `page.accProjects.action.${action}`, onClick: () => fnAction(action) })),
-    buttonsOptions: [],
+    buttonsOptions: saved ? [{ icon: 'bi bi-cash-coin', title: 'page.accProjects.budget.button', onClick: () => setOpenModalBudget(true) }] : [],
     buttonsAdmin: [],
     disableTab: [false, true, true]
   };
@@ -165,6 +174,9 @@ export const useProjects = ({ setLoading }) => {
     propsToMsgAction: { open: openMsgAction, setOpen: setOpenMsgAction, fnOnOk: fnConfirmAction, title: `page.accProjects.msg.confirm.${pendingAction || 'start'}` },
     openModalClose,
     setOpenModalClose,
+    openModalBudget,
+    setOpenModalBudget,
+    budgetData: { projectId: Number(id), phase, canWrite: canWriteProjects(), onChanged: () => fnLoadProject(id) },
     closeData: { startDate: formState.startDate, today: localToday(), fnConfirmClose, validateCloseDate }
   };
 };

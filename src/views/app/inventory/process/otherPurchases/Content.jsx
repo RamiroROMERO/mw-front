@@ -2,6 +2,7 @@ import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
+import ProjectRubroSelect from '@Components/projectRubro/ProjectRubroSelect';
 import { useOtherPurchases } from './useOtherPurchases';
 import DateCalendar from '@Components/dateCalendar';
 import { RadioGroup } from '@Components/radioGroup';
@@ -25,7 +26,7 @@ const OtherPurchases = (props) => {
     openMsgAccountDocument, setOpenMsgAccountDocument, fnOkAccountDocument, accountConfirmId
   } = useOtherPurchases({ setLoading });
 
-  const { id, documentCode, documentId, typeTax, date, dateOut, typeFp, workOrderId, providerId, paymentTypeId, cai, invoiceNumber, description, expenseCtaCode, exemptedCertificate, exemptedNumber, exemptedRecord, subtotal, discount, valueExonerated, valueExempt, valueTaxable, tax, freight, otherCharges, total, requestedBy } = formState;
+  const { id, documentCode, documentId, typeTax, date, dateOut, typeFp, workOrderId, rubroId, providerId, paymentTypeId, cai, invoiceNumber, description, expenseCtaCode, exemptedCertificate, exemptedNumber, exemptedRecord, subtotal, discount, valueExonerated, valueExempt, valueTaxable, tax, freight, otherCharges, total, requestedBy } = formState;
 
   const { documentCodeValid, typeTaxValid, dateValid, dateOutValid, typeFpValid, providerIdValid, paymentTypeIdValid, invoiceNumberValid, expenseCtaCodeValid, descriptionValid, requestedByValid, totalValid } = formValidation;
   // Máximos de los textos (los del DTO del back) y errores por campo, solo tras intentar guardar.
@@ -213,6 +214,9 @@ const OtherPurchases = (props) => {
                         options={listWorkOrders}
                         onChange={onInputChange}
                       />
+                    </Colxx>
+                    <Colxx xxs={12} md={6}>
+                      <ProjectRubroSelect workOrderId={workOrderId} rubroId={rubroId} onChange={onInputChange} />
                     </Colxx>
                   </Row>
                   <hr />

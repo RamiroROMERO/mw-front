@@ -56,6 +56,7 @@ const PurchaseOrders = (props) => {
     expectedDate: '',
     applicantName: '',
     workOrderId: 0,
+    rubroId: 0,
     notes: '',
     valueExonerated: 0,
     valueExempt: 0,
@@ -67,7 +68,7 @@ const PurchaseOrders = (props) => {
     descriptionOthers: ''
   });
 
-  const { id, date, providerId, paymentTypeId, address, creditDays, expectedDate, applicantName, workOrderId, notes,
+  const { id, date, providerId, paymentTypeId, address, creditDays, expectedDate, applicantName, workOrderId, rubroId, notes,
     valueExonerated, valueExempt, valueTaxed, valueDiscount, valueTax, valueOthers, valueTotal, descriptionOthers } = formState;
   const errors = sendForm ? validateOrder(formState, orderDetail) : {};
 
@@ -443,6 +444,7 @@ const PurchaseOrders = (props) => {
   const propsToFooterOrder = {
     applicantName,
     workOrderId,
+    rubroId,
     notes,
     valueExonerated,
     valueExempt,

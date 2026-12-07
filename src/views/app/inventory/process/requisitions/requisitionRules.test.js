@@ -97,7 +97,7 @@ describe('buildRequisitionPayload', () => {
       [{ productCode: ' A ', qty: '2', lotCode: ' L ', expirationDate: '1900-01-01', employeeId: 4, cost: 99, total: 1 }]
     );
     expect(payload).toEqual({
-      documentCode: 'REQ', date: '2026-11-10', sourceStoreId: 11, assignStoreId: 7, applyTo: 'Costo', workOrderId: 0, physicalNumber: 0, notes: '',
+      documentCode: 'REQ', date: '2026-11-10', sourceStoreId: 11, assignStoreId: 7, applyTo: 'Costo', workOrderId: 0, rubroId: 0, physicalNumber: 0, notes: '',
       senderName: 'A', receiverName: 'B', details: [{ productCode: 'A', qty: 2, lotCode: 'L', expirationDate: '' }]
     });
   });

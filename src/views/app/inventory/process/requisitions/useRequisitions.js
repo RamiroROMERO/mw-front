@@ -52,6 +52,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
     sourceStoreId: 0,
     assignStoreId: 0,
     workOrderId: 0,
+    rubroId: 0,
     notes: '',
     senderName: '',
     receiverName: '',

@@ -2,7 +2,8 @@ import { Colxx } from '@Components/common/CustomBootstrap'
 import { InputField } from '@Components/inputFields'
 import { SimpleSelect } from '@Components/simpleSelect'
 import { Form, Row } from 'reactstrap'
-import SearchSelect from '@Components/SearchSelect/SearchSelect'
+import SearchSelect from '@Components/SearchSelect/SearchSelect'
+import ProjectRubroSelect from '@Components/projectRubro/ProjectRubroSelect';
 // import ReactInputMask from 'react-input-mask';
 import DateCalendar from '@Components/dateCalendar'
 import { RadioGroup } from '@Components/radioGroup'
@@ -12,7 +13,7 @@ import { validInt } from '@Helpers/Utils'
 import { isFieldLocked } from './purchaseProcessingRules'
 import { isDirectPurchase } from './purchaseRules'
 
-const FormPurchase = ({ documentId, documentCode, storeId, workOrderId, expenseCtaCode, listProjects, listAccounts, providerId, paymentTypeId, cai, invoiceNumber, date, dateOut, requestedBy, purchaseOrderId,
+const FormPurchase = ({ documentId, documentCode, storeId, workOrderId, rubroId, expenseCtaCode, listProjects, listAccounts, providerId, paymentTypeId, cai, invoiceNumber, date, dateOut, requestedBy, purchaseOrderId,
   typeFp, listDocuments, listStores, listProviders, listPaymentTypes, onInputChange, setBulkForm, formValidation, sendForm, processing }) => {
 
   const { documentCodeValid, providerIdValid, caiValid, invoiceNumberValid, storeIdValid, paymentTypeIdValid, dateValid, dateOutValid, typeFpValid } = formValidation;
@@ -154,6 +155,9 @@ const FormPurchase = ({ documentId, documentCode, storeId, workOrderId, expenseC
                   onChange={onInputChange}
                   isDisabled={locked('workOrderId')}
                 />
+              </Colxx>
+              <Colxx xxs="12">
+                <ProjectRubroSelect workOrderId={workOrderId} rubroId={rubroId} onChange={onInputChange} isDisabled={locked('rubroId')} />
               </Colxx>
               {!(Number(workOrderId) > 0) && (
                 <Colxx xxs="12">

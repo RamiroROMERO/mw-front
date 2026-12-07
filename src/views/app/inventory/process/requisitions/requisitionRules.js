@@ -90,6 +90,7 @@ export const buildRequisitionPayload = (form = {}, details = [], { withEmployees
   applyTo: text(form.applyTo),
   // SPEC v2-177-sr parte B: proyecto opcional (0 = sin proyecto); sus productos se cargan a la cuenta del proyecto.
   workOrderId: Number(form.workOrderId) > 0 ? Number(form.workOrderId) : 0,
+  rubroId: Number(form.workOrderId) > 0 && Number(form.rubroId) > 0 ? Number(form.rubroId) : 0, // SPEC v2-177-sr parte D
   physicalNumber: isBlank(form.physicalNumber) ? 0 : Number(form.physicalNumber),
   notes: text(form.notes),
   senderName: text(form.senderName),

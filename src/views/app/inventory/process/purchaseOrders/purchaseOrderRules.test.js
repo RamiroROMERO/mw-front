@@ -203,7 +203,7 @@ describe('buildOrderPayload', () => {
     );
     expect(payload).toEqual({
       date: '2026-10-20', providerId: 7, paymentTypeId: 2, applicantName: 'Elena Cruz', notes: 'Entregar', expectedDate: '1900-01-01',
-      creditDays: 30, workOrderId: 4, valueOthers: 12.5, descriptionOthers: '',
+      creditDays: 30, workOrderId: 4, rubroId: 0, valueOthers: 12.5, descriptionOthers: '',
       details: [{
         productCode: 'HPL-00001', undId: 3, qty: 10, price: 100, percentDiscount: 10, percentTax: 15, isExonerated: 0, conversionFactor: 12, lotCode: '', expirationDate: ''
       }]
