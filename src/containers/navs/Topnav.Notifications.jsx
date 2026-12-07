@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useIntl } from 'react-intl';
 import {
   UncontrolledDropdown,
@@ -8,46 +8,13 @@ import {
   NavLink,
 } from 'reactstrap';
 import PerfectScrollbar from 'react-perfect-scrollbar';
-import { adminRoot } from '@Constants/defaultValues';
 import { request } from '@Helpers/core';
 import { REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeReminders, hasReminderNotice, normalizeBellSummary, reminderNavigation } from '@Helpers/reminderBell';
-import DateHelper from '@Helpers/DateHelper';
 import ApprovalInboxModal from '@Components/approvals/ApprovalInboxModal';
 import { normalizeSummary } from '@Components/approvals/approvalRules';
 import { APPROVALS_PATH } from '@Components/approvals/useApproval';
 
-const NotificationItem = ({ title, date, data, setOpen }) => {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const fnOpenProject = () => {
-    const projectDetailPath = `${adminRoot}/production/process/workOrders/projectDetail`;
-    if (location.pathname === projectDetailPath) {
-      navigate(projectDetailPath, { state: data, replace: true });
-      window.location.reload(false);
-    } else {
-      navigate(projectDetailPath, { state: data });
-    }
-    setOpen(false);
-  }
-  return (
-    <div className="d-flex flex-row mb-3 pb-3 border-bottom">
-      {/* <NavLink to={`${adminRoot}/production/process/workOrders`}>
-        <img
-          src={img}
-          alt={title}
-          className="img-thumbnail list-thumbnail xsmall border-0 rounded-circle"
-        />
-      </NavLink> */}
-      <div className="ps-3 pe-2">
-        <NavLink onClick={fnOpenProject} href="#">
-          <p className="font-weight-medium mb-1">{title}</p>
-          <p className="text-muted mb-0 text-small">{date}</p>
-        </NavLink>
-      </div>
-    </div>
-  );
-};
+// (Los avisos de proyectos de Producción para los próximos 5 días se quitaron el 2026-12-07: el módulo Producción está desmontado en el back.)
 
 // Recordatorios de oportunidad del usuario (vencidos y de hoy), con enlace al pipeline (SPEC ERP-CRM-17).
 const ReminderNotice = ({ summary, setOpen }) => {
@@ -82,24 +49,11 @@ const ApprovalNotice = ({ pending, onOpen, setOpen }) => {
 };
 
 const TopnavNotifications = () => {
-  const [dataNotifications, setDatanotifications] = useState([]);
   const [reminderSummary, setReminderSummary] = useState({ overdue: 0, today: 0 });
   const [approvals, setApprovals] = useState({ pending: 0 });
   const [inboxOpen, setInboxOpen] = useState(false);
   const [openNotifications, setOpenNotifications] = useState(false);
   const toggle = () => setOpenNotifications((prevState) => !prevState);
-
-  useEffect(() => {
-    request.GET('prodProjects/findByNext5Days', (resp) => {
-      const listProjects = resp.data.map((item) => {
-        item.title = item.name
-        item.date = `${item.code} | ${DateHelper.format(item.startDate, 'DD/MM/YYYY')}`
-        return item;
-      });
-      setDatanotifications(listProjects);
-    }, () => {
-    });
-  }, []);
 
   // Aprobaciones pendientes de decidir por el usuario: al abrir y cada 5 minutos (sin privilegio: el servidor responde 0 a quien no es aprobador).
   const loadApprovals = () => request.GET(`${APPROVALS_PATH}/pending/summary`, (resp) => setApprovals(normalizeSummary(resp?.data)), () => { });
@@ -126,7 +80,7 @@ const TopnavNotifications = () => {
           color="empty"
         >
           <i className="simple-icon-bell" />
-          <span className="count">{bellCount(reminderSummary, dataNotifications.length, approvals.pending)}</span>
+          <span className="count">{bellCount(reminderSummary, 0, approvals.pending)}</span>
         </DropdownToggle>
         <DropdownMenu
           className="position-absolute mt-3 scroll"
@@ -138,9 +92,6 @@ const TopnavNotifications = () => {
           >
             {approvals.pending > 0 && <ApprovalNotice pending={approvals.pending} onOpen={() => setInboxOpen(true)} setOpen={setOpenNotifications} />}
             {hasReminderNotice(reminderSummary) && <ReminderNotice summary={reminderSummary} setOpen={setOpenNotifications} />}
-            {dataNotifications.map((notification, index) => {
-              return <NotificationItem key={index} {...notification} data={notification} setOpen={setOpenNotifications} />;
-            })}
           </PerfectScrollbar>
         </DropdownMenu>
       </UncontrolledDropdown>
