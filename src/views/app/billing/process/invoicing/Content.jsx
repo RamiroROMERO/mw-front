@@ -27,6 +27,7 @@ import ModalSeekPurchaseOrders from '../purchaseOrders/ModalSeekPurchaseOrders';
 import ModalChangeProduct from './ModalChangeProduct';
 import ModalEditInvoiceInfo from './ModalEditInvoiceInfo';
 import ModalSendEmail from './ModalSendEmail';
+import AreaCenterNotice from '@Components/costCenter/AreaCenterNotice';
 import InvoicingForm from './InvoicingForm';
 import InvoicingDetail from './InvoicingDetail';
 import InvoicingTable from './InvoicingTableProd';
@@ -1025,6 +1026,7 @@ setLoading(false);
               <InvoicingForm {...propsToInvoicingForm} />
               <InvoicingDetail {...propsToInvoicingDetail} />
               <InvoicingTable {...propsToInvoicingTable} />
+              <AreaCenterNotice />
             </CardBody>
           </Card>
         </Colxx>
