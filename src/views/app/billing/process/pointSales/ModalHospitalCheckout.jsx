@@ -6,6 +6,7 @@ import { RadioGroup } from "@Components/radioGroup";
 import { useForm } from "@Hooks";
 import { Button, ModalBody, ModalFooter, Row, Table } from "reactstrap";
 import { IntlMessages, formatNumber } from "@Helpers/Utils";
+import AreaCenterNotice from "@Components/costCenter/AreaCenterNotice";
 import { EditValuesTable } from "@Components/editValuesTable";
 import { request, buildUrl, notifyError } from "@Helpers/core";
 import createNotification from "@Containers/ui/Notifications";
@@ -209,6 +210,7 @@ const ModalHospitalCheckout = (props) => {
             </Row>
           </>
         )}
+        <AreaCenterNotice />
       </ModalBody>
       <ModalFooter>
         <Button color="primary" onClick={fnAccept} disabled={!preview}>

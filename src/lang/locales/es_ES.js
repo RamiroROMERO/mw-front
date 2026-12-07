@@ -6878,6 +6878,7 @@ const esLang = {
   "page.approvalRules.range.between": "De {from} a {to}: {levels} nivel(es)",
   "page.companyInformation.check.requirePurchaseOrder": "Exigir orden de compra aprobada en las compras",
   "costCenter.defaultLabel": "Centro de costo por defecto (opcional)",
+  "costCenter.areaNotice": "Debe seleccionar los centros de costo por Área de Facturación antes de comenzar a facturar.",
   "costCenter.msg.selectDoc": "Seleccione el centro de costo de {dimensions} del documento antes de guardar.",
   "costCenter.msg.select": "Seleccione el centro de costo de {dimensions} antes de agregar la línea.",
   "costCenter.msg.lineNeeds": "La línea {line} (cuenta {account}) necesita su centro de costo: use Editar para asignarlo antes de guardar.",

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  centerQuery, isResultApplyTo, isResultAccount, toCenterMap, fromCenterMap, needsCenters, missingDimensions, centerProblem, describeCenters, linesNeedingCenters, centersPayload
+  centerQuery, isResultApplyTo, isResultAccount, toCenterMap, fromCenterMap, needsCenters, missingDimensions, centerProblem, describeCenters, linesNeedingCenters, centersPayload, showAreaNotice
 } from './costCenterRules';
 
 const structure = [
@@ -79,5 +79,15 @@ describe('centerQuery (filtro de los reportes)', () => {
   });
   test('un valor no numérico no se envía', () => {
     expect(centerQuery({ centerId: 'abc' })).toEqual({});
+  });
+});
+
+describe('showAreaNotice', () => {
+  test('solo con el control activo y al menos una dimensión', () => {
+    expect(showAreaNotice({ control: true, dimensions: [{ id: 1 }] })).toBe(true);
+    expect(showAreaNotice({ control: false, dimensions: [{ id: 1 }] })).toBe(false);
+    expect(showAreaNotice({ control: true, dimensions: [] })).toBe(false);
+    expect(showAreaNotice({ control: true })).toBe(false);
+    expect(showAreaNotice()).toBe(false);
   });
 });

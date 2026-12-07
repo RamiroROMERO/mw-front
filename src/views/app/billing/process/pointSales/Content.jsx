@@ -43,6 +43,7 @@ import { POS_API_PATH } from '../invoicing/postEditRules';
 import { PRODUCTS_PATH as POS_PRODUCTS_PATH } from './posCaptureRules';
 import ViewPdf from '@Components/ViewPDF/ViewPdf';
 import { useIntl } from 'react-intl';
+import AreaCenterNotice from '@Components/costCenter/AreaCenterNotice';
 
 const PointSales = (props) => {
   const intl = useIntl();
@@ -1372,6 +1373,7 @@ const PointSales = (props) => {
           </>
         )}
       </div>
+      <AreaCenterNotice />
       <Modal {...propsToModalProducts} />
       <Modal {...propsToModalLine} />
       <Modal {...propsToModalSearchParam} />

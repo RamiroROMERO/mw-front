@@ -53,3 +53,7 @@ export const centerQuery = ({ dimensionId, centerId } = {}) => ({
   ...(Number(dimensionId) > 0 ? { dimensionId: Number(dimensionId) } : {}),
   ...(Number(centerId) > 0 ? { centerId: Number(centerId) } : {})
 });
+
+// Leyenda del POS y del cobro de eventos hospitalarios: el centro de costo de una factura sale del área de facturación, así que solo se avisa con el control activo y al menos una
+// dimensión con centros (si no, no hay nada que configurar).
+export const showAreaNotice = ({ control, dimensions } = {}) => Boolean(control) && Array.isArray(dimensions) && dimensions.length > 0;

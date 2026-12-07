@@ -6881,6 +6881,7 @@ const enLang = {
   "page.approvalRules.range.between": "From {from} to {to}: {levels} level(s)",
   "page.companyInformation.check.requirePurchaseOrder": "Require an approved purchase order on purchases",
   "costCenter.defaultLabel": "Default cost center (optional)",
+  "costCenter.areaNotice": "You must select the cost centers by Billing Area before you start invoicing.",
   "costCenter.msg.selectDoc": "Select the cost center for {dimensions} of the document before saving.",
   "costCenter.msg.select": "Select the cost center for {dimensions} before adding the line.",
   "costCenter.msg.lineNeeds": "Line {line} (account {account}) needs its cost center: use Edit to assign it before saving.",
