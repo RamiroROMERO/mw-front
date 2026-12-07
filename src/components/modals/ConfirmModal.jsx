@@ -1,8 +1,10 @@
 import { ModalBody, ModalFooter, Button } from 'reactstrap'
 import Modal from '@Components/modal'
 import { IntlMessages } from '@Helpers/Utils'
+import { useIntl } from 'react-intl';
 
 const ConfirmContent = ({ data, setOpen }) => {
+  const intl = useIntl();
   const { message, labels, onConfirm } = data
 
   const handleClick = (accepted) => {
@@ -13,7 +15,7 @@ const ConfirmContent = ({ data, setOpen }) => {
   return (
     <>
       <ModalBody>
-        {message && <p className="mb-0">{IntlMessages(message)}</p>}
+        {message && <p className="mb-0">{intl.formatMessage({ id: message })}</p>}
       </ModalBody>
       <ModalFooter>
         <Button color="primary" onClick={() => handleClick(true)}>

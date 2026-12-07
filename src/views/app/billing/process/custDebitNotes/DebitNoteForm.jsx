@@ -6,10 +6,11 @@ import { SimpleSelect } from '@Components/simpleSelect';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
-import { IntlMessages } from '@Helpers/Utils';
 import { TYPE_ADJUSTMENT } from './useDebitNotes';
+import { useIntl } from 'react-intl';
 
 const DebitNoteForm = (props) => {
+  const intl = useIntl();
   const {
     documentCode, documentId, numberCAI, date, customerId, clientRtn, clientName, typeId, typeOther, description,
     valueLps, valueUsd, exchangeRate, incomeCtaCode, currencyId, pdaNumber,
@@ -193,14 +194,14 @@ const DebitNoteForm = (props) => {
             {isVoided && (
               <Colxx xxs="12">
                 <span className="text-danger fw-bold">
-                  <i className="bi bi-x-octagon-fill" /> {IntlMessages("page.custDebitNotes.status.voided")}
+                  <i className="bi bi-x-octagon-fill" /> {intl.formatMessage({ id: "page.custDebitNotes.status.voided" })}
                 </span>
               </Colxx>
             )}
             {!isVoided && pdaNumber > 0 && (
               <Colxx xxs="12">
                 <span className="text-success">
-                  <i className="bi bi-check-circle-fill" /> {IntlMessages("page.custDebitNotes.status.processed")} #{pdaNumber}
+                  <i className="bi bi-check-circle-fill" /> {intl.formatMessage({ id: "page.custDebitNotes.status.processed" })} #{pdaNumber}
                 </span>
               </Colxx>
             )}

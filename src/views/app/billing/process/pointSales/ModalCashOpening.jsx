@@ -11,12 +11,14 @@ import DateCalendar from "@Components/dateCalendar";
 import notification from "@Containers/ui/Notifications";
 import DateHelper from '@Helpers/DateHelper';
 import { buildOpenRequest, buildStoredSession, localToday, needsDateConfirm, validateOpening } from './posSessionRules';
+import { useIntl } from 'react-intl';
 
 const SESSION_URL = 'billing/process/pointSales/session';
 
 // Apertura de caja del POS (SPEC v2-78-sr): el cajero se identifica con correo y contraseña, el servidor valida y persiste la apertura y devuelve caja, área,
 // almacén, documento, precios, permisos y configuración; lo digitado solo es caja, día, monto inicial y formato.
 const ModalCashOpening = (props) => {
+  const intl = useIntl();
   const { data, setOpen } = props;
   const { setBulkFormDetail, setBulkFormIndex, setLoading, userData } = data;
   const [sendForm, setSendForm] = useState(false);
@@ -114,12 +116,12 @@ const ModalCashOpening = (props) => {
               onChange={(event) => { setConfirmDate(false); onInputChange(event); }}
               maxDate={localToday()}
             />
-            {sendForm && errors.dateCashOpen ? <small className="text-danger">{IntlMessages(errors.dateCashOpen)}</small> : null}
+            {sendForm && errors.dateCashOpen ? <small className="text-danger">{intl.formatMessage({ id: errors.dateCashOpen })}</small> : null}
             {dateNotToday && !errors.dateCashOpen ? (
               <div className="mb-2">
                 <Input type="checkbox" id="confirmDate" checked={confirmDate} onChange={(event) => setConfirmDate(event.target.checked)} />
-                {' '}<Label for="confirmDate">{IntlMessages('page.pointSales.modal.cashOpening.confirmDate')}</Label>
-                {sendForm && !confirmDate ? <div><small className="text-danger">{IntlMessages('msg.error.pos.dateConfirm')}</small></div> : null}
+                {' '}<Label for="confirmDate">{intl.formatMessage({ id: 'page.pointSales.modal.cashOpening.confirmDate' })}</Label>
+                {sendForm && !confirmDate ? <div><small className="text-danger">{intl.formatMessage({ id: 'msg.error.pos.dateConfirm' })}</small></div> : null}
               </div>
             ) : null}
           </Colxx>

@@ -10,13 +10,14 @@ import ModalVoidInvoice from '@Views/app/billing/process/pointSales/ModalVoidInv
 import ModalAddManyProducts from '../transactions/shared/ModalAddManyProducts';
 import ModalSearchTransferProduct from '../transferToStores/ModalSearchTransferProduct';
 import ModalTransferLine from '../transferToStores/ModalTransferLine';
-import { IntlMessages } from '@Helpers/Utils';
 import FormInventory from './FormInventory';
 import DetailTable from '../transactions/shared/DetailTable';
 import ModalViewTransfers from '../transactions/shared/ModalViewTransfers';
 import DocumentCostCenters from '@Components/costCenter/DocumentCostCenters';
+import { useIntl } from 'react-intl';
 
 const InventoryAdjustment = ({ setLoading }) => {
+  const intl = useIntl();
   const [inventoryDetail, setInventoryDetail] = useState([]);
 
   const {
@@ -157,7 +158,7 @@ const InventoryAdjustment = ({ setLoading }) => {
                 <Row className="mb-3">
                   <Colxx xxs="12">
                     <Button color="primary" onClick={fnOpenSearch}>
-                      <i className="bi bi-plus-lg" /> {IntlMessages('button.addProduct')}
+                      <i className="bi bi-plus-lg" /> {intl.formatMessage({ id: 'button.addProduct' })}
                     </Button>
                   </Colxx>
                 </Row>

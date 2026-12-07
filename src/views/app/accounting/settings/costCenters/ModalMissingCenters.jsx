@@ -8,6 +8,7 @@ import { request, buildUrl, notifyError } from '@Helpers/core';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import createNotification from '@Containers/ui/Notifications';
 import { currentMonthRange, validateQuery } from '../../process/diaryBook/diaryBookRules';
+import { useIntl } from 'react-intl';
 
 const BASE = 'accounting/settings/costCenters/missing';
 const LIMIT = 500;
@@ -15,6 +16,7 @@ const LIMIT = 500;
 // Control de partidas SIN centro de costo (SPEC ERP-CRM-14, entrega E): líneas de Ingresos, Costos y Gastos a las que les falta el centro de alguna dimensión activa.
 // Informe de solo lectura: muestra hasta 500 líneas (el Excel lleva todas, con tope de 20,000). Un rango inválido se marca y NO llama al back.
 const ModalMissingCenters = ({ data, setOpen }) => {
+  const intl = useIntl();
   const { setLoading } = data;
   const [range, setRange] = useState(currentMonthRange());
   const [result, setResult] = useState(null);
@@ -73,8 +75,8 @@ const ModalMissingCenters = ({ data, setOpen }) => {
         {result && (
           <>
             <p className="mt-3 mb-2">
-              {IntlMessages('costCenter.missing.summary')}: <b>{result.totals.count}</b> · {IntlMessages('costCenter.missing.col.debit')} <b>{formatNumber(result.totals.debit)}</b> · {IntlMessages('costCenter.missing.col.credit')} <b>{formatNumber(result.totals.credit)}</b>
-              {result.totals.count > result.rows.length ? ` · ${IntlMessages('costCenter.missing.showing')} ${result.rows.length}` : ''}
+              {intl.formatMessage({ id: 'costCenter.missing.summary' })}: <b>{result.totals.count}</b> · {intl.formatMessage({ id: 'costCenter.missing.col.debit' })} <b>{formatNumber(result.totals.debit)}</b> · {intl.formatMessage({ id: 'costCenter.missing.col.credit' })} <b>{formatNumber(result.totals.credit)}</b>
+              {result.totals.count > result.rows.length ? ` · ${intl.formatMessage({ id: 'costCenter.missing.showing' })} ${result.rows.length}` : ''}
             </p>
             <Row><Colxx xxs="12"><ReactTable {...tableInfo} /></Colxx></Row>
           </>

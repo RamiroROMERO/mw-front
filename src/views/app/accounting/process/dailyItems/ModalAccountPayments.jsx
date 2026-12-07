@@ -2,11 +2,13 @@ import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
 import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages, formatDate, formatNumber } from '@Helpers/Utils';
+import { useIntl } from 'react-intl';
 
 // Botones "CxC"/"CxP" de cont_pdas.sc2 — grilla "Cuentas por Cobrar/Pagar Asignadas a
 // este Documento" (cont_pdacxc.sc2 / cont_pdacxp.sc2). Lista los pagos que ESTA partida
 // ya aplicó contra facturas existentes; "Agregar" abre el picker (ModalAccountPaymentsAdd).
 const ModalAccountPayments = ({ data, setOpen }) => {
+  const intl = useIntl();
   const { payments, entityLabel, fnOpenAdd, fnRemovePayment } = data;
 
   const columns = [
@@ -18,7 +20,7 @@ const ModalAccountPayments = ({ data, setOpen }) => {
     {
       title: 'page.invoicing.options', field: 'options', align: 'right',
       cell: (row) => (
-        <Button type="button" className="btn-circle-table" color="danger" title={IntlMessages('button.delete')} onClick={() => fnRemovePayment(row.paymentId)}>
+        <Button type="button" className="btn-circle-table" color="danger" title={intl.formatMessage({ id: 'button.delete' })} onClick={() => fnRemovePayment(row.paymentId)}>
           <i className="bi bi-trash" />
         </Button>
       )

@@ -1,10 +1,11 @@
-import { IntlMessages, IntlMessagesFn } from '@Helpers/Utils'
 import { RadioButton } from './RadioButton'
+import { useIntl } from 'react-intl';
 
 export const RadioGroup = ({ label, name, value, onChange, options = [], feedbackText = undefined, display = 'block' }) => {
+  const intl = useIntl();
   let lengths = []
   for (let a = 0; a < options.length; a++) {
-    lengths[a] = IntlMessagesFn(options[a].label).length;
+    lengths[a] = intl.formatMessage({ id: options[a].label }).length;
   }
   lengths = lengths.sort((a, b) => { return a - b });
   // Ancho de cada opción en horizontal: el botón y su espacio (~45px) más el texto más largo (~9px por letra), con un mínimo para etiquetas cortas como Sí/No (antes 15px por letra: con 2 letras eran 30px y las opciones se montaban).
@@ -13,7 +14,7 @@ export const RadioGroup = ({ label, name, value, onChange, options = [], feedbac
     <>
       <div className={`shadow-sm ${feedbackText ? 'div-label-border mb-1' : 'div-label-border'}`}>
         {label && (<span>
-          {IntlMessages(label)}
+          {intl.formatMessage({ id: label })}
         </span>)}
         <div style={{ justifyContent: 'flex-start', display: display === 'block' ? 'block' : 'flex', flexWrap: 'wrap' }}>
           {options.map((elem, key) => {

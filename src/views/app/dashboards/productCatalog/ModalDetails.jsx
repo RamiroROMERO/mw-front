@@ -1,8 +1,10 @@
 import { ModalBody, ModalFooter, Row, Table } from 'reactstrap'
 import { formatNumber, IntlMessages, validFloat } from '@Helpers/Utils';
 import { Colxx } from '@Components/common/CustomBootstrap';
+import { useIntl } from 'react-intl';
 
 export const ModalDetails = (props) => {
+  const intl = useIntl();
 
   const { data, setOpen } = props;
   const { currentItem: item } = data;
@@ -103,7 +105,7 @@ export const ModalDetails = (props) => {
             }
           </tbody>
         </Table>
-        {totalStock > 0 ? <div className="alert alert-success text-end" role="alert">{`${IntlMessages("common.totalStock")}: ${formatNumber(totalStock, '', 2)}`}</div> : <div className="alert alert-danger text-end" role="alert">{`${IntlMessages("common.totalStock")}: 0`}</div>}
+        {totalStock > 0 ? <div className="alert alert-success text-end" role="alert">{`${intl.formatMessage({ id: "common.totalStock" })}: ${formatNumber(totalStock, '', 2)}`}</div> : <div className="alert alert-danger text-end" role="alert">{`${intl.formatMessage({ id: "common.totalStock" })}: 0`}</div>}
       </ModalBody>
       <ModalFooter>
         {/* <Button color="danger" onClick={() => { setOpen(false) }} >

@@ -1,18 +1,19 @@
 import { Badge, Button, Card, CardBody, CardTitle, Collapse, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
-import { IntlMessages } from '@Helpers/Utils';
 import { countSelected } from './roleRules';
+import { useIntl } from 'react-intl';
 
 // Editor de un rol: nombre, descripción, estado y la matriz de pantallas por módulo (acceso y crear, editar, eliminar). Marcar un módulo entero deja crear, editar y eliminar
 // apagados ("Todo") o encendidos ("Todo con permisos"): se ajustan pantalla por pantalla.
 const RoleEditor = ({ editor, errors, sendForm, groups, open, onField, onToggle, onFlag, onSetMany, onToggleOpen, fnSave, fnCancel, labels }) => {
+  const intl = useIntl();
   if (!editor) return null;
   const { selection } = editor;
   return (
     <Card className="mb-3">
       <CardBody>
-        <CardTitle>{IntlMessages(editor.id > 0 ? 'page.roles.editor.titleEdit' : 'page.roles.editor.titleNew')}</CardTitle>
+        <CardTitle>{intl.formatMessage({ id: editor.id > 0 ? 'page.roles.editor.titleEdit' : 'page.roles.editor.titleNew' })}</CardTitle>
         <Row>
           <Colxx xxs="12" md="4">
             <InputField name="name" label="page.roles.input.name" value={editor.name} onChange={(e) => onField('name', e.target.value)} maxLength={50} invalid={sendForm && !!errors.name} feedbackText={sendForm ? errors.name : ''} />
@@ -23,7 +24,7 @@ const RoleEditor = ({ editor, errors, sendForm, groups, open, onField, onToggle,
           <Colxx xxs="12" md="2">
             <div className="form-check mt-3">
               <input id="role-active" className="form-check-input" type="checkbox" checked={Boolean(editor.status)} onChange={(e) => onField('status', e.target.checked)} />
-              <label className="form-check-label" htmlFor="role-active">{IntlMessages('page.roles.input.active')}</label>
+              <label className="form-check-label" htmlFor="role-active">{intl.formatMessage({ id: 'page.roles.input.active' })}</label>
             </div>
           </Colxx>
         </Row>
@@ -80,8 +81,8 @@ const RoleEditor = ({ editor, errors, sendForm, groups, open, onField, onToggle,
         })}
         <Row>
           <Colxx xxs="12" className="div-action-button-container mt-3">
-            <Button color="secondary" outline onClick={fnCancel}>{IntlMessages('button.cancel')}</Button>
-            <Button color="primary" onClick={fnSave}><i className="iconsminds-save" /> {IntlMessages('button.save')}</Button>
+            <Button color="secondary" outline onClick={fnCancel}>{intl.formatMessage({ id: 'button.cancel' })}</Button>
+            <Button color="primary" onClick={fnSave}><i className="iconsminds-save" /> {intl.formatMessage({ id: 'button.save' })}</Button>
           </Colxx>
         </Row>
       </CardBody>

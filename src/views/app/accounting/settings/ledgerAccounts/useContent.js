@@ -3,11 +3,13 @@ import { IntlMessages, getCurrentUser } from "@Helpers/Utils";
 import { request, notifyError } from '@Helpers/core';
 import { useForm } from '@Hooks';
 import { INITIAL_ACCOUNT_FORM, buildAccountPayload, formatAccountCode, mapAccountToForm, validateAccount } from './ledgerAccountRules';
+import { useIntl } from 'react-intl';
 
 // Cuentas Contables (cont_ccc*.sc2, SPEC v2-119-sr). Validación por campo con las mismas reglas del back (ledgerAccountRules.js): un formulario inválido se marca y NO llama al back.
 // El nivel lo calcula el back con el formato de cuentas (`GET .../accountants/format` da el largo de cada nivel y el formato). "Eliminar" es una baja lógica con bloqueo por uso
 // (DELETE accounting/settings/accountants/:id: el back rechaza con su mensaje real si la cuenta tiene hijas, partidas o está asignada); la casilla "Activa" es independiente.
 export const useContent = ({ setLoading }) => {
+  const intl = useIntl();
 
   const [listTypeAccount, setlistTypeAcount] = useState([]);
   const [listTypeSpent, setlistTypeSpent] = useState([]);
@@ -67,7 +69,7 @@ export const useContent = ({ setLoading }) => {
       icon: 'gear',
       isFreeAction: true,
       onClick: () => setOpenFormatModal(true),
-      title: IntlMessages('page.ledgerAccounts.button.settings')
+      title: intl.formatMessage({ id: 'page.ledgerAccounts.button.settings' })
     }] : []), {
       color: 'warning',
       icon: 'pencil',

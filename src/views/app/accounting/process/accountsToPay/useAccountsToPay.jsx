@@ -100,7 +100,7 @@ export const useAccountsToPay = ({ setLoading }) => {
         cell: ({ row }) => (
           <i
             className="bi bi-card-list text-primary cursor-pointer"
-            title={IntlMessages('page.accountsToPay.table.viewDetail')}
+            title={intl.formatMessage({ id: 'page.accountsToPay.table.viewDetail' })}
             onClick={() => fnOpenDetail(row.original)}
           />
         )

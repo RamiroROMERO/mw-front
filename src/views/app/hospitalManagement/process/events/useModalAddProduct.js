@@ -4,9 +4,11 @@ import { IntlMessages, validFloat } from '@Helpers/Utils';
 import { request, buildUrl } from '@Helpers/core';
 import notification from '@Containers/ui/Notifications';
 import { detailPath, buildCreatePayload, validateCreate, warningTexts } from './eventDetailRules';
+import { useIntl } from 'react-intl';
 
 // SPEC v2-152-sr: un solo POST por lote. El cliente manda solo producto y cantidad por línea (más área y almacén); precio, impuesto, unidad, costo y totales los calcula el back.
 export const useModalAddProduct = ({ setLoading, currentItem, fnGetDataDetail, setOpen, type = 1 }) => {
+  const intl = useIntl();
   const [sendForm, setSendForm] = useState(false);
   const [dataProducts, setDataProducts] = useState([]);
 
@@ -80,7 +82,7 @@ export const useModalAddProduct = ({ setLoading, currentItem, fnGetDataDetail, s
     request.POST(detailPath(currentItem), buildCreatePayload({ event: currentItem, kind: type, areaId, storeId, rows: dataProducts }), (resp) => {
       setLoading(false);
       // La existencia insuficiente solo avisa: el kardex lo mueve la factura.
-      warningTexts(resp.data?.warnings).forEach((w) => notification('warning', 'alert.warning.title', { text: `${IntlMessages(w.id)}: ${w.productCode} (${w.available})` }));
+      warningTexts(resp.data?.warnings).forEach((w) => notification('warning', 'alert.warning.title', { text: `${intl.formatMessage({ id: w.id })}: ${w.productCode} (${w.available})` }));
       fnGetDataDetail();
       setOpen(false);
     }, () => {

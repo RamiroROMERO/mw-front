@@ -1,6 +1,7 @@
-import { IntlMessages } from '@Helpers/Utils'
+import { useIntl } from 'react-intl';
 
 export const Checkbox = ({label, name, value, onChange, ...rest}) => {
+  const intl = useIntl();
   const genericId = `${name}-${Math.round(Math.random()*100000,0)}`
   return (
     <div className="form-check mb-3">
@@ -17,7 +18,7 @@ export const Checkbox = ({label, name, value, onChange, ...rest}) => {
         {...rest}
         />
       {label && (<label className="form-check-label" htmlFor={genericId}>
-        {IntlMessages(label)}
+        {intl.formatMessage({ id: label })}
       </label>)}
     </div>
   )

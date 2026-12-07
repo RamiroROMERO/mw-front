@@ -8,6 +8,7 @@ import { NotificationManager } from '@Components/common/react-notifications';
 import ModalSettings from './ModalSettings';
 import ModalIncomeStatement from './ModalIncomeStatement';
 import ModalViewEntry from './ModalViewEntry';
+import { useIntl } from 'react-intl';
 
 // Equivalente a cont_cierres.sc2 ("Cierres Contables") + cont_cierres_set.sc2 ("Ajustes
 // de Cierre"). Ver AccountingClosureService.js (backend) para el detalle completo de las
@@ -22,6 +23,7 @@ import ModalViewEntry from './ModalViewEntry';
 // dado el riesgo (partidas contables reales, irreversible), se prioriza que el usuario
 // pueda revisar los números antes de comprometerse.
 export const useAccountingClosures = ({ setLoading }) => {
+  const intl = useIntl();
   const { formState, onInputChange } = useForm({ date: DateHelper.format(DateHelper.now()) });
   const { date } = formState;
 
@@ -73,7 +75,7 @@ export const useAccountingClosures = ({ setLoading }) => {
 
   const checkDate = () => {
     const error = validateCloseDate(date);
-    if (error) { NotificationManager.warning(IntlMessages(error), '', 4000, null, null, ''); return false; }
+    if (error) { NotificationManager.warning(intl.formatMessage({ id: error }), '', 4000, null, null, ''); return false; }
     return true;
   }
 
@@ -99,7 +101,7 @@ export const useAccountingClosures = ({ setLoading }) => {
     setOpenConfirmExecute(false);
     setLoading(true);
     request.POST('accounting/reports/accountingClosures/execute', { date }, () => {
-      NotificationManager.success(IntlMessages('page.accountingClosures.msg.executeSuccess'), '', 4000, null, null, '');
+      NotificationManager.success(intl.formatMessage({ id: 'page.accountingClosures.msg.executeSuccess' }), '', 4000, null, null, '');
       fnSearch();
       setLoading(false);
     }, (err) => {
@@ -118,7 +120,7 @@ export const useAccountingClosures = ({ setLoading }) => {
     setOpenConfirmDelete(false);
     setLoading(true);
     request.DELETE(`accounting/reports/accountingClosures/${rowToDelete.id}`, () => {
-      NotificationManager.success(IntlMessages('page.accountingClosures.msg.deleteSuccess'), '', 4000, null, null, '');
+      NotificationManager.success(intl.formatMessage({ id: 'page.accountingClosures.msg.deleteSuccess' }), '', 4000, null, null, '');
       fnSearch();
       setLoading(false);
     }, (err) => {
@@ -172,7 +174,7 @@ export const useAccountingClosures = ({ setLoading }) => {
         cell: ({ row }) => (canDeleteRow(row.original, rows) ? (
           <i
             className="bi bi-trash-fill cursor-pointer"
-            title={IntlMessages('button.delete')}
+            title={intl.formatMessage({ id: 'button.delete' })}
             onClick={() => fnAskDelete(row.original)}
           />
         ) : null)

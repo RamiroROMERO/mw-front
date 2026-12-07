@@ -1,6 +1,6 @@
 import { ModalBody, ModalFooter, Button } from 'reactstrap'
 import Modal from '@Components/modal'
-import { IntlMessages } from '@Helpers/Utils'
+import { useIntl } from 'react-intl';
 
 const variantIcon = {
   info: 'bi-info-circle text-success',
@@ -9,6 +9,7 @@ const variantIcon = {
 }
 
 const MessageContent = ({ data, setOpen }) => {
+  const intl = useIntl();
   const { message, variant, buttons, onConfirm } = data
 
   const handleAccept = () => {
@@ -20,17 +21,17 @@ const MessageContent = ({ data, setOpen }) => {
     <>
       <ModalBody className="d-flex align-items-center">
         <i className={`bi ${variantIcon[variant] || variantIcon.info} me-2`} style={{ fontSize: '1.5rem' }} />
-        {message && <p className="mb-0">{IntlMessages(message)}</p>}
+        {message && <p className="mb-0">{intl.formatMessage({ id: message })}</p>}
       </ModalBody>
       <ModalFooter>
         {buttons && buttons.length > 0
           ? buttons.map((btn, idx) => (
             <Button key={idx} color={btn.color || 'primary'} onClick={() => { btn.onClick?.(); setOpen(false) }}>
-              {IntlMessages(btn.label)}
+              {intl.formatMessage({ id: btn.label })}
             </Button>
           ))
           : <Button color="primary" onClick={handleAccept}>
-            <i className="bi bi-check2" /> {IntlMessages('button.accept')}
+            <i className="bi bi-check2" /> {intl.formatMessage({ id: 'button.accept' })}
           </Button>}
       </ModalFooter>
     </>

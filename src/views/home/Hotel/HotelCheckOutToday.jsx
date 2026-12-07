@@ -7,8 +7,10 @@ import Modal from '@Components/modal';
 import ModalInvoice from './ModalInvoice';
 import ViewPdf from '@Components/ViewPDF/ViewPdf';
 import DateHelper from '@Helpers/DateHelper';
+import { useIntl } from 'react-intl';
 
 export const HotelCheckOutToday = ({ setLoading }) => {
+  const intl = useIntl();
 
   const [currentDate, setCurrentDate] = useState(DateHelper.getDate());
   const [dataCurrentCheckOut, setDataCurrentCheckOut] = useState([]);
@@ -153,7 +155,7 @@ export const HotelCheckOutToday = ({ setLoading }) => {
                       <td>{item.currentDays}</td>
                       <td><Button color='info' onClick={() => fnGotoViewBooking(item.bookingId)} ><i className='bi bi-receipt'></i></Button></td>
                     </tr>)
-                  }) : <tr><td className='text-center' colSpan={4}>{IntlMessages("table.noDataAvailable")}</td></tr>}
+                  }) : <tr><td className='text-center' colSpan={4}>{intl.formatMessage({ id: "table.noDataAvailable" })}</td></tr>}
                 </tbody>
               </Table>
             </CardBody>

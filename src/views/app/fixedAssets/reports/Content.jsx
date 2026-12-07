@@ -7,6 +7,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { IntlMessages } from '@Helpers/Utils';
 import { useReports } from './useReports';
 import { ModalSchedule } from './ModalSchedule';
+import { useIntl } from 'react-intl';
 
 const CATEGORY_OPTIONS = [
   { id: 'assets', label: 'page.fixedAssets.report.categoryAssets' },
@@ -14,6 +15,7 @@ const CATEGORY_OPTIONS = [
 ];
 
 const Reports = ({ setLoading }) => {
+  const intl = useIntl();
   const {
     category, fnChangeCategory, formState, onInputChange, typeList, responsibleList, areaList,
     assetReportTypes, table, fnGenerateAssetsReport, fnGenerateDeprecReport, openModalSchedule,
@@ -79,7 +81,7 @@ const Reports = ({ setLoading }) => {
                   )}
                   <Colxx xxs="12" md="4" className="d-flex align-items-end">
                     <Button color="primary" className="mb-3" onClick={fnGenerateAssetsReport}>
-                      <i className="bi bi-arrow-repeat" /> {IntlMessages('button.update')}
+                      <i className="bi bi-arrow-repeat" /> {intl.formatMessage({ id: 'button.update' })}
                     </Button>
                   </Colxx>
                 </Row>
@@ -95,7 +97,7 @@ const Reports = ({ setLoading }) => {
             <Card>
               <CardBody>
                 <Button color="primary" onClick={fnGenerateDeprecReport}>
-                  <i className="bi bi-arrow-repeat" /> {IntlMessages('button.update')}
+                  <i className="bi bi-arrow-repeat" /> {intl.formatMessage({ id: 'button.update' })}
                 </Button>
               </CardBody>
             </Card>

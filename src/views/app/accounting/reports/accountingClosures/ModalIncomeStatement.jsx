@@ -3,6 +3,7 @@ import { IntlMessages } from '@Helpers/Utils';
 import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
 import ReactTable from '@Components/reactTable';
 import { closingWarnings } from './accountingClosureRules';
+import { useIntl } from 'react-intl';
 
 // Vista previa del Estado de Resultados (equivalente al cómputo interno de
 // btnSaldoER.Click, que en el legacy nunca se muestra en pantalla — ver hook).
@@ -16,6 +17,7 @@ const TYPE_LABELS = {
 };
 
 const ModalIncomeStatement = ({ data, setOpen }) => {
+  const intl = useIntl();
   const { incomeStatement, formatNumber } = data;
   // Precomputado FUERA del cell renderer (que corre una vez por fila) — IntlMessages()
   // llama a useIntl() internamente, invocarlo dentro de un callback por-fila viola las
@@ -32,20 +34,20 @@ const ModalIncomeStatement = ({ data, setOpen }) => {
   const table = {
     columns: [
       {
-        text: IntlMessages('page.accountingClosures.modal.incomeStatement.type'),
+        text: intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.type' }),
         dataField: 'type',
         headerStyle: { width: '20%' },
         cell: ({ row }) => typeLabels[row.original.type]
       },
-      { text: IntlMessages('page.accountingClosures.modal.incomeStatement.account'), dataField: 'accountName', headerStyle: { width: '45%' } },
+      { text: intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.account' }), dataField: 'accountName', headerStyle: { width: '45%' } },
       {
-        text: IntlMessages('page.accountingClosures.modal.incomeStatement.monthValue'),
+        text: intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.monthValue' }),
         dataField: 'monthValue',
         headerStyle: { width: '17.5%' },
         cell: ({ row }) => formatNumber(row.original.monthValue)
       },
       {
-        text: IntlMessages('page.accountingClosures.modal.incomeStatement.yearValue'),
+        text: intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.yearValue' }),
         dataField: 'yearValue',
         headerStyle: { width: '17.5%' },
         cell: ({ row }) => formatNumber(row.original.yearValue)
@@ -60,7 +62,7 @@ const ModalIncomeStatement = ({ data, setOpen }) => {
       <ModalBody>
         <Row className="mb-3">
           <Colxx xxs="12">
-            <strong>{IntlMessages('page.accountingClosures.modal.incomeStatement.period')}:</strong> {dateStart} - {dateEnd}
+            <strong>{intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.period' })}:</strong> {dateStart} - {dateEnd}
           </Colxx>
         </Row>
         <Row>
@@ -72,16 +74,16 @@ const ModalIncomeStatement = ({ data, setOpen }) => {
           <Row className="mt-3">
             <Colxx xxs="12">
               <div className="alert alert-info mb-2">
-                <strong>{IntlMessages('page.accountingClosures.modal.incomeStatement.closingNet')}:</strong> {formatNumber(closing.netIncome)}
+                <strong>{intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.closingNet' })}:</strong> {formatNumber(closing.netIncome)}
               </div>
               {warnings.includes('difference') && (
                 <div className="alert alert-warning mb-2">
-                  {IntlMessages('page.accountingClosures.modal.incomeStatement.differenceWarning')} {formatNumber(closing.difference)}
+                  {intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.differenceWarning' })} {formatNumber(closing.difference)}
                 </div>
               )}
               {warnings.includes('unknownTypes') && (
                 <div className="alert alert-danger mb-2">
-                  {IntlMessages('page.accountingClosures.modal.incomeStatement.unknownTypesWarning')} {closing.unknownTypeAccounts.map((a) => `${a.accountNumber} (${a.type})`).join(', ')}
+                  {intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.unknownTypesWarning' })} {closing.unknownTypeAccounts.map((a) => `${a.accountNumber} (${a.type})`).join(', ')}
                 </div>
               )}
             </Colxx>
@@ -89,23 +91,23 @@ const ModalIncomeStatement = ({ data, setOpen }) => {
         )}
         <Row className="mt-3">
           <Colxx xxs="6" sm="3" className="text-end mb-2">
-            <strong>{IntlMessages('page.accountingClosures.modal.incomeStatement.grossProfit')}:</strong><br />{formatNumber(totals.grossProfit)}
+            <strong>{intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.grossProfit' })}:</strong><br />{formatNumber(totals.grossProfit)}
           </Colxx>
           <Colxx xxs="6" sm="3" className="text-end mb-2">
-            <strong>{IntlMessages('page.accountingClosures.modal.incomeStatement.operatingIncome')}:</strong><br />{formatNumber(totals.operatingIncome)}
+            <strong>{intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.operatingIncome' })}:</strong><br />{formatNumber(totals.operatingIncome)}
           </Colxx>
           <Colxx xxs="6" sm="3" className="text-end mb-2">
-            <strong>{IntlMessages('page.accountingClosures.modal.incomeStatement.incomeBeforeTax')}:</strong><br />{formatNumber(totals.incomeBeforeTax)}
+            <strong>{intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.incomeBeforeTax' })}:</strong><br />{formatNumber(totals.incomeBeforeTax)}
           </Colxx>
           <Colxx xxs="6" sm="3" className="text-end mb-2">
-            <strong>{IntlMessages('page.accountingClosures.modal.incomeStatement.netIncome')}:</strong><br />
+            <strong>{intl.formatMessage({ id: 'page.accountingClosures.modal.incomeStatement.netIncome' })}:</strong><br />
             <span className={totals.netIncome >= 0 ? 'text-success' : 'text-danger'}>{formatNumber(totals.netIncome)}</span>
           </Colxx>
         </Row>
       </ModalBody>
       <ModalFooter>
         <Button color="danger" onClick={() => { setOpen(false) }}>
-          <i className="bi bi-box-arrow-right" /> {IntlMessages('button.exit')}
+          <i className="bi bi-box-arrow-right" /> {intl.formatMessage({ id: 'button.exit' })}
         </Button>
       </ModalFooter>
     </>

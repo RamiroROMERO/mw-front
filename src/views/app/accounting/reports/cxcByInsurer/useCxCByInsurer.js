@@ -99,7 +99,7 @@ export const useCxCByInsurer = ({ setLoading }) => {
     ],
     data: [
       ...AGING_BUCKETS.map((b) => ({
-        label: IntlMessages(b.label),
+        label: intl.formatMessage({ id: b.label }),
         total: allRows.reduce((sum, r) => sum + (b.test(r.numDays) ? Number(r.balance || 0) : 0), 0)
       })),
       { label: IntlMessages('page.cxcByInsurer.table.total'), total: grandTotal }

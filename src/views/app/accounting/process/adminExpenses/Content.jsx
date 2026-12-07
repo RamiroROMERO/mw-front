@@ -12,6 +12,7 @@ import { useAdminExpenses } from './useAdminExpenses';
 import { MAX_DESCRIPTION, MAX_RESPONSIBLE, MAX_DOCUMENT, MAX_LINE_TEXT } from './expenseRules';
 import ModalEditLine from './ModalEditLine';
 import { ModalSearchDocuments } from '@Components/modalSearch';
+import { useIntl } from 'react-intl';
 
 const SEARCH_COLUMNS = [
   { label: 'page.adminExpenses.input.date', field: 'date', width: '20%', type: 'date' },
@@ -25,6 +26,7 @@ const emptyLine = { documentCode: '', date: new Date().toISOString().substring(0
 // partida doble. Sus líneas se importan en Partidas Diarias (ver accounting/process/dailyItems
 // "Gastos Admin." button) como líneas de Débito.
 const AdminExpenses = ({ setLoading }) => {
+  const intl = useIntl();
   const {
     formState, onInputChange, errors, privileges,
     lines, totals, listAccounts,
@@ -84,7 +86,7 @@ const AdminExpenses = ({ setLoading }) => {
         {isLiquidated && (
           <Row>
             <Colxx xxs="12" className="mb-2">
-              <span className="badge bg-danger">{IntlMessages('page.adminExpenses.msg.liquidated')}</span>
+              <span className="badge bg-danger">{intl.formatMessage({ id: 'page.adminExpenses.msg.liquidated' })}</span>
             </Colxx>
           </Row>
         )}

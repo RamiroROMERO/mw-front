@@ -4,8 +4,9 @@ import { Alert } from 'reactstrap';
 import { onTitleEdit, onBreadcrumbEdit } from '@Redux/actions';
 import { adminRoot } from '@Constants/defaultValues';
 import Breadcrumb from '@Containers/navs/Breadcrumb';
-import { getPrivilegeData, IntlMessages } from '@Helpers/Utils';
+import { getPrivilegeData } from '@Helpers/Utils';
 import { PRIVILEGE_SCREEN } from './entryBalancingRules';
+import { useIntl } from 'react-intl';
 
 const Content = React.lazy(() =>
   import('./Content')
@@ -20,6 +21,7 @@ const canViewScreen = () => {
 };
 
 const EntryBalancing = (props) => {
+  const intl = useIntl();
   const dispatch = useDispatch();
   const canView = canViewScreen();
 
@@ -33,7 +35,7 @@ const EntryBalancing = (props) => {
       <Breadcrumb />
       {canView
         ? <Content {...props} />
-        : <Alert color="warning">{IntlMessages('page.entryBalancing.notice.noAccess')}</Alert>}
+        : <Alert color="warning">{intl.formatMessage({ id: 'page.entryBalancing.notice.noAccess' })}</Alert>}
     </Suspense>
   )
 };

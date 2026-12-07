@@ -107,7 +107,7 @@ export const useAccountsReceivable = ({ setLoading }) => {
         cell: ({ row }) => (
           <i
             className="bi bi-card-list text-primary cursor-pointer"
-            title={IntlMessages('page.accountsReceivable.table.viewDetail')}
+            title={intl.formatMessage({ id: 'page.accountsReceivable.table.viewDetail' })}
             onClick={() => fnOpenDetail(row.original)}
           />
         )

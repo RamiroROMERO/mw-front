@@ -4,7 +4,7 @@ import { SimpleSelect } from '@Components/simpleSelect'
 import { InputField } from '@Components/inputFields'
 import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import DateCalendar from '@Components/dateCalendar'
-import { IntlMessages } from '@Helpers/Utils'
+import { useIntl } from 'react-intl';
 
 const APPLY_TO_OPTIONS = [
   { id: 'Inventario', name: 'Inventario' },
@@ -13,6 +13,7 @@ const APPLY_TO_OPTIONS = [
 ]
 
 const FormInventory = ({documentId, documentCode, sourceStoreId, date, applyTo, listDocuments, listStores, onInputChange, sendForm, formValidation, disabled, isProcessed, isVoided, pdaNumber, dateWarning}) => {
+  const intl = useIntl();
 
   const {documentCodeValid, sourceStoreIdValid, applyToValid} = formValidation;
 
@@ -80,21 +81,21 @@ const FormInventory = ({documentId, documentCode, sourceStoreId, date, applyTo, 
           {dateWarning && (
             <Colxx xxs="12">
               <span className="text-warning">
-                <i className="bi bi-exclamation-triangle-fill" /> {IntlMessages("page.inventoryAdjustment.warning.dateNotToday")}
+                <i className="bi bi-exclamation-triangle-fill" /> {intl.formatMessage({ id: "page.inventoryAdjustment.warning.dateNotToday" })}
               </span>
             </Colxx>
           )}
           {isVoided && (
             <Colxx xxs="12">
               <span className="text-danger fw-bold">
-                <i className="bi bi-x-octagon-fill" /> {IntlMessages("page.creditNotesProv.status.voided")}
+                <i className="bi bi-x-octagon-fill" /> {intl.formatMessage({ id: "page.creditNotesProv.status.voided" })}
               </span>
             </Colxx>
           )}
           {!isVoided && isProcessed && (
             <Colxx xxs="12">
               <span className="text-success">
-                <i className="bi bi-check-circle-fill" /> {IntlMessages("page.creditNotesProv.status.processed")} #{pdaNumber}
+                <i className="bi bi-check-circle-fill" /> {intl.formatMessage({ id: "page.creditNotesProv.status.processed" })} #{pdaNumber}
               </span>
             </Colxx>
           )}

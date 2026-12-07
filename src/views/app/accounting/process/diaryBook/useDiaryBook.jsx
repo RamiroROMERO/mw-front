@@ -115,7 +115,7 @@ export const useDiaryBook = ({ setLoading }) => {
         cell: ({ row }) => (
           <i
             className="bi bi-eye-fill cursor-pointer"
-            title={IntlMessages('page.diaryBook.button.viewEntry')}
+            title={intl.formatMessage({ id: 'page.diaryBook.button.viewEntry' })}
             onClick={() => fnViewEntry(row.original)}
           />
         )

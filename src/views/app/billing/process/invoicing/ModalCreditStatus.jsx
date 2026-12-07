@@ -2,11 +2,13 @@ import { Row, ModalBody, ModalFooter, Button } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
+import { useIntl } from 'react-intl';
 
 // Estado de crédito del cliente (fac_pos_credit_status.sc2; SPEC v2-73-sr): límite, crédito actual (saldo de la CxC), disponible y porcentaje de uso. Todo viene
 // calculado del servidor (`GET creditStatus`); aquí solo se muestra. Excedido = lo usado alcanza el límite; advertencia = pasa del 80 %; sin límite configurado
 // (límite 0) no hay alerta. Solo avisa.
 const ModalCreditStatus = (props) => {
+  const intl = useIntl();
   const { data, setOpen } = props;
   const status = data.creditStatus || {};
 
@@ -35,7 +37,7 @@ const ModalCreditStatus = (props) => {
           </Colxx>
           {alert && (
             <Colxx xxs="12" className="mt-2">
-              <strong className={alert.className}>{IntlMessages(alert.label)}</strong>
+              <strong className={alert.className}>{intl.formatMessage({ id: alert.label })}</strong>
             </Colxx>
           )}
         </Row>

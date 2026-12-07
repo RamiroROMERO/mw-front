@@ -1,10 +1,11 @@
 import { Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
-import { IntlMessages } from '@Helpers/Utils';
+import { useIntl } from 'react-intl';
 
 // Totales de TODO el rango consultado (los calcula el back en centavos), no solo de la página que se ve. En "Varias Cuentas" solo hay cantidad, Debe y Haber.
 const SingleAccountMeta = ({ single, accountName, unknownType, count, openingBalance, totalDebit, totalCredit, closingBalance }) => {
+  const intl = useIntl();
   return (
     <>
       <Row>
@@ -34,7 +35,7 @@ const SingleAccountMeta = ({ single, accountName, unknownType, count, openingBal
         )}
       </Row>
       {single && unknownType && (
-        <small className="text-danger" data-testid="unknown-type">{IntlMessages('page.ledger.msg.unknownType')}</small>
+        <small className="text-danger" data-testid="unknown-type">{intl.formatMessage({ id: 'page.ledger.msg.unknownType' })}</small>
       )}
     </>
   );

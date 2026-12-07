@@ -9,8 +9,10 @@ import Modal from '@Components/modal';
 import { useModalEditService } from './useModalEditService';
 import ModalAddEditProvider from './ModalAddEditProvider';
 import { isClosed } from './eventDetailRules';
+import { useIntl } from 'react-intl';
 
 const ModalEditService = ({ data, setOpen }) => {
+  const intl = useIntl();
   const { currentItem, event, setLoading, fnGetDataDetail } = data;
 
   const { rows, fnOpenProvider, fnRemoveProvider, openModalProvider, setOpenModalProvider, currentProviderItem, fnSaveProvider, fnSave } = useModalEditService({ setLoading, currentItem, event, fnGetDataDetail });
@@ -68,7 +70,7 @@ const ModalEditService = ({ data, setOpen }) => {
             {!closed && (
               <div className="text-right">
                 <Button color="primary" onClick={() => fnOpenProvider(-1)}>
-                  <i className="bi bi-plus-lg" /> {IntlMessages('button.add')}
+                  <i className="bi bi-plus-lg" /> {intl.formatMessage({ id: 'button.add' })}
                 </Button>
               </div>
             )}
@@ -79,7 +81,7 @@ const ModalEditService = ({ data, setOpen }) => {
       <ModalFooter>
         {!closed && (
           <Button color="primary" onClick={fnSave}>
-            <i className="bi bi-floppy" /> {IntlMessages('button.save')}
+            <i className="bi bi-floppy" /> {intl.formatMessage({ id: 'button.save' })}
           </Button>
         )}
         <Button color="danger" onClick={() => { setOpen(false) }} >

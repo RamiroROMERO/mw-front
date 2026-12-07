@@ -5,9 +5,9 @@ import DateCalendar from '@Components/dateCalendar'
 import { InputField } from '@Components/inputFields'
 import { ContainerWithLabel } from '@Components/containerWithLabel'
 import { SimpleSelect } from '@Components/simpleSelect'
-import { IntlMessages } from '@Helpers/Utils'
 import { useFormTransfers } from '../transferToStores/useFormTransfers'
 import { localToday } from './requisitionRules'
+import { useIntl } from 'react-intl';
 
 const APPLY_TO_OPTIONS = [
   { id: 'Inventario', name: 'Inventario' },
@@ -16,6 +16,7 @@ const APPLY_TO_OPTIONS = [
 ]
 
 const FormRequisitions = ({documentId, documentCode, sourceStoreId, originCtaCode, assignStoreId, assignCtaCode, applyTo, date, physicalNumber, listDocuments, listStores, listDestinations, onInputChange, formValidation, sendForm, listAccounts, onBulkForm, disabled, isProcessed, isVoided, pdaNumber}) => {
+  const intl = useIntl();
 
   const {documentCodeValid, sourceStoreIdValid, assignStoreIdValid, dateValid, physicalNumberValid, applyToValid} = formValidation;
 
@@ -144,14 +145,14 @@ const FormRequisitions = ({documentId, documentCode, sourceStoreId, originCtaCod
           {isVoided && (
             <Colxx xxs="12">
               <span className="text-danger fw-bold">
-                <i className="bi bi-x-octagon-fill" /> {IntlMessages("page.creditNotesProv.status.voided")}
+                <i className="bi bi-x-octagon-fill" /> {intl.formatMessage({ id: "page.creditNotesProv.status.voided" })}
               </span>
             </Colxx>
           )}
           {!isVoided && isProcessed && (
             <Colxx xxs="12">
               <span className="text-success">
-                <i className="bi bi-check-circle-fill" /> {IntlMessages("page.creditNotesProv.status.processed")} #{pdaNumber}
+                <i className="bi bi-check-circle-fill" /> {intl.formatMessage({ id: "page.creditNotesProv.status.processed" })} #{pdaNumber}
               </span>
             </Colxx>
           )}

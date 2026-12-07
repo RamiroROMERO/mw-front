@@ -2,9 +2,10 @@ import { Card, CardBody, Row } from 'reactstrap';
 import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable';
-import { IntlMessages, formatNumber } from '@Helpers/Utils';
+import { formatNumber } from '@Helpers/Utils';
 import HeaderReport from './HeaderReport';
 import { usePayments } from './usePayments';
+import { useIntl } from 'react-intl';
 
 const appliedColumns = [
   { title: 'table.column.nInvoice', field: 'documentCode' },
@@ -13,6 +14,7 @@ const appliedColumns = [
 ];
 
 const Payments = ({ setLoading }) => {
+  const intl = useIntl();
   const { table, propsToHeaderReport, selectedRow, appliedDocuments } = usePayments({ setLoading });
 
   return (
@@ -36,7 +38,7 @@ const Payments = ({ setLoading }) => {
           <Colxx xxs="12">
             <Card>
               <CardBody>
-                <strong>{IntlMessages('page.checkRequest.title.detailRequest')}:</strong> {selectedRow.providerName} — {formatNumber(selectedRow.value)}
+                <strong>{intl.formatMessage({ id: 'page.checkRequest.title.detailRequest' })}:</strong> {selectedRow.providerName} — {formatNumber(selectedRow.value)}
                 <SimpleTable columns={appliedColumns} data={appliedDocuments} size="sm" wrap={false} className="mt-2" rowIdPrefix="applied" />
               </CardBody>
             </Card>

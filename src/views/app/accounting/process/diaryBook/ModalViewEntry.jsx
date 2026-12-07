@@ -1,12 +1,13 @@
 import { Colxx } from '@Components/common/CustomBootstrap';
-import { IntlMessages } from '@Helpers/Utils';
 import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
 import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
 import './viewEntryTable.css';
 import { formatAccountCode } from '@Helpers/accountFormat';
+import { useIntl } from 'react-intl';
 
 // Drill-down de solo lectura del Libro Diario ("Ver Partida" — doble-click en el legacy).
 const ModalViewEntry = ({ data, setOpen }) => {
+  const intl = useIntl();
   const { entry, formatNumber, formatDate, accountFormat = '' } = data;
 
   if (!entry) return null;
@@ -22,7 +23,7 @@ const ModalViewEntry = ({ data, setOpen }) => {
   const footer = (
     <tfoot>
       <tr>
-        <td colSpan={3} className="text-end">{IntlMessages('table.column.total')}</td>
+        <td colSpan={3} className="text-end">{intl.formatMessage({ id: 'table.column.total' })}</td>
         <td className="text-end entry-number">{formatNumber(header.totalDebit)}</td>
         <td className="text-end entry-number">{formatNumber(header.totalCredit)}</td>
       </tr>
@@ -34,13 +35,13 @@ const ModalViewEntry = ({ data, setOpen }) => {
       <ModalBody>
         <Row className="mb-3">
           <Colxx xxs="6" sm="3">
-            <strong>{IntlMessages("page.diaryBook.table.numberPDA")}:</strong> {header.numberPDA}
+            <strong>{intl.formatMessage({ id: "page.diaryBook.table.numberPDA" })}:</strong> {header.numberPDA}
           </Colxx>
           <Colxx xxs="6" sm="3">
-            <strong>{IntlMessages("table.column.date")}:</strong> {formatDate(header.date)}
+            <strong>{intl.formatMessage({ id: "table.column.date" })}:</strong> {formatDate(header.date)}
           </Colxx>
           <Colxx xxs="12" sm="6">
-            <strong>{IntlMessages("table.column.description")}:</strong> {header.description}
+            <strong>{intl.formatMessage({ id: "table.column.description" })}:</strong> {header.description}
           </Colxx>
         </Row>
         <Row>
@@ -51,7 +52,7 @@ const ModalViewEntry = ({ data, setOpen }) => {
       </ModalBody>
       <ModalFooter>
         <Button color="danger" onClick={() => { setOpen(false) }}>
-          <i className="bi bi-box-arrow-right" /> {IntlMessages('button.exit')}
+          <i className="bi bi-box-arrow-right" /> {intl.formatMessage({ id: 'button.exit' })}
         </Button>
       </ModalFooter>
     </>

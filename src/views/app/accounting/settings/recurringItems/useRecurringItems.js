@@ -5,12 +5,14 @@ import { validFloat, IntlMessagesFn, getPrivilegeData } from '@Helpers/Utils';
 import createNotification from '@Containers/ui/Notifications';
 import { NotificationManager } from '@Components/common/react-notifications';
 import { PRIVILEGE_SCREEN, validateLine, validateDocument } from './recurringRules';
+import { useIntl } from 'react-intl';
 
 // "Partidas Recurrentes" (cont_pdas_pre.sc2): plantillas de asientos que el usuario carga
 // manualmente en una Partida de Diario NUEVA desde el botón "Asientos Pre." (ver
 // dailyItems/useDailyItems.js's fnOpenRecurring). No es un job automático — dayRun solo
 // alimenta un contador informativo.
 export const useRecurringItems = ({ setLoading }) => {
+  const intl = useIntl();
   const [lines, setLines] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
   const [accountFormat, setAccountFormat] = useState('');
@@ -149,7 +151,7 @@ export const useRecurringItems = ({ setLoading }) => {
   const fnUpdateAllLinesDescription = () => {
     if (lines.length === 0) return;
     setLines((prev) => prev.map((l) => ({ ...l, name: descrip })));
-    NotificationManager.success(IntlMessagesFn('page.recurringItems.msg.itemsUpdated'), '', 3000, null, null, '');
+    NotificationManager.success(intl.formatMessage({ id: 'page.recurringItems.msg.itemsUpdated' }), '', 3000, null, null, '');
   }
 
   const fnSave = () => {

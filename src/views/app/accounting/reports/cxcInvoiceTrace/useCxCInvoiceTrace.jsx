@@ -51,7 +51,7 @@ export const useCxCInvoiceTrace = ({ setLoading }) => {
       { text: IntlMessages('page.cxcInvoiceTrace.table.dueDate'), dataField: 'dueDate', type: 'date', headerStyle: { width: '10%' } },
       {
         text: '', dataField: 'actions', headerStyle: { width: '5%' },
-        cell: ({ row }) => (<i className="bi bi-eye-fill cursor-pointer" title={IntlMessages('page.cxcInvoiceTrace.table.viewDetail')} onClick={() => fnOpenTrace(row.original)} />)
+        cell: ({ row }) => (<i className="bi bi-eye-fill cursor-pointer" title={intl.formatMessage({ id: 'page.cxcInvoiceTrace.table.viewDetail' })} onClick={() => fnOpenTrace(row.original)} />)
       }
     ],
     data: allRows,

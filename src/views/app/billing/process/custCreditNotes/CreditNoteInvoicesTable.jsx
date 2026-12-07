@@ -3,8 +3,10 @@ import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import { InputField } from '@Components/inputFields';
+import { useIntl } from 'react-intl';
 
 const CreditNoteInvoicesTable = (props) => {
+  const intl = useIntl();
   const { detail1, discountPercent, onInputChange, fnAddInvoices, onChangeDetail1Row, fnApplyPercentToAll, fnDeleteDetail1Row, disabled } = props;
 
   // IntlMessages es un hook: se pide aquí arriba, no dentro de una condición (orden de hooks).
@@ -17,7 +19,7 @@ const CreditNoteInvoicesTable = (props) => {
         <Colxx xxs="12" sm="6" lg="8">
           {!disabled && (
             <Button color="primary" onClick={fnAddInvoices}>
-              <i className="bi bi-plus" /> {IntlMessages("button.addInvoice")}
+              <i className="bi bi-plus" /> {intl.formatMessage({ id: "button.addInvoice" })}
             </Button>
           )}
         </Colxx>
@@ -34,7 +36,7 @@ const CreditNoteInvoicesTable = (props) => {
             </Colxx>
             <Colxx xxs="5" sm="3" lg="2" className="mb-3">
               <Button color="secondary" onClick={fnApplyPercentToAll}>
-                <i className="bi bi-check" /> {IntlMessages("button.apply")}
+                <i className="bi bi-check" /> {intl.formatMessage({ id: "button.apply" })}
               </Button>
             </Colxx>
           </>

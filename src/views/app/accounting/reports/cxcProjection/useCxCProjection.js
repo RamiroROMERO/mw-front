@@ -52,7 +52,7 @@ export const useCxCProjection = ({ setLoading }) => {
       { text: IntlMessages('page.cxcProjection.table.customer'), dataField: 'customerName', headerStyle: { width: '17%' } },
       { text: IntlMessages('page.cxcProjection.table.balance'), dataField: 'balance', type: 'number', headerStyle: { width: '8%' } },
       { text: IntlMessages('page.cxcProjection.table.dueDate'), dataField: 'dueDate', type: 'date', headerStyle: { width: '8%' } },
-      ...AGING_FIELDS.map((f) => ({ text: IntlMessages(AGING_LABELS[f]), dataField: f, type: 'number', headerStyle: { width: '7%' } })),
+      ...AGING_FIELDS.map((f) => ({ text: intl.formatMessage({ id: AGING_LABELS[f] }), dataField: f, type: 'number', headerStyle: { width: '7%' } })),
       { text: IntlMessages('page.cxcProjection.table.days'), dataField: 'numDays', headerStyle: { width: '6%' } }
     ],
     data: data.rows,
@@ -66,7 +66,7 @@ export const useCxCProjection = ({ setLoading }) => {
       { text: '%', dataField: 'percent', headerStyle: { width: '30%' } }
     ],
     data: [
-      ...AGING_FIELDS.map((f) => ({ label: IntlMessages(AGING_LABELS[f]), total: data.totals[f], percent: `${Number(data.percents[f] || 0).toFixed(2)}%` })),
+      ...AGING_FIELDS.map((f) => ({ label: intl.formatMessage({ id: AGING_LABELS[f] }), total: data.totals[f], percent: `${Number(data.percents[f] || 0).toFixed(2)}%` })),
       { label: IntlMessages('page.cxcProjection.table.total'), total: data.totals.total, percent: '100.00%' }
     ],
     options: { pageSize: 10 }

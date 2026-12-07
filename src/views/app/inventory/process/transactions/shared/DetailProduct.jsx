@@ -2,12 +2,14 @@ import { Button, Row } from 'reactstrap'
 import { Colxx } from '@Components/common/CustomBootstrap'
 import { ContainerWithLabel } from '@Components/containerWithLabel'
 import { InputField } from '@Components/inputFields'
-import { IntlMessages, formatNumber } from '@Helpers/Utils'
+import { formatNumber } from '@Helpers/Utils'
 import DateCalendar from '@Components/dateCalendar'
 import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import { useDetailProduct } from './useDetailProduct'
+import { useIntl } from 'react-intl';
 
 const DetailProduct = ({idProd, productCode, nameProduct, currentExistence, cost, qty, lotCode, expirationDate, sourceStoreId, assignStoreId, total, onInputChangeDeta, fnViewProducts, setBulkFormDeta, transferDetail, setTransferDetail, sendFormDeta,setSendFormDeta, isFormValidDeta, formValidationDeta, setSendForm, isFormValid, originCtaCode, assignCtaCode, disabled, employees, employeeId, employeeName, onEmployeeSearch}) => {
+  const intl = useIntl();
 
   const {onQtyChange, fnAddProduct} = useDetailProduct({idProd, productCode, nameProduct, currentExistence, cost, qty, lotCode, expirationDate, employeeId, employeeName, sourceStoreId, assignStoreId, total, setBulkFormDeta, transferDetail, setTransferDetail, isFormValidDeta, setSendFormDeta, setSendForm, isFormValid, originCtaCode, assignCtaCode});
 
@@ -111,7 +113,7 @@ const DetailProduct = ({idProd, productCode, nameProduct, currentExistence, cost
             )}
             <Colxx xxs="12" xs="5" sm="3" lg="12" xl="4" align="right">
               <Button color="primary" onClick={() => {fnAddProduct()}}>
-                <i className='bi bi-plus' /> {IntlMessages("button.add")}
+                <i className='bi bi-plus' /> {intl.formatMessage({ id: "button.add" })}
               </Button>
             </Colxx>
           </Row>

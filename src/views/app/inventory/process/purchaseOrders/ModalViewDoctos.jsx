@@ -3,8 +3,10 @@ import { Colxx } from '@Components/common/CustomBootstrap'
 import { IntlMessages } from '@Helpers/Utils'
 import { Button, ModalBody, ModalFooter, Row } from 'reactstrap'
 import ReactTable from '@Components/reactTable'
+import { useIntl } from 'react-intl';
 
 const ModalViewDoctos = ({data, setOpen}) => {
+  const intl = useIntl();
   const {dataPurchases} = data;
   const [table, setTable] = useState({
     title: ' ',
@@ -51,7 +53,7 @@ const ModalViewDoctos = ({data, setOpen}) => {
     ],
     data: dataPurchases.map((item) => ({
       ...item,
-      kindText: IntlMessages(item.kind === 'ticket' ? 'page.purchaseOrders.modal.viewDoctos.kind.ticket' : 'page.purchaseOrders.modal.viewDoctos.kind.purchase')
+      kindText: intl.formatMessage({ id: item.kind === 'ticket' ? 'page.purchaseOrders.modal.viewDoctos.kind.ticket' : 'page.purchaseOrders.modal.viewDoctos.kind.purchase' })
     })),
     options: {}
   });

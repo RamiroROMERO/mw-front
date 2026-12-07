@@ -6,8 +6,10 @@ import { ContainerWithLabel } from '@Components/containerWithLabel';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { isValidPercentSum } from '../hospitalCatalogRules';
 import { useDetail } from './useDetail'
+import { useIntl } from 'react-intl';
 
 const Detail = ({currentItem, fnGetData, setLoading, setCurrentItem, listSpecialties}) => {
+  const intl = useIntl();
 
   const {formState, onInputChange, formValidation, sendForm, fnSaveDocument, IntlMessages, fnClear} = useDetail({currentItem, fnGetData, setLoading, setCurrentItem});
 
@@ -227,7 +229,7 @@ const Detail = ({currentItem, fnGetData, setLoading, setCurrentItem, listSpecial
                     onChange={onInputChange}
                     value={specialistPercent}
                     invalid={(sendForm && !!specialistPercentValid) || percentSumInvalid}
-                    feedbackText={(sendForm && specialistPercentValid) || (percentSumInvalid ? IntlMessages("msg.invalid.sum.percent") : null)}
+                    feedbackText={(sendForm && specialistPercentValid) || (percentSumInvalid ? intl.formatMessage({ id: "msg.invalid.sum.percent" }) : null)}
                   />
                 </Colxx>
               </Row>

@@ -4,12 +4,14 @@ import { Colxx } from "@Components/common/CustomBootstrap";
 import { InputField } from "@Components/inputFields";
 import { IntlMessages } from "@Helpers/Utils";
 import { useForm } from "@Hooks";
+import { useIntl } from 'react-intl';
 
 const voidInvoiceValid = {
   reason: [(val) => val.trim() !== "", "msg.required.input.voidReason"]
 }
 
 const ModalVoidInvoice = (props) => {
+  const intl = useIntl();
   const { data, setOpen } = props;
   const { invoiceNumber, numcai, fnConfirm } = data;
   const [sendForm, setSendForm] = useState(false);
@@ -42,7 +44,7 @@ const ModalVoidInvoice = (props) => {
           <Colxx xxs="12">
             <p>{IntlMessages("msg.question.voidDocument.title")}</p>
             <p><strong>{IntlMessages("page.invoicing.input.internalNumber")}:</strong> {invoiceNumber}</p>
-            {numcai ? <p><strong>{IntlMessages("page.invoicing.input.fiscalNumber")}:</strong> {numcai}</p> : null}
+            {numcai ? <p><strong>{intl.formatMessage({ id: "page.invoicing.input.fiscalNumber" })}:</strong> {numcai}</p> : null}
           </Colxx>
         </Row>
         <Row>

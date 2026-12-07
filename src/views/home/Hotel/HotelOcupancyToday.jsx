@@ -4,8 +4,10 @@ import DateCalendar from '@Components/dateCalendar';
 import { IntlMessages } from '@Helpers/Utils';
 import { request, buildUrl } from '@Helpers/core';
 import DateHelper from '@Helpers/DateHelper';
+import { useIntl } from 'react-intl';
 
 export const HotelOccupancyToday = ({ setLoading, setCurrentReservation, setOpenModalAdd }) => {
+  const intl = useIntl();
 
   const [currentDate, setCurrentDate] = useState(DateHelper.getDate());
   const [dataOccupancy, setDataOccupancy] = useState([]);
@@ -87,7 +89,7 @@ export const HotelOccupancyToday = ({ setLoading, setCurrentReservation, setOpen
                       <td>{item.currentDays}</td>
                       <td><Button color='primary' onClick={() => fnGotoViewBooking(item.bookingId)} ><i className='bi bi-eye'></i></Button></td>
                     </tr>)
-                  }) : <tr><td className='text-center' colSpan={4}>{IntlMessages("table.noDataAvailable")}</td></tr>}
+                  }) : <tr><td className='text-center' colSpan={4}>{intl.formatMessage({ id: "table.noDataAvailable" })}</td></tr>}
                 </tbody>
               </Table>
             </CardBody>

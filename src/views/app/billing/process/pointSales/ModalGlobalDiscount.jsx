@@ -5,11 +5,13 @@ import { InputField } from "@Components/inputFields";
 import { RadioGroup } from "@Components/radioGroup";
 import { IntlMessages, validFloat, validInt } from "@Helpers/Utils";
 import { useForm } from "@Hooks";
+import { useIntl } from 'react-intl';
 
 const DISCOUNT_TYPE_PERCENT = 1;
 const DISCOUNT_TYPE_VALUE = 2;
 
 const ModalGlobalDiscount = (props) => {
+  const intl = useIntl();
   const { data, setOpen } = props;
   const { total, hasExistingDiscounts, fnConfirm } = data;
   const [sendForm, setSendForm] = useState(false);
@@ -46,7 +48,7 @@ const ModalGlobalDiscount = (props) => {
         {hasExistingDiscounts && (
           <Row>
             <Colxx xxs="12">
-              <p className="text-warning">{IntlMessages("msg.warning.globalDiscount.overwrite")}</p>
+              <p className="text-warning">{intl.formatMessage({ id: "msg.warning.globalDiscount.overwrite" })}</p>
             </Colxx>
           </Row>
         )}

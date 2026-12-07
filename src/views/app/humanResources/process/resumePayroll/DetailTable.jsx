@@ -5,8 +5,10 @@ import { IntlMessages } from '@Helpers/Utils';
 import ReactTable from '@Components/reactTable';
 import Modal from '@Components/modal';
 import ModalViewDetailPay from './ModalViewDetailPay';
+import { useIntl } from 'react-intl';
 
 const DetailTable = ({idPayroll, typePayroll, dateStart, dateEnd, notes, dataDetailPayroll, listTypeDeductions, listEmployees, listJobPositions, listPaymentMethod, listSchedules, listTypeIncomes, setEmployeeId, setOpenModalPrint, setLoading, fnViewDetailPayroll, fnUpdate, fnDelete}) => {
+  const intl = useIntl();
   const [openModalDetail, setOpenModalDetail] = useState(false);
   const [currentItemDeta, setCurrentItemDeta] = useState({});
 
@@ -31,76 +33,76 @@ const DetailTable = ({idPayroll, typePayroll, dateStart, dateEnd, notes, dataDet
     title: IntlMessages("page.resumePayroll.table.title"),
     columns: typePayroll===1?[
       {
-        text: IntlMessages("table.column.no"),
+        text: intl.formatMessage({ id: "table.column.no" }),
         dataField: "num",
         headerStyle: { width: "5%" }
       },
       {
-        text: IntlMessages("table.column.employee"),
+        text: intl.formatMessage({ id: "table.column.employee" }),
         dataField: "employee",
         headerStyle: {width: "20%"}
       },
       {
-        text: IntlMessages("table.column.dateIn"),
+        text: intl.formatMessage({ id: "table.column.dateIn" }),
         dataField: "dateIn",
         headerStyle: { width: "9%" }
       },
       {
-        text: IntlMessages("page.resumePayroll.table.jobPosition"),
+        text: intl.formatMessage({ id: "page.resumePayroll.table.jobPosition" }),
         dataField: "jobPosition",
         headerStyle: {width: "15%"}
       },
       {
-        text: IntlMessages("page.employees.select.workSchedule"),
+        text: intl.formatMessage({ id: "page.employees.select.workSchedule" }),
         dataField: "turnName",
         headerStyle: {width: "15%"}
       },
       {
-        text: IntlMessages("page.resumePayroll.table.totalIncome"),
+        text: intl.formatMessage({ id: "page.resumePayroll.table.totalIncome" }),
         dataField: "totalIncomesValue",
         headerStyle: {width: "12%"},
         style:{textAlign: 'right'}
       },
       {
-        text: IntlMessages("page.resumePayroll.table.totalDeductions"),
+        text: intl.formatMessage({ id: "page.resumePayroll.table.totalDeductions" }),
         dataField: "totalDeductionsValue",
         headerStyle: {width: "12%"},
         style:{textAlign: 'right'}
       },
       {
-        text: IntlMessages("page.resumePayroll.table.totalPayment"),
+        text: intl.formatMessage({ id: "page.resumePayroll.table.totalPayment" }),
         dataField: "totalPaymentValue",
         headerStyle: {width: "12%"},
         style:{textAlign: 'right'}
       }
     ]:[
       {
-        text: IntlMessages("table.column.no"),
+        text: intl.formatMessage({ id: "table.column.no" }),
         dataField: "num",
         headerStyle: { width: "5%" }
       },
       {
-        text: IntlMessages("table.column.employee"),
+        text: intl.formatMessage({ id: "table.column.employee" }),
         dataField: "employee",
         headerStyle: {width: "25%"}
       },
       {
-        text: IntlMessages("table.column.dateIn"),
+        text: intl.formatMessage({ id: "table.column.dateIn" }),
         dataField: "dateIn",
         headerStyle: { width: "10%" }
       },
       {
-        text: IntlMessages("page.resumePayroll.table.jobPosition"),
+        text: intl.formatMessage({ id: "page.resumePayroll.table.jobPosition" }),
         dataField: "jobPosition",
         headerStyle: {width: "25%"}
       },
       {
-        text: IntlMessages("page.employees.select.workSchedule"),
+        text: intl.formatMessage({ id: "page.employees.select.workSchedule" }),
         dataField: "turnName",
         headerStyle: {width: "20%"}
       },
       {
-        text: IntlMessages("page.resumePayroll.table.totalPayment"),
+        text: intl.formatMessage({ id: "page.resumePayroll.table.totalPayment" }),
         dataField: "totalPaymentValue",
         headerStyle: {width: "15%"},
         style:{textAlign: 'right'}

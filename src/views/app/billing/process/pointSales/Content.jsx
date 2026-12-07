@@ -42,8 +42,10 @@ import ModalChangeProduct from '../invoicing/ModalChangeProduct';
 import { POS_API_PATH } from '../invoicing/postEditRules';
 import { PRODUCTS_PATH as POS_PRODUCTS_PATH } from './posCaptureRules';
 import ViewPdf from '@Components/ViewPDF/ViewPdf';
+import { useIntl } from 'react-intl';
 
 const PointSales = (props) => {
+  const intl = useIntl();
   const { setLoading, screenControl = {} } = props;
   const dataCashBox = JSON.parse(localStorage.getItem('dataCashBox_current'));
   const userData = JSON.parse(localStorage.getItem('mw_current_user'));
@@ -1348,9 +1350,9 @@ const PointSales = (props) => {
                 <Row className="mb-3">
                   <Colxx xxs="12">
                     <Button color="primary" onClick={fnViewProducts} disabled={!isCashOpen}>
-                      <i className="bi bi-plus-lg" /> {IntlMessages('button.addProduct')}
+                      <i className="bi bi-plus-lg" /> {intl.formatMessage({ id: 'button.addProduct' })}
                     </Button>
-                    <span className="text-muted ms-3 small">{IntlMessages('page.pointSales.addProduct.hint')}</span>
+                    <span className="text-muted ms-3 small">{intl.formatMessage({ id: 'page.pointSales.addProduct.hint' })}</span>
                   </Colxx>
                 </Row>
               )}
@@ -1365,8 +1367,8 @@ const PointSales = (props) => {
         </Badge>
         {isCashOpen && (
           <>
-            <span>{IntlMessages('page.pointSales.status.cashName')}: <strong>{cashBoxName}</strong></span>
-            <span>{IntlMessages('page.pointSales.status.cashierName')}: <strong>{userData?.name}</strong></span>
+            <span>{intl.formatMessage({ id: 'page.pointSales.status.cashName' })}: <strong>{cashBoxName}</strong></span>
+            <span>{intl.formatMessage({ id: 'page.pointSales.status.cashierName' })}: <strong>{userData?.name}</strong></span>
           </>
         )}
       </div>

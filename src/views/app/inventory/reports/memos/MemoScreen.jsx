@@ -112,7 +112,7 @@ const MemoScreen = ({ setLoading, kind }) => {
                   <Button color="primary" onClick={s.fnMarkReported}><i className="bi bi-check-lg" /> {IntlMessages('button.markReported')}</Button>
                   <Button color="secondary" onClick={s.fnAddToReport}><i className="bi bi-plus" /> {IntlMessages('button.addToReport')}</Button>
                   <Button color="info" onClick={s.fnPrintPrevious}><i className="bi bi-printer" /> {IntlMessages('button.printPrevious')}</Button>
-                  {s.canDelete && <Button color="danger" onClick={s.fnDeleteReport}><i className="bi bi-trash" /> {IntlMessages('button.deleteReport')}</Button>}
+                  {s.canDelete && <Button color="danger" onClick={s.fnDeleteReport}><i className="bi bi-trash" /> {intl.formatMessage({ id: 'button.deleteReport' })}</Button>}
                 </Colxx>
               </Row>
             </CardBody>

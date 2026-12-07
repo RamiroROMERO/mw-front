@@ -2,8 +2,10 @@ import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages } from '@Helpers/Utils';
 import { useModalAddToStores } from './useModalAddToStores';
+import { useIntl } from 'react-intl';
 
 const ModalAddToStores = ({ data, setOpen }) => {
+  const intl = useIntl();
   const { productCode } = data;
   const { stores, selected, loaded, saving, onToggle, fnAccept, fnCancel } = useModalAddToStores({ productCode, setOpen });
 
@@ -17,7 +19,7 @@ const ModalAddToStores = ({ data, setOpen }) => {
         </Row>
         <Row>
           <Colxx xxs={12}>
-            {loaded && stores.length === 0 && <p>{IntlMessages('page.productsCatalog.modal.addToStores.empty')}</p>}
+            {loaded && stores.length === 0 && <p>{intl.formatMessage({ id: 'page.productsCatalog.modal.addToStores.empty' })}</p>}
             {stores.map((store) => (
               <div className="form-check mb-2" key={store.id}>
                 <input

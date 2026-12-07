@@ -54,7 +54,7 @@ export const useCxPProjection = ({ setLoading }) => {
       { text: IntlMessages('page.cxpProjection.table.provider'), dataField: 'providerName', headerStyle: { width: '17%' } },
       { text: IntlMessages('page.cxpProjection.table.balance'), dataField: 'balance', type: 'number', headerStyle: { width: '8%' } },
       { text: IntlMessages('page.cxpProjection.table.dueDate'), dataField: 'dueDate', type: 'date', headerStyle: { width: '8%' } },
-      ...AGING_COLUMNS.map((b) => ({ text: IntlMessages(b.label), dataField: b.field, type: 'number', headerStyle: { width: '7%' } })),
+      ...AGING_COLUMNS.map((b) => ({ text: intl.formatMessage({ id: b.label }), dataField: b.field, type: 'number', headerStyle: { width: '7%' } })),
       { text: IntlMessages('page.cxpProjection.table.days'), dataField: 'numDays', headerStyle: { width: '6%' } }
     ],
     data: data.rows,
@@ -68,7 +68,7 @@ export const useCxPProjection = ({ setLoading }) => {
       { text: '%', dataField: 'percent', headerStyle: { width: '30%' } }
     ],
     data: [
-      ...AGING_COLUMNS.map((b) => ({ label: IntlMessages(b.label), total: data.totals[b.field], percent: `${Number(data.percents[b.field] || 0).toFixed(2)}%` })),
+      ...AGING_COLUMNS.map((b) => ({ label: intl.formatMessage({ id: b.label }), total: data.totals[b.field], percent: `${Number(data.percents[b.field] || 0).toFixed(2)}%` })),
       { label: IntlMessages('page.cxpProjection.table.total'), total: data.totals.total, percent: '100.00%' }
     ],
     options: { pageSize: 10 }

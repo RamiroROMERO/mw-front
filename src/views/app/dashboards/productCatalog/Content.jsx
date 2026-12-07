@@ -8,9 +8,11 @@ import Modal from "@Components/modal";
 import { InputField } from '@Components/inputFields';
 import PaginationBackend from '@Components/reactTable/PaginationBackend';
 import { useContent } from './useContent';
+import { useIntl } from 'react-intl';
 
 
 const Content = ({ setLoading }) => {
+  const intl = useIntl();
 
   const { propsToModalDetail, currentPage, setCurrentPage, totalPages, searchText, setSearchText, fnBtnSearch, productList, fnViewDetail, fnViewPrices } = useContent({ setLoading });
 
@@ -40,7 +42,7 @@ const Content = ({ setLoading }) => {
       <Row>
         {productList.length <= 0 && <Colxx xxs={12}>
           <Alert color="warning">
-            {IntlMessagesFn("msg.dasboardProduct.notProducts")}
+            {intl.formatMessage({ id: "msg.dasboardProduct.notProducts" })}
           </Alert>
         </Colxx>}
         {productList.map(prod => {

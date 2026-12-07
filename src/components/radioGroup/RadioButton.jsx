@@ -1,7 +1,9 @@
 import { Input, Label } from 'reactstrap'
-import { IntlMessages, validInt } from '@Helpers/Utils'
+import { validInt } from '@Helpers/Utils'
+import { useIntl } from 'react-intl';
 
 export const RadioButton = ({ id, name, label, value, onChange, divLength, ...rest }) => {
+  const intl = useIntl();
 
   return (
     <div className='form-check'
@@ -20,7 +22,7 @@ export const RadioButton = ({ id, name, label, value, onChange, divLength, ...re
       {label && (<Label htmlFor={`${name}-${id}`}
         className='form-check-label'
       >
-        {IntlMessages(label)}
+        {intl.formatMessage({ id: label })}
       </Label>)}
     </div>
   )

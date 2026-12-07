@@ -20,11 +20,13 @@ import {
 } from "./cashMovementRules";
 import { useDocumentCostCenters } from "@Components/costCenter/useDocumentCostCenters";
 import DocumentCostCenters from "@Components/costCenter/DocumentCostCenters";
+import { useIntl } from 'react-intl';
 
 const EMPTY = { id: 0, movementType: MOVEMENT_OUT, documentCode: "", date: "", beneficDNI: "", beneficName: "", description: "", typeId: 0, value: "", outCtaCode: "" };
 
 // Entradas y salidas de efectivo del POS (SPEC v2-86-sr). Todo va con la sesión de caja: la caja, el cajero y la empresa los pone el back.
 const ModalCashOut = (props) => {
+  const intl = useIntl();
   const { data, setOpen } = props;
   const { sessionId, dateInProcess, listLedgerAccount = [], setLoading } = data;
   const [activeTab, setActiveTab] = useState("1");
@@ -146,7 +148,7 @@ const ModalCashOut = (props) => {
     { text: IntlMessages("page.pointSales.modal.cashOut.table.value"), dataField: "value", headerStyle: { width: "13%" }, align: "right", cell: ({ row }) => formatNumber(row.original.value, "", 2) },
     {
       text: IntlMessages("page.pointSales.modal.cashOut.table.type"), dataField: "movementType", headerStyle: { width: "12%" },
-      cell: ({ row }) => IntlMessages(row.original.movementType === MOVEMENT_IN ? "page.pointSales.modal.cashOut.radio.in" : "page.pointSales.modal.cashOut.radio.out")
+      cell: ({ row }) => intl.formatMessage({ id: row.original.movementType === MOVEMENT_IN ? "page.pointSales.modal.cashOut.radio.in" : "page.pointSales.modal.cashOut.radio.out" })
     },
     { text: IntlMessages("page.pointSales.modal.cashOut.table.date"), dataField: "date", headerStyle: { width: "13%" } },
     { text: IntlMessages("table.column.options"), dataField: "options", headerStyle: { width: "12%" }, align: "right" }
@@ -310,7 +312,7 @@ const ModalCashOut = (props) => {
                 </Button>
                 {settings.seesAll && (
                   <Button color="secondary" onClick={() => fnGetCashOut(true)}>
-                    <i className="bi bi-list-ul" />{IntlMessages("button.viewAll")}
+                    <i className="bi bi-list-ul" />{intl.formatMessage({ id: "button.viewAll" })}
                   </Button>
                 )}
               </Colxx>

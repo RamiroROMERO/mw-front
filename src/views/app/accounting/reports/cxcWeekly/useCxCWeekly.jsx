@@ -69,10 +69,10 @@ export const useCxCWeekly = ({ setLoading }) => {
     title: IntlMessages('page.cxcWeekly.table.title'),
     columns: [
       { text: IntlMessages('page.cxcWeekly.table.customer'), dataField: 'customerName', headerStyle: { width: '22%' } },
-      ...WEEK_FIELDS.map((f) => ({ text: IntlMessages(WEEK_LABELS[f]), dataField: f, type: 'number' })),
+      ...WEEK_FIELDS.map((f) => ({ text: intl.formatMessage({ id: WEEK_LABELS[f] }), dataField: f, type: 'number' })),
       {
         text: '', dataField: 'actions', headerStyle: { width: '3%' },
-        cell: ({ row }) => (<i className="bi bi-eye-fill cursor-pointer" title={IntlMessages('page.cxcWeekly.table.viewDetail')} onClick={() => fnOpenDetail(row.original)} />)
+        cell: ({ row }) => (<i className="bi bi-eye-fill cursor-pointer" title={intl.formatMessage({ id: 'page.cxcWeekly.table.viewDetail' })} onClick={() => fnOpenDetail(row.original)} />)
       }
     ],
     data: data.rows,
@@ -80,7 +80,7 @@ export const useCxCWeekly = ({ setLoading }) => {
   };
 
   const totalsTable = {
-    columns: WEEK_FIELDS.map((f) => ({ text: IntlMessages(WEEK_LABELS[f]), dataField: f, type: 'number' })),
+    columns: WEEK_FIELDS.map((f) => ({ text: intl.formatMessage({ id: WEEK_LABELS[f] }), dataField: f, type: 'number' })),
     data: [data.totals],
     options: { pageSize: 1 }
   };

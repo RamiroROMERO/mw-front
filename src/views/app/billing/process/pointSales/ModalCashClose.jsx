@@ -18,6 +18,7 @@ import ModalPrintCashClose from "./ModalPrintCashClose";
 import {
   CASH_CLOSE_PATH, validateCashClose, buildPayload, buildPreviewQuery, isInitialEditable, differenceKind, canApply, canVoid, canDelete
 } from "./posCashCloseRules";
+import { useIntl } from 'react-intl';
 
 const PREVIEW_DELAY_MS = 300;
 const EMPTY = { id: 0, date: "", cashierId: 0, allCashiers: false, cashValue: "", initialValue: "", depositNumber: "", depositValue: "" };
@@ -28,6 +29,7 @@ const money = (value) => formatNumber(value || 0, "", 2);
 // Cierre de caja del POS (SPEC v2-87-sr). Las cifras salen SIEMPRE del servidor (`GET /preview`): el navegador solo muestra y manda lo digitado. Aplicar cierra la apertura
 // de la caja (la sesión del cajero termina) y anular, solo el supervisor, la reabre.
 const ModalCashclose = (props) => {
+  const intl = useIntl();
   const { data, setOpen } = props;
   const { sessionId, dateInProcess, sessionCashierId, isSupervisor, printType, setLoading } = data;
   const [activeTab, setActiveTab] = useState("1");
@@ -155,11 +157,11 @@ const ModalCashclose = (props) => {
 
   const listColumns = [
     { text: IntlMessages("page.pointSales.modal.cashClose.table.date"), dataField: "date", headerStyle: { width: "18%" } },
-    { text: IntlMessages("page.pointSales.modal.cashClose.table.cashier"), dataField: "cashierName", headerStyle: { width: "32%" }, cell: ({ row }) => (row.original.allCashiers ? IntlMessages("page.pointSales.modal.cashClose.check.allCashiers") : row.original.cashierName) },
+    { text: IntlMessages("page.pointSales.modal.cashClose.table.cashier"), dataField: "cashierName", headerStyle: { width: "32%" }, cell: ({ row }) => (row.original.allCashiers ? intl.formatMessage({ id: "page.pointSales.modal.cashClose.check.allCashiers" }) : row.original.cashierName) },
     { text: IntlMessages("page.pointSales.modal.cashClose.table.total"), dataField: "total", headerStyle: { width: "20%" }, align: "right", cell: ({ row }) => money(row.original.total) },
     {
       text: IntlMessages("page.pointSales.modal.cashClose.table.status"), dataField: "isApplied", headerStyle: { width: "18%" },
-      cell: ({ row }) => <Badge color={row.original.isApplied ? "success" : "warning"}>{IntlMessages(row.original.isApplied ? "page.pointSales.modal.cashClose.status.applied" : "page.pointSales.modal.cashClose.status.pending")}</Badge>
+      cell: ({ row }) => <Badge color={row.original.isApplied ? "success" : "warning"}>{intl.formatMessage({ id: row.original.isApplied ? "page.pointSales.modal.cashClose.status.applied" : "page.pointSales.modal.cashClose.status.pending" })}</Badge>
     },
     { text: IntlMessages("table.column.options"), dataField: "options", headerStyle: { width: "12%" }, align: "right" }
   ];
@@ -171,7 +173,7 @@ const ModalCashclose = (props) => {
   const propsToMsgVoid = { open: openMsgVoid, setOpen: setOpenMsgVoid, fnOnOk: fnVoid, title: "msg.question.cancel.document.title" };
   const invalid = (name) => !!errors[name];
   const line = (label, value, sign = "") => (
-    <tr><td>{IntlMessages(label)}</td><td className="text-end">{sign}{money(value)}</td></tr>
+    <tr><td>{intl.formatMessage({ id: label })}</td><td className="text-end">{sign}{money(value)}</td></tr>
   );
 
   return (

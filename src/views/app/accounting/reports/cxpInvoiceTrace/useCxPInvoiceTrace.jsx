@@ -59,7 +59,7 @@ export const useCxPInvoiceTrace = ({ setLoading }) => {
         cell: ({ row }) => (
           <i
             className="bi bi-eye-fill cursor-pointer"
-            title={IntlMessages('page.cxpInvoiceTrace.table.viewDetail')}
+            title={intl.formatMessage({ id: 'page.cxpInvoiceTrace.table.viewDetail' })}
             onClick={() => fnOpenTrace(row.original)}
           />
         )

@@ -13,10 +13,11 @@ import ModalViewTransfers from '../transactions/shared/ModalViewTransfers';
 import FooterTransferForm from './FooterTransferForm';
 import ModalSearchTransferProduct from './ModalSearchTransferProduct';
 import ModalTransferLine from './ModalTransferLine';
-import { IntlMessages } from '@Helpers/Utils';
 import ModalAddManyProducts from '../transactions/shared/ModalAddManyProducts';
+import { useIntl } from 'react-intl';
 
 const TransferToStores = ({ setLoading }) => {
+  const intl = useIntl();
   const [transferDetail, setTransferDetail] = useState([]);
 
   const {
@@ -147,7 +148,7 @@ const TransferToStores = ({ setLoading }) => {
                 <Row className="mb-3">
                   <Colxx xxs="12">
                     <Button color="primary" onClick={fnOpenSearch}>
-                      <i className="bi bi-plus-lg" /> {IntlMessages('button.addProduct')}
+                      <i className="bi bi-plus-lg" /> {intl.formatMessage({ id: 'button.addProduct' })}
                     </Button>
                   </Colxx>
                 </Row>

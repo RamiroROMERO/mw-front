@@ -17,12 +17,14 @@ import Confirmation from "@Containers/ui/confirmationMsg";
 import notification from "@Containers/ui/Notifications";
 import ModalUnpaidBills from "./ModalUnpaidBills";
 import { CANCELLATION_PATH, totals, formatCents, activePayments, validateReceipt, buildPayload, canVoid } from "./posCancellationRules";
+import { useIntl } from 'react-intl';
 
 const EMPTY = { id: 0, documentCode: "", customerId: 0, reference: "", date: "", description: "", differenceCtaCode: "" };
 
 // Recibos de cancelación de clientes del POS (SPEC v2-89-sr). Todo va con la sesión de caja: la caja, el cajero y la empresa los pone el back. El pago baja el saldo real de
 // la factura (se aplica donde lo lee la fórmula del saldo) y anular lo devuelve.
 const ModalCancellations = (props) => {
+  const intl = useIntl();
   const { data, setOpen } = props;
   const { sessionId, dateInProcess, listCustomers, listLedgerAccount, setLoading } = data;
   const [activeTab, setActiveTab] = useState("1");
@@ -157,7 +159,7 @@ const ModalCancellations = (props) => {
 
   const listColumns = [
     { text: IntlMessages("page.pointSales.modal.cancellations.table.date"), dataField: "date", headerStyle: { width: "14%" } },
-    { text: IntlMessages("page.pointSales.modal.cancellations.table.number"), dataField: "documentId", headerStyle: { width: "16%" }, cell: ({ row }) => (row.original.hasDocument ? `${row.original.documentCode}-${row.original.documentId}` : IntlMessages("page.pointSales.modal.cancellations.noDocument")) },
+    { text: IntlMessages("page.pointSales.modal.cancellations.table.number"), dataField: "documentId", headerStyle: { width: "16%" }, cell: ({ row }) => (row.original.hasDocument ? `${row.original.documentCode}-${row.original.documentId}` : intl.formatMessage({ id: "page.pointSales.modal.cancellations.noDocument" })) },
     { text: IntlMessages("page.pointSales.modal.cancellations.table.customer"), dataField: "customerName", headerStyle: { width: "36%" } },
     { text: IntlMessages("page.pointSales.modal.cashOut.table.value"), dataField: "total", headerStyle: { width: "16%" }, align: "right", cell: ({ row }) => formatNumber(row.original.total, "", 2) },
     { text: IntlMessages("table.column.options"), dataField: "options", headerStyle: { width: "18%" }, align: "right" }
@@ -251,13 +253,13 @@ const ModalCancellations = (props) => {
                   <Row className="mb-2">
                     <Colxx xxs="12" align="right">
                       <Button color="primary" onClick={fnAddDocument}>
-                        <i className="bi bi-plus" /> {IntlMessages("button.add")}
+                        <i className="bi bi-plus" /> {intl.formatMessage({ id: "button.add" })}
                       </Button>
                     </Colxx>
                   </Row>
                 )}
                 <ReactTable title={IntlMessages("page.pointSales.modal.cancellations.title.documents")} columns={documentColumns} data={documentData} actions={[]} />
-                {errors.documents && <div className="text-danger small">{IntlMessages(errors.documents)}</div>}
+                {errors.documents && <div className="text-danger small">{intl.formatMessage({ id: errors.documents })}</div>}
               </Colxx>
               <Colxx xxs="12" md="6">
                 <ContainerWithLabel label="page.pointSales.modal.cancellations.title.paymentMethods">
@@ -272,7 +274,7 @@ const ModalCancellations = (props) => {
                       disabled={!isNew}
                     />
                   ))}
-                  {errors.payments && <div className="text-danger small">{IntlMessages(errors.payments)}</div>}
+                  {errors.payments && <div className="text-danger small">{intl.formatMessage({ id: errors.payments })}</div>}
                 </ContainerWithLabel>
                 <ContainerWithLabel label="page.pointSales.modal.cancellations.differentialDetail">
                   <Row>
@@ -304,7 +306,7 @@ const ModalCancellations = (props) => {
                 </Button>
                 {settings.seesAll && (
                   <Button color="secondary" onClick={() => fnGetCancellations(true)}>
-                    <i className="bi bi-list-ul" />{IntlMessages("button.viewAll")}
+                    <i className="bi bi-list-ul" />{intl.formatMessage({ id: "button.viewAll" })}
                   </Button>
                 )}
               </Colxx>

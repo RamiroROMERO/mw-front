@@ -1,10 +1,10 @@
-
 import { Colxx } from '@Components/common/CustomBootstrap';
-import { IntlMessages } from '@Helpers/Utils';
 import { useState } from 'react'
 import { RadioItem } from './RadioItem';
+import { useIntl } from 'react-intl';
 
 export const CustomRadio = (props) => {
+  const intl = useIntl();
   const { title = "", list = [], fnExecute = undefined, display } = props;
 
   const [selectedIndex, setSelectedIndex] = useState(1);
@@ -18,7 +18,7 @@ export const CustomRadio = (props) => {
 
   return (
     <>
-      {title !== "" && (<><h6>{IntlMessages(title)}</h6><hr /></>)}
+      {title !== "" && (<><h6>{intl.formatMessage({ id: title })}</h6><hr /></>)}
       <Colxx className="mb-4 radio-custom-container">
         {list.map((item, key) => {
           return (

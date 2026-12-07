@@ -13,11 +13,12 @@ import ModalViewTransfers from '../transactions/shared/ModalViewTransfers';
 import FooterTransferForm from '../transferToStores/FooterTransferForm';
 import ModalSearchTransferProduct from '../transferToStores/ModalSearchTransferProduct';
 import ModalTransferLine from '../transferToStores/ModalTransferLine';
-import { IntlMessages } from '@Helpers/Utils';
 import ModalAddManyProducts from '../transactions/shared/ModalAddManyProducts';
 import DocumentCostCenters from '@Components/costCenter/DocumentCostCenters';
+import { useIntl } from 'react-intl';
 
 const Refunds = ({ setLoading }) => {
+  const intl = useIntl();
   const [refundDetail, setRefundDetail] = useState([]);
 
   const {
@@ -159,7 +160,7 @@ const Refunds = ({ setLoading }) => {
                 <Row className="mb-3">
                   <Colxx xxs="12">
                     <Button color="primary" onClick={fnOpenSearch}>
-                      <i className="bi bi-plus-lg" /> {IntlMessages('button.addProduct')}
+                      <i className="bi bi-plus-lg" /> {intl.formatMessage({ id: 'button.addProduct' })}
                     </Button>
                   </Colxx>
                 </Row>

@@ -13,8 +13,10 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import createNotification from '@Containers/ui/Notifications';
 import DateHelper from '@Helpers/DateHelper';
+import { useIntl } from 'react-intl';
 
 const ModalDetailPay = ({ setOpen, data }) => {
+  const intl = useIntl();
   const { idPayroll, date, biweekId, listEmployees, listBiweeklies, listJobPositions, listPaymentMethod, setLoading, fnViewDetailPayroll, currentItem } = data;
   const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
   const [disabledAbsence, setDisabledAbsence] = useState(false);
@@ -899,10 +901,10 @@ const ModalDetailPay = ({ setOpen, data }) => {
                           <Table bordered hover size='sm'>
                             <thead>
                               <tr>
-                                <th width="10%">{IntlMessages('table.column.no')}</th>
-                                <th width="10%">{IntlMessages('table.column.date')}</th>
-                                <th width="60%">{IntlMessages('table.column.description')}</th>
-                                <th width="20%">{IntlMessages('table.column.value')}</th>
+                                <th width="10%">{intl.formatMessage({ id: 'table.column.no' })}</th>
+                                <th width="10%">{intl.formatMessage({ id: 'table.column.date' })}</th>
+                                <th width="60%">{intl.formatMessage({ id: 'table.column.description' })}</th>
+                                <th width="20%">{intl.formatMessage({ id: 'table.column.value' })}</th>
                               </tr>
                             </thead>
                             <tbody>

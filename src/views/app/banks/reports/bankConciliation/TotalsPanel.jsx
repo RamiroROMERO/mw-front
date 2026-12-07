@@ -2,6 +2,7 @@ import { Table, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import { IntlMessages } from '@Helpers/Utils';
+import { useIntl } from 'react-intl';
 
 const CATEGORY_KEYS = [
   ['checks', 'page.bankConciliation.totals.checks'],
@@ -12,6 +13,7 @@ const CATEGORY_KEYS = [
 ];
 
 const TotalsPanel = ({ propsToTotals }) => {
+  const intl = useIntl();
   return (
     <>
       <Table bordered size="sm">
@@ -26,7 +28,7 @@ const TotalsPanel = ({ propsToTotals }) => {
         <tbody>
           {CATEGORY_KEYS.map(([key, labelKey]) => (
             <tr key={key}>
-              <td>{IntlMessages(labelKey)}</td>
+              <td>{intl.formatMessage({ id: labelKey })}</td>
               <td align="right">{propsToTotals[key].book}</td>
               <td align="right">{propsToTotals[key].bank}</td>
               <td align="right">{propsToTotals[key].diff}</td>

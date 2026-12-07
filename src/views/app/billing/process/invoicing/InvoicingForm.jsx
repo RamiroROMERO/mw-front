@@ -7,9 +7,10 @@ import { Checkbox } from '@Components/checkbox';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar'
-import { IntlMessages } from '@Helpers/Utils';
+import { useIntl } from 'react-intl';
 
 const InvoicingForm = (props) => {
+  const intl = useIntl();
   const { documentCode, customerId, notes, documentType, currency, printType, date, dateInProcess, areaId, cashierId, storeId, documentExo, exonerationOrderNumber, documentId, numcai, listTypeDocuments, listCustomers, listAreas, listWarehouse, listSellers, handleAreaChange, handleExemptChange, onInputChangeIndex, formValidationIndex, sendFormIndex, setBulkFormIndex, onInputDetaChange, hasSellerControl, hasDualCurrency, isInvoiceSaved, creditStatusLevel, fnViewCreditStatus } = props;
 
   const { documentCodeValid, customerIdValid, documentTypeValid, currencyValid } = formValidationIndex;
@@ -92,7 +93,7 @@ const InvoicingForm = (props) => {
                       onClick={fnViewCreditStatus}
                     >
                       <i className="bi bi-exclamation-triangle-fill" />{' '}
-                      {IntlMessages(creditStatusLevel === 'over' ? 'page.invoicing.modal.creditStatus.exceeded' : 'page.invoicing.modal.creditStatus.warning')}
+                      {intl.formatMessage({ id: creditStatusLevel === 'over' ? 'page.invoicing.modal.creditStatus.exceeded' : 'page.invoicing.modal.creditStatus.warning' })}
                     </div>
                   )}
                 </ContainerWithLabel>

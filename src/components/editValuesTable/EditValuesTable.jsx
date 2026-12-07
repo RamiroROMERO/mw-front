@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Input, Table } from 'reactstrap'
 import { formatNumber, IntlMessages, validFloat, validInt } from '@Helpers/Utils'
+import { useIntl } from 'react-intl';
 
 export const EditValuesTable = ({ optionsTitle, valuesTitle, totalTitle, listOptions = [], setListValues=null,  setValueCalculate=null, showTotal=false }) => {
+  const intl = useIntl();
 
   const [totalValue, setTotalValue] = useState(0);
 
@@ -66,7 +68,7 @@ export const EditValuesTable = ({ optionsTitle, valuesTitle, totalTitle, listOpt
         showTotal && (
           <tfoot>
             <tr>
-              <td style={{fontWeight:'bold'}}> {totalTitle && (IntlMessages(totalTitle))} </td>
+              <td style={{fontWeight:'bold'}}> {totalTitle && (intl.formatMessage({ id: totalTitle }))} </td>
               <td style={{fontWeight:'bold', textAlign:'right'}}> { formatNumber(totalValue,'',2)} </td>
             </tr>
           </tfoot>

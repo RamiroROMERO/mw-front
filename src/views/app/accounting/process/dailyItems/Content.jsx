@@ -21,6 +21,7 @@ import ModalAdvanceSelect from './ModalAdvanceSelect';
 import ModalRecurringSelect from './ModalRecurringSelect';
 import ModalConceptsSelect from './ModalConceptsSelect';
 import ModalAdminExpensesSelect from './ModalAdminExpensesSelect';
+import { useIntl } from 'react-intl';
 
 const SEARCH_COLUMNS = [
   { label: 'page.dailyItems.input.numberPDA', field: 'numberPDA', width: '15%' },
@@ -32,6 +33,7 @@ const SEARCH_COLUMNS = [
 const emptyLine = { accountNumber: '', description: '', reference: '', valueDebit: 0, valueCredit: 0, costCenters: [] };
 
 const DailyItems = ({ setLoading }) => {
+  const intl = useIntl();
   const {
     formState, onInputChange, onDocumentCodeChange, readOnly,
     costCenters, accountTypeOf,
@@ -354,7 +356,7 @@ const DailyItems = ({ setLoading }) => {
             <tr>
               <th>{IntlMessages('page.dailyItems.input.account')}</th>
               <th>{IntlMessages('page.dailyItems.input.description')}</th>
-              {costCenters.control && <th>{IntlMessages('page.dailyItems.table.costCenter')}</th>}
+              {costCenters.control && <th>{intl.formatMessage({ id: 'page.dailyItems.table.costCenter' })}</th>}
               <th align="right">{IntlMessages('page.dailyItems.input.debit')}</th>
               <th align="right">{IntlMessages('page.dailyItems.input.credit')}</th>
               <th>{IntlMessages('page.invoicing.options')}</th>

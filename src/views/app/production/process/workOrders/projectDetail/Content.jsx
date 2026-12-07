@@ -4,7 +4,7 @@ import { InputField } from '@Components/inputFields';
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { adminRoot } from '@Constants/defaultValues';
 import { request, buildUrl } from '@Helpers/core';
-import { IntlMessages, formatNumber, validFloat, validInt } from '@Helpers/Utils';
+import { formatNumber, validFloat, validInt } from '@Helpers/Utils';
 import { CircularProgressbar } from 'react-circular-progressbar';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { useForm } from '@Hooks';
@@ -16,8 +16,10 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
 import Modal from "@Components/modal";
 import ModalGenInvoice from './ModalInvoice';
+import { useIntl } from 'react-intl';
 
 const ProjectDetail = (props) => {
+  const intl = useIntl();
   const { setLoading } = props;
   const history = useNavigate();
   const userData = JSON.parse(localStorage.getItem('mw_current_user'));
@@ -426,7 +428,7 @@ const ProjectDetail = (props) => {
                       setActiveFirstTab('1');
                     }}
                   >
-                    {IntlMessages("page.workOrders.detail.tab.title.generalData")}
+                    {intl.formatMessage({ id: "page.workOrders.detail.tab.title.generalData" })}
                   </NavLink>
                 </NavItem>
                 <NavItem>
@@ -439,7 +441,7 @@ const ProjectDetail = (props) => {
                       setActiveFirstTab('2');
                     }}
                   >
-                    {IntlMessages("page.workOrders.detail.tab.title.gallery")}
+                    {intl.formatMessage({ id: "page.workOrders.detail.tab.title.gallery" })}
                   </NavLink>
                 </NavItem>
                 <NavItem>
@@ -452,7 +454,7 @@ const ProjectDetail = (props) => {
                       setActiveFirstTab('3');
                     }}
                   >
-                    {IntlMessages("page.workOrders.detail.tab.title.payment")}
+                    {intl.formatMessage({ id: "page.workOrders.detail.tab.title.payment" })}
                   </NavLink>
                 </NavItem>
               </Nav>
@@ -613,10 +615,10 @@ const ProjectDetail = (props) => {
                       <Row className='mb-3'>
                         <Colxx xxs="12" className="div-action-button-container">
                           <Button color="secondary" onClick={fnPrintProject}><i className="iconsminds-printer" />
-                            {IntlMessages("button.print")}
+                            {intl.formatMessage({ id: "button.print" })}
                           </Button>
                           <Button color="primary" onClick={fnSaveGeneralData}><i className="iconsminds-save" />
-                            {IntlMessages("button.save")}
+                            {intl.formatMessage({ id: "button.save" })}
                           </Button>
                         </Colxx>
                       </Row>
@@ -661,10 +663,10 @@ const ProjectDetail = (props) => {
                         <Row>
                           <Colxx xxs="12" className="div-action-button-container mb-3">
                             <Button color="secondary" onClick={fnClearInputs}>
-                              <i className="bi bi-stars" /> {IntlMessages("button.clear")}
+                              <i className="bi bi-stars" /> {intl.formatMessage({ id: "button.clear" })}
                             </Button>
                             <Button color="primary" onClick={fnSaveProducts}>
-                              <i className="iconsminds-save" /> {IntlMessages("button.save")}
+                              <i className="iconsminds-save" /> {intl.formatMessage({ id: "button.save" })}
                             </Button>
                           </Colxx>
                         </Row>
@@ -673,10 +675,10 @@ const ProjectDetail = (props) => {
                             <Table bordered hover size='sm'>
                               <thead>
                                 <tr>
-                                  <th>{IntlMessages("page.workOrders.detail.table.name")}</th>
-                                  <th>{IntlMessages("page.workOrders.detail.table.qty")}</th>
-                                  <th className='d-xs-none-table-cell'>{IntlMessages("page.workOrders.detail.table.note")}</th>
-                                  <th>{IntlMessages("table.column.options")}</th>
+                                  <th>{intl.formatMessage({ id: "page.workOrders.detail.table.name" })}</th>
+                                  <th>{intl.formatMessage({ id: "page.workOrders.detail.table.qty" })}</th>
+                                  <th className='d-xs-none-table-cell'>{intl.formatMessage({ id: "page.workOrders.detail.table.note" })}</th>
+                                  <th>{intl.formatMessage({ id: "table.column.options" })}</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -686,11 +688,11 @@ const ProjectDetail = (props) => {
                                       <th scope="row">{item.nameRawMaterial}</th>
                                       <td>{item.qtyRawMaterial} G.</td>
                                       <td className='d-xs-none-table-cell'>{item.notesRawMaterial}</td>
-                                      <td className="text-end"><Button type="button" className="btn-circle-table" color="primary" title={IntlMessages("button.edit")}
+                                      <td className="text-end"><Button type="button" className="btn-circle-table" color="primary" title={intl.formatMessage({ id: "button.edit" })}
                                         onClick={() => { fnEditItem(item) }}>
                                         <i className='bi bi-pencil' />
                                       </Button>
-                                        <Button type="button" className="btn-circle-table" color="danger" title={IntlMessages("button.delete")}
+                                        <Button type="button" className="btn-circle-table" color="danger" title={intl.formatMessage({ id: "button.delete" })}
                                           onClick={() => { fnDeleteItem(item) }}>
                                           <i className='bi bi-trash' />
                                         </Button>
@@ -735,12 +737,12 @@ const ProjectDetail = (props) => {
                         <Colxx xxs="2" align="left"> </Colxx>
                         <Colxx xxs="5" align="center">
                           <CardTitle className="mb-5">
-                            {IntlMessages("page.workOrders.detail.payment.title.invoiceDetail")}
+                            {intl.formatMessage({ id: "page.workOrders.detail.payment.title.invoiceDetail" })}
                           </CardTitle>
                         </Colxx>
                         <Colxx xxs="5" align="right">
                           <Button color="primary" style={{ display: paymentGen }} onClick={fnGenerateInvoice}><i className="bi bi-receipt" />
-                            {IntlMessages("button.generateInvoice")}
+                            {intl.formatMessage({ id: "button.generateInvoice" })}
                           </Button>
                         </Colxx>
                       </Row>
@@ -749,11 +751,11 @@ const ProjectDetail = (props) => {
                           <Table bordered hover>
                             <thead>
                               <tr>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.document")}</th>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.date")}</th>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.customer")}</th>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.rtn")}</th>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.totalInvoice")}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.document" })}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.date" })}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.customer" })}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.rtn" })}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.totalInvoice" })}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -781,7 +783,7 @@ const ProjectDetail = (props) => {
                         </Colxx>
                         <Colxx xxs="5" align="center">
                           <CardTitle className="mb-5">
-                            {IntlMessages("page.workOrders.detail.payment.title.paymentDetail")}
+                            {intl.formatMessage({ id: "page.workOrders.detail.payment.title.paymentDetail" })}
                           </CardTitle>
                         </Colxx>
                       </Row>
@@ -790,11 +792,11 @@ const ProjectDetail = (props) => {
                           <Table bordered hover>
                             <thead>
                               <tr>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.number")}</th>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.date")}</th>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.documentCode")}</th>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.value")}</th>
-                                <th className="text-center">{IntlMessages("page.workOrders.detail.payment.percent")}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.number" })}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.date" })}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.documentCode" })}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.value" })}</th>
+                                <th className="text-center">{intl.formatMessage({ id: "page.workOrders.detail.payment.percent" })}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -812,7 +814,7 @@ const ProjectDetail = (props) => {
                             </tbody>
                             <tfoot>
                               <tr>
-                                <th scope="row" colSpan="4">{IntlMessages("page.workOrders.detail.payment.total")}</th>
+                                <th scope="row" colSpan="4">{intl.formatMessage({ id: "page.workOrders.detail.payment.total" })}</th>
                                 <th className="text-end">{formatNumber(valuePayment, 'L.', 2)}</th>
                               </tr>
                             </tfoot>
@@ -826,27 +828,27 @@ const ProjectDetail = (props) => {
                       <Table borderless className="d-flex justify-content-end">
                         <tbody>
                           <tr>
-                            <td className="text-semi-muted">{IntlMessages("page.workOrders.detail.payment.subTotalValue")}:</td>
+                            <td className="text-semi-muted">{intl.formatMessage({ id: "page.workOrders.detail.payment.subTotalValue" })}:</td>
                             <td className="text-end">{formatNumber(dataInvoice.subTotalValue, 'L.', 2)}</td>
                           </tr>
                           <tr>
-                            <td className="text-semi-muted">{IntlMessages("page.workOrders.detail.payment.discountValue")} :</td>
+                            <td className="text-semi-muted">{intl.formatMessage({ id: "page.workOrders.detail.payment.discountValue" })} :</td>
                             <td className="text-end">{formatNumber(dataInvoice.discountValue, 'L.', 2)}</td>
                           </tr>
                           <tr>
-                            <td className="text-semi-muted">{IntlMessages("page.workOrders.detail.payment.taxValue")}:</td>
+                            <td className="text-semi-muted">{intl.formatMessage({ id: "page.workOrders.detail.payment.taxValue" })}:</td>
                             <td className="text-end">{formatNumber(dataInvoice.taxValue, 'L.', 2)}</td>
                           </tr>
                           <tr className="fw-bold">
-                            <td className="text-semi-muted">{IntlMessages("page.workOrders.detail.payment.total")}:</td>
+                            <td className="text-semi-muted">{intl.formatMessage({ id: "page.workOrders.detail.payment.total" })}:</td>
                             <td className="text-end">{formatNumber(dataInvoice.total, 'L.', 2)}</td>
                           </tr>
                           <tr>
-                            <td className="text-semi-muted">{IntlMessages("page.workOrders.detail.payment.valuePayment")}:</td>
+                            <td className="text-semi-muted">{intl.formatMessage({ id: "page.workOrders.detail.payment.valuePayment" })}:</td>
                             <td className="text-end">{formatNumber(valuePayment, 'L.', 2)}</td>
                           </tr>
                           <tr className="fw-bold">
-                            <td className="text-semi-muted">{IntlMessages("page.workOrders.detail.payment.valueOwed")} :</td>
+                            <td className="text-semi-muted">{intl.formatMessage({ id: "page.workOrders.detail.payment.valueOwed" })} :</td>
                             <td className="text-end">{dataInvoice.total ? formatNumber(dataInvoice.total - valuePayment, 'L.', 2) : 0}</td>
                           </tr>
                         </tbody>
@@ -860,7 +862,7 @@ const ProjectDetail = (props) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalInvoice} />
-      <Button color="secondary" title={IntlMessages("button.back")} className="btn-float" onClick={fnBack}><i className="simple-icon-action-undo" /></Button>
+      <Button color="secondary" title={intl.formatMessage({ id: "button.back" })} className="btn-float" onClick={fnBack}><i className="simple-icon-action-undo" /></Button>
       <Confirmation {...propsToMsgDelete} />
     </>
   );

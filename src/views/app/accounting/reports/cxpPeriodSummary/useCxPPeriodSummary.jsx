@@ -61,7 +61,7 @@ export const useCxPPeriodSummary = ({ setLoading }) => {
         cell: ({ row }) => (
           <i
             className="bi bi-eye-fill cursor-pointer"
-            title={IntlMessages('page.cxpPeriodSummary.table.viewProvider')}
+            title={intl.formatMessage({ id: 'page.cxpPeriodSummary.table.viewProvider' })}
             onClick={() => fnViewProvider(row.original)}
           />
         )

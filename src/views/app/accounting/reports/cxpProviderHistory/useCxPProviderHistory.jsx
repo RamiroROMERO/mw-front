@@ -105,7 +105,7 @@ export const useCxPProviderHistory = ({ setLoading }) => {
         cell: ({ row }) => (
           <i
             className="bi bi-eye-fill cursor-pointer"
-            title={IntlMessages('page.cxpProviderHistory.table.viewDetail')}
+            title={intl.formatMessage({ id: 'page.cxpProviderHistory.table.viewDetail' })}
             onClick={() => fnOpenTrace(row.original)}
           />
         )

@@ -12,10 +12,12 @@ import { useRegister } from './useRegister';
 import { ModalViewRegister } from './ModalViewRegister';
 import { ModalChangeLine } from './ModalChangeLine';
 import { ModalDepreciation } from './ModalDepreciation';
+import { useIntl } from 'react-intl';
 
 const ACTIVE_OPTIONS = [{ value: 1, label: 'page.fixedAssets.select.active' }, { value: 2, label: 'page.fixedAssets.select.inactive' }];
 
 const Content = ({ setLoading }) => {
+  const intl = useIntl();
   const {
     propsToControlPanel, formStateIndex, onInputChangeIndex, typeList, conditionOptions, formValidationIndex,
     sendForm, lines, codePreview, valueLocked, fnOpenAddChange, fnOpenEditChange, openModalChange, setOpenModalChange,
@@ -92,7 +94,7 @@ const Content = ({ setLoading }) => {
                     onChange={onInputChangeIndex}
                     options={ACTIVE_OPTIONS}
                     getOptionValue={(o) => o.value}
-                    getOptionLabel={(o) => IntlMessages(o.label)}
+                    getOptionLabel={(o) => intl.formatMessage({ id: o.label })}
                   />
                 </Colxx>
               </Row>

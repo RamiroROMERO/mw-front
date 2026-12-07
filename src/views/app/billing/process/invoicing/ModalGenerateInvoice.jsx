@@ -16,8 +16,10 @@ import { centersPayload } from '@Components/costCenter/costCenterRules';
 import { creditWarningIds } from './invoicingRules';
 import { invoicePrintOptions } from './invoicePrintRules';
 import { PAYMENTS_PATH, needsPayments, buildRows, validatePayments, buildPayments } from './invoicePaymentRules';
+import { useIntl } from 'react-intl';
 
 const ModalGenerateInvoice = (props) => {
+  const intl = useIntl();
   const { data, setOpen } = props;
   const { id, subTotalValue, discount, subTotExeValue, subTotExoValue, subtotTaxValue, taxValueInvoice, total, currency, documentType,
     setLoading, onInputChangeIndex } = data;
@@ -337,11 +339,11 @@ const ModalGenerateInvoice = (props) => {
           <Row>
             <Colxx xxs="12">
               <Alert color="danger">
-                <strong>{IntlMessages("page.invoicing.modal.generateInvoice.stockShortages.title")}</strong>
+                <strong>{intl.formatMessage({ id: "page.invoicing.modal.generateInvoice.stockShortages.title" })}</strong>
                 <ul className="mb-0">
                   {stockShortages.map((item, idx) => (
                     <li key={`shortage-${idx}`}>
-                      {item.productCode} — {IntlMessages("page.invoicing.modal.generateInvoice.stockShortages.requested")}: {formatNumber(item.requested)}, {IntlMessages("page.invoicing.modal.generateInvoice.stockShortages.available")}: {formatNumber(item.available)}
+                      {item.productCode} — {intl.formatMessage({ id: "page.invoicing.modal.generateInvoice.stockShortages.requested" })}: {formatNumber(item.requested)}, {intl.formatMessage({ id: "page.invoicing.modal.generateInvoice.stockShortages.available" })}: {formatNumber(item.available)}
                     </li>
                   ))}
                 </ul>

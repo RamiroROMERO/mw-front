@@ -4,8 +4,10 @@ import { IntlMessages, formatNumber } from '@Helpers/Utils'
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { useDetailTable } from './useDetailTable'
 import { detailColumnCount, sumDetailTotals } from './detailTotals'
+import { useIntl } from 'react-intl';
 
 const DetailTable = ({transferDetail, setTransferDetail, setBulkFormDeta, disabled, showEmployee, showLot, hideEdit}) => {
+  const intl = useIntl();
 
   const {openMsgDelete, setOpenMsgDelete, fnEditProduct, fnDeleteProduct, fnDeleteOkProduct} = useDetailTable({setBulkFormDeta, transferDetail, setTransferDetail});
 
@@ -39,7 +41,7 @@ const DetailTable = ({transferDetail, setTransferDetail, setBulkFormDeta, disabl
               <th className = 'd-xs-none-table-cell'>{IntlMessages("table.column.cost")}</th>
               <th className = 'd-xxs-none-table-cell'>{IntlMessages("table.column.qty")}</th>
               <th>{IntlMessages("table.column.total")}</th>
-              {!disabled && <th>{IntlMessages("table.column.options")}</th>}
+              {!disabled && <th>{intl.formatMessage({ id: "table.column.options" })}</th>}
             </tr>
           </thead>
           <tbody>

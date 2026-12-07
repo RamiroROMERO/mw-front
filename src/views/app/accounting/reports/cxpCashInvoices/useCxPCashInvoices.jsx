@@ -3,6 +3,7 @@ import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import { useExportExcel } from '@Hooks';
 import { request } from '@Helpers/core';
 import { BASE_PATH, normalizeCash } from '../cxpShared/cxpReportsRules';
+import { useIntl } from 'react-intl';
 
 // Detalle Facturas de Contado (cont_cxp_detail_cash.sc2, SPEC v2-133-sr): TODOS los documentos "Contado" (el filtro opuesto al de la pantalla de Cuentas por Pagar) de todos los proveedores con saldo pendiente a hoy,
 // con la misma fórmula de saldo de Cuentas por Pagar; el estado respecto del vencimiento lo calcula el back (`numDays`: días de vencido, negativo si aún no vence). El único botón por fila ("Camb.") reclasifica el
@@ -12,6 +13,7 @@ const overdueLabel = 'page.cxpCashInvoices.table.overdue';
 const dueInLabel = 'page.cxpCashInvoices.table.dueIn';
 
 export const useCxPCashInvoices = ({ setLoading }) => {
+  const intl = useIntl();
   const { fnExport } = useExportExcel(setLoading);
   const [data, setData] = useState(normalizeCash(undefined));
   const [openConfirm, setOpenConfirm] = useState(false);
@@ -71,7 +73,7 @@ export const useCxPCashInvoices = ({ setLoading }) => {
         cell: ({ row }) => (
           <i
             className="bi bi-arrow-repeat cursor-pointer"
-            title={IntlMessages('page.cxpCashInvoices.table.changeToCredit')}
+            title={intl.formatMessage({ id: 'page.cxpCashInvoices.table.changeToCredit' })}
             onClick={() => fnAskChange(row.original)}
           />
         )

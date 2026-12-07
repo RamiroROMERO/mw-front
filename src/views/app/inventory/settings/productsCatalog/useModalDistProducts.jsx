@@ -8,11 +8,13 @@ import {
   emptyDistributionForm, mapDistributionToForm, validateDistribution, buildDistributionPayload, pickCalculatedPrices,
   canDeleteDistribution, isDefaultRow
 } from './distributionRules';
+import { useIntl } from 'react-intl';
 
 const URL = 'inventory/settings/productsDistributions';
 
 // `product` es el formulario del catálogo (costos, tipo de cálculo de costo, impuesto y porcentajes): "Calcular Precios" lo usa.
 const UseModalDistProducts = (props) => {
+  const intl = useIntl();
   const { setLoading, productCode, product } = props;
 
   const [sendForm, setSendForm] = useState(false);
@@ -139,9 +141,9 @@ const UseModalDistProducts = (props) => {
         headerStyle: { 'width': '15%' },
         cell: ({ row }) => (
           <div className="btn-group">
-            <XReactTableActionButton buttonItem={{ color: 'warning', icon: 'pencil', toolTip: IntlMessages('button.edit'), onClick: fnEditDetaItem }} row={row} />
+            <XReactTableActionButton buttonItem={{ color: 'warning', icon: 'pencil', toolTip: intl.formatMessage({ id: 'button.edit' }), onClick: fnEditDetaItem }} row={row} />
             {canDeleteDistribution(row.original) && (
-              <XReactTableActionButton buttonItem={{ color: 'danger', icon: 'trash', toolTip: IntlMessages('button.delete'), onClick: fnConfirmDelete }} row={row} />
+              <XReactTableActionButton buttonItem={{ color: 'danger', icon: 'trash', toolTip: intl.formatMessage({ id: 'button.delete' }), onClick: fnConfirmDelete }} row={row} />
             )}
           </div>
         )

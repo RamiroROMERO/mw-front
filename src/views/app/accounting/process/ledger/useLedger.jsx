@@ -7,6 +7,7 @@ import ModalViewEntry from './ModalViewEntry';
 import {
   currentMonthRange, validateQuery, buildQuery, searchPath, exportPath, totalPages, rangeSummary, normalizeResponse
 } from './ledgerRules';
+import { useIntl } from 'react-intl';
 
 const MODE_OPTIONS = [
   { id: 1, label: 'page.ledger.radio.currentAccount' },
@@ -16,6 +17,7 @@ const MODE_OPTIONS = [
 // Libro Mayor (cont_lmayor.sc2, SPEC v2-127-sr). Rango por defecto: el mes en curso. Paginado en el servidor; el saldo anterior, los totales y el saldo final de la cuenta vienen del back para TODO
 // el rango. Solo hay Excel (sin PDF): lo escribe el back por flujo con el mismo filtro.
 export const useLedger = ({ setLoading }) => {
+  const intl = useIntl();
   const { fnExport } = useExportExcel(setLoading);
   const [mode, setMode] = useState('single');
   const [accountFormat, setAccountFormat] = useState(''); // formato de cuentas del catálogo para mostrar los códigos como en el legacy
@@ -128,7 +130,7 @@ export const useLedger = ({ setLoading }) => {
     cell: ({ row }) => (
       <i
         className="bi bi-eye-fill cursor-pointer"
-        title={IntlMessages('page.diaryBook.button.viewEntry')}
+        title={intl.formatMessage({ id: 'page.diaryBook.button.viewEntry' })}
         onClick={() => fnViewEntry(row.original)}
       />
     )

@@ -8,10 +8,12 @@ import DateCalendar from '@Components/dateCalendar'
 import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import Confirmation from '@Containers/ui/confirmationMsg'
 import { TYPE_FREE, TYPE_PATIENT } from './appointmentRules'
+import { useIntl } from 'react-intl';
 
 const TYPE_OPTIONS = [{ id: TYPE_PATIENT, label: 'page.appointments.type.patient' }, { id: TYPE_FREE, label: 'page.appointments.type.free' }];
 
 const ModalAppointment = ({ data, setOpen }) => {
+  const intl = useIntl();
   const { currentItem, listDoctors, listPatients, listSpecialties, setLoading, fnGetData } = data;
 
   const {
@@ -119,10 +121,10 @@ const ModalAppointment = ({ data, setOpen }) => {
         {!isNew ? (
           <>
             <Button color="info" onClick={fnReschedule}>
-              <i className="bi bi-calendar-event" />{` ${IntlMessages('button.rescheduleAppointment')}`}
+              <i className="bi bi-calendar-event" />{` ${intl.formatMessage({ id: 'button.rescheduleAppointment' })}`}
             </Button>
             <Button color="secondary" onClick={fnCancelAppointment}>
-              <i className="bi bi-x-circle" />{` ${IntlMessages('button.cancelAppointment')}`}
+              <i className="bi bi-x-circle" />{` ${intl.formatMessage({ id: 'button.cancelAppointment' })}`}
             </Button>
           </>
         ) : ''}
