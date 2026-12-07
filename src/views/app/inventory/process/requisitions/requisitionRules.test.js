@@ -97,7 +97,7 @@ describe('buildRequisitionPayload', () => {
       [{ productCode: ' A ', qty: '2', lotCode: ' L ', expirationDate: '1900-01-01', employeeId: 4, cost: 99, total: 1 }]
     );
     expect(payload).toEqual({
-      documentCode: 'REQ', date: '2026-11-10', sourceStoreId: 11, assignStoreId: 7, applyTo: 'Costo', physicalNumber: 0, notes: '',
+      documentCode: 'REQ', date: '2026-11-10', sourceStoreId: 11, assignStoreId: 7, applyTo: 'Costo', workOrderId: 0, physicalNumber: 0, notes: '',
       senderName: 'A', receiverName: 'B', details: [{ productCode: 'A', qty: 2, lotCode: 'L', expirationDate: '' }]
     });
   });
@@ -205,5 +205,15 @@ describe('replaceLine', () => {
     const result = replaceLine([A, A2], A, { qty: 1, employeeId: 2, employeeName: 'Luis' });
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({ productCode: 'A', employeeId: 2, qty: 3 });
+  });
+});
+
+describe('proyecto de la requisición (SPEC v2-177-sr parte B)', () => {
+  const base = { documentCode: 'REQ', date: '2026-08-10', sourceStoreId: 11, assignStoreId: 7, applyTo: 'Costo' };
+  test('el proyecto viaja como número y 0 si no hay', () => {
+    expect(buildRequisitionPayload({ ...base, workOrderId: '4' }, []).workOrderId).toBe(4);
+    expect(buildRequisitionPayload({ ...base, workOrderId: '' }, []).workOrderId).toBe(0);
+    expect(buildRequisitionPayload({ ...base }, []).workOrderId).toBe(0);
+    expect(buildRequisitionPayload({ ...base, workOrderId: null }, []).workOrderId).toBe(0);
   });
 });

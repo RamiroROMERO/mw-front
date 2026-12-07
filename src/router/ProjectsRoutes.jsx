@@ -1,0 +1,18 @@
+import React from "react";
+import { Route, Routes } from "react-router-dom"
+const Projects = React.lazy(() => import('@Views/app/projects/process/projects'));
+const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
+
+// Menú Proyectos (SPEC v2-177-sr): solo existe si la empresa lo habilita (mw_setting.projects_menu).
+const ProjectsRoutes = (props) => {
+  const { setLoading } = props
+  return <Routes>
+    <Route
+      path="/process/projects"
+      element={<Projects setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      path={`/*`} element={<PageNotFound />} />
+  </Routes >
+}
+
+export default ProjectsRoutes;

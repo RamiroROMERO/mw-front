@@ -23,7 +23,7 @@ const Requisitions = ({ setLoading }) => {
   const [requisitionDetail, setRequisitionDetail] = useState([]);
 
   const {
-    propsToControlPanel, formState, onInputChange, listDocuments, listStores, listDestinations,
+    propsToControlPanel, formState, onInputChange, listDocuments, listStores, listDestinations, listProjects,
     formValidation, sendForm, openModalViewRequisitions, setOpenModalViewRequisitions,
     onBulkForm, listAccounts, fnGetDataDetail, openMsgDeleteDocument, setOpenMsgDeleteDocument, fnOkDeleteDocument,
     disabled, isProcessed, isVoided, openMsgProcess, setOpenMsgProcess, fnProcessRequisition,
@@ -42,6 +42,7 @@ const Requisitions = ({ setLoading }) => {
     listDocuments,
     listStores,
     listDestinations,
+    listProjects,
     formValidation,
     sendForm,
     listAccounts,

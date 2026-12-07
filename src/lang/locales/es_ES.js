@@ -4663,6 +4663,8 @@ const esLang = {
   "page.transfersToStores.radio.cost": "Costo",
   "page.transfersToStores.radio.expense": "Gasto",
   // 77. Requisitions page in inventory
+  "page.requisitions.select.projectId": "Proyecto (opcional)",
+  "page.requisitions.projectNotice": "Los productos se cargan a la cuenta de costo/gasto del proyecto, no a la del centro de costo.",
   "page.requisitions.select.applyId": "Aplicar a",
   "page.requisitions.select.employee": "Empleado",
   "page.requisitions.table.column.employee": "Empleado",
@@ -5422,6 +5424,7 @@ const esLang = {
   "page.companyInformation.check.auxContainerControl": "Control de Contenedores",
   "page.companyInformation.check.farmsActivitiesControl": "Fincas y Actividades",
   "page.companyInformation.check.hotelMenu": "Hotel",
+  "page.companyInformation.check.projectsMenu": "Proyectos",
   "page.companyInformation.check.coffeeControl": "Productora de Café",
   "page.companyInformation.check.farmsConrol": "Control de Fincas y Lotes",
   "page.companyInformation.check.activitiesControl": "Proceso por Actividades",

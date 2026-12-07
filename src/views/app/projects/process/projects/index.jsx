@@ -12,7 +12,7 @@ const Projects = (props) => {
 
   useEffect(() => {
     dispatch(onTitleEdit("menu.projects"))
-    dispatch(onBreadcrumbEdit(`${adminRoot}/accounting/process/projects`))
+    dispatch(onBreadcrumbEdit(`${adminRoot}/projects/process/projects`))
   }, [])
 
   return (

@@ -4,7 +4,6 @@ import { Route, Routes } from "react-router-dom"
 const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
 
 const AccountingProcess = React.lazy(() => import('@Views/app/accounting/process'));
-const Projects = React.lazy(() => import('@Views/app/accounting/process/projects'));
 const AccountsReceivable = React.lazy(() => import('@Views/app/accounting/process/accountsReceivable'));
 const AccountsToPay = React.lazy(() => import('@Views/app/accounting/process/accountsToPay'));
 const DailyItems = React.lazy(() => import('@Views/app/accounting/process/dailyItems'));
@@ -21,10 +20,6 @@ const AccountingProcessRoutes = (props) => {
       index
       element={<AccountingProcess {...props} setLoading={setLoading} match={{ isExact: true, params: {} }} />}
     />
-    <Route
-      index
-      path="/projects"
-      element={<Projects setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/accountsReceivable"

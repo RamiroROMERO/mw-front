@@ -25,6 +25,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
   const [listDocuments, setListDocuments] = useState([]);
   const [listStores, setListStores] = useState([]);
   const [listDestinations, setListDestinations] = useState([]);
+  const [listProjects, setListProjects] = useState([]);
   const [listAccounts, setListAccounts] = useState([]);
   const [rrhhActive, setRrhhActive] = useState(false);
   const [sendForm, setSendForm] = useState(false);
@@ -50,6 +51,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
     physicalNumber: 0,
     sourceStoreId: 0,
     assignStoreId: 0,
+    workOrderId: 0,
     notes: '',
     senderName: '',
     receiverName: '',
@@ -287,6 +289,10 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
       setLoading(false);
     });
 
+    request.GET('accounting/process/projects/getSL', (resp) => {
+      setListProjects(resp.data.map((item) => ({ value: item.id, label: item.name })));
+    }, () => { });
+
     setLoading(true);
     request.GET('inventory/settings/stores?type=2', (resp) => {
       setListDestinations(resp.data.map(toOption));
@@ -346,6 +352,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
       listDocuments,
       listStores,
       listDestinations,
+      listProjects,
       formValidation,
       sendForm,
       setSendForm,

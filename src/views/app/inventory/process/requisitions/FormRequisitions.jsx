@@ -15,7 +15,7 @@ const APPLY_TO_OPTIONS = [
   { id: 'Gasto', name: 'Gasto' }
 ]
 
-const FormRequisitions = ({documentId, documentCode, sourceStoreId, originCtaCode, assignStoreId, assignCtaCode, applyTo, date, physicalNumber, listDocuments, listStores, listDestinations, onInputChange, formValidation, sendForm, listAccounts, onBulkForm, disabled, isProcessed, isVoided, pdaNumber}) => {
+const FormRequisitions = ({documentId, documentCode, sourceStoreId, originCtaCode, assignStoreId, assignCtaCode, applyTo, workOrderId, date, physicalNumber, listDocuments, listStores, listDestinations, listProjects, onInputChange, formValidation, sendForm, listAccounts, onBulkForm, disabled, isProcessed, isVoided, pdaNumber}) => {
   const intl = useIntl();
 
   const {documentCodeValid, sourceStoreIdValid, assignStoreIdValid, dateValid, physicalNumberValid, applyToValid} = formValidation;
@@ -141,6 +141,19 @@ const FormRequisitions = ({documentId, documentCode, sourceStoreId, originCtaCod
               invalid={sendForm && !!applyToValid}
               feedbackText={sendForm && (applyToValid || null)}
             />
+          </Colxx>
+          <Colxx xxs="12" xs="6" sm="12">
+            <SearchSelect
+              label="page.requisitions.select.projectId"
+              name="workOrderId"
+              inputValue={Number(workOrderId) || 0}
+              options={listProjects}
+              onChange={onInputChange}
+              isDisabled={disabled}
+            />
+            {Number(workOrderId) > 0 && (
+              <small className="text-muted d-block mb-2">{intl.formatMessage({ id: 'page.requisitions.projectNotice' })}</small>
+            )}
           </Colxx>
           {isVoided && (
             <Colxx xxs="12">

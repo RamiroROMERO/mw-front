@@ -265,9 +265,6 @@ const AccountingProcess = React.lazy(() =>
   import('./accounting/process')
 );
 
-const Projects = React.lazy(() =>
-  import('./accounting/process/projects')
-);
 
 const AccountsReceivable = React.lazy(() =>
   import('./accounting/process/accountsReceivable')
@@ -958,11 +955,6 @@ const App = ({ match }) => {
               path={`${match.url}/accounting/process`}
               exact
               render={(props) => <AccountingProcess setLoading={setLoading} {...props} />}
-            />
-            <Route
-              path={`${match.url}/accounting/process/projects`}
-              exact
-              render={(props) => <Projects setLoading={setLoading} {...props} />}
             />
             <Route
               path={`${match.url}/accounting/process/accountsReceivable`}

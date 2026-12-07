@@ -1,25 +1,12 @@
 import { useNavigate } from "react-router-dom"
-import { Card, CardBody, Row } from 'reactstrap';
-import { Colxx, Separator } from '@Components/common/CustomBootstrap';
-import Breadcrumb from '@Containers/navs/Breadcrumb';
+import { Row } from 'reactstrap';
+import { Colxx } from '@Components/common/CustomBootstrap';
 import IconCard from '@Components/cards/IconCard';
 import { adminRoot } from '@Constants/defaultValues';
 
-const Process = (props) => {
-  const { match } = props;
+const Process = () => {
   const navigate = useNavigate();
   const propsToCard = [
-    {
-      id: 1,
-      icon: "large-icon bi bi-clipboard-check",
-      title: "menu.projects",
-      fnOnclick: () => {
-        navigate(
-          `${adminRoot}/accounting/process/projects`,
-          { replace: true }
-        );
-      }
-    },
     {
       id: 2,
       icon: "large-icon iconsminds-financial",

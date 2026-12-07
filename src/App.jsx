@@ -1,5 +1,5 @@
 import React, { useState, Suspense } from 'react'
-import { Routes, Route, Navigate, HashRouter } from 'react-router-dom';
+import { Routes, Route, HashRouter } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { IntlProvider } from 'react-intl';
 import AppLocale from './lang';
@@ -21,6 +21,7 @@ const BillingRoutes = React.lazy(() => import('@Router/BillingRoutes'));
 const InventoryRoutes = React.lazy(() => import('@Router/InventoryRoutes'));
 const AccountingRoutes = React.lazy(() => import('@Router/AccountingRoutes'));
 const TaxRoutes = React.lazy(() => import('@Router/TaxRoutes'));
+const ProjectsRoutes = React.lazy(() => import('@Router/ProjectsRoutes'));
 const BanksRoutes = React.lazy(() => import('@Router/BanksRoutes'));
 const HRRoutes = React.lazy(() => import('@Router/HRRoutes'));
 const FARoutes = React.lazy(() => import('@Router/FARoutes'));
@@ -76,6 +77,9 @@ const App = (props) => {
                 <Route
                   path={`${adminRoot}/taxes/*`}
                   element={<TaxRoutes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+                <Route
+                  path={`${adminRoot}/projects/*`}
+                  element={<ProjectsRoutes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
                 <Route
                   path={`${adminRoot}/hospitalManagement/*`}
                   element={<HospitalRoutes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />

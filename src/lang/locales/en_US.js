@@ -4631,6 +4631,8 @@ const enLang = {
   "page.transfersToStores.radio.cost": "Cost",
   "page.transfersToStores.radio.expense": "Expense",
   // 77. Requisitions page in enventory
+  "page.requisitions.select.projectId": "Project (optional)",
+  "page.requisitions.projectNotice": "Products are charged to the project's cost/expense account, not to the cost center account.",
   "page.requisitions.select.applyId": "Apply to",
   "page.requisitions.select.employee": "Employee",
   "page.requisitions.table.column.employee": "Employee",
@@ -5391,6 +5393,7 @@ const enLang = {
   "page.companyInformation.check.auxContainerControl": "Container Control",
   "page.companyInformation.check.farmsActivitiesControl": "Farms and Activities",
   "page.companyInformation.check.hotelMenu": "Hotel",
+  "page.companyInformation.check.projectsMenu": "Projects",
   "page.companyInformation.check.coffeeControl": "Coffee Producer",
   "page.companyInformation.check.farmsConrol": "Farms and Lots Control",
   "page.companyInformation.check.activitiesControl": "Process by Activities",

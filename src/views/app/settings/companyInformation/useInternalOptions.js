@@ -36,6 +36,7 @@ export const useInternalOptions = ({ companyId, setLoading, setOpen }) => {
     posControl: false,
     payrollSeatControl: false,
     hotelMenu: false,
+    projectsMenu: false,
     percentSAR: '',
     exchangeType: 0,
     formatDate: 'DMY'

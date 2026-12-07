@@ -623,11 +623,6 @@ const data = [
         to: `${adminRoot}/accounting/process`,
         subs: [
           {
-            icon: 'bi bi-clipboard-check',
-            label: 'menu.projects',
-            to: `${adminRoot}/accounting/process/projects`,
-          },
-          {
             icon: 'iconsminds-financial',
             label: 'menu.accountsReceivable',
             to: `${adminRoot}/accounting/process/accountsReceivable`,
@@ -780,6 +775,27 @@ const data = [
             label: 'menu.cxpPaymentHistory',
             to: `${adminRoot}/accounting/reports/cxpPaymentHistory`,
           }
+        ],
+      },
+    ],
+  },
+  {
+    id: 'projects',
+    icon: 'bi bi-clipboard-check',
+    label: 'menu.projects',
+    to: `${adminRoot}/projects/process/projects`,
+    subs: [
+      {
+        id: 'projects-process',
+        icon: 'simple-icon-layers',
+        label: 'menu.submenu.process',
+        to: `${adminRoot}/projects/process/projects`,
+        subs: [
+          {
+            icon: 'bi bi-clipboard-check',
+            label: 'menu.projects',
+            to: `${adminRoot}/projects/process/projects`,
+          },
         ],
       },
     ],
