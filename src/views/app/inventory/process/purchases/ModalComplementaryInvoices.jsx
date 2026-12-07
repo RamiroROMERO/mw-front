@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useIntl } from 'react-intl';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import { IntlMessages } from '@Helpers/Utils';
 import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
@@ -10,17 +11,22 @@ import DateCalendar from '@Components/dateCalendar';
 import { RadioGroup } from '@Components/radioGroup';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import Confirmation from '@Containers/ui/confirmationMsg';
+import CostCenterFields from '@Components/costCenter/CostCenterFields';
+import { describeCenters } from '@Components/costCenter/costCenterRules';
+import { canEditCenters } from './complementaryCenterRules';
 
 // Legacy inv_compras_import_comp.sc2: un solo formulario con los campos de captura arriba
 // y el listado de facturas complementarias ya vinculadas (Grid_hw1) abajo.
 const ModalComplementaryInvoices = (props) => {
+  const intl = useIntl();
   const { data, setOpen } = props;
   const {
     complementaryList, listDocumentsComplementary, listLedgerAccounts, listTaxStatNames, listProviders, listPaymentTypes,
     formStateComplementary, formValidationComplementary, onInputChangeComplementary,
     sendFormComplementary, fnNewComplementary, fnSelectComplementary, fnSaveComplementary,
     fnAccountComplementary, fnCancelComplementary, openMsgCancelComplementary,
-    setOpenMsgCancelComplementary, fnOkCancelComplementary
+    setOpenMsgCancelComplementary, fnOkCancelComplementary,
+    costSettings, centersComplementary, setCentersComplementary, inheritedCenters
   } = data;
 
   const propsToMsgCancelComplementary = {
@@ -32,7 +38,7 @@ const ModalComplementaryInvoices = (props) => {
 
   const { documentId, documentCode, typeTax, providerId, cai, invoiceNumber, date, dateOut, paymentTypeId, typeFp,
     description, expenseCtaCode, subtotal, discount, valueExonerated, valueExempt, valueTaxable, tax, freight, otherCharges, total,
-    exemptedCertificate, exemptedNumber, exemptedRecord } = formStateComplementary;
+    exemptedCertificate, exemptedNumber, exemptedRecord, pdaNumber } = formStateComplementary;
 
   const { documentCodeValid, typeTaxValid, providerIdValid, caiValid, invoiceNumberValid, dateValid, dateOutValid,
     paymentTypeIdValid, typeFpValid, descriptionValid, expenseCtaCodeValid } = formValidationComplementary;
@@ -203,6 +209,16 @@ const ModalComplementaryInvoices = (props) => {
                 />
               </Colxx>
             </Row>
+            {costSettings?.control && costSettings.dimensions.length > 0 && (
+              <>
+                <Row>
+                  <CostCenterFields dimensions={costSettings.dimensions} value={centersComplementary || []} onChange={setCentersComplementary} disabled={!canEditCenters(pdaNumber)} size={{ xxs: 12, sm: 4 }} />
+                </Row>
+                {(centersComplementary || []).length === 0 && (inheritedCenters || []).length > 0 && (
+                  <p className="text-muted small mb-2">{intl.formatMessage({ id: 'page.purchases.modal.complementary.costCenter.inherited' }, { centers: describeCenters(costSettings.dimensions, inheritedCenters) })}</p>
+                )}
+              </>
+            )}
             <ContainerWithLabel label="page.otherPurchases.title.additionalFiscalInfo">
               <Row>
                 <Colxx xxs="12" md="4">

@@ -4537,6 +4537,7 @@ const enLang = {
   "page.stock.report.error.dateInvalid": "The date is not valid!",
   "page.stock.msg.reportsError": "The stock report could not be generated",
   "page.purchases.modal.complementary.title.values": "Values",
+  "page.purchases.modal.complementary.costCenter.inherited": "With no cost center of its own, this invoice uses the purchase's: {centers}",
   "page.purchases.modal.complementary.input.documentId": "Document No.",
   "page.stock.modal.stockReports.radio.typeValues": "Values",
   "page.stock.modal.stockReports.radio.negatives": "<=0 Negatives",

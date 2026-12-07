@@ -3,6 +3,9 @@ import notification from '@Containers/ui/Notifications';
 import { useForm } from '@Hooks';
 import { request, buildUrl } from '@Helpers/core';
 import { formatDate, formatNumber, validFloat, validInt } from '@Helpers/Utils';
+import { useCostCenterSettings } from '@Components/costCenter/useCostCenterSettings';
+import { centersPayload } from '@Components/costCenter/costCenterRules';
+import { COMPLEMENTARY_CENTERS_PATH, centersUrl, normalizeCentersResponse, shouldSaveCenters } from './complementaryCenterRules';
 
 // Legacy inv_compras_import_comp.sc2 ("Facturas Complementarias"): compras de gasto
 // (isExpense=1) enlazadas a la compra padre por fatherId — PurchaseApplyInventoryService ya
@@ -17,6 +20,10 @@ export const usePurchaseComplementary = ({ setLoading, fatherId, listProviders, 
   const [listTaxStatNames, setListTaxStatNames] = useState([]);
   const [sendFormComplementary, setSendFormComplementary] = useState(false);
   const [openMsgCancelComplementary, setOpenMsgCancelComplementary] = useState(false);
+  // Centro de costo por defecto de la complementaria (SPEC ERP-CRM-14): se guarda aparte; sin uno propio se usa el de la compra padre (`inheritedCenters`).
+  const costSettings = useCostCenterSettings();
+  const [centersComplementary, setCentersComplementary] = useState([]);
+  const [inheritedCenters, setInheritedCenters] = useState([]);
 
   // Legacy Commandbutton btnSaveDocument.Click: la validación de CAI está comentada
   // (IF EMPTY(cCAI)... deshabilitado) — a diferencia de la compra padre, aquí es opcional.
@@ -94,6 +101,32 @@ export const usePurchaseComplementary = ({ setLoading, fatherId, listProviders, 
     }, () => { });
   }
 
+  // Una complementaria NUEVA muestra el centro de la compra padre (el que usaría si no se elige uno): se pide a la compra con su detalle.
+  const fnLoadParentCenters = () => {
+    setCentersComplementary([]);
+    setInheritedCenters([]);
+    if (!costSettings.control || costSettings.dimensions.length === 0 || validInt(fatherId) === 0) return;
+    request.GET(`${COMPLEMENTARY_CENTERS_PATH}/${fatherId}`, (resp) => setInheritedCenters(Array.isArray(resp?.data?.costCenters) ? resp.data.costCenters : []), () => { });
+  }
+
+  // Una complementaria existente: sus centros propios y, si no tiene, los heredados.
+  const fnLoadCenters = (id) => {
+    setCentersComplementary([]);
+    setInheritedCenters([]);
+    if (!costSettings.control || costSettings.dimensions.length === 0 || validInt(id) === 0) return;
+    request.GET(centersUrl(id), (resp) => {
+      const { centers, inherited } = normalizeCentersResponse(resp?.data);
+      setCentersComplementary(centers);
+      setInheritedCenters(inherited);
+    }, () => { });
+  }
+
+  // Guarda el centro por defecto DESPUÉS de crear o editar la factura (la ruta genérica no recibe centros). Un error ya lo avisa `request` y no se repite la operación.
+  const fnPersistCenters = (id, isNew, done) => {
+    if (!shouldSaveCenters({ control: costSettings.control, dimensions: costSettings.dimensions, isNew, centers: centersComplementary })) { done(); return; }
+    request.PUT(centersUrl(id), { centers: centersPayload(centersComplementary) }, () => done(), () => done(), false);
+  }
+
   const fnRefreshComplementaryList = () => {
     request.GET(`inventory/process/purchases?fatherId=${fatherId}&isExpense=1`, (resp) => {
       const list = resp.data.map((item) => ({
@@ -116,6 +149,7 @@ export const usePurchaseComplementary = ({ setLoading, fatherId, listProviders, 
     onResetFormComplementary();
     setBulkFormComplementary({ fatherId });
     setSendFormComplementary(false);
+    fnLoadParentCenters();
     fnRefreshComplementaryList();
     setOpenModalComplementary(true);
   }
@@ -124,11 +158,13 @@ export const usePurchaseComplementary = ({ setLoading, fatherId, listProviders, 
     onResetFormComplementary();
     setBulkFormComplementary({ fatherId });
     setSendFormComplementary(false);
+    fnLoadParentCenters();
   }
 
   const fnSelectComplementary = (item) => {
     setBulkFormComplementary(item);
     setSendFormComplementary(false);
+    fnLoadCenters(item.id);
   }
 
   // Legacy: Thisform.Controlpanel21.fnGetNoPda() != 0 se revisa ANTES que cualquier otra cosa en
@@ -162,15 +198,19 @@ export const usePurchaseComplementary = ({ setLoading, fatherId, listProviders, 
         if (validInt(idComplementary) === 0) {
           request.POST('inventory/process/purchases', finalPayload, (resp2) => {
             setBulkFormComplementary({ id: resp2.data.id, documentId: finalPayload.documentId });
-            notification('success', 'msg.success.save', 'alert.success.title');
-            fnRefreshComplementaryList();
-            setLoading(false);
+            fnPersistCenters(resp2.data.id, true, () => {
+              notification('success', 'msg.success.save', 'alert.success.title');
+              fnRefreshComplementaryList();
+              setLoading(false);
+            });
           }, () => { setLoading(false); });
         } else {
           request.PUT(`inventory/process/purchases/${idComplementary}`, finalPayload, () => {
-            notification('success', 'msg.success.save', 'alert.success.title');
-            fnRefreshComplementaryList();
-            setLoading(false);
+            fnPersistCenters(idComplementary, false, () => {
+              notification('success', 'msg.success.save', 'alert.success.title');
+              fnRefreshComplementaryList();
+              setLoading(false);
+            });
           }, () => { setLoading(false); });
         }
       }
@@ -223,6 +263,7 @@ export const usePurchaseComplementary = ({ setLoading, fatherId, listProviders, 
     listDocumentsComplementary, listLedgerAccounts, listTaxStatNames, listProviders, listPaymentTypes,
     formStateComplementary, formValidationComplementary, onInputChangeComplementary, setBulkFormComplementary,
     sendFormComplementary, openMsgCancelComplementary, setOpenMsgCancelComplementary,
+    costSettings, centersComplementary, setCentersComplementary, inheritedCenters,
     fnComplementaryInvoices, fnNewComplementary, fnSelectComplementary, fnSaveComplementary,
     fnAccountComplementary, fnCancelComplementary, fnOkCancelComplementary
   };

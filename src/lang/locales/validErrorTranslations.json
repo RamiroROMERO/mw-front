@@ -766,6 +766,8 @@
     "purchase.advances.applied",
     "purchase.alreadyPosted",
     "purchase.apply.dist.invalid",
+    "purchase.complementary.centers.invalid",
+    "purchase.complementary.centers.posted",
     "purchase.cxp.has.payments",
     "purchase.detail.already.consumed",
     "purchase.document.invalid",
