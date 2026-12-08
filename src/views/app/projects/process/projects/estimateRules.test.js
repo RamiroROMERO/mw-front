@@ -68,3 +68,11 @@ describe('facturar una estimación (parte E2)', () => {
     expect(normalizeInvoiceOptions(null)).toEqual({ documents: [], areas: [], services: [] });
   });
 });
+
+describe('impresión de la estimación (parte E3b)', () => {
+  test('pide el PDF de la estimación guardada por GET .../estimates/:id/print y muestra su número en el visor', async () => {
+    const { estimatePrintOptions } = await import('./estimateRules');
+    expect(estimatePrintOptions(4, { id: 11, number: 2 })).toEqual({ path: 'accounting/process/projects/4/estimates', id: 11, suffix: 'print', valueTitle: 2 });
+    expect(estimatePrintOptions(4, {}).id).toBe(0);
+  });
+});

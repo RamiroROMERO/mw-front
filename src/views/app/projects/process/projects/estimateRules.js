@@ -72,3 +72,6 @@ export const normalizeEstimates = (data) => ({
   summary: data?.summary && typeof data.summary === 'object' ? data.summary : {},
   rows: Array.isArray(data?.rows) ? data.rows : []
 });
+
+// Impresión de la estimación (parte E3b): el back arma el PDF de lo GUARDADO y la pantalla lo muestra en el visor antes de descargar; la estimación debe estar guardada (id > 0).
+export const estimatePrintOptions = (projectId, row) => ({ path: `${estimatesPath(projectId)}`, id: Number(row?.id) || 0, suffix: 'print', valueTitle: row?.number ?? '' });

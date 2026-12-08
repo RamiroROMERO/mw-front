@@ -909,6 +909,7 @@ const enLang = {
   "check.billingToCompany": "Billing Company",
   "check.isIhss": "IHSS",
   "check.isRap": "RAP",
+  "modal.viewDocument.projectEstimate": "Project Estimate #",
   "modal.viewDocument.title": "Document",
   "modal.viewDocument.inventoryMovement": "Inventory Movement #",
   "modal.viewDocument.taxPurchaseReport": "Purchases Report for Tax Declaration",

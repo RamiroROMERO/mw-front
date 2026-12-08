@@ -917,6 +917,7 @@ const esLang = {
   "check.billingToCompany": "Facturacion a Empresa",
   "check.isIhss": "IHSS",
   "check.isRap": "RAP",
+  "modal.viewDocument.projectEstimate": "Estimación de Obra #",
   "modal.viewDocument.title": "Documento",
   "modal.viewDocument.inventoryMovement": "Movimiento de Inventario #",
   "modal.viewDocument.taxPurchaseReport": "Reporte de Compras para Declaración Fiscal",

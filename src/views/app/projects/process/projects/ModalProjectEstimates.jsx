@@ -6,6 +6,7 @@ import DateCalendar from '@Components/dateCalendar';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { formatNumber } from '@Helpers/Utils';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
+import Modal from '@Components/modal';
 import { MAX_DESCRIPTION, PHASE_COLOR, PHASE_TEXT, canApproveEstimate, canEditEstimate, canInvoiceEstimate, canVoidEstimate } from './estimateRules';
 import { useProjectEstimates } from './useProjectEstimates';
 
@@ -50,6 +51,7 @@ const ModalProjectEstimates = ({ data: props, setOpen }) => {
                   <td className="text-end fw-bold">{money(row.netAmount)}</td><td>{Number(row.progressPercent).toFixed(2)}</td>
                   <td><Badge color={PHASE_COLOR[row.phase] || 'info'} pill>{t(PHASE_TEXT[row.phase] || PHASE_TEXT.BORRADOR)}</Badge></td>
                   <td className="text-nowrap">
+                    <Button size="sm" color="secondary" outline className="me-1" title={t('button.print')} onClick={() => e.printEstimate(row)}><i className="bi bi-printer" /></Button>
                     {canEditEstimate(row.phase) && <Button size="sm" color="warning" outline className="me-1" title={t('button.edit')} onClick={() => e.edit(row)}><i className="bi bi-pencil" /></Button>}
                     {canApproveEstimate(row.phase) && <Button size="sm" color="success" outline className="me-1" title={t('page.accProjects.estimate.approve')} onClick={() => e.setPending({ action: 'approve', id: row.id })}><i className="bi bi-check2-circle" /></Button>}
                     {canInvoiceEstimate(row.phase, row.invoiceId) && <Button size="sm" color="primary" outline className="me-1" title={t('page.accProjects.estimate.invoice.button')} onClick={() => e.openInvoice(row)}><i className="bi bi-receipt" /></Button>}
@@ -112,6 +114,7 @@ const ModalProjectEstimates = ({ data: props, setOpen }) => {
         {editing && <Button color="secondary" onClick={e.cancelEdit}><i className="bi bi-x-lg" /> {t('button.cancel')}</Button>}
         <Button color="secondary" onClick={() => setOpen(false)}>{t('button.exit')}</Button>
       </ModalFooter>
+      <Modal {...e.propsToModalViewPdf} />
       <Confirmation open={!!e.pending} setOpen={(v) => { if (!v) e.setPending(null); }} fnOnOk={e.runPending}
         title={e.pending?.action === 'approve' ? 'page.accProjects.estimate.confirmApprove' : 'page.accProjects.estimate.confirmVoid'} />
     </>

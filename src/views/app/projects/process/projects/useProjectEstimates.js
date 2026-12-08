@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { request } from '@Helpers/core';
 import { useForm } from '@Hooks';
 import {
-  INITIAL_ESTIMATE_FORM, INITIAL_INVOICE_FORM, buildEstimatePayload, buildInvoicePayload, canAddEstimate, estimatesPath, invoiceOptionsPath, invoicePath, mapEstimateToForm,
+  INITIAL_ESTIMATE_FORM, INITIAL_INVOICE_FORM, estimatePrintOptions, buildEstimatePayload, buildInvoicePayload, canAddEstimate, estimatesPath, invoiceOptionsPath, invoicePath, mapEstimateToForm,
   normalizeEstimates, normalizeInvoiceOptions, validateEstimate, validateInvoiceForm
 } from './estimateRules';
+import { usePdfPreview } from '@Hooks';
 import { localToday } from './projectRules';
 
 // Estimaciones de un proyecto externo (SPEC v2-177-sr parte E1). Validación local con las reglas del back (un formulario inválido se marca y NO llama al back); aprobar y anular piden
@@ -23,6 +24,10 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
   const [invoiceSent, setInvoiceSent] = useState(false);
   const [invoiceForm, setInvoiceForm] = useState({ ...INITIAL_INVOICE_FORM });
   const invoiceErrors = useMemo(() => validateInvoiceForm(invoiceForm, { estimateDate: invoiceFor?.date, today: localToday() }), [invoiceForm, invoiceFor]);
+
+  // Vista previa del PDF antes de descargar (regla de impresiones del proyecto).
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading: setBusy, title: 'modal.viewDocument.projectEstimate' });
+  const printEstimate = (row) => previewPdf(estimatePrintOptions(projectId, row));
 
   const load = () => {
     setBusy(true);
@@ -71,5 +76,5 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
 
   return {
     invoiceFor, invoiceOptions, invoiceForm, invoiceErrors: invoiceSent ? invoiceErrors : {}, openInvoice, closeInvoice, onInvoiceChange, submitInvoice,
-    data, busy, sent, formState, onInputChange, errors: sent ? errors : {}, canAdd, save, edit, cancelEdit, pending, setPending, runPending };
+    printEstimate, propsToModalViewPdf, data, busy, sent, formState, onInputChange, errors: sent ? errors : {}, canAdd, save, edit, cancelEdit, pending, setPending, runPending };
 };
