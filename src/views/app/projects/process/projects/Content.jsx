@@ -9,11 +9,12 @@ import ModalViewProjects from './ModalViewProjects';
 import ModalCloseProject from './ModalCloseProject';
 import ModalProjectBudget from './ModalProjectBudget';
 import ModalProjectEstimates from './ModalProjectEstimates';
+import ModalProjectRetention from './ModalProjectRetention';
 
 const Projects = (props) => {
   const { setLoading } = props;
   const {
-    tableData, openModalView, setOpenModalView, fnView, propsToControlPanel, propsToDetail, propsToMsgDelete, propsToMsgAction, openModalClose, setOpenModalClose, closeData, openModalBudget, setOpenModalBudget, budgetData, openModalEstimates, setOpenModalEstimates, estimatesData
+    tableData, openModalView, setOpenModalView, fnView, propsToControlPanel, propsToDetail, propsToMsgDelete, propsToMsgAction, openModalClose, setOpenModalClose, closeData, openModalBudget, setOpenModalBudget, budgetData, openModalEstimates, setOpenModalEstimates, estimatesData, openModalRetention, setOpenModalRetention, retentionData
   } = useProjects({ setLoading });
 
   const propsToModalView = {
@@ -51,6 +52,15 @@ const Projects = (props) => {
     data: estimatesData
   };
 
+  const propsToModalRetention = {
+    ModalContent: ModalProjectRetention,
+    title: 'page.accProjects.retention.title',
+    open: openModalRetention,
+    setOpen: setOpenModalRetention,
+    maxWidth: 'md',
+    data: retentionData
+  };
+
   return (
     <>
       <Row>
@@ -70,6 +80,7 @@ const Projects = (props) => {
       <Modal {...propsToModalClose} />
       <Modal {...propsToModalBudget} />
       <Modal {...propsToModalEstimates} />
+      <Modal {...propsToModalRetention} />
     </>
   );
 };
