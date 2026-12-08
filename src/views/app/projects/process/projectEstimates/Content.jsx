@@ -5,12 +5,14 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { request } from '@Helpers/core';
 import { KINDS, PHASES, PROJECTS_PATH } from '../projects/projectRules';
 import EstimatesPanel from './EstimatesPanel';
+import ChangeOrdersPanel from './ChangeOrdersPanel';
 
 // Proceso > Estimaciones: se elige un proyecto externo vivo y se trabaja su contrato (renglones) y sus estimaciones (SPEC v2-177-sr). El back decide; aquí solo se presenta.
 const Content = ({ setLoading }) => {
   const [projects, setProjects] = useState([]);
   const [projectId, setProjectId] = useState(0);
   const [project, setProject] = useState(null);
+  const [version, setVersion] = useState(0); // al aprobar o anular una orden de cambio el contrato y los renglones cambian: se vuelve a montar el panel de estimaciones
 
   const options = useMemo(() => projects.map((p) => ({ value: Number(p.id), label: `${p.name}${p.phase === PHASES.CLOSED ? ' (cerrado)' : ''}` })), [projects]);
 
@@ -49,11 +51,14 @@ const Content = ({ setLoading }) => {
           </CardBody>
         </Card>
         {project && (
-          <Card>
-            <CardBody>
-              <EstimatesPanel key={projectId} projectId={projectId} kind={project.kind} phase={project.phase} startDate={project.startDate} onChanged={() => loadProject(projectId)} />
-            </CardBody>
-          </Card>
+          <>
+            <Card>
+              <CardBody>
+                <EstimatesPanel key={`${projectId}-${version}`} projectId={projectId} kind={project.kind} phase={project.phase} startDate={project.startDate} onChanged={() => loadProject(projectId)} />
+              </CardBody>
+            </Card>
+            <ChangeOrdersPanel key={`c-${projectId}`} projectId={projectId} kind={project.kind} phase={project.phase} startDate={project.startDate} onChanged={() => { loadProject(projectId); setVersion((v) => v + 1); }} />
+          </>
         )}
       </Colxx>
     </Row>
