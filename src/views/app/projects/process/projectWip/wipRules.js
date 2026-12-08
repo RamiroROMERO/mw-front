@@ -65,3 +65,27 @@ export const resolveUndoAction = (run, history, canUndo) => {
 export const runRow = (run) => ({
   id: Number(run.id), period: run.period, date: run.date, pdaNumber: Number(run.pdaNumber) || 0, total: Number(run.total) || 0, active: Number(run.status) === 1
 });
+
+// Desglose por rubro (SPEC v2-188-sr, informativo): lo arma el back; aquí solo se presenta. No cambia la partida ni las cifras del proyecto.
+export const RUBRO_KINDS = Object.freeze({ BUDGETED: 'BUDGETED', NO_BUDGET: 'NO_BUDGET', NO_RUBRO: 'NO_RUBRO' });
+
+// Proyectos con desglose (los de una corrida anterior a la v2-188-sr no lo tienen).
+export const projectsWithRubros = (data) => ((data && data.projects) || []).filter((p) => Array.isArray(p.rubros) && p.rubros.length > 0);
+
+// Estado visual de una fila: 'noRubro' (costo sin rubro), 'noBudget' (rubro sin presupuesto), 'over' (más del 100 % de su presupuesto) u 'ok'.
+export const rubroRowState = (rubro) => {
+  if (!rubro) return 'ok';
+  if (rubro.kind === RUBRO_KINDS.NO_RUBRO) return 'noRubro';
+  if (rubro.kind === RUBRO_KINDS.NO_BUDGET) return 'noBudget';
+  return Number(rubro.percent) > 100 ? 'over' : 'ok';
+};
+
+// Totales del desglose de un proyecto en centavos (sin ruido de coma flotante); el costo total coincide con el costo del proyecto.
+export const rubroTotals = (rubros) => {
+  const cents = (value) => Math.round((Number(value) || 0) * 100);
+  const budget = (rubros || []).reduce((sum, r) => sum + cents(r.budget), 0);
+  const cost = (rubros || []).reduce((sum, r) => sum + cents(r.cost), 0);
+  return { budget: budget / 100, cost: cost / 100, available: (budget - cost) / 100 };
+};
+
+export const runDetailPath = (base, run) => `${base}/${Number(run && run.id)}`;

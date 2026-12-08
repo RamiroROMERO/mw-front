@@ -3,11 +3,14 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import ReactTable from '@Components/reactTable';
 import Confirmation from '@Containers/ui/confirmationMsg';
+import Modal from '@Components/modal';
 import DateHelper from '@Helpers/DateHelper';
 import { useIntl } from 'react-intl';
 import { formatNumber } from '@Helpers/Utils';
 import { formatMonth } from './wipRules';
 import { useProjectWip } from './useProjectWip';
+import RubroBreakdown from './RubroBreakdown';
+import ModalRunRubros from './ModalRunRubros';
 
 const money = (value) => formatNumber(value, '', 2);
 const right = (value) => <div className="text-end">{money(value)}</div>;
@@ -18,7 +21,7 @@ const Content = ({ setLoading }) => {
   const intl = useIntl();
   const t = (id) => intl.formatMessage({ id });
   const {
-    period, monthList, onChangePeriod, preview, summary, blockers, warnings, history, monthNames, canPressRun, canUndo, fnAskRun, fnAskUndo, fnRefresh, propsToMsgRun, propsToMsgUndo
+    period, monthList, onChangePeriod, preview, summary, blockers, warnings, history, monthNames, canPressRun, canUndo, fnAskRun, fnAskUndo, fnViewRunRubros, previewRubros, openRubros, setOpenRubros, runDetail, fnRefresh, propsToMsgRun, propsToMsgUndo
   } = useProjectWip({ setLoading });
 
   const previewColumns = [
@@ -40,8 +43,11 @@ const Content = ({ setLoading }) => {
     { text: t('page.projectWip.column.total'), dataField: 'total', headerStyle: { width: '20%', textAlign: 'right' }, cell: ({ row }) => right(row.original.total) },
     { text: t('page.projectWip.column.state'), dataField: 'active', headerStyle: { width: '14%' }, cell: ({ row }) => (row.original.active ? <Badge color="success" pill>{t('page.projectWip.state.active')}</Badge> : <Badge color="secondary" pill>{t('page.projectWip.state.undone')}</Badge>) },
     // El componente de tabla no oculta un botón por fila: la columna de acciones es propia (solo las corridas activas se pueden deshacer).
-    { text: '', dataField: 'actions', headerStyle: { width: '10%' }, cell: ({ row }) => (row.original.active
-      ? <Button color="danger" size="xs" title={t('page.projectWip.button.undo')} onClick={() => fnAskUndo(row.original)}><i className="bi bi-arrow-counterclockwise" /></Button> : null) }
+    { text: '', dataField: 'actions', headerStyle: { width: '14%' }, cell: ({ row }) => (
+      <div className="d-flex gap-1">
+        <Button color="info" size="xs" title={t('page.projectWip.button.rubros')} onClick={() => fnViewRunRubros(row.original)}><i className="bi bi-list-ul" /></Button>
+        {row.original.active && <Button color="danger" size="xs" title={t('page.projectWip.button.undo')} onClick={() => fnAskUndo(row.original)}><i className="bi bi-arrow-counterclockwise" /></Button>}
+      </div>) }
   ];
 
 
@@ -83,6 +89,13 @@ const Content = ({ setLoading }) => {
                     <Badge color="secondary" pill>{t('page.projectWip.summary.projects')}: {summary.projectsCount}</Badge>
                   </div>
                   <ReactTable columns={previewColumns} data={preview.projects} />
+                  {previewRubros.length > 0 && (
+                    <div className="mt-4">
+                      <CardTitle>{t('page.projectWip.rubro.title')}</CardTitle>
+                      <Alert color="info" className="mb-3">{t('page.projectWip.rubro.notice')}</Alert>
+                      <RubroBreakdown projects={previewRubros} />
+                    </div>
+                  )}
                 </>
               )}
             </CardBody>
@@ -101,6 +114,7 @@ const Content = ({ setLoading }) => {
       </Row>
       <Confirmation {...propsToMsgRun} />
       <Confirmation {...propsToMsgUndo} />
+      <Modal open={openRubros} setOpen={setOpenRubros} title="page.projectWip.rubro.modalTitle" valueTitle={runDetail ? formatMonth(runDetail.run.period, monthNames) : ''} maxWidth="lg" ModalContent={ModalRunRubros} data={runDetail} />
     </>
   );
 };

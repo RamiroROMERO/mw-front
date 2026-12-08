@@ -4,7 +4,7 @@ import { request, buildUrl, notifyError } from '@Helpers/core';
 import { getPrivilegeData, formatNumber } from '@Helpers/Utils';
 import notification from '@Containers/ui/Notifications';
 import {
-  PRIVILEGE_UNDO, currentMonth, monthOptions, formatMonth, buildPreviewQuery, buildRunBody, undoPath, previewSummary, blockerTexts, warningTexts, canRun, resolveUndoAction, runRow
+  PRIVILEGE_UNDO, currentMonth, monthOptions, formatMonth, buildPreviewQuery, buildRunBody, undoPath, previewSummary, blockerTexts, warningTexts, canRun, resolveUndoAction, runRow, runDetailPath, projectsWithRubros
 } from './wipRules';
 
 const BASE = 'accounting/process/projectWip';
@@ -40,6 +40,8 @@ export const useProjectWip = ({ setLoading }) => {
   const [openRun, setOpenRun] = useState(false);
   const [openUndo, setOpenUndo] = useState(false);
   const [currentRun, setCurrentRun] = useState(null);
+  const [openRubros, setOpenRubros] = useState(false);
+  const [runDetail, setRunDetail] = useState(null);
 
   const loadHistory = () => {
     request.GET(BASE, (resp) => setHistory((resp.data || []).map(runRow)), (err) => notifyError(err, 'page.projectWip.msg.historyError'));
@@ -64,7 +66,21 @@ export const useProjectWip = ({ setLoading }) => {
     loadPreview(value);
   };
 
+  // Desglose por rubro de una corrida guardada (informativo).
+  const fnViewRunRubros = (run) => {
+    setLoading(true);
+    request.GET(runDetailPath(BASE, run), (resp) => {
+      setLoading(false);
+      setRunDetail({ run, detail: resp.data });
+      setOpenRubros(true);
+    }, (err) => {
+      setLoading(false);
+      notifyError(err, 'page.projectWip.msg.detailError');
+    });
+  };
+
   const summary = previewSummary(preview);
+  const previewRubros = projectsWithRubros(preview);
   const blockers = blockerTexts(preview);
   const warnings = warningTexts(preview);
   const canPressRun = canRun(preview, busy);
@@ -137,7 +153,7 @@ export const useProjectWip = ({ setLoading }) => {
   }, []);
 
   return {
-    period, monthList, onChangePeriod, preview, summary, blockers, warnings, history, monthNames, canPressRun, canUndo, fnAskRun, fnAskUndo,
+    period, monthList, onChangePeriod, preview, summary, blockers, warnings, history, monthNames, canPressRun, canUndo, fnAskRun, fnAskUndo, fnViewRunRubros, previewRubros, openRubros, setOpenRubros, runDetail,
     fnRefresh: () => { loadPreview(period); loadHistory(); },
     propsToMsgRun: { open: openRun, setOpen: setOpenRun, fnOnOk: fnRunOk, title: 'page.projectWip.msg.runConfirm', textLegend: runLegend },
     propsToMsgUndo: { open: openUndo, setOpen: setOpenUndo, fnOnOk: fnUndoOk, setCurrentItem: setCurrentRun, title: 'page.projectWip.msg.undoConfirm', textLegend: undoLegend }

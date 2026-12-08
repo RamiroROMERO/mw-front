@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
-  changesPath, changedItems, editsFromItems, newRowsFromLines, changeDelta, validateChange, buildChangePayload, normalizeChanges, canAddChange, canApproveChange, canRemoveChange, canEditChange
+  changesPath, changedItems, editsFromItems, newRowsFromLines, changeDelta, validateChange, buildChangePayload, normalizeChanges, canAddChange, canApproveChange, canRemoveChange, canEditChange,
+  filledBudgetRows, budgetRowsFromLines, budgetCurrentOf, budgetResultOf, budgetDeltaTotal, validateBudgetRows, changePrintOptions
 } from './changeOrderRules';
 
 const items = [
@@ -84,5 +85,74 @@ describe('cuerpo y permisos', () => {
     expect(canAddChange(1, 'EJECUCION')).toBe(false);
     expect(canAddChange(2, 'CERRADO')).toBe(false);
     expect(changesPath(7)).toMatch(/\/7\/changes$/);
+  });
+});
+
+// SPEC v2-189-sr: ajuste al presupuesto de costos por rubro (mismas reglas que el back).
+describe('presupuesto de costos en la orden de cambio', () => {
+  const current = [{ rubroId: 1, amount: 40000 }, { rubroId: 2, amount: 30000 }];
+  const row = (rubroId, delta) => ({ rubroId, delta });
+
+  test('una fila cuenta solo si tiene rubro o ajuste; el antes y el después salen del presupuesto de hoy', () => {
+    expect(filledBudgetRows([row(0, ''), row(1, ''), row(0, '5'), row(2, '-10')])).toHaveLength(3);
+    expect(budgetCurrentOf(current, 2)).toBe(30000);
+    expect(budgetCurrentOf(current, 9)).toBe(0);
+    expect(budgetResultOf(current, row(1, '5000.5'))).toBe(45000.5);
+    expect(budgetResultOf(current, row(9, '100'))).toBe(100);
+    expect(budgetResultOf(current, row(1, ''))).toBeNull();
+    expect(budgetResultOf(current, row(0, '5'))).toBeNull();
+  });
+  test('el total suma en centavos (sin ruido) y solo cuentan los ajustes válidos', () => {
+    expect(budgetDeltaTotal([row(1, '0.1'), row(2, '0.2')])).toBe(0.3);
+    expect(budgetDeltaTotal([row(1, '1000'), row(2, '-250.25'), row(3, 'abc'), row(4, '0')])).toBe(749.75);
+    expect(budgetDeltaTotal([])).toBe(0);
+  });
+  test('valida rubro elegido, sin repetir, ajuste distinto de 0 con 2 decimales y rubro sin quedar negativo', () => {
+    expect(validateBudgetRows([row(1, '100')], current)).toEqual({});
+    expect(validateBudgetRows([row(0, '100')], current)[0].rubro).toMatch(/budgetRubro/);
+    expect(validateBudgetRows([row(1, '5'), row(1, '6')], current)[1].rubro).toMatch(/budgetDuplicated/);
+    for (const bad of ['', '0', 'abc', '1.005']) expect(validateBudgetRows([row(1, bad)], current)[0].delta).toMatch(/budgetDelta/);
+    expect(validateBudgetRows([row(2, '-30000.01')], current)[0].delta).toMatch(/budgetNegative/);
+    expect(validateBudgetRows([row(2, '-30000')], current)).toEqual({});
+    expect(validateBudgetRows([row(7, '-1')], current)[0].delta).toMatch(/budgetNegative/);
+    expect(validateBudgetRows([row(0, ''), row(0, '')], current)).toEqual({});
+  });
+  test('con ajuste de presupuesto el cambio del contrato es opcional (sin renglones y con renglones)', () => {
+    const budgetRows = [row(1, '500')];
+    expect(validateChange({ form, items: [], budgetRows, budget: current }, ctx)).toEqual({});
+    expect(validateChange({ form: { ...form, amountDelta: '0' }, items: [], budgetRows, budget: current }, ctx)).toEqual({});
+    expect(validateChange({ form, items, edits: editsFromItems(items), newRows: [], budgetRows, budget: current }, ctx)).toEqual({});
+    expect(validateChange({ form: { ...form, amountDelta: '12.345' }, items: [], budgetRows, budget: current }, ctx).amountDelta).toMatch(/amount/);
+  });
+  test('sin ajuste de presupuesto siguen los errores de siempre', () => {
+    expect(validateChange({ form, items: [] }, ctx).amountDelta).toMatch(/amount/);
+    expect(validateChange({ form: { ...form, amountDelta: '0' }, items: [], budgetRows: [row(0, '')] }, ctx).amountDelta).toMatch(/amount/);
+    expect(validateChange({ form, items, edits: editsFromItems(items), newRows: [] }, ctx).lines).toMatch(/noChanges/);
+  });
+  test('un ajuste inválido se marca aunque el contrato sea válido', () => {
+    const errors = validateChange({ form: { ...form, amountDelta: '100' }, items: [], budgetRows: [row(2, '-99999')], budget: current }, ctx);
+    expect(errors.budgetRows[0].delta).toMatch(/budgetNegative/);
+  });
+  test('el cuerpo lleva los ajustes (solo las filas llenas) y, sin monto, el contrato en 0', () => {
+    const body = buildChangePayload({ form, items: [], budgetRows: [row(1, '500'), row(0, ''), row(2, '-20.5')] });
+    expect(body).toEqual({ date: '2026-12-01', description: 'Más obra', amountDelta: 0, budgetLines: [{ rubroId: 1, delta: 500 }, { rubroId: 2, delta: -20.5 }] });
+    expect(buildChangePayload({ form: { ...form, amountDelta: '1500' }, items: [] })).toEqual({ date: '2026-12-01', description: 'Más obra', amountDelta: 1500 });
+    const withItems = buildChangePayload({ form, items, edits: { ...editsFromItems(items), 1: { quantity: '120', unitPrice: '50' } }, budgetRows: [row(1, '5')] });
+    expect(withItems.lines).toHaveLength(1);
+    expect(withItems.budgetLines).toEqual([{ rubroId: 1, delta: 5 }]);
+    expect(buildChangePayload({ form, items, edits: { ...editsFromItems(items), 1: { quantity: '120', unitPrice: '50' } } })).not.toHaveProperty('budgetLines');
+  });
+  test('al editar un borrador se cargan sus ajustes y la lista trae el cambio al costo', () => {
+    expect(budgetRowsFromLines([{ rubroId: 1, deltaAmount: 500 }, { rubroId: 2, deltaAmount: -20.5 }])).toEqual([{ rubroId: 1, delta: '500' }, { rubroId: 2, delta: '-20.5' }]);
+    expect(normalizeChanges([{ id: 1, number: 1, phase: 'BORRADOR', costDelta: 4000 }, { id: 2, number: 2, phase: 'APROBADA' }]).map((c) => c.costDelta)).toEqual([4000, 0]);
+  });
+});
+
+// SPEC v2-190-sr: impresión de la orden de cambio.
+describe('impresión de la orden de cambio', () => {
+  test('el PDF se pide por GET a la ruta de la orden guardada (id > 0) y el visor lleva su número', () => {
+    expect(changePrintOptions(4, { id: 12, number: 3 })).toEqual({ path: 'accounting/process/projects/4/changes', id: 12, suffix: 'print', valueTitle: 3 });
+    expect(changePrintOptions(4, { id: 0, number: 1 }).id).toBe(0);
+    expect(changePrintOptions(4, undefined)).toEqual({ path: 'accounting/process/projects/4/changes', id: 0, suffix: 'print', valueTitle: '' });
   });
 });

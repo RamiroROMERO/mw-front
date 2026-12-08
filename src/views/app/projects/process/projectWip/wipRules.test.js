@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import {
   currentMonth, isValidMonth, isFutureMonth, monthOptions, formatMonth, buildPreviewQuery, buildRunBody, undoPath,
-  previewSummary, blockerTexts, warningTexts, canRun, resolveUndoAction, runRow
+  previewSummary, blockerTexts, warningTexts, canRun, resolveUndoAction, runRow,
+  RUBRO_KINDS, projectsWithRubros, rubroRowState, rubroTotals, runDetailPath
 } from './wipRules';
 
 describe('período', () => {
@@ -55,5 +56,33 @@ describe('deshacer', () => {
   });
   test('runRow normaliza', () => {
     expect(runRow({ id: '3', period: '2026-11', date: '2026-11-30', pdaNumber: '12', total: '5', status: 1 })).toEqual({ id: 3, period: '2026-11', date: '2026-11-30', pdaNumber: 12, total: 5, active: true });
+  });
+});
+
+// SPEC v2-188-sr: desglose informativo por rubro (el back lo arma; aquí solo se presenta).
+describe('desglose por rubro', () => {
+  const rubro = (over = {}) => ({ rubroId: 1, name: 'Materiales', kind: 'BUDGETED', budget: 100, cost: 40, percent: 40, available: 60, ...over });
+  test('solo cuentan los proyectos con desglose (una corrida anterior no lo tiene)', () => {
+    const data = { projects: [{ projectId: 1, rubros: [rubro()] }, { projectId: 2, rubros: [] }, { projectId: 3 }] };
+    expect(projectsWithRubros(data).map((p) => p.projectId)).toEqual([1]);
+    expect(projectsWithRubros(null)).toEqual([]);
+    expect(projectsWithRubros({})).toEqual([]);
+  });
+  test('estado visual de cada fila: sin rubro, sin presupuesto, pasado del 100 % o normal', () => {
+    expect(rubroRowState(rubro({ kind: RUBRO_KINDS.NO_RUBRO }))).toBe('noRubro');
+    expect(rubroRowState(rubro({ kind: RUBRO_KINDS.NO_BUDGET }))).toBe('noBudget');
+    expect(rubroRowState(rubro({ percent: 100 }))).toBe('ok');
+    expect(rubroRowState(rubro({ percent: 100.01 }))).toBe('over');
+    expect(rubroRowState(rubro())).toBe('ok');
+    expect(rubroRowState(null)).toBe('ok');
+  });
+  test('los totales suman en centavos (sin ruido de coma flotante) y el disponible es presupuesto - costo', () => {
+    expect(rubroTotals([rubro({ budget: 0.1, cost: 0.2 }), rubro({ budget: 0.2, cost: 0.1 })])).toEqual({ budget: 0.3, cost: 0.3, available: 0 });
+    expect(rubroTotals([rubro({ budget: 100, cost: 150 })])).toEqual({ budget: 100, cost: 150, available: -50 });
+    expect(rubroTotals([])).toEqual({ budget: 0, cost: 0, available: 0 });
+    expect(rubroTotals(undefined)).toEqual({ budget: 0, cost: 0, available: 0 });
+  });
+  test('el detalle de una corrida se pide por su id', () => {
+    expect(runDetailPath('accounting/process/projectWip', { id: 12 })).toBe('accounting/process/projectWip/12');
   });
 });

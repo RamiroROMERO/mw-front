@@ -62,3 +62,15 @@ describe('WIP con fecha de corte (SPEC v2-182-sr)', () => {
     expect(REPORT_TYPES.find((t) => t.id === 'wip').columns.map((c) => c.field)).toEqual(expect.arrayContaining(['booked', 'toAdjust']));
   });
 });
+
+describe('WIP por rubro (SPEC v2-188-sr)', () => {
+  test('no pide proyecto ni rango, admite fecha de corte "Al" y trae rubro, presupuesto, costo, % y disponible', () => {
+    const def = REPORT_TYPES.find((t) => t.id === 'wipRubros');
+    expect(def).toMatchObject({ needsProject: false, dates: false, cutoff: true });
+    expect(def.columns.map((c) => c.field)).toEqual(['name', 'rubro', 'budget', 'executed', 'percent', 'available']);
+    expect(validateReport('wipRubros', {})).toEqual({});
+    expect(validateReport('wipRubros', { dateEnd: '2026-02-30' }).dateEnd).toMatch(/date/);
+    expect(buildReportRequest('wipRubros', { dateEnd: '2026-11-30' }, 'xlsx')).toMatchObject({ url: 'projects/reports/projectReports/wipRubros', params: { dateEnd: '2026-11-30', format: 'xlsx' }, fileName: 'WIP por Rubro.xlsx' });
+    expect(buildReportRequest('wipRubros', { projectId: 4 }).params).toEqual({});
+  });
+});

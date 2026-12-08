@@ -11,6 +11,9 @@ export const CHANGE_PHASE_COLOR = Object.freeze({ BORRADOR: 'warning', APROBADA:
 
 export const INITIAL_CHANGE_FORM = Object.freeze({ id: 0, date: '', description: '', amountDelta: '' });
 export const EMPTY_NEW_ITEM = Object.freeze({ description: '', unit: '', quantity: '', unitPrice: '' });
+// Ajuste al presupuesto de costos por rubro (SPEC v2-189-sr): una fila { rubroId, delta (+/-) }.
+export const EMPTY_BUDGET_ROW = Object.freeze({ rubroId: 0, delta: '' });
+export const MAX_BUDGET_ROWS = 200;
 
 const text = (value) => String(value ?? '').trim();
 const isPrice = (value) => text(value) !== '' && Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= 99999999999.99 && Math.abs(Number(value) * 100 - Math.round(Number(value) * 100)) < 1e-6;
@@ -44,16 +47,52 @@ export const changeDelta = ({ form = {}, items = [], edits = {}, newRows = [] })
   return total / 100;
 };
 
-// { campo: claveDeTraducción }; vacío = válido. `rows` y `newRows` llevan los errores por renglón.
-export const validateChange = ({ form = {}, items = [], edits = {}, newRows = [] }, { startDate = '', today = localToday() } = {}) => {
+// ---- Presupuesto de costos (SPEC v2-189-sr): mismas reglas que el back (rubro elegido y sin repetir, ajuste distinto de 0 con 2 decimales, el rubro no queda en negativo) ----
+const filledBudget = (row = {}) => Number(row.rubroId) > 0 || text(row.delta) !== '';
+export const filledBudgetRows = (rows = []) => rows.filter(filledBudget);
+const isDelta = (value) => text(value) !== '' && Number.isFinite(Number(value)) && Number(value) !== 0 && Math.abs(Number(value)) <= 99999999999.99 && Math.abs(Number(value) * 100 - Math.round(Number(value) * 100)) < 1e-6;
+export const budgetRowsFromLines = (lines = []) => lines.map((l) => ({ rubroId: Number(l.rubroId), delta: String(l.deltaAmount) }));
+
+// Presupuesto del rubro hoy (0 si no está presupuestado) y como queda con el ajuste de la fila.
+export const budgetCurrentOf = (current = [], rubroId) => Number((current.find((l) => Number(l.rubroId) === Number(rubroId)) || {}).amount) || 0;
+export const budgetResultOf = (current, row) => (Number(row.rubroId) > 0 && isDelta(row.delta) ? (cents(budgetCurrentOf(current, row.rubroId)) + cents(row.delta)) / 100 : null);
+
+// Cuánto sube (o baja) el costo presupuestado en total, en pesos (centavos exactos); solo cuentan las filas con ajuste válido.
+export const budgetDeltaTotal = (rows = []) => filledBudgetRows(rows).reduce((sum, r) => (isDelta(r.delta) ? sum + cents(r.delta) : sum), 0) / 100;
+
+// Errores por fila ({ índice: { rubro, delta } }); `current`: presupuesto de hoy [{ rubroId, amount }].
+export const validateBudgetRows = (rows = [], current = []) => {
+  const errors = {};
+  const seen = new Set();
+  rows.forEach((row, index) => {
+    if (!filledBudget(row)) return;
+    const e = {};
+    if (!(Number(row.rubroId) > 0)) e.rubro = 'page.accProjects.change.error.budgetRubro';
+    else if (seen.has(Number(row.rubroId))) e.rubro = 'page.accProjects.change.error.budgetDuplicated';
+    else seen.add(Number(row.rubroId));
+    if (!isDelta(row.delta)) e.delta = 'page.accProjects.change.error.budgetDelta';
+    else if (Number(row.rubroId) > 0 && (cents(budgetCurrentOf(current, row.rubroId)) + cents(row.delta)) < 0) e.delta = 'page.accProjects.change.error.budgetNegative';
+    if (Object.keys(e).length > 0) errors[index] = e;
+  });
+  return errors;
+};
+
+// { campo: claveDeTraducción }; vacío = válido. `rows` y `newRows` llevan los errores por renglón. Con ajuste al presupuesto, el cambio del contrato es opcional.
+export const validateChange = ({ form = {}, items = [], edits = {}, newRows = [], budgetRows = [], budget = [] }, { startDate = '', today = localToday() } = {}) => {
   const errors = {};
   const day = text(form.date).slice(0, 10);
   if (!isCalendarDate(day) || day > today) errors.date = 'page.accProjects.change.error.date';
   else if (startDate && day < text(startDate).slice(0, 10)) errors.date = 'page.accProjects.change.error.date';
   if (text(form.description) === '' || text(form.description).length > MAX_DESCRIPTION) errors.description = 'page.accProjects.change.error.description';
+  const budgetErrors = validateBudgetRows(budgetRows, budget);
+  if (Object.keys(budgetErrors).length > 0) errors.budgetRows = budgetErrors;
+  const hasBudget = filledBudgetRows(budgetRows).length > 0;
   if (items.length === 0) {
     const delta = Number(form.amountDelta);
-    if (text(form.amountDelta) === '' || !Number.isFinite(delta) || delta === 0 || Math.abs(delta * 100 - Math.round(delta * 100)) > 1e-6) errors.amountDelta = 'page.accProjects.change.error.amount';
+    const noAmount = text(form.amountDelta) === '' || delta === 0;
+    const badAmount = !Number.isFinite(delta) || Math.abs(delta * 100 - Math.round(delta * 100)) > 1e-6;
+    // Sin cambio de contrato solo vale si la orden ajusta el presupuesto; con monto, debe ser válido.
+    if (noAmount ? !hasBudget : badAmount) errors.amountDelta = 'page.accProjects.change.error.amount';
     return errors;
   }
   const rows = {};
@@ -77,14 +116,15 @@ export const validateChange = ({ form = {}, items = [], edits = {}, newRows = []
   });
   if (Object.keys(rows).length > 0) errors.rows = rows;
   if (Object.keys(fresh).length > 0) errors.newRows = fresh;
-  if (!errors.rows && !errors.newRows && changedItems(items, edits).length === 0 && !newRows.some(filledNew)) errors.lines = 'page.accProjects.change.error.noChanges';
+  if (!errors.rows && !errors.newRows && !hasBudget && changedItems(items, edits).length === 0 && !newRows.some(filledNew)) errors.lines = 'page.accProjects.change.error.noChanges';
   return errors;
 };
 
-// Cuerpo para el back: solo los renglones que cambian y los nuevos (sin renglones, el monto).
-export const buildChangePayload = ({ form = {}, items = [], edits = {}, newRows = [] }) => {
-  const base = { date: text(form.date).slice(0, 10), description: text(form.description).replace(/\s+/g, ' ') };
-  if (items.length === 0) return { ...base, amountDelta: Number(form.amountDelta) };
+// Cuerpo para el back: solo los renglones que cambian y los nuevos (sin renglones, el monto) y, si hay, los ajustes al presupuesto por rubro.
+export const buildChangePayload = ({ form = {}, items = [], edits = {}, newRows = [], budgetRows = [] }) => {
+  const budgetLines = filledBudgetRows(budgetRows).map((r) => ({ rubroId: Number(r.rubroId), delta: Number(r.delta) }));
+  const base = { date: text(form.date).slice(0, 10), description: text(form.description).replace(/\s+/g, ' '), ...(budgetLines.length > 0 ? { budgetLines } : {}) };
+  if (items.length === 0) return { ...base, amountDelta: text(form.amountDelta) === '' ? 0 : Number(form.amountDelta) };
   return {
     ...base,
     lines: [
@@ -96,8 +136,11 @@ export const buildChangePayload = ({ form = {}, items = [], edits = {}, newRows 
 
 export const normalizeChanges = (data) => (Array.isArray(data) ? data : []).map((c) => ({
   id: Number(c.id) || 0, number: Number(c.number) || 0, date: text(c.date).slice(0, 10), description: text(c.description), phase: c.phase, amountDelta: Number(c.amountDelta) || 0,
-  contractBefore: Number(c.contractBefore) || 0, contractAfter: Number(c.contractAfter) || 0
+  contractBefore: Number(c.contractBefore) || 0, contractAfter: Number(c.contractAfter) || 0, costDelta: Number(c.costDelta) || 0
 }));
+
+// Impresión de la orden de cambio (SPEC v2-190-sr): el back arma el PDF de lo GUARDADO y la pantalla lo muestra en el visor antes de descargar; la orden debe estar guardada (id > 0).
+export const changePrintOptions = (projectId, row) => ({ path: changesPath(projectId), id: Number(row?.id) || 0, suffix: 'print', valueTitle: row?.number ?? '' });
 
 export const canAddChange = (kind, phase) => Number(kind) === 2 && (phase === 'ABIERTO' || phase === 'EJECUCION');
 export const canEditChange = (change) => change.phase === CHANGE_PHASES.DRAFT;
