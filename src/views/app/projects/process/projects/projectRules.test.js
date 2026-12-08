@@ -132,3 +132,17 @@ describe('contrato del proyecto externo (parte E)', () => {
     expect(mapProjectToForm({ kind: 2, customerId: 4, contractAmount: '1000.00', advanceAmount: '0.00', hasEstimates: 1 })).toMatchObject({ customerId: 4, contractAmount: '1000', advanceAmount: '', hasEstimates: true });
   });
 });
+
+describe('cuentas de WIP (SPEC v2-182-sr)', () => {
+  const contract = { customerId: 4, contractAmount: '1000', incomeCtaCode: '4010' };
+  test('se envían trimeadas con el contrato externo y no estorban si faltan', () => {
+    expect(buildProjectPayload({ ...valid, kind: 2, ...contract, wipAssetCtaCode: ' 1301 ', wipLiabilityCtaCode: '2301' })).toMatchObject({ wipAssetCtaCode: '1301', wipLiabilityCtaCode: '2301' });
+    expect(buildProjectPayload({ ...valid, kind: 2, ...contract })).toMatchObject({ wipAssetCtaCode: '', wipLiabilityCtaCode: '' });
+    expect(buildProjectPayload({ ...valid, kind: 1, wipAssetCtaCode: '1301' })).not.toHaveProperty('wipAssetCtaCode');
+    expect(Object.keys(validateProject({ ...valid, kind: 2, ...contract }))).not.toContain('wipAssetCtaCode');
+  });
+  test('se cargan del proyecto guardado', () => {
+    expect(mapProjectToForm({ id: 5, wipAssetCtaCode: '1301', wipLiabilityCtaCode: '2301' })).toMatchObject({ wipAssetCtaCode: '1301', wipLiabilityCtaCode: '2301' });
+    expect(mapProjectToForm({ id: 5 })).toMatchObject({ wipAssetCtaCode: '', wipLiabilityCtaCode: '' });
+  });
+});

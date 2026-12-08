@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildReportRequest, isOverrun, normalizeReport, validateReport } from './projectReportRules';
+import { REPORT_TYPES, buildReportRequest, isOverrun, normalizeReport, validateReport } from './projectReportRules';
 
 describe('validateReport', () => {
   test('el estado y los movimientos exigen proyecto; el listado no', () => {
@@ -47,5 +47,18 @@ describe('WIP (parte E3c)', () => {
     expect(wip.needsProject).toBe(false);
     expect(wip.columns.map((c) => c.field)).toEqual(expect.arrayContaining(['percent', 'earned', 'overUnder', 'grossProfit']));
     expect(validateReport('wip', {})).toEqual({});
+  });
+});
+
+describe('WIP con fecha de corte (SPEC v2-182-sr)', () => {
+  test('la fecha de corte es opcional, se valida y viaja como dateEnd', () => {
+    expect(validateReport('wip', { dateEnd: '' })).toEqual({});
+    expect(validateReport('wip', { dateEnd: '2026-02-30' }).dateEnd).toMatch(/date/);
+    expect(buildReportRequest('wip', { dateEnd: '2026-11-30' }).params).toEqual({ dateEnd: '2026-11-30' });
+    expect(buildReportRequest('wip', {}).params).toEqual({});
+    expect(buildReportRequest('statement', { projectId: 4, dateEnd: '2026-11-30' }).params).toEqual({ projectId: 4 });
+  });
+  test('muestra lo contabilizado y lo que falta ajustar', () => {
+    expect(REPORT_TYPES.find((t) => t.id === 'wip').columns.map((c) => c.field)).toEqual(expect.arrayContaining(['booked', 'toAdjust']));
   });
 });

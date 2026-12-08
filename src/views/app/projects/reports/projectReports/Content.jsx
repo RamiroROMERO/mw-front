@@ -36,6 +36,11 @@ const ProjectReports = ({ setLoading }) => {
                       invalid={!!errors.projectId} feedbackText={errors.projectId} />
                   </Colxx>
                 )}
+                {def.cutoff && (
+                  <Colxx xxs="12" xs="6" md="2">
+                    <DateCalendar name="dateEnd" label="page.projectReports.input.cutoff" value={dateEnd} onChange={onInputChange} feedbackText={errors.dateEnd} />
+                  </Colxx>
+                )}
                 {def.dates && (
                   <>
                     <Colxx xxs="12" xs="6" md="2">

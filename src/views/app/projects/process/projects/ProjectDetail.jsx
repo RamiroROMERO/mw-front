@@ -13,7 +13,7 @@ import { KINDS, MAX_NAME, PHASE_COLOR, PHASE_TEXT, kindOptions } from './project
 // Formulario de Proyectos (Órdenes de Trabajo). `feedbackText` recibe la CLAVE de traducción (el componente la traduce). Un proyecto Cerrado o Anulado se ve en solo lectura.
 const ProjectDetail = ({ formState, onInputChange, errors, sendForm, listAccounts, listUsers, listCustomers = [], defaultCenters, editable, saved, contractLocked = false }) => {
   const intl = useIntl();
-  const { name, description, kind, costCtaCode, responsibleId, startDate, budgetAmount, budgetAlertPercent, budgetControl, warrantyMonths, phase, closeDate, total, customerId, contractAmount, advanceAmount, retentionPercent, taxPercent, incomeCtaCode, advanceCtaCode, retentionCtaCode } = formState;
+  const { name, description, kind, costCtaCode, responsibleId, startDate, budgetAmount, budgetAlertPercent, budgetControl, warrantyMonths, phase, closeDate, total, customerId, contractAmount, advanceAmount, retentionPercent, taxPercent, incomeCtaCode, advanceCtaCode, retentionCtaCode, wipAssetCtaCode, wipLiabilityCtaCode } = formState;
   const error = (field) => (sendForm ? errors[field] : undefined);
   const disabled = !editable;
   const isExternal = Number(kind) === KINDS.EXTERNAL;
@@ -112,6 +112,14 @@ const ProjectDetail = ({ formState, onInputChange, errors, sendForm, listAccount
             {[['incomeCtaCode', incomeCtaCode, 'page.accProjects.contract.incomeAccount'], ['advanceCtaCode', advanceCtaCode, 'page.accProjects.contract.advanceAccount'], ['retentionCtaCode', retentionCtaCode, 'page.accProjects.contract.retentionAccount']].map(([field, value, label]) => (
               <Colxx xxs={12} md={4} key={field}>
                 <SearchSelect label={label} name={field} inputValue={value} options={listAccounts} onChange={onInputChange} isDisabled={contractDisabled}
+                  invalid={!!error(field)} feedbackText={error(field)} />
+              </Colxx>
+            ))}
+          </Row>
+          <Row>
+            {[['wipAssetCtaCode', wipAssetCtaCode, 'page.accProjects.wip.assetAccount'], ['wipLiabilityCtaCode', wipLiabilityCtaCode, 'page.accProjects.wip.liabilityAccount']].map(([field, value, label]) => (
+              <Colxx xxs={12} md={6} key={field}>
+                <SearchSelect label={label} name={field} inputValue={value} options={listAccounts} onChange={onInputChange} isDisabled={disabled}
                   invalid={!!error(field)} feedbackText={error(field)} />
               </Colxx>
             ))}

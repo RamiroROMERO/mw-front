@@ -17,8 +17,8 @@ export const REPORT_TYPES = Object.freeze([
     columns: [{ field: 'number', label: 'page.projectReports.col.number' }, { field: 'date', label: 'page.projectReports.col.date' }, { field: 'description', label: 'page.projectReports.col.description' }, { field: 'gross', label: 'page.projectReports.col.gross', number: true }, { field: 'tax', label: 'page.projectReports.col.tax', number: true }, { field: 'advance', label: 'page.projectReports.col.advance', number: true }, { field: 'retention', label: 'page.projectReports.col.retention', number: true }, { field: 'net', label: 'page.projectReports.col.net', number: true }, { field: 'phase', label: 'page.projectReports.col.phase' }] },
   { id: 'external', label: 'page.projectReports.type.external', file: 'Proyectos Externos', needsProject: false, dates: false,
     columns: [{ field: 'name', label: 'page.projectReports.col.project' }, { field: 'customer', label: 'page.projectReports.col.customer' }, { field: 'phase', label: 'page.projectReports.col.phase' }, { field: 'contract', label: 'page.projectReports.col.contract', number: true }, { field: 'billed', label: 'page.projectReports.col.billed', number: true }, { field: 'executed', label: 'page.projectReports.col.executed', number: true }, { field: 'margin', label: 'page.projectReports.col.margin', number: true, signed: true }, { field: 'advanceLeft', label: 'page.projectReports.col.advanceLeft', number: true }, { field: 'retentionHeld', label: 'page.projectReports.col.retentionHeld', number: true }] },
-  { id: 'wip', label: 'page.projectReports.type.wip', file: 'Obra en Proceso (WIP)', needsProject: false, dates: false,
-    columns: [{ field: 'name', label: 'page.projectReports.col.project' }, { field: 'customer', label: 'page.projectReports.col.customer' }, { field: 'contract', label: 'page.projectReports.col.contract', number: true }, { field: 'budget', label: 'page.projectReports.col.budget', number: true }, { field: 'executed', label: 'page.projectReports.col.executed', number: true }, { field: 'percent', label: 'page.projectReports.col.percent', number: true }, { field: 'earned', label: 'page.projectReports.col.earned', number: true }, { field: 'billed', label: 'page.projectReports.col.billed', number: true }, { field: 'overUnder', label: 'page.projectReports.col.overUnder', number: true, signed: true }, { field: 'grossProfit', label: 'page.projectReports.col.grossProfit', number: true }] },
+  { id: 'wip', label: 'page.projectReports.type.wip', file: 'Obra en Proceso (WIP)', needsProject: false, dates: false, cutoff: true,
+    columns: [{ field: 'name', label: 'page.projectReports.col.project' }, { field: 'customer', label: 'page.projectReports.col.customer' }, { field: 'contract', label: 'page.projectReports.col.contract', number: true }, { field: 'budget', label: 'page.projectReports.col.budget', number: true }, { field: 'executed', label: 'page.projectReports.col.executed', number: true }, { field: 'percent', label: 'page.projectReports.col.percent', number: true }, { field: 'earned', label: 'page.projectReports.col.earned', number: true }, { field: 'billed', label: 'page.projectReports.col.billed', number: true }, { field: 'overUnder', label: 'page.projectReports.col.overUnder', number: true, signed: true }, { field: 'grossProfit', label: 'page.projectReports.col.grossProfit', number: true }, { field: 'booked', label: 'page.projectReports.col.booked', number: true, signed: true }, { field: 'toAdjust', label: 'page.projectReports.col.toAdjust', number: true, signed: true }] },
   { id: 'retentions', label: 'page.projectReports.type.retentions', file: 'Retenciones de Garantia por Liberar', needsProject: false, dates: false,
     columns: [{ field: 'name', label: 'page.projectReports.col.project' }, { field: 'customer', label: 'page.projectReports.col.customer' }, { field: 'phase', label: 'page.projectReports.col.phase' }, { field: 'closeDate', label: 'page.projectReports.col.closeDate' }, { field: 'warrantyMonths', label: 'page.projectReports.col.warrantyMonths', number: true }, { field: 'plannedDate', label: 'page.projectReports.col.plannedDate' }, { field: 'daysLeft', label: 'page.projectReports.col.daysLeft', number: true, signed: true }, { field: 'status', label: 'page.projectReports.col.status' }, { field: 'held', label: 'page.projectReports.col.held', number: true }] }
 ]);
@@ -52,6 +52,8 @@ export const validateReport = (typeId, form = {}) => {
       else if (daysBetween(start, end) > MAX_RANGE_DAYS) errors.dateEnd = 'page.projectReports.error.tooLarge';
     }
   }
+  // WIP: fecha de corte opcional ("Al"); vacía = saldos a hoy.
+  if (def.cutoff && text(form.dateEnd) !== '' && !isCalendarDate(text(form.dateEnd))) errors.dateEnd = 'page.projectReports.error.date';
   return errors;
 };
 
@@ -61,6 +63,7 @@ export const buildReportRequest = (typeId, form = {}, format = 'json') => {
   const params = {};
   if (def.needsProject) params.projectId = Number(form.projectId);
   if (def.dates && text(form.dateStart) !== '' && text(form.dateEnd) !== '') { params.dateStart = text(form.dateStart).slice(0, 10); params.dateEnd = text(form.dateEnd).slice(0, 10); }
+  if (def.cutoff && text(form.dateEnd) !== '') params.dateEnd = text(form.dateEnd).slice(0, 10);
   if (format === 'pdf' || format === 'xlsx') params.format = format;
   return { url: `${REPORTS_PATH}/${def.id}`, params, fileName: `${def.file}.${format === 'xlsx' ? 'xlsx' : 'pdf'}` };
 };

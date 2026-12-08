@@ -46,6 +46,8 @@ export const INITIAL_PROJECT_FORM = Object.freeze({
   incomeCtaCode: '',
   advanceCtaCode: '',
   retentionCtaCode: '',
+  wipAssetCtaCode: '',
+  wipLiabilityCtaCode: '',
   hasEstimates: false,
   phase: '',
   closeDate: '',
@@ -82,7 +84,10 @@ export const buildContractPayload = (form = {}) => ({
   taxPercent: Number(orZero(form.taxPercent)),
   incomeCtaCode: text(form.incomeCtaCode),
   advanceCtaCode: Number(orZero(form.advanceAmount)) > 0 ? text(form.advanceCtaCode) : '',
-  retentionCtaCode: Number(orZero(form.retentionPercent)) > 0 ? text(form.retentionCtaCode) : ''
+  retentionCtaCode: Number(orZero(form.retentionPercent)) > 0 ? text(form.retentionCtaCode) : '',
+  // Cuentas del ajuste de WIP (SPEC v2-182-sr): opcionales aquí; la corrida las exige.
+  wipAssetCtaCode: text(form.wipAssetCtaCode),
+  wipLiabilityCtaCode: text(form.wipLiabilityCtaCode)
 });
 
 // Fecha de calendario YYYY-MM-DD válida (sin depender de la zona horaria).
@@ -154,6 +159,8 @@ export const mapProjectToForm = (item = {}) => ({
   incomeCtaCode: item.incomeCtaCode || '',
   advanceCtaCode: item.advanceCtaCode || '',
   retentionCtaCode: item.retentionCtaCode || '',
+  wipAssetCtaCode: item.wipAssetCtaCode || '',
+  wipLiabilityCtaCode: item.wipLiabilityCtaCode || '',
   hasEstimates: Boolean(item.hasEstimates),
   phase: item.phase || PHASES.OPEN,
   closeDate: text(item.closeDate).slice(0, 10) === NO_DATE ? '' : text(item.closeDate).slice(0, 10),

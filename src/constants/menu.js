@@ -814,6 +814,11 @@ const data = [
             label: 'menu.projectEstimates',
             to: `${adminRoot}/projects/process/projectEstimates`,
           },
+          {
+            icon: 'bi bi-hourglass-split',
+            label: 'menu.projectWip',
+            to: `${adminRoot}/projects/process/projectWip`,
+          },
         ],
       },
       {

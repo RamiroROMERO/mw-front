@@ -2,6 +2,7 @@ import React from "react";
 import { Route, Routes } from "react-router-dom"
 const Projects = React.lazy(() => import('@Views/app/projects/process/projects'));
 const Estimates = React.lazy(() => import('@Views/app/projects/process/projectEstimates'));
+const ProjectWip = React.lazy(() => import('@Views/app/projects/process/projectWip'));
 const Rubros = React.lazy(() => import('@Views/app/projects/settings/rubros'));
 const ProjectReports = React.lazy(() => import('@Views/app/projects/reports/projectReports'));
 const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
@@ -16,6 +17,9 @@ const ProjectsRoutes = (props) => {
     <Route
       path="/process/projectEstimates"
       element={<Estimates setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      path="/process/projectWip"
+      element={<ProjectWip setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       path="/settings/projectRubros"
       element={<Rubros setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
