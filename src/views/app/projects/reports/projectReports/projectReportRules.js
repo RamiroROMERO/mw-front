@@ -1,3 +1,5 @@
+import { PHASE_COLOR as PROJECT_PHASE_COLOR } from '../../process/projects/projectRules';
+import { PHASE_COLOR as ESTIMATE_PHASE_COLOR } from '../../process/projectEstimates/estimateRules';
 // Reportes de proyectos (SPEC v2-177-sr parte D). Mismas validaciones que el back (validateProjectReportQuery): un filtro inválido se marca y NO llama al back.
 export const REPORTS_PATH = 'projects/reports/projectReports';
 export const MAX_RANGE_DAYS = 3660;
@@ -10,8 +12,8 @@ export const REPORT_TYPES = Object.freeze([
     columns: [{ field: 'date', label: 'page.projectReports.col.date' }, { field: 'document', label: 'page.projectReports.col.document' }, { field: 'number', label: 'page.projectReports.col.number' },
       { field: 'description', label: 'page.projectReports.col.description' }, { field: 'rubro', label: 'page.projectReports.col.rubro' }, { field: 'total', label: 'page.projectReports.col.total', number: true }] },
   { id: 'list', label: 'page.projectReports.type.list', file: 'Listado de Proyectos', needsProject: false, dates: false,
-    columns: [{ field: 'name', label: 'page.projectReports.col.project' }, { field: 'responsible', label: 'page.projectReports.col.responsible' }, { field: 'phase', label: 'page.projectReports.col.phase' },
-      { field: 'startDate', label: 'page.projectReports.col.startDate' }, { field: 'budget', label: 'page.projectReports.col.budget', number: true }, { field: 'committed', label: 'page.projectReports.col.committed', number: true },
+    columns: [{ field: 'startDate', label: 'page.projectReports.col.startDate' }, { field: 'name', label: 'page.projectReports.col.project' }, { field: 'responsible', label: 'page.projectReports.col.responsible' },
+      { field: 'phase', label: 'page.projectReports.col.phase' }, { field: 'budget', label: 'page.projectReports.col.budget', number: true }, { field: 'committed', label: 'page.projectReports.col.committed', number: true },
       { field: 'executed', label: 'page.projectReports.col.executed', number: true }, { field: 'available', label: 'page.projectReports.col.available', number: true, signed: true }] },
   { id: 'estimates', label: 'page.projectReports.type.estimates', file: 'Estimaciones del Proyecto', needsProject: true, dates: false,
     columns: [{ field: 'number', label: 'page.projectReports.col.number' }, { field: 'date', label: 'page.projectReports.col.date' }, { field: 'description', label: 'page.projectReports.col.description' }, { field: 'gross', label: 'page.projectReports.col.gross', number: true }, { field: 'tax', label: 'page.projectReports.col.tax', number: true }, { field: 'advance', label: 'page.projectReports.col.advance', number: true }, { field: 'retention', label: 'page.projectReports.col.retention', number: true }, { field: 'net', label: 'page.projectReports.col.net', number: true }, { field: 'phase', label: 'page.projectReports.col.phase' }] },
@@ -77,3 +79,16 @@ export const normalizeReport = (data) => ({
 
 // Un disponible negativo es sobregiro: se avisa en la fila, no bloquea nada.
 export const isOverrun = (value) => Number(value) < 0;
+
+// Columnas de las tablas del reporte que son fechas (YYYY-MM-DD desde el back): en pantalla se muestran con el formato de fecha de la empresa. Los números y textos no se tocan.
+export const DATE_FIELDS = ['date', 'startDate', 'closeDate', 'plannedDate'];
+export const isDateColumn = (col) => Boolean(col) && DATE_FIELDS.includes(col.field);
+
+// El back entrega la fase como texto (Abierto, En ejecución, Borrador...). Para pintarla con el mismo badge de color que el resto de las pantallas se traduce el texto a su color; un texto desconocido
+// no lleva badge (se muestra tal cual). Cubre las fases de proyecto y las de estimación.
+const PHASE_LABEL_COLOR = Object.freeze({
+  abierto: PROJECT_PHASE_COLOR.ABIERTO, 'en ejecución': PROJECT_PHASE_COLOR.EJECUCION, suspendido: PROJECT_PHASE_COLOR.SUSPENDIDO, cerrado: PROJECT_PHASE_COLOR.CERRADO, anulado: PROJECT_PHASE_COLOR.ANULADO,
+  borrador: ESTIMATE_PHASE_COLOR.BORRADOR, aprobada: ESTIMATE_PHASE_COLOR.APROBADA, facturada: ESTIMATE_PHASE_COLOR.FACTURADA, anulada: ESTIMATE_PHASE_COLOR.ANULADA
+});
+export const phaseBadgeColor = (label) => PHASE_LABEL_COLOR[String(label ?? '').trim().toLowerCase()] || null;
+export const isPhaseColumn = (col) => Boolean(col) && col.field === 'phase';

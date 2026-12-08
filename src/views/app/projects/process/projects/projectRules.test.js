@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   PHASES, KINDS, validateProject, buildProjectPayload, mapProjectToForm, phaseActions, ACTION_PHASE, validateCloseDate, isProjectEditable, isCalendarDate,
-  localToday, userOptions, accountOptions, kindOptions, NO_DATE
-} from './projectRules';
+  localToday, userOptions, accountOptions, kindOptions, NO_DATE, formatCompanyDate, taxOptions, TAX_PERCENTS } from './projectRules';
 
 const valid = { name: 'Reparación de Oficina Gerencia', description: 'x', kind: 1, costCtaCode: '5010102025', responsibleId: 7, startDate: '2026-12-01', budgetAmount: '15000' };
 
@@ -144,5 +143,42 @@ describe('cuentas de WIP (SPEC v2-182-sr)', () => {
   test('se cargan del proyecto guardado', () => {
     expect(mapProjectToForm({ id: 5, wipAssetCtaCode: '1301', wipLiabilityCtaCode: '2301' })).toMatchObject({ wipAssetCtaCode: '1301', wipLiabilityCtaCode: '2301' });
     expect(mapProjectToForm({ id: 5 })).toMatchObject({ wipAssetCtaCode: '', wipLiabilityCtaCode: '' });
+  });
+});
+
+// Fecha de la tabla de búsqueda con el formato de la empresa.
+describe('formatCompanyDate', () => {
+  test('cada código de form_date da su formato y vacío cae en DMY', () => {
+    expect(formatCompanyDate('2026-12-08', 'DMY')).toBe('08/12/2026');
+    expect(formatCompanyDate('2026-12-08', 'AMERICAN')).toBe('12/08/2026');
+    expect(formatCompanyDate('2026-12-08', 'YMD')).toBe('2026/12/08');
+    expect(formatCompanyDate('2026-12-08', 'GERMAN')).toBe('08.12.2026');
+    expect(formatCompanyDate('2026-12-08', '')).toBe('08/12/2026');
+    expect(formatCompanyDate('2026-12-08', 'raro')).toBe('08/12/2026');
+    expect(formatCompanyDate('2026-12-08', ' german ')).toBe('08.12.2026');
+  });
+  test('lee el texto sin cambiar de día (con hora o zona) y no inventa fechas', () => {
+    expect(formatCompanyDate('2026-01-01T00:00:00.000Z', 'DMY')).toBe('01/01/2026');
+    expect(formatCompanyDate('2026-12-31', 'AMERICAN')).toBe('12/31/2026');
+    expect(formatCompanyDate('1900-01-01', 'DMY')).toBe('');
+    expect(formatCompanyDate('', 'DMY')).toBe('');
+    expect(formatCompanyDate(null, 'DMY')).toBe('');
+    expect(formatCompanyDate('texto', 'DMY')).toBe('texto');
+  });
+});
+
+// ISV como lista cerrada (0, 15 y 18).
+describe('taxOptions', () => {
+  test('ofrece 0, 15 y 18 con su texto en porcentaje', () => {
+    expect(taxOptions('')).toEqual([{ id: 0, name: '0 %' }, { id: 15, name: '15 %' }, { id: 18, name: '18 %' }]);
+    expect(taxOptions(15)).toHaveLength(3);
+    expect(taxOptions('18')).toHaveLength(3);
+    expect(TAX_PERCENTS).toEqual([0, 15, 18]);
+  });
+  test('un porcentaje anterior distinto se conserva como una opción más (no se pierde al abrir el proyecto)', () => {
+    expect(taxOptions(12)).toEqual([{ id: 0, name: '0 %' }, { id: 15, name: '15 %' }, { id: 18, name: '18 %' }, { id: 12, name: '12 %' }]);
+    expect(taxOptions('7.5')[3]).toEqual({ id: 7.5, name: '7.5 %' });
+    expect(taxOptions('abc')).toHaveLength(3);
+    expect(taxOptions(null)).toHaveLength(3);
   });
 });

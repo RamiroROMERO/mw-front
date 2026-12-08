@@ -5,6 +5,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { formatNumber } from '@Helpers/Utils';
 import { useProjectBudget } from './useProjectBudget';
+import { companyDateCode, formatCompanyDate } from '@Helpers/companyDate';
 import { LEVEL_COLOR, LEVEL_TEXT } from './budgetControlRules';
 
 // Presupuesto por rubro del proyecto. Un presupuesto congelado es la línea base y solo se consulta. `feedbackText` recibe la CLAVE de traducción.
@@ -89,7 +90,7 @@ const ModalProjectBudget = ({ data, setOpen }) => {
               <tbody>
                 {b.alerts.slice(0, 10).map((alert) => (
                   <tr key={alert.id}>
-                    <td>{alert.date}</td>
+                    <td>{formatCompanyDate(alert.date, companyDateCode())}</td>
                     <td>{alert.scope === 'TOTAL' ? t('page.accProjects.budget.status.project') : (b.status.rows.find((r) => r.key === `RUBRO-${alert.rubroId}`)?.name || `#${alert.rubroId}`)}</td>
                     <td className="text-end">{alert.percent.toFixed(2)}</td>
                     <td>{alert.documentCode} {alert.documentId > 0 ? alert.documentId : ''}</td>

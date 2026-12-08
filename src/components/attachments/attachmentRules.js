@@ -1,3 +1,4 @@
+import { formatCompanyDate } from '@Helpers/companyDate';
 // Reglas puras del panel de adjuntos (SPEC ERP-CRM-19). El back decide todo igual; esto solo evita enviar un archivo que se sabe que será rechazado.
 
 export const DEFAULT_SETTINGS = { enabled: false, maxFileMb: 20, maxFiles: 20, extensions: [] };
@@ -51,7 +52,5 @@ export const formatSize = (bytes) => {
 // Texto de ayuda: "pdf, png, ..." en el orden que manda el back.
 export const extensionsText = (settings) => settings.extensions.join(', ');
 
-export const formatDate = (value) => {
-  const text = String(value ?? '');
-  return /^\d{4}-\d{2}-\d{2}/.test(text) ? `${text.slice(8, 10)}/${text.slice(5, 7)}/${text.slice(0, 4)}` : '';
-};
+// Fecha de un adjunto con el formato de la empresa (por defecto día/mes/año).
+export const formatDate = (value, code = 'DMY') => (/^\d{4}-\d{2}-\d{2}/.test(String(value ?? '')) ? formatCompanyDate(value, code) : '');

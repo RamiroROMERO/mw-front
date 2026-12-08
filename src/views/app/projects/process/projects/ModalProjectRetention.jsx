@@ -7,6 +7,7 @@ import Confirmation from '@Containers/ui/confirmationMsg';
 import { request } from '@Helpers/core';
 import { formatNumber } from '@Helpers/Utils';
 import { localToday } from './projectRules';
+import { companyDateCode, formatCompanyDate } from '@Helpers/companyDate';
 import { buildReleasePayload, canRelease, normalizeRetention, releasePath, retentionPath, undoPath, validateRelease } from './retentionRules';
 
 const money = (value) => formatNumber(Number(value) || 0, 'L. ');
@@ -82,7 +83,7 @@ const ModalProjectRetention = ({ data: props, setOpen }) => {
             {data.releases.map((r) => (
               <tr key={r.id}>
                 <td>{r.documentCode}</td>
-                <td>{r.date}</td>
+                <td>{formatCompanyDate(r.date, companyDateCode())}</td>
                 <td className="text-end">{money(r.amount)}</td>
                 <td className="text-end"><Button size="xs" color="danger" disabled={busy} title={t('page.accProjects.retention.undo')} onClick={() => setUndo(r.id)}><i className="bi bi-arrow-counterclockwise" /></Button></td>
               </tr>

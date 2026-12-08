@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Button } from 'reactstrap';
 import Confirmation from '@Containers/ui/confirmationMsg';
+import { companyDateCode } from '@Helpers/companyDate';
 import { extensionsText, formatDate, formatSize } from './attachmentRules';
 import { useAttachments } from './useAttachments';
 
@@ -26,7 +27,7 @@ const AttachmentsPanel = ({ documentType, documentId, refreshKey = 0, canUpload 
   };
 
   return (
-    <div className="mb-3 p-2 border rounded" data-testid="attachments-panel">
+    <div className="mb-3 p-3 border" style={{ borderRadius: '0.2rem' }} data-testid="attachments-panel">
       <div className="d-flex flex-wrap align-items-center gap-2">
         <b>{t('attachments.title')}:</b>
         <span className="small text-muted">{rows.length}</span>
@@ -48,7 +49,7 @@ const AttachmentsPanel = ({ documentType, documentId, refreshKey = 0, canUpload 
               <i className="bi bi-file-earmark" />
               <span className="fw-bold">{row.name}</span>
               <span className="small text-muted">{formatSize(row.size)}</span>
-              <span className="small text-muted">{[row.createdByName, formatDate(row.createdAt)].filter(Boolean).join(' · ')}</span>
+              <span className="small text-muted">{[row.createdByName, formatDate(row.createdAt, companyDateCode())].filter(Boolean).join(' · ')}</span>
               <span className="ms-auto d-flex gap-1">
                 <Button size="xs" color="primary" outline disabled={busy} title={t('attachments.button.open')} onClick={() => fnDownload(row)}><i className="bi bi-download" /></Button>
                 {canDelete && <Button size="xs" color="danger" outline disabled={busy} title={t('attachments.button.delete')} onClick={() => setToDelete(row)}><i className="bi bi-trash" /></Button>}

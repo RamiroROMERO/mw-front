@@ -4,7 +4,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import ReactTable from '@Components/reactTable';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from '@Components/modal';
-import DateHelper from '@Helpers/DateHelper';
+import { companyDateCode, formatCompanyDate } from '@Helpers/companyDate';
 import { useIntl } from 'react-intl';
 import { formatNumber } from '@Helpers/Utils';
 import { formatMonth } from './wipRules';
@@ -38,7 +38,7 @@ const Content = ({ setLoading }) => {
 
   const historyColumns = [
     { text: t('page.projectWip.column.month'), dataField: 'period', headerStyle: { width: '22%' }, cell: ({ row }) => formatMonth(row.original.period, monthNames) },
-    { text: t('page.projectWip.column.date'), dataField: 'date', headerStyle: { width: '18%' }, cell: ({ row }) => DateHelper.format(row.original.date) },
+    { text: t('page.projectWip.column.date'), dataField: 'date', headerStyle: { width: '18%' }, cell: ({ row }) => formatCompanyDate(row.original.date, companyDateCode()) },
     { text: t('page.projectWip.column.entry'), dataField: 'pdaNumber', headerStyle: { width: '16%' }, cell: ({ row }) => (row.original.pdaNumber > 0 ? row.original.pdaNumber : '-') },
     { text: t('page.projectWip.column.total'), dataField: 'total', headerStyle: { width: '20%', textAlign: 'right' }, cell: ({ row }) => right(row.original.total) },
     { text: t('page.projectWip.column.state'), dataField: 'active', headerStyle: { width: '14%' }, cell: ({ row }) => (row.original.active ? <Badge color="success" pill>{t('page.projectWip.state.active')}</Badge> : <Badge color="secondary" pill>{t('page.projectWip.state.undone')}</Badge>) },
@@ -84,7 +84,7 @@ const Content = ({ setLoading }) => {
               {preview && summary.projectsCount > 0 && (
                 <>
                   <div className="mb-3 d-flex flex-wrap gap-3 align-items-center">
-                    <Badge color="primary" pill>{t('page.projectWip.summary.date')}: {DateHelper.format(summary.date)}</Badge>
+                    <Badge color="primary" pill>{t('page.projectWip.summary.date')}: {formatCompanyDate(summary.date, companyDateCode())}</Badge>
                     <Badge color="primary" pill>{t('page.projectWip.summary.total')}: {money(summary.total)}</Badge>
                     <Badge color="secondary" pill>{t('page.projectWip.summary.projects')}: {summary.projectsCount}</Badge>
                   </div>

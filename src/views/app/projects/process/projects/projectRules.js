@@ -99,6 +99,9 @@ export const isCalendarDate = (value) => {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 };
 
+// El formato de fecha de la empresa vive en el helper compartido; se vuelve a exportar aquí para las pantallas de Proyectos.
+export { formatCompanyDate, companyDateCode } from '@Helpers/companyDate';
+
 export const localToday = (now = new Date()) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 // Devuelve { campo: claveDeTraducción } con lo que falta o está mal; vacío = válido.
@@ -200,4 +203,13 @@ export const userOptions = (rows) => (Array.isArray(rows) ? rows : []).map((r) =
 export const accountOptions = (rows) => (Array.isArray(rows) ? rows : [])
   .filter((r) => Number(r.opera) === 1)
   .map((r) => ({ value: r.cta, label: `${r.cta} - ${r.nombre}` }));
+// ISV de la factura de un proyecto externo: los tres porcentajes vigentes en Honduras (0, 15 y 18), para no equivocarse al digitar. Un proyecto que ya trae otro porcentaje (dato anterior) lo conserva
+// como una opción más, así no se pierde ni se cambia sin querer al abrirlo.
+export const TAX_PERCENTS = [0, 15, 18];
+export const taxOptions = (current) => {
+  const value = Number(current);
+  const extra = current !== '' && current !== null && current !== undefined && Number.isFinite(value) && !TAX_PERCENTS.includes(value) ? [value] : [];
+  return [...TAX_PERCENTS, ...extra].map((percent) => ({ id: percent, name: `${percent} %` }));
+};
+
 export const kindOptions = (t) => [{ id: KINDS.INTERNAL, name: t('page.accProjects.kind.internal') }, { id: KINDS.EXTERNAL, name: t('page.accProjects.kind.external') }];

@@ -63,7 +63,9 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
 
   useEffect(() => { load(); }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const done = () => { setSent(false); onResetForm(); setQuantities({}); setOwnQuantities({}); load(); if (onChanged) onChanged(); };
+  // Agregar y editar una estimación se hace en una ventana (ModalEstimate): se abre en blanco (nueva) o con la fila elegida (editar) y se cierra al guardar o cancelar.
+  const [estimateModalOpen, setEstimateModalOpenState] = useState(false);
+  const done = () => { setSent(false); onResetForm(); setQuantities({}); setOwnQuantities({}); setEstimateModalOpenState(false); load(); if (onChanged) onChanged(); };
 
   const save = () => {
     setSent(true);
@@ -77,15 +79,21 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
 
   const edit = (row) => {
     setSent(false);
+    setEstimateModalOpenState(true);
     setBulkForm(mapEstimateToForm(row));
     if (hasItems) request.GET(estimateLinesPath(projectId, row.id), (resp) => { const own = quantitiesFromLines(resp.data || []); setOwnQuantities(own); setQuantities(own); }, () => { });
   };
-  const cancelEdit = () => { setSent(false); onResetForm(); setQuantities({}); setOwnQuantities({}); };
+  const cancelEdit = () => { setSent(false); onResetForm(); setQuantities({}); setOwnQuantities({}); setEstimateModalOpenState(false); };
+  const setEstimateModalOpen = (open) => { if (open) setEstimateModalOpenState(true); else cancelEdit(); };
+  const openNewEstimate = () => { cancelEdit(); setEstimateModalOpenState(true); };
   const onQuantityChange = (itemId, value) => setQuantities((current) => ({ ...current, [itemId]: value }));
 
-  const addItemRow = () => setItemRows((current) => [...current, { ...EMPTY_ITEM }]);
+  // Agregar y editar un renglón se hace en una ventana (ModalContractItem): aquí solo se abre con el renglón elegido (-1 = nuevo) y se aplica lo aceptado a la lista; guardar los renglones lo hace saveItems.
+  const [itemModal, setItemModal] = useState({ open: false, index: -1 });
+  const openItemModal = (index = -1) => setItemModal({ open: true, index });
+  const setItemModalOpen = (open) => setItemModal((current) => ({ ...current, open }));
+  const applyItem = (index, row) => setItemRows((current) => (index >= 0 ? current.map((item, i) => (i === index ? { ...item, ...row } : item)) : [...current, { ...EMPTY_ITEM, ...row }]));
   const removeItemRow = (index) => setItemRows((current) => current.filter((_, i) => i !== index));
-  const onItemChange = (index, field, value) => setItemRows((current) => current.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
   const saveItems = () => {
     setItemsSent(true);
     if (Object.keys(itemErrors).length > 0) return;
@@ -118,7 +126,7 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
   };
 
   return {
-    items: lineItems, hasItems, quantities, onQuantityChange, itemRows, itemErrors: itemsSent ? itemErrors : {}, addItemRow, removeItemRow, onItemChange, saveItems,
+    items: lineItems, hasItems, quantities, onQuantityChange, itemRows, itemErrors: itemsSent ? itemErrors : {}, itemModal, openItemModal, setItemModalOpen, applyItem, removeItemRow, saveItems,
     invoiceFor, invoiceOptions, invoiceForm, invoiceErrors: invoiceSent ? invoiceErrors : {}, openInvoice, closeInvoice, onInvoiceChange, submitInvoice,
-    attachFor, toggleAttachments, attachAccess, printEstimate, propsToModalViewPdf, data, busy, sent, formState, onInputChange, errors: sent ? errors : {}, canAdd, save, edit, cancelEdit, pending, setPending, runPending };
+    attachFor, toggleAttachments, attachAccess, printEstimate, propsToModalViewPdf, data, busy, sent, formState, onInputChange, errors: sent ? errors : {}, canAdd, save, edit, cancelEdit, estimateModalOpen, setEstimateModalOpen, openNewEstimate, pending, setPending, runPending };
 };

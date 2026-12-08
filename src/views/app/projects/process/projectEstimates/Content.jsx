@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Card, CardBody, Row } from 'reactstrap';
+import { Badge, Card, CardBody, Row } from 'reactstrap';
+import { useIntl } from 'react-intl';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { request } from '@Helpers/core';
-import { KINDS, PHASES, PROJECTS_PATH } from '../projects/projectRules';
+import { KINDS, PHASES, PHASE_COLOR, PHASE_TEXT, PROJECTS_PATH } from '../projects/projectRules';
 import EstimatesPanel from './EstimatesPanel';
 import ChangeOrdersPanel from './ChangeOrdersPanel';
 
 // Proceso > Estimaciones: se elige un proyecto externo vivo y se trabaja su contrato (renglones) y sus estimaciones (SPEC v2-177-sr). El back decide; aquí solo se presenta.
 const Content = ({ setLoading }) => {
+  const intl = useIntl();
   const [projects, setProjects] = useState([]);
   const [projectId, setProjectId] = useState(0);
   const [project, setProject] = useState(null);
@@ -43,8 +45,10 @@ const Content = ({ setLoading }) => {
                 <SearchSelect label="page.accProjects.estimates.project" name="projectId" inputValue={projectId} options={options} onChange={onSelect} />
               </Colxx>
               {project && (
-                <Colxx xxs={12} md={6} className="small text-muted align-self-center">
-                  {project.name} · {project.phase}
+                <Colxx xxs={12} md={6} className="text-end align-self-center">
+                  <Badge color={PHASE_COLOR[project.phase] || 'info'} pill style={{ fontSize: '1.1rem', padding: '0.55em 1.1em' }}>
+                    {intl.formatMessage({ id: PHASE_TEXT[project.phase] || PHASE_TEXT.ABIERTO })}
+                  </Badge>
                 </Colxx>
               )}
             </Row>
@@ -52,11 +56,7 @@ const Content = ({ setLoading }) => {
         </Card>
         {project && (
           <>
-            <Card>
-              <CardBody>
-                <EstimatesPanel key={`${projectId}-${version}`} projectId={projectId} kind={project.kind} phase={project.phase} startDate={project.startDate} onChanged={() => loadProject(projectId)} />
-              </CardBody>
-            </Card>
+            <EstimatesPanel key={`${projectId}-${version}`} projectId={projectId} kind={project.kind} phase={project.phase} startDate={project.startDate} onChanged={() => loadProject(projectId)} />
             <ChangeOrdersPanel key={`c-${projectId}`} projectId={projectId} kind={project.kind} phase={project.phase} startDate={project.startDate} onChanged={() => { loadProject(projectId); setVersion((v) => v + 1); }} />
           </>
         )}

@@ -1,11 +1,12 @@
-import { Button, Card, CardBody, Row } from 'reactstrap';
+import { Badge, Button, Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import Modal from '@Components/modal';
 import DateCalendar from '@Components/dateCalendar';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { SimpleSelect } from '@Components/simpleSelect';
 import { formatNumber } from '@Helpers/Utils';
-import { REPORT_TYPES, isOverrun } from './projectReportRules';
+import { companyDateCode, formatCompanyDate } from '@Helpers/companyDate';
+import { REPORT_TYPES, isDateColumn, isOverrun, isPhaseColumn, phaseBadgeColor } from './projectReportRules';
 import { useProjectReports } from './useProjectReports';
 
 // Reportes de Proyectos: Estado del Proyecto (presupuesto, comprometido, ejecutado y disponible por rubro), Movimientos y Listado. Un disponible negativo es sobregiro: solo se resalta.
@@ -15,6 +16,8 @@ const ProjectReports = ({ setLoading }) => {
 
   const cell = (col, row) => {
     const value = row[col.field];
+    if (isDateColumn(col)) return formatCompanyDate(value, companyDateCode());
+    if (isPhaseColumn(col) && phaseBadgeColor(value)) return <Badge color={phaseBadgeColor(value)} pill>{value}</Badge>;
     if (!col.number) return value;
     return <span className={col.signed && isOverrun(value) ? 'text-danger fw-bold' : ''}>{formatNumber(Number(value) || 0, '')}</span>;
   };
