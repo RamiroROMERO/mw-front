@@ -8,7 +8,7 @@ export const MAX_BUDGET = 99999999999.99;
 export const NO_DATE = '1900-01-01';
 export const PROJECTS_PATH = 'accounting/process/projects';
 export const REOPEN_PRIVILEGE = '99.03.004';
-export const PROJECTS_PRIVILEGE = '03.02.009';
+export const PROJECTS_PRIVILEGE = '09.02.001';
 
 export const PHASES = Object.freeze({ OPEN: 'ABIERTO', IN_PROGRESS: 'EJECUCION', SUSPENDED: 'SUSPENDIDO', CLOSED: 'CERRADO', VOIDED: 'ANULADO' });
 export const KINDS = Object.freeze({ INTERNAL: 1, EXTERNAL: 2 });
