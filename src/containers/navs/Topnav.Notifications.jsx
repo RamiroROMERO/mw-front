@@ -9,7 +9,7 @@ import {
 } from 'reactstrap';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { request } from '@Helpers/core';
-import { REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeReminders, hasReminderNotice, normalizeBellSummary, reminderNavigation } from '@Helpers/reminderBell';
+import { PROJECT_ALERTS_NAV, PROJECT_ALERTS_PATH, REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeProjectAlerts, canSeeReminders, hasProjectAlerts, hasReminderNotice, normalizeBellSummary, normalizeProjectAlerts, reminderNavigation } from '@Helpers/reminderBell';
 import ApprovalInboxModal from '@Components/approvals/ApprovalInboxModal';
 import { normalizeSummary } from '@Components/approvals/approvalRules';
 import { APPROVALS_PATH } from '@Components/approvals/useApproval';
@@ -33,6 +33,26 @@ const ReminderNotice = ({ summary, setOpen }) => {
   );
 };
 
+// Alertas de presupuesto de los proyectos a cargo del usuario (SPEC v2-177-sr): lista las más recientes, abre Proyectos y permite marcarlas como leídas.
+const ProjectAlertsNotice = ({ summary, setOpen, onRead }) => {
+  const navigate = useNavigate();
+  const intl = useIntl();
+  const fnOpen = () => { navigate(PROJECT_ALERTS_NAV); setOpen(false); };
+  const label = (a) => `${a.projectName}${a.scope === 'RUBRO' ? ` · ${a.rubroName}` : ''}: ${intl.formatMessage({ id: a.level === 'EXCEDIDO' ? 'topnav.projectAlerts.exceeded' : 'topnav.projectAlerts.warning' })} (${a.percent.toFixed(2)} %)`;
+  return (
+    <div className="d-flex flex-row mb-3 pb-3 border-bottom">
+      <div className="ps-3 pe-2">
+        <NavLink onClick={fnOpen} href="#">
+          <p className="font-weight-medium mb-1">{intl.formatMessage({ id: 'topnav.projectAlerts.title' })}</p>
+          <p className="text-muted mb-1 text-small">{intl.formatMessage({ id: 'topnav.projectAlerts.detail' }, { count: summary.unread })}</p>
+          {summary.alerts.slice(0, 3).map((a) => <p key={a.id} className="text-muted mb-0 text-small">{label(a)}</p>)}
+        </NavLink>
+        <NavLink onClick={onRead} href="#" className="px-0 text-small">{intl.formatMessage({ id: 'topnav.projectAlerts.markRead' })}</NavLink>
+      </div>
+    </div>
+  );
+};
+
 // Aprobaciones de compras que esperan la decisión del usuario (SPEC ERP-CRM-18): abre la bandeja.
 const ApprovalNotice = ({ pending, onOpen, setOpen }) => {
   const intl = useIntl();
@@ -51,6 +71,7 @@ const ApprovalNotice = ({ pending, onOpen, setOpen }) => {
 const TopnavNotifications = () => {
   const [reminderSummary, setReminderSummary] = useState({ overdue: 0, today: 0 });
   const [approvals, setApprovals] = useState({ pending: 0 });
+  const [projectAlerts, setProjectAlerts] = useState({ unread: 0, alerts: [] });
   const [inboxOpen, setInboxOpen] = useState(false);
   const [openNotifications, setOpenNotifications] = useState(false);
   const toggle = () => setOpenNotifications((prevState) => !prevState);
@@ -72,6 +93,16 @@ const TopnavNotifications = () => {
     return () => clearInterval(timer);
   }, []);
 
+  // Alertas de presupuesto de los proyectos del usuario: al abrir y cada 5 minutos, solo con el privilegio de Proyectos.
+  const loadProjectAlerts = () => request.GET(`${PROJECT_ALERTS_PATH}/pending`, (resp) => setProjectAlerts(normalizeProjectAlerts(resp?.data)), () => { });
+  useEffect(() => {
+    if (!canSeeProjectAlerts()) return undefined;
+    loadProjectAlerts();
+    const timer = setInterval(loadProjectAlerts, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, []);
+  const markProjectAlertsRead = () => request.PUT(`${PROJECT_ALERTS_PATH}/read`, {}, () => setProjectAlerts({ unread: 0, alerts: [] }), () => { }, false);
+
   return (
     <div className="position-relative d-inline-block">
       <UncontrolledDropdown isOpen={openNotifications} toggle={toggle}>
@@ -80,7 +111,7 @@ const TopnavNotifications = () => {
           color="empty"
         >
           <i className="simple-icon-bell" />
-          <span className="count">{bellCount(reminderSummary, 0, approvals.pending)}</span>
+          <span className="count">{bellCount(reminderSummary, 0, approvals.pending, projectAlerts.unread)}</span>
         </DropdownToggle>
         <DropdownMenu
           className="position-absolute mt-3 scroll"
@@ -91,6 +122,7 @@ const TopnavNotifications = () => {
             options={{ suppressScrollX: true, wheelPropagation: false }}
           >
             {approvals.pending > 0 && <ApprovalNotice pending={approvals.pending} onOpen={() => setInboxOpen(true)} setOpen={setOpenNotifications} />}
+            {hasProjectAlerts(projectAlerts) && <ProjectAlertsNotice summary={projectAlerts} setOpen={setOpenNotifications} onRead={markProjectAlertsRead} />}
             {hasReminderNotice(reminderSummary) && <ReminderNotice summary={reminderSummary} setOpen={setOpenNotifications} />}
           </PerfectScrollbar>
         </DropdownMenu>

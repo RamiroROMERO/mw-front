@@ -15,7 +15,23 @@ export const canSeeReminders = () => {
 export const normalizeBellSummary = (data) => ({ overdue: Math.max(Number(data?.overdue) || 0, 0), today: Math.max(Number(data?.today) || 0, 0) });
 
 // Lo que suma a la campana (el aviso cuenta como un solo elemento) y si hay algo que mostrar.
-export const bellCount = (summary, otherCount = 0, approvals = 0) => (Number(otherCount) || 0) + summary.overdue + summary.today + (Number(approvals) || 0);
+export const bellCount = (summary, otherCount = 0, approvals = 0, projectAlerts = 0) => (Number(otherCount) || 0) + summary.overdue + summary.today + (Number(approvals) || 0) + (Number(projectAlerts) || 0);
+
+// Alertas de presupuesto de los proyectos a cargo del usuario (SPEC v2-177-sr): sin leer, con el privilegio de la pantalla de Proyectos (`09.02.001`) activo. `GET .../budgetAlerts/pending` responde
+// `{ unread, alerts }` y `PUT .../budgetAlerts/read` las marca como leídas.
+export const PROJECT_ALERTS_PRIVILEGE = '09.02.001';
+export const PROJECT_ALERTS_PATH = 'accounting/process/projects/budgetAlerts';
+export const PROJECT_ALERTS_NAV = `${adminRoot}/projects/process/projects`;
+export const canSeeProjectAlerts = () => {
+  try { return Boolean(getPrivilegeData(PROJECT_ALERTS_PRIVILEGE)?.active); } catch { return false; }
+};
+export const normalizeProjectAlerts = (data) => ({
+  unread: Math.max(Number(data?.unread) || 0, 0),
+  alerts: (Array.isArray(data?.alerts) ? data.alerts : []).slice(0, 20).map((a) => ({
+    id: Number(a.id) || 0, projectName: String(a.projectName || ''), scope: a.scope === 'RUBRO' ? 'RUBRO' : 'TOTAL', rubroName: String(a.rubroName || ''), level: a.level === 'EXCEDIDO' ? 'EXCEDIDO' : 'ALERTA', percent: Number(a.percent) || 0
+  }))
+});
+export const hasProjectAlerts = (summary) => (summary?.unread || 0) > 0;
 export const hasReminderNotice = (summary) => summary.overdue + summary.today > 0;
 
 // Estado de navegación para abrir el pipeline directo en la pestaña de recordatorios.
