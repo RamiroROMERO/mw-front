@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { buildEstimatePayload, canAddEstimate, canApproveEstimate, canEditEstimate, canVoidEstimate, mapEstimateToForm, normalizeEstimates, validateEstimate } from './estimateRules';
+import {
+  buildEstimatePayload, buildInvoicePayload, canAddEstimate, canApproveEstimate, canEditEstimate, canInvoiceEstimate, canVoidEstimate, invoiceOptionsPath, invoicePath, mapEstimateToForm,
+  normalizeEstimates, normalizeInvoiceOptions, validateEstimate, validateInvoiceForm
+} from './estimateRules';
 
 const OPTS = { startDate: '2026-01-10', today: '2026-06-15' };
 
@@ -37,5 +40,31 @@ describe('payload, mapeo y acciones', () => {
   });
   test('una respuesta rara se normaliza a vacío', () => {
     expect(normalizeEstimates(null)).toEqual({ summary: {}, rows: [] });
+  });
+});
+
+describe('facturar una estimación (parte E2)', () => {
+  const OPTS = { estimateDate: '2026-03-01', today: '2026-06-15' };
+  test('documento, producto servicio, área y fecha son obligatorios; la fecha real, no futura y no anterior a la estimación', () => {
+    expect(validateInvoiceForm({ documentCode: 'FAC', productCode: 'SRV', areaId: 3, date: '2026-04-01' }, OPTS)).toEqual({});
+    expect(Object.keys(validateInvoiceForm({}, OPTS))).toEqual(['documentCode', 'productCode', 'areaId', 'date']);
+    expect(validateInvoiceForm({ documentCode: 'F', productCode: 'S', areaId: 1, date: '2026-07-01' }, OPTS).date).toMatch(/dateFuture/);
+    expect(validateInvoiceForm({ documentCode: 'F', productCode: 'S', areaId: 1, date: '2026-02-01' }, OPTS).date).toMatch(/dateBefore/);
+    expect(validateInvoiceForm({ documentCode: 'F', productCode: 'S', areaId: 1, date: '2026-02-30' }, OPTS).date).toMatch(/error\.date$/);
+  });
+  test('el payload manda solo lo del formulario y las rutas son las del back', () => {
+    expect(buildInvoicePayload({ documentCode: ' FAC ', productCode: 'SRV', areaId: '3', date: '2026-04-01T00:00', net: 9 })).toEqual({ documentCode: 'FAC', productCode: 'SRV', areaId: 3, date: '2026-04-01' });
+    expect(invoicePath(4, 8)).toBe('accounting/process/projects/4/estimates/8/invoice');
+    expect(invoiceOptionsPath(4)).toBe('accounting/process/projects/4/estimates/invoiceOptions');
+  });
+  test('solo una aprobada y sin factura se factura', () => {
+    expect(canInvoiceEstimate('APROBADA', 0)).toBe(true);
+    expect(canInvoiceEstimate('APROBADA', 5)).toBe(false);
+    expect(['BORRADOR', 'FACTURADA', 'ANULADA'].map((p) => canInvoiceEstimate(p, 0))).toEqual([false, false, false]);
+  });
+  test('las opciones se normalizan a { value, label } y una respuesta rara da listas vacías', () => {
+    expect(normalizeInvoiceOptions({ documents: [{ code: 'FAC', name: 'Factura' }], areas: [{ id: '3', name: 'Servicios' }], services: [{ code: 'SRV', name: 'Servicio' }] }))
+      .toEqual({ documents: [{ value: 'FAC', label: 'FAC - Factura' }], areas: [{ value: 3, label: 'Servicios' }], services: [{ value: 'SRV', label: 'SRV - Servicio' }] });
+    expect(normalizeInvoiceOptions(null)).toEqual({ documents: [], areas: [], services: [] });
   });
 });

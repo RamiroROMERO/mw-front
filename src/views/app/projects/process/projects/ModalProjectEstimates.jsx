@@ -5,7 +5,8 @@ import { InputField } from '@Components/inputFields';
 import DateCalendar from '@Components/dateCalendar';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { formatNumber } from '@Helpers/Utils';
-import { MAX_DESCRIPTION, PHASE_COLOR, PHASE_TEXT, canApproveEstimate, canEditEstimate, canVoidEstimate } from './estimateRules';
+import SearchSelect from '@Components/SearchSelect/SearchSelect';
+import { MAX_DESCRIPTION, PHASE_COLOR, PHASE_TEXT, canApproveEstimate, canEditEstimate, canInvoiceEstimate, canVoidEstimate } from './estimateRules';
 import { useProjectEstimates } from './useProjectEstimates';
 
 const money = (value) => formatNumber(Number(value) || 0, 'L. ');
@@ -51,6 +52,7 @@ const ModalProjectEstimates = ({ data: props, setOpen }) => {
                   <td className="text-nowrap">
                     {canEditEstimate(row.phase) && <Button size="sm" color="warning" outline className="me-1" title={t('button.edit')} onClick={() => e.edit(row)}><i className="bi bi-pencil" /></Button>}
                     {canApproveEstimate(row.phase) && <Button size="sm" color="success" outline className="me-1" title={t('page.accProjects.estimate.approve')} onClick={() => e.setPending({ action: 'approve', id: row.id })}><i className="bi bi-check2-circle" /></Button>}
+                    {canInvoiceEstimate(row.phase, row.invoiceId) && <Button size="sm" color="primary" outline className="me-1" title={t('page.accProjects.estimate.invoice.button')} onClick={() => e.openInvoice(row)}><i className="bi bi-receipt" /></Button>}
                     {canVoidEstimate(row.phase) && <Button size="sm" color="danger" outline title={t('page.accProjects.estimate.void')} onClick={() => e.setPending({ action: 'void', id: row.id })}><i className="bi bi-x-circle" /></Button>}
                   </td>
                 </tr>
@@ -58,6 +60,33 @@ const ModalProjectEstimates = ({ data: props, setOpen }) => {
             </tbody>
           </Table>
         </div>
+        {e.invoiceFor && (
+          <>
+            <hr />
+            <h6>{t('page.accProjects.estimate.invoice.title')} #{e.invoiceFor.number} - {money(e.invoiceFor.netAmount)}</h6>
+            <Row>
+              <Colxx xxs={12} md={3}>
+                <SearchSelect label="page.accProjects.estimate.invoice.document" name="documentCode" inputValue={e.invoiceForm.documentCode} options={e.invoiceOptions.documents} onChange={e.onInvoiceChange}
+                  invalid={!!e.invoiceErrors.documentCode} feedbackText={e.invoiceErrors.documentCode} />
+              </Colxx>
+              <Colxx xxs={12} md={4}>
+                <SearchSelect label="page.accProjects.estimate.invoice.product" name="productCode" inputValue={e.invoiceForm.productCode} options={e.invoiceOptions.services} onChange={e.onInvoiceChange}
+                  invalid={!!e.invoiceErrors.productCode} feedbackText={e.invoiceErrors.productCode} />
+              </Colxx>
+              <Colxx xxs={12} md={3}>
+                <SearchSelect label="page.accProjects.estimate.invoice.area" name="areaId" inputValue={Number(e.invoiceForm.areaId) || 0} options={e.invoiceOptions.areas} onChange={e.onInvoiceChange}
+                  invalid={!!e.invoiceErrors.areaId} feedbackText={e.invoiceErrors.areaId} />
+              </Colxx>
+              <Colxx xxs={12} md={2}>
+                <DateCalendar name="date" label="page.accProjects.estimate.invoice.date" value={e.invoiceForm.date} onChange={e.onInvoiceChange} feedbackText={e.invoiceErrors.date} />
+              </Colxx>
+            </Row>
+            <div className="mb-2">
+              <Button color="primary" size="sm" disabled={e.busy} onClick={e.submitInvoice}><i className="bi bi-receipt" /> {t('page.accProjects.estimate.invoice.generate')}</Button>{' '}
+              <Button color="secondary" size="sm" onClick={e.closeInvoice}>{t('button.cancel')}</Button>
+            </div>
+          </>
+        )}
         {(e.canAdd || editing) && (
           <>
             <hr />

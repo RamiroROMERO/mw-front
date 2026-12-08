@@ -7076,7 +7076,20 @@ const enLang = {
   "page.accProjects.estimate.error.dateFuture": "The date cannot be in the future",
   "page.accProjects.estimate.error.dateBeforeStart": "The date cannot be before the project start",
   "page.accProjects.estimate.error.amount": "The progress must be greater than 0 with at most 2 decimals",
-  "page.accProjects.estimate.error.description": "The description cannot exceed 200 characters"
+  "page.accProjects.estimate.error.description": "The description cannot exceed 200 characters",
+  "page.accProjects.estimate.invoice.button": "Invoice",
+  "page.accProjects.estimate.invoice.title": "Invoice estimate",
+  "page.accProjects.estimate.invoice.document": "Document",
+  "page.accProjects.estimate.invoice.product": "Product (service)",
+  "page.accProjects.estimate.invoice.area": "Billing area",
+  "page.accProjects.estimate.invoice.date": "Invoice date",
+  "page.accProjects.estimate.invoice.generate": "Generate invoice",
+  "page.accProjects.estimate.invoice.error.document": "Select the document",
+  "page.accProjects.estimate.invoice.error.product": "Select the service product",
+  "page.accProjects.estimate.invoice.error.area": "Select the area",
+  "page.accProjects.estimate.invoice.error.date": "The date is not valid",
+  "page.accProjects.estimate.invoice.error.dateFuture": "The date cannot be in the future",
+  "page.accProjects.estimate.invoice.error.dateBefore": "The date cannot be before the estimate date"
 };
 
 export default enLang;

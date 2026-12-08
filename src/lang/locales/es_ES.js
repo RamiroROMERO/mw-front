@@ -7073,7 +7073,20 @@ const esLang = {
   "page.accProjects.estimate.error.dateFuture": "La fecha no puede ser futura",
   "page.accProjects.estimate.error.dateBeforeStart": "La fecha no puede ser anterior al inicio del proyecto",
   "page.accProjects.estimate.error.amount": "El avance debe ser mayor a 0 con máximo 2 decimales",
-  "page.accProjects.estimate.error.description": "La descripción no puede pasar de 200 caracteres"
+  "page.accProjects.estimate.error.description": "La descripción no puede pasar de 200 caracteres",
+  "page.accProjects.estimate.invoice.button": "Facturar",
+  "page.accProjects.estimate.invoice.title": "Facturar estimación",
+  "page.accProjects.estimate.invoice.document": "Documento",
+  "page.accProjects.estimate.invoice.product": "Producto (servicio)",
+  "page.accProjects.estimate.invoice.area": "Área de facturación",
+  "page.accProjects.estimate.invoice.date": "Fecha de la factura",
+  "page.accProjects.estimate.invoice.generate": "Generar factura",
+  "page.accProjects.estimate.invoice.error.document": "Seleccione el documento",
+  "page.accProjects.estimate.invoice.error.product": "Seleccione el producto de servicio",
+  "page.accProjects.estimate.invoice.error.area": "Seleccione el área",
+  "page.accProjects.estimate.invoice.error.date": "La fecha no es válida",
+  "page.accProjects.estimate.invoice.error.dateFuture": "La fecha no puede ser futura",
+  "page.accProjects.estimate.invoice.error.dateBefore": "La fecha no puede ser anterior a la de la estimación"
 };
 
 export default esLang;

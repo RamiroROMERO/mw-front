@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { request } from '@Helpers/core';
 import { useForm } from '@Hooks';
 import {
-  INITIAL_ESTIMATE_FORM, buildEstimatePayload, canAddEstimate, estimatesPath, mapEstimateToForm, normalizeEstimates, validateEstimate
+  INITIAL_ESTIMATE_FORM, INITIAL_INVOICE_FORM, buildEstimatePayload, buildInvoicePayload, canAddEstimate, estimatesPath, invoiceOptionsPath, invoicePath, mapEstimateToForm,
+  normalizeEstimates, normalizeInvoiceOptions, validateEstimate, validateInvoiceForm
 } from './estimateRules';
 import { localToday } from './projectRules';
 
@@ -16,6 +17,12 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
   const { formState, onInputChange, onResetForm, setBulkForm } = useForm({ ...INITIAL_ESTIMATE_FORM });
   const errors = useMemo(() => validateEstimate(formState, { startDate, today: localToday() }), [formState, startDate]);
   const canAdd = canAddEstimate(kind, phase, true);
+  // Facturar (parte E2): panel con los datos de la factura; las opciones (documentos, áreas y servicios) se piden la primera vez que se abre.
+  const [invoiceFor, setInvoiceFor] = useState(null); // fila de la estimación que se factura
+  const [invoiceOptions, setInvoiceOptions] = useState(normalizeInvoiceOptions());
+  const [invoiceSent, setInvoiceSent] = useState(false);
+  const [invoiceForm, setInvoiceForm] = useState({ ...INITIAL_INVOICE_FORM });
+  const invoiceErrors = useMemo(() => validateInvoiceForm(invoiceForm, { estimateDate: invoiceFor?.date, today: localToday() }), [invoiceForm, invoiceFor]);
 
   const load = () => {
     setBusy(true);
@@ -38,6 +45,21 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
   const edit = (row) => { setSent(false); setBulkForm(mapEstimateToForm(row)); };
   const cancelEdit = () => { setSent(false); onResetForm(); };
 
+  const openInvoice = (row) => {
+    setInvoiceSent(false);
+    setInvoiceForm({ ...INITIAL_INVOICE_FORM, date: localToday() });
+    setInvoiceFor(row);
+    request.GET(invoiceOptionsPath(projectId), (resp) => setInvoiceOptions(normalizeInvoiceOptions(resp.data)), () => { });
+  };
+  const closeInvoice = () => { setInvoiceFor(null); setInvoiceSent(false); };
+  const onInvoiceChange = (e) => setInvoiceForm((current) => ({ ...current, [e.target.name]: e.target.value }));
+  const submitInvoice = () => {
+    setInvoiceSent(true);
+    if (Object.keys(invoiceErrors).length > 0) return;
+    setBusy(true);
+    request.POST(invoicePath(projectId, invoiceFor.id), buildInvoicePayload(invoiceForm), () => { closeInvoice(); done(); }, () => setBusy(false));
+  };
+
   const runPending = () => {
     const action = pending;
     setPending(null);
@@ -47,5 +69,7 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
     else request.DELETE(`${estimatesPath(projectId)}/${action.id}`, done, () => setBusy(false));
   };
 
-  return { data, busy, sent, formState, onInputChange, errors: sent ? errors : {}, canAdd, save, edit, cancelEdit, pending, setPending, runPending };
+  return {
+    invoiceFor, invoiceOptions, invoiceForm, invoiceErrors: invoiceSent ? invoiceErrors : {}, openInvoice, closeInvoice, onInvoiceChange, submitInvoice,
+    data, busy, sent, formState, onInputChange, errors: sent ? errors : {}, canAdd, save, edit, cancelEdit, pending, setPending, runPending };
 };
