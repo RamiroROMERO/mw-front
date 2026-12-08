@@ -39,3 +39,13 @@ describe('normalizeReport e isOverrun', () => {
     expect(isOverrun(0)).toBe(false);
   });
 });
+
+describe('WIP (parte E3c)', () => {
+  test('no pide proyecto ni fechas y trae la columna de avance y de facturación de más o de menos', async () => {
+    const { REPORT_TYPES, validateReport } = await import('./projectReportRules');
+    const wip = REPORT_TYPES.find((t) => t.id === 'wip');
+    expect(wip.needsProject).toBe(false);
+    expect(wip.columns.map((c) => c.field)).toEqual(expect.arrayContaining(['percent', 'earned', 'overUnder', 'grossProfit']));
+    expect(validateReport('wip', {})).toEqual({});
+  });
+});
