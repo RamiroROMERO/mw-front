@@ -9,7 +9,7 @@ import { InputField } from '@Components/inputFields'
 
 const ModalDiscounts = ({data, setOpen}) => {
   const {orderDetail, setOrderDetail, fnRecalculateTotals} = data;
-  const {formState, onInputChange, onResetForm, setBulkForm: setBulkFormDisc} = useForm({
+  const {formState, onInputChange} = useForm({
     typeDiscount: 1,
     valueDiscount: 0
   });

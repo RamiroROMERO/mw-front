@@ -10,6 +10,7 @@ import { Button, ModalBody, ModalFooter, Row } from 'reactstrap'
 import DateCalendar from '@Components/dateCalendar'
 import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import { request } from '@Helpers/core';
+import Confirmation from '@Containers/ui/confirmationMsg';
 import { buildProcessOrderPayload } from '../purchases/purchaseRules';
 
 const ModalProcessOrder = ({ data, setOpen }) => {
@@ -17,6 +18,7 @@ const ModalProcessOrder = ({ data, setOpen }) => {
     orderDetail, setOrderDetail, setLoading, workOrderId, listWorkOrders, valueOthers, fnGetDocuments, fnViewOrderDetail } = data;
   const [dataProducts, setDataProducts] = useState([]);
   const [sendForm, setSendForm] = useState(false);
+  const [askDirect, setAskDirect] = useState(false);
 
   const filterProv = listProviders.filter((item) => {
     return item.value === validInt(providerId);
@@ -146,7 +148,7 @@ const ModalProcessOrder = ({ data, setOpen }) => {
     setBulkForm(newValue2);
   }
 
-  const fnSaveProcessOrder = () => {
+  const fnSaveProcessOrder = (direct = false) => {
     setSendForm(true);
     if (!isFormValid) {
       return;
@@ -176,7 +178,8 @@ const ModalProcessOrder = ({ data, setOpen }) => {
 
     setSendForm(false);
     setLoading(true);
-    request.POST('inventory/process/purchases', newPurchase, (resp) => {
+    // "Contabilizar directo" (SPEC v2-177-sr): el back guarda la compra directa y la contabiliza en una sola transacción; "Guardar" solo la crea.
+    request.POST(direct === true ? 'inventory/process/purchases/direct' : 'inventory/process/purchases', newPurchase, (resp) => {
       const saved = resp.data;
       onInputChange({ target: { name: 'documentId', value: saved.documentId } });
       fnGetDocuments(purchaseOrderId);
@@ -452,14 +455,18 @@ const ModalProcessOrder = ({ data, setOpen }) => {
         </Row>
       </ModalBody>
       <ModalFooter>
-        <Button color="primary" onClick={fnSaveProcessOrder}>
+        <Button color="primary" onClick={() => fnSaveProcessOrder(false)}>
           <i className="iconsminds-save" /> {IntlMessages("button.save")}
+        </Button>
+        <Button color="success" onClick={() => { setSendForm(true); if (isFormValid) setAskDirect(true); }}>
+          <i className="bi bi-journal-check" /> {IntlMessages('button.accountDirect')}
         </Button>
         <Button color="danger" onClick={() => { setOpen(false) }} >
           <i className="bi bi-box-arrow-right" />
           {` ${IntlMessages('button.exit')}`}
         </Button>
       </ModalFooter>
+      <Confirmation open={askDirect} setOpen={setAskDirect} fnOnOk={() => { setAskDirect(false); fnSaveProcessOrder(true); }} title="page.purchaseOrders.modal.process.confirmDirect" />
     </>
   )
 }

@@ -862,6 +862,8 @@
     "purchase.store.invalid",
     "purchase.total.invalid",
     "purchase.total.zero",
+    "purchaseDirect.notDirect",
+    "purchaseDirect.order.required",
     "purchaseGas.account.invalid",
     "purchaseGas.accounting.create.error",
     "purchaseGas.accounting.disabled",

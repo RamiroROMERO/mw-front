@@ -8,7 +8,7 @@ import { useIntl } from 'react-intl';
 const ModalViewDoctos = ({data, setOpen}) => {
   const intl = useIntl();
   const {dataPurchases} = data;
-  const [table, setTable] = useState({
+  const [table] = useState({
     title: ' ',
     columns: [
       {

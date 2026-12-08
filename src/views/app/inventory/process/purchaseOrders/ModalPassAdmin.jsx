@@ -5,7 +5,7 @@ import { useForm } from '@Hooks'
 import { Button, ModalBody, ModalFooter, Row } from 'reactstrap'
 
 const ModalPassAdmin = ({setOpen}) => {
-  const {formState, onInputChange, onResetForm, setBulkForm} = useForm({
+  const {formState, onInputChange} = useForm({
     passAdmin: ''
   });
 

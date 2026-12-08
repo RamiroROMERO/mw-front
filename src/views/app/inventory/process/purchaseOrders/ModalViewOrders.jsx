@@ -8,7 +8,7 @@ import ReactTable from '@Components/reactTable'
 const ModalViewOrders = ({data, setOpen}) => {
   const {dataOrders, fnViewOrder} = data;
 
-  const [table, setTable] = useState({
+  const [table] = useState({
     title: IntlMessages("page.purchaseOrders.modal.viewOrder.table.title"),
     columns: [
       {
