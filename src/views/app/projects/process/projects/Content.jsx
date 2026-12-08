@@ -10,11 +10,12 @@ import ModalCloseProject from './ModalCloseProject';
 import ModalProjectBudget from './ModalProjectBudget';
 import ModalProjectEstimates from './ModalProjectEstimates';
 import ModalProjectRetention from './ModalProjectRetention';
+import AttachmentsPanel from '@Components/attachments/AttachmentsPanel';
 
 const Projects = (props) => {
   const { setLoading } = props;
   const {
-    tableData, openModalView, setOpenModalView, fnView, propsToControlPanel, propsToDetail, propsToMsgDelete, propsToMsgAction, openModalClose, setOpenModalClose, closeData, openModalBudget, setOpenModalBudget, budgetData, openModalEstimates, setOpenModalEstimates, estimatesData, openModalRetention, setOpenModalRetention, retentionData
+    tableData, openModalView, setOpenModalView, fnView, propsToControlPanel, propsToDetail, propsToMsgDelete, propsToMsgAction, openModalClose, setOpenModalClose, closeData, openModalBudget, setOpenModalBudget, budgetData, openModalEstimates, setOpenModalEstimates, estimatesData, openModalRetention, setOpenModalRetention, retentionData, attachmentsData
   } = useProjects({ setLoading });
 
   const propsToModalView = {
@@ -70,6 +71,7 @@ const Projects = (props) => {
               <ControlPanel {...propsToControlPanel} />
               <Separator className="mt-2 mb-3" />
               <ProjectDetail {...propsToDetail} />
+              <div className="mt-3"><AttachmentsPanel documentType="PROJECT" documentId={attachmentsData.projectId} canUpload={attachmentsData.canUpload} canDelete={attachmentsData.canDelete} /></div>
             </CardBody>
           </Card>
         </Colxx>

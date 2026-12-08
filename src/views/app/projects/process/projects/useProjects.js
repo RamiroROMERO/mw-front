@@ -19,6 +19,16 @@ const canWriteProjects = () => {
   }
 };
 
+// Adjuntos del proyecto (Drive): subir con fn_update y eliminar con fn_delete de la pantalla; el back valida igual.
+const attachmentAccess = () => {
+  try {
+    const screen = getPrivilegeData(PROJECTS_PRIVILEGE);
+    return { canUpload: Boolean(screen.fnUpdate), canDelete: Boolean(screen.fnDelete) };
+  } catch {
+    return { canUpload: false, canDelete: false };
+  }
+};
+
 const canReopenProjects = () => {
   try {
     return Boolean(getPrivilegeData(REOPEN_PRIVILEGE).active);
@@ -182,6 +192,7 @@ export const useProjects = ({ setLoading }) => {
     propsToDetail: { formState, onInputChange, errors, sendForm, listAccounts, listUsers, listCustomers, defaultCenters, editable, saved, contractLocked: saved && Boolean(formState.hasEstimates) },
     openModalEstimates,
     setOpenModalEstimates,
+    attachmentsData: { projectId: Number(id), ...attachmentAccess() },
     openModalRetention,
     setOpenModalRetention,
     retentionData: { projectId: Number(id), phase, onChanged: () => fnLoadProject(id) },

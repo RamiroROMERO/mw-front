@@ -6,7 +6,8 @@ import {
   normalizeEstimates, normalizeInvoiceOptions, validateEstimate, validateInvoiceForm
 } from './estimateRules';
 import { usePdfPreview } from '@Hooks';
-import { localToday } from './projectRules';
+import { getPrivilegeData } from '@Helpers/Utils';
+import { PROJECTS_PRIVILEGE, localToday } from './projectRules';
 
 // Estimaciones de un proyecto externo (SPEC v2-177-sr parte E1). Validación local con las reglas del back (un formulario inválido se marca y NO llama al back); aprobar y anular piden
 // confirmación y recargan la lista (el back recalcula y es quien manda). Un rechazo muestra su mensaje real (`request` ya lo notifica).
@@ -24,6 +25,18 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
   const [invoiceSent, setInvoiceSent] = useState(false);
   const [invoiceForm, setInvoiceForm] = useState({ ...INITIAL_INVOICE_FORM });
   const invoiceErrors = useMemo(() => validateInvoiceForm(invoiceForm, { estimateDate: invoiceFor?.date, today: localToday() }), [invoiceForm, invoiceFor]);
+
+  // Adjuntos (Drive) de la estimación elegida: se muestran bajo la tabla; subir con fn_update y eliminar con fn_delete de la pantalla (el back valida igual).
+  const [attachFor, setAttachFor] = useState(0);
+  const toggleAttachments = (row) => setAttachFor((current) => (current === row.id ? 0 : row.id));
+  const attachAccess = useMemo(() => {
+    try {
+      const screen = getPrivilegeData(PROJECTS_PRIVILEGE);
+      return { canUpload: Boolean(screen.fnUpdate), canDelete: Boolean(screen.fnDelete) };
+    } catch {
+      return { canUpload: false, canDelete: false };
+    }
+  }, []);
 
   // Vista previa del PDF antes de descargar (regla de impresiones del proyecto).
   const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading: setBusy, title: 'modal.viewDocument.projectEstimate' });
@@ -76,5 +89,5 @@ export const useProjectEstimates = ({ projectId, kind, phase, startDate, onChang
 
   return {
     invoiceFor, invoiceOptions, invoiceForm, invoiceErrors: invoiceSent ? invoiceErrors : {}, openInvoice, closeInvoice, onInvoiceChange, submitInvoice,
-    printEstimate, propsToModalViewPdf, data, busy, sent, formState, onInputChange, errors: sent ? errors : {}, canAdd, save, edit, cancelEdit, pending, setPending, runPending };
+    attachFor, toggleAttachments, attachAccess, printEstimate, propsToModalViewPdf, data, busy, sent, formState, onInputChange, errors: sent ? errors : {}, canAdd, save, edit, cancelEdit, pending, setPending, runPending };
 };

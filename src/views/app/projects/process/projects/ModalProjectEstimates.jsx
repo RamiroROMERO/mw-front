@@ -7,6 +7,7 @@ import Confirmation from '@Containers/ui/confirmationMsg';
 import { formatNumber } from '@Helpers/Utils';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import Modal from '@Components/modal';
+import AttachmentsPanel from '@Components/attachments/AttachmentsPanel';
 import { MAX_DESCRIPTION, PHASE_COLOR, PHASE_TEXT, canApproveEstimate, canEditEstimate, canInvoiceEstimate, canVoidEstimate } from './estimateRules';
 import { useProjectEstimates } from './useProjectEstimates';
 
@@ -51,6 +52,7 @@ const ModalProjectEstimates = ({ data: props, setOpen }) => {
                   <td className="text-end fw-bold">{money(row.netAmount)}</td><td>{Number(row.progressPercent).toFixed(2)}</td>
                   <td><Badge color={PHASE_COLOR[row.phase] || 'info'} pill>{t(PHASE_TEXT[row.phase] || PHASE_TEXT.BORRADOR)}</Badge></td>
                   <td className="text-nowrap">
+                    <Button size="sm" color={e.attachFor === row.id ? 'primary' : 'secondary'} outline className="me-1" title={t('attachments.title')} onClick={() => e.toggleAttachments(row)}><i className="bi bi-paperclip" /></Button>
                     <Button size="sm" color="secondary" outline className="me-1" title={t('button.print')} onClick={() => e.printEstimate(row)}><i className="bi bi-printer" /></Button>
                     {canEditEstimate(row.phase) && <Button size="sm" color="warning" outline className="me-1" title={t('button.edit')} onClick={() => e.edit(row)}><i className="bi bi-pencil" /></Button>}
                     {canApproveEstimate(row.phase) && <Button size="sm" color="success" outline className="me-1" title={t('page.accProjects.estimate.approve')} onClick={() => e.setPending({ action: 'approve', id: row.id })}><i className="bi bi-check2-circle" /></Button>}
@@ -62,6 +64,9 @@ const ModalProjectEstimates = ({ data: props, setOpen }) => {
             </tbody>
           </Table>
         </div>
+        {e.attachFor > 0 && (
+          <div className="mt-2"><AttachmentsPanel documentType="PROJECT_ESTIMATE" documentId={e.attachFor} canUpload={e.attachAccess.canUpload} canDelete={e.attachAccess.canDelete} /></div>
+        )}
         {e.invoiceFor && (
           <>
             <hr />
