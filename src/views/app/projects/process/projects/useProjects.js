@@ -51,7 +51,6 @@ export const useProjects = ({ setLoading }) => {
   const [openMsgAction, setOpenMsgAction] = useState(false);
   const [openModalClose, setOpenModalClose] = useState(false);
   const [openModalBudget, setOpenModalBudget] = useState(false);
-  const [openModalEstimates, setOpenModalEstimates] = useState(false);
   const [openModalRetention, setOpenModalRetention] = useState(false);
   const [listCustomers, setListCustomers] = useState([]);
   const canReopen = useMemo(canReopenProjects, []);
@@ -176,7 +175,6 @@ export const useProjects = ({ setLoading }) => {
     buttonsHome: actions.map((action) => ({ icon: ACTION_ICON[action], title: `page.accProjects.action.${action}`, onClick: () => fnAction(action) })),
     buttonsOptions: [
       ...(saved ? [{ icon: 'bi bi-cash-coin', title: 'page.accProjects.budget.button', onClick: () => setOpenModalBudget(true) }] : []),
-      ...(saved && Number(formState.kind) === KINDS.EXTERNAL ? [{ icon: 'bi bi-receipt-cutoff', title: 'page.accProjects.estimate.button', onClick: () => setOpenModalEstimates(true) }] : []),
       ...(saved && Number(formState.kind) === KINDS.EXTERNAL ? [{ icon: 'bi bi-unlock', title: 'page.accProjects.retention.button', onClick: () => setOpenModalRetention(true) }] : [])
     ],
     buttonsAdmin: [],
@@ -190,13 +188,10 @@ export const useProjects = ({ setLoading }) => {
     fnView,
     propsToControlPanel,
     propsToDetail: { formState, onInputChange, errors, sendForm, listAccounts, listUsers, listCustomers, defaultCenters, editable, saved, contractLocked: saved && Boolean(formState.hasEstimates) },
-    openModalEstimates,
-    setOpenModalEstimates,
     attachmentsData: { projectId: Number(id), ...attachmentAccess() },
     openModalRetention,
     setOpenModalRetention,
     retentionData: { projectId: Number(id), phase, onChanged: () => fnLoadProject(id) },
-    estimatesData: { projectId: Number(id), kind: formState.kind, phase, startDate: formState.startDate, onChanged: () => fnLoadProject(id) },
     propsToMsgDelete: { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDelete, title: 'page.accProjects.msg.confirm.void' },
     propsToMsgAction: { open: openMsgAction, setOpen: setOpenMsgAction, fnOnOk: fnConfirmAction, title: `page.accProjects.msg.confirm.${pendingAction || 'start'}` },
     openModalClose,

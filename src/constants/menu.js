@@ -809,6 +809,11 @@ const data = [
             label: 'menu.projects',
             to: `${adminRoot}/projects/process/projects`,
           },
+          {
+            icon: 'bi bi-receipt-cutoff',
+            label: 'menu.projectEstimates',
+            to: `${adminRoot}/projects/process/projectEstimates`,
+          },
         ],
       },
       {

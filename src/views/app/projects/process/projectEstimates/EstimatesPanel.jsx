@@ -1,4 +1,4 @@
-import { Badge, Button, ModalBody, ModalFooter, Row, Table } from 'reactstrap';
+import { Badge, Button, Card, CardBody, Row, Table } from 'reactstrap';
 import { useIntl } from 'react-intl';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
@@ -8,22 +8,24 @@ import { formatNumber } from '@Helpers/Utils';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import Modal from '@Components/modal';
 import AttachmentsPanel from '@Components/attachments/AttachmentsPanel';
-import { MAX_DESCRIPTION, PHASE_COLOR, PHASE_TEXT, canApproveEstimate, canEditEstimate, canInvoiceEstimate, canVoidEstimate } from './estimateRules';
+import { MAX_DESCRIPTION, PHASE_COLOR, PHASE_TEXT, canApproveEstimate, canEditEstimate, canEditItems, canInvoiceEstimate, canVoidEstimate, itemsTotal, linesTotal } from './estimateRules';
 import { useProjectEstimates } from './useProjectEstimates';
 
 const money = (value) => formatNumber(Number(value) || 0, 'L. ');
 
-// Estimaciones del proyecto externo: resumen del contrato, lista con sus montos (los calcula el back) y el formulario del avance. `feedbackText` recibe la CLAVE de traducción.
-const ModalProjectEstimates = ({ data: props, setOpen }) => {
+// Estimaciones del proyecto externo (pantalla Proceso > Estimaciones): resumen del contrato, renglones, lista con sus montos (los calcula el back) y el formulario del avance. `feedbackText` recibe la CLAVE de traducción.
+const EstimatesPanel = (props) => {
   const intl = useIntl();
   const t = (id) => intl.formatMessage({ id });
   const e = useProjectEstimates(props);
   const { summary, rows } = e.data;
   const editing = Number(e.formState.id) > 0;
+  const itemsEditable = canEditItems(rows, props.kind, props.phase);
+  const lineErrors = e.errors.lines || {};
 
   return (
     <>
-      <ModalBody>
+      <div>
         <Row className="mb-3 text-center">
           {[['contractAmount', 'contract'], ['estimated', 'estimated'], ['remaining', 'remaining'], ['advanceLeft', 'advanceLeft'], ['retention', 'retention']].map(([key, label]) => (
             <Colxx xxs={6} md key={key}>
@@ -32,6 +34,60 @@ const ModalProjectEstimates = ({ data: props, setOpen }) => {
             </Colxx>
           ))}
         </Row>
+        <Card className="mb-3">
+          <CardBody>
+            <h6>{t('page.accProjects.items.title')}</h6>
+            {(itemsEditable || e.itemRows.length > 0) ? (
+              <div className="table-responsive">
+                <Table size="sm" bordered>
+                  <thead>
+                    <tr>
+                      <th>#</th><th>{t('page.accProjects.items.col.description')}</th><th>{t('page.accProjects.items.col.unit')}</th><th className="text-end">{t('page.accProjects.items.col.quantity')}</th>
+                      <th className="text-end">{t('page.accProjects.items.col.unitPrice')}</th><th className="text-end">{t('page.accProjects.items.col.amount')}</th>
+                      {!itemsEditable && <th className="text-end">{t('page.accProjects.items.col.executed')}</th>}
+                      {!itemsEditable && <th className="text-end">%</th>}
+                      {itemsEditable && <th />}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {e.itemRows.map((row, index) => {
+                      const err = e.itemErrors[index] || {};
+                      const saved = e.items[index];
+                      return (
+                        <tr key={index}>
+                          <td>{index + 1}</td>
+                          {itemsEditable ? ['description', 'unit', 'quantity', 'unitPrice'].map((field) => (
+                            <td key={field} style={{ minWidth: field === 'description' ? 220 : 90 }}>
+                              <InputField name={`${field}-${index}`} label="" value={row[field]} onChange={(ev) => e.onItemChange(index, field, ev.target.value)} type={field === 'description' || field === 'unit' ? 'text' : 'number'}
+                                step={field === 'quantity' ? '0.0001' : '0.01'} invalid={!!err[field]} feedbackText={err[field]} />
+                            </td>
+                          )) : (
+                            <>
+                              <td>{row.description}</td><td>{row.unit}</td><td className="text-end">{row.quantity}</td><td className="text-end">{money(row.unitPrice)}</td>
+                            </>
+                          )}
+                          <td className="text-end">{money(itemsEditable ? itemsTotal([row]) : saved?.amount)}</td>
+                          {!itemsEditable && <td className="text-end">{saved?.executedQuantity}</td>}
+                          {!itemsEditable && <td className="text-end">{Number(saved?.progressPercent || 0).toFixed(2)}</td>}
+                          {itemsEditable && <td><Button size="sm" color="danger" outline onClick={() => e.removeItemRow(index)}><i className="bi bi-trash" /></Button></td>}
+                        </tr>
+                      );
+                    })}
+                    <tr><td colSpan={5} className="text-end fw-bold">{t('page.accProjects.items.total')}</td><td className="text-end fw-bold">{money(itemsTotal(e.itemRows))}</td><td colSpan={3} /></tr>
+                  </tbody>
+                </Table>
+              </div>
+            ) : <div className="text-muted small mb-2">{t('page.accProjects.items.empty')}</div>}
+            {e.itemErrors._list && <div className="text-danger small mb-2">{t(e.itemErrors._list)}</div>}
+            {itemsEditable ? (
+              <>
+                <Button size="sm" color="secondary" outline className="me-2" onClick={e.addItemRow}><i className="bi bi-plus-lg" /> {t('page.accProjects.items.add')}</Button>
+                <Button size="sm" color="primary" disabled={e.busy} onClick={e.saveItems}><i className="iconsminds-save" /> {t('page.accProjects.items.save')}</Button>
+                <div className="small text-muted mt-2">{t('page.accProjects.items.hint')}</div>
+              </>
+            ) : e.itemRows.length > 0 && <div className="small text-muted">{t('page.accProjects.items.locked')}</div>}
+          </CardBody>
+        </Card>
         <div className="table-responsive">
           <Table size="sm" bordered>
             <thead>
@@ -105,20 +161,49 @@ const ModalProjectEstimates = ({ data: props, setOpen }) => {
                 <InputField name="description" label="page.accProjects.estimate.col.description" value={e.formState.description} onChange={e.onInputChange} type="text" maxLength={MAX_DESCRIPTION}
                   invalid={!!e.errors.description} feedbackText={e.errors.description} />
               </Colxx>
-              <Colxx xxs={12} sm={6} md={4}>
-                <InputField name="grossAmount" label="page.accProjects.estimate.col.gross" value={e.formState.grossAmount} onChange={e.onInputChange} type="number" min="0" step="0.01"
-                  invalid={!!e.errors.grossAmount} feedbackText={e.errors.grossAmount} />
-              </Colxx>
+              {!e.hasItems && (
+                <Colxx xxs={12} sm={6} md={4}>
+                  <InputField name="grossAmount" label="page.accProjects.estimate.col.gross" value={e.formState.grossAmount} onChange={e.onInputChange} type="number" min="0" step="0.01"
+                    invalid={!!e.errors.grossAmount} feedbackText={e.errors.grossAmount} />
+                </Colxx>
+              )}
             </Row>
-            <div className="small text-muted mb-2">{t('page.accProjects.estimate.hint')}</div>
+            {e.hasItems && (
+              <div className="table-responsive">
+                <Table size="sm" bordered>
+                  <thead>
+                    <tr>
+                      <th>#</th><th>{t('page.accProjects.items.col.description')}</th><th>{t('page.accProjects.items.col.unit')}</th><th className="text-end">{t('page.accProjects.items.col.quantity')}</th>
+                      <th className="text-end">{t('page.accProjects.items.col.available')}</th><th className="text-end">{t('page.accProjects.items.col.unitPrice')}</th>
+                      <th style={{ minWidth: 120 }}>{t('page.accProjects.estimate.line.quantity')}</th><th className="text-end">{t('page.accProjects.items.col.amount')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {e.items.map((item) => (
+                      <tr key={item.id}>
+                        <td>{item.number}</td><td>{item.description}</td><td>{item.unit}</td><td className="text-end">{item.quantity}</td><td className="text-end">{item.available}</td>
+                        <td className="text-end">{money(item.unitPrice)}</td>
+                        <td>
+                          <InputField name={`line-${item.id}`} label="" value={e.quantities[item.id] ?? ''} onChange={(ev) => e.onQuantityChange(item.id, ev.target.value)} type="number" min="0" step="0.0001"
+                            invalid={!!lineErrors[item.id]} feedbackText={lineErrors[item.id]} />
+                        </td>
+                        <td className="text-end">{money(linesTotal([item], e.quantities))}</td>
+                      </tr>
+                    ))}
+                    <tr><td colSpan={7} className="text-end fw-bold">{t('page.accProjects.estimate.line.total')}</td><td className="text-end fw-bold">{money(linesTotal(e.items, e.quantities))}</td></tr>
+                  </tbody>
+                </Table>
+              </div>
+            )}
+            {lineErrors._list && <div className="text-danger small mb-2">{t(lineErrors._list)}</div>}
+            <div className="small text-muted mb-2">{t(e.hasItems ? 'page.accProjects.estimate.hintLines' : 'page.accProjects.estimate.hint')}</div>
           </>
         )}
-      </ModalBody>
-      <ModalFooter>
-        {(e.canAdd || editing) && <Button color="primary" disabled={e.busy} onClick={e.save}><i className="iconsminds-save" /> {t(editing ? 'button.update' : 'button.save')}</Button>}
+      </div>
+      <div className="mt-3">
+        {(e.canAdd || editing) && <Button color="primary" className="me-2" disabled={e.busy} onClick={e.save}><i className="iconsminds-save" /> {t(editing ? 'button.update' : 'button.save')}</Button>}
         {editing && <Button color="secondary" onClick={e.cancelEdit}><i className="bi bi-x-lg" /> {t('button.cancel')}</Button>}
-        <Button color="secondary" onClick={() => setOpen(false)}>{t('button.exit')}</Button>
-      </ModalFooter>
+      </div>
       <Modal {...e.propsToModalViewPdf} />
       <Confirmation open={!!e.pending} setOpen={(v) => { if (!v) e.setPending(null); }} fnOnOk={e.runPending}
         title={e.pending?.action === 'approve' ? 'page.accProjects.estimate.confirmApprove' : 'page.accProjects.estimate.confirmVoid'} />
@@ -126,4 +211,4 @@ const ModalProjectEstimates = ({ data: props, setOpen }) => {
   );
 };
 
-export default ModalProjectEstimates;
+export default EstimatesPanel;

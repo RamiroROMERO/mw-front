@@ -1,0 +1,63 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Card, CardBody, Row } from 'reactstrap';
+import { Colxx } from '@Components/common/CustomBootstrap';
+import SearchSelect from '@Components/SearchSelect/SearchSelect';
+import { request } from '@Helpers/core';
+import { KINDS, PHASES, PROJECTS_PATH } from '../projects/projectRules';
+import EstimatesPanel from './EstimatesPanel';
+
+// Proceso > Estimaciones: se elige un proyecto externo vivo y se trabaja su contrato (renglones) y sus estimaciones (SPEC v2-177-sr). El back decide; aquí solo se presenta.
+const Content = ({ setLoading }) => {
+  const [projects, setProjects] = useState([]);
+  const [projectId, setProjectId] = useState(0);
+  const [project, setProject] = useState(null);
+
+  const options = useMemo(() => projects.map((p) => ({ value: Number(p.id), label: `${p.name}${p.phase === PHASES.CLOSED ? ' (cerrado)' : ''}` })), [projects]);
+
+  useEffect(() => {
+    if (setLoading) setLoading(true);
+    request.GET(PROJECTS_PATH, (resp) => {
+      setProjects((resp.data || []).filter((p) => Number(p.kind) === KINDS.EXTERNAL && p.phase !== PHASES.VOIDED));
+      if (setLoading) setLoading(false);
+    }, () => { if (setLoading) setLoading(false); });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const loadProject = (id) => request.GET(`${PROJECTS_PATH}/${id}`, (resp) => setProject(resp.data), () => setProject(null));
+
+  const onSelect = (e) => {
+    const id = Number(e.target.value) || 0;
+    setProjectId(id);
+    setProject(null);
+    if (id > 0) loadProject(id);
+  };
+
+  return (
+    <Row>
+      <Colxx xxs={12}>
+        <Card className="mb-3">
+          <CardBody>
+            <Row>
+              <Colxx xxs={12} md={6}>
+                <SearchSelect label="page.accProjects.estimates.project" name="projectId" inputValue={projectId} options={options} onChange={onSelect} />
+              </Colxx>
+              {project && (
+                <Colxx xxs={12} md={6} className="small text-muted align-self-center">
+                  {project.name} · {project.phase}
+                </Colxx>
+              )}
+            </Row>
+          </CardBody>
+        </Card>
+        {project && (
+          <Card>
+            <CardBody>
+              <EstimatesPanel key={projectId} projectId={projectId} kind={project.kind} phase={project.phase} startDate={project.startDate} onChanged={() => loadProject(projectId)} />
+            </CardBody>
+          </Card>
+        )}
+      </Colxx>
+    </Row>
+  );
+};
+
+export default Content;

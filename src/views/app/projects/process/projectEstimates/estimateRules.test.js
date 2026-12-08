@@ -39,7 +39,7 @@ describe('payload, mapeo y acciones', () => {
     expect(canAddEstimate(2, 'ABIERTO', false)).toBe(false);
   });
   test('una respuesta rara se normaliza a vacío', () => {
-    expect(normalizeEstimates(null)).toEqual({ summary: {}, rows: [] });
+    expect(normalizeEstimates(null)).toEqual({ hasItems: false, summary: {}, rows: [] });
   });
 });
 
@@ -74,5 +74,57 @@ describe('impresión de la estimación (parte E3b)', () => {
     const { estimatePrintOptions } = await import('./estimateRules');
     expect(estimatePrintOptions(4, { id: 11, number: 2 })).toEqual({ path: 'accounting/process/projects/4/estimates', id: 11, suffix: 'print', valueTitle: 2 });
     expect(estimatePrintOptions(4, {}).id).toBe(0);
+  });
+});
+
+describe('renglones del contrato y avance por renglón', () => {
+  test('importe de línea en centavos con mitades hacia arriba (igual que el back)', async () => {
+    const r = await import('./estimateRules');
+    expect(r.lineAmount(12.5, 80.33)).toBe(1004.13);
+    expect(r.lineAmount(0.0001, 100)).toBe(0.01);
+    expect(r.lineAmount(3, 0.01)).toBe(0.03);
+    expect(r.lineAmount(2.5, 80.33)).toBe(200.83);
+  });
+  test('validateItems: obligatorios, cantidad hasta 4 decimales y precio hasta 2', async () => {
+    const r = await import('./estimateRules');
+    expect(r.validateItems([])._list).toBeTruthy();
+    const ok = { description: 'Excavación', unit: 'm3', quantity: '10.5', unitPrice: '50' };
+    expect(r.validateItems([ok])).toEqual({});
+    expect(r.validateItems([{ ...ok, description: '' }])[0].description).toBeTruthy();
+    expect(r.validateItems([{ ...ok, unit: '' }])[0].unit).toBeTruthy();
+    expect(r.validateItems([{ ...ok, quantity: '0' }])[0].quantity).toBeTruthy();
+    expect(r.validateItems([{ ...ok, quantity: '1.23456' }])[0].quantity).toBeTruthy();
+    expect(r.validateItems([{ ...ok, unitPrice: '1.234' }])[0].unitPrice).toBeTruthy();
+  });
+  test('payload y total de renglones', async () => {
+    const r = await import('./estimateRules');
+    const rows = [{ description: ' A  B ', unit: 'u', quantity: '10', unitPrice: '50' }, { description: 'C', unit: 'u', quantity: '2.5', unitPrice: '80.33' }];
+    expect(r.buildItemsPayload(rows).items[0]).toEqual({ description: 'A B', unit: 'u', quantity: 10, unitPrice: 50 });
+    expect(r.itemsTotal(rows)).toBe(700.83);
+  });
+  test('los renglones se editan solo sin estimaciones vigentes en un externo vivo', async () => {
+    const r = await import('./estimateRules');
+    expect(r.canEditItems([], 2, 'EJECUCION')).toBe(true);
+    expect(r.canEditItems([{ phase: 'ANULADA' }], 2, 'ABIERTO')).toBe(true);
+    expect(r.canEditItems([{ phase: 'BORRADOR' }], 2, 'EJECUCION')).toBe(false);
+    expect(r.canEditItems([], 1, 'EJECUCION')).toBe(false);
+    expect(r.canEditItems([], 2, 'CERRADO')).toBe(false);
+  });
+  test('cantidades por renglón: no pasan de lo disponible (el borde pasa) y exige al menos una', async () => {
+    const r = await import('./estimateRules');
+    const items = [{ id: 1, available: 10, unitPrice: 100 }, { id: 2, available: 5, unitPrice: 20 }];
+    expect(r.validateLineQuantities(items, { 1: '10' })).toEqual({});
+    expect(r.validateLineQuantities(items, { 1: '10.0001' })[1]).toBeTruthy();
+    expect(r.validateLineQuantities(items, { 2: '0' })[2]).toBeTruthy();
+    expect(r.validateLineQuantities(items, {})._list).toBeTruthy();
+    expect(r.buildLinesPayload(items, { 1: '2', 2: '' })).toEqual([{ itemId: 1, quantity: 2 }]);
+    expect(r.linesTotal(items, { 1: '2.5', 2: '1' })).toBe(270);
+    expect(r.availableQuantity({ quantity: 100, executedQuantity: 40 }, 15)).toBe(75);
+    expect(r.quantitiesFromLines([{ itemId: 3, quantity: 2.5 }])).toEqual({ 3: '2.5' });
+  });
+  test('rutas de renglones y líneas', async () => {
+    const r = await import('./estimateRules');
+    expect(r.itemsPath(4)).toBe('accounting/process/projects/4/items');
+    expect(r.estimateLinesPath(4, 9)).toBe('accounting/process/projects/4/estimates/9/lines');
   });
 });

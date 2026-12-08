@@ -1,6 +1,6 @@
 // Estimaciones (avances facturables) de un proyecto externo (SPEC v2-177-sr parte E1). Mismas validaciones que el back (EstimateService); el cálculo del anticipo, la retención y el ISV
 // lo hace SOLO el back (aquí no se duplica): la pantalla muestra lo que éste devuelve. Cada mensaje es la CLAVE de traducción.
-import { PROJECTS_PATH, isCalendarDate, localToday } from './projectRules';
+import { PROJECTS_PATH, isCalendarDate, localToday } from '../projects/projectRules';
 
 export const ESTIMATE_PHASES = Object.freeze({ DRAFT: 'BORRADOR', APPROVED: 'APROBADA', INVOICED: 'FACTURADA', VOIDED: 'ANULADA' });
 export const MAX_DESCRIPTION = 200;
@@ -69,9 +69,80 @@ export const canVoidEstimate = (phase) => phase === ESTIMATE_PHASES.DRAFT || pha
 export const canAddEstimate = (kind, phase, saved) => saved && Number(kind) === 2 && (phase === 'ABIERTO' || phase === 'EJECUCION');
 
 export const normalizeEstimates = (data) => ({
+  hasItems: Boolean(data?.project?.hasItems),
   summary: data?.summary && typeof data.summary === 'object' ? data.summary : {},
   rows: Array.isArray(data?.rows) ? data.rows : []
 });
 
 // Impresión de la estimación (parte E3b): el back arma el PDF de lo GUARDADO y la pantalla lo muestra en el visor antes de descargar; la estimación debe estar guardada (id > 0).
 export const estimatePrintOptions = (projectId, row) => ({ path: `${estimatesPath(projectId)}`, id: Number(row?.id) || 0, suffix: 'print', valueTitle: row?.number ?? '' });
+
+// ---- Renglones del contrato y avance por renglón (SPEC v2-177-sr, estimaciones por renglón). Mismas reglas del back; los importes los define el back, aquí solo se muestran. ----
+export const itemsPath = (projectId) => `${PROJECTS_PATH}/${projectId}/items`;
+export const estimateLinesPath = (projectId, estimateId) => `${estimatesPath(projectId)}/${estimateId}/lines`;
+export const MAX_ITEMS = 500;
+
+export const isQuantity = (value) => text(value) !== '' && Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= 999999999999 && Math.abs(Number(value) * 10000 - Math.round(Number(value) * 10000)) < 1e-6;
+const isPrice = (value) => text(value) !== '' && Number.isFinite(Number(value)) && Number(value) > 0 && Math.abs(Number(value) * 100 - Math.round(Number(value) * 100)) < 1e-6;
+
+// Importe de una línea en centavos enteros (cantidad en diezmilésimas x precio en centavos / 10000, mitades hacia arriba), igual que el back.
+export const lineAmount = (quantity, unitPrice) => {
+  const units = Math.round(Number(quantity) * 10000);
+  const cents = Math.round(Number(unitPrice) * 100);
+  const total = units * cents;
+  return Math.floor((total * 2 + 10000) / 20000) / 100;
+};
+
+export const EMPTY_ITEM = Object.freeze({ description: '', unit: '', quantity: '', unitPrice: '' });
+
+export const normalizeItems = (data) => (Array.isArray(data) ? data : []).map((item) => ({
+  id: Number(item.id) || 0, number: Number(item.number) || 0, description: text(item.description), unit: text(item.unit), quantity: Number(item.quantity) || 0, unitPrice: Number(item.unitPrice) || 0,
+  amount: Number(item.amount) || 0, executedQuantity: Number(item.executedQuantity) || 0, remainingQuantity: Number(item.remainingQuantity) || 0, progressPercent: Number(item.progressPercent) || 0
+}));
+
+export const itemsToForm = (items = []) => items.map((item) => ({ description: item.description, unit: item.unit, quantity: String(item.quantity), unitPrice: String(item.unitPrice) }));
+
+// Valida el conjunto de renglones; devuelve { [índice]: { campo: claveDeTraducción }, _list?: clave }.
+export const validateItems = (rows = []) => {
+  const errors = {};
+  if (!Array.isArray(rows) || rows.length === 0) return { _list: 'page.accProjects.items.error.required' };
+  if (rows.length > MAX_ITEMS) return { _list: 'page.accProjects.items.error.tooMany' };
+  rows.forEach((row, index) => {
+    const rowErrors = {};
+    if (!text(row.description) || text(row.description).length > 200) rowErrors.description = 'page.accProjects.items.error.description';
+    if (!text(row.unit) || text(row.unit).length > 20) rowErrors.unit = 'page.accProjects.items.error.unit';
+    if (!isQuantity(row.quantity)) rowErrors.quantity = 'page.accProjects.items.error.quantity';
+    if (!isPrice(row.unitPrice)) rowErrors.unitPrice = 'page.accProjects.items.error.price';
+    if (Object.keys(rowErrors).length > 0) errors[index] = rowErrors;
+  });
+  return errors;
+};
+
+export const buildItemsPayload = (rows = []) => ({ items: rows.map((row) => ({ description: text(row.description).replace(/\s+/g, ' '), unit: text(row.unit), quantity: Number(row.quantity), unitPrice: Number(row.unitPrice) })) });
+export const itemsTotal = (rows = []) => Math.round(rows.reduce((sum, row) => (isQuantity(row.quantity) && isPrice(row.unitPrice) ? sum + Math.round(lineAmount(row.quantity, row.unitPrice) * 100) : sum), 0)) / 100;
+
+// Los renglones se cambian mientras no haya estimaciones vigentes y el proyecto sea un externo vivo.
+export const canEditItems = (rows = [], kind, phase) => Number(kind) === 2 && (phase === 'ABIERTO' || phase === 'EJECUCION') && !rows.some((row) => row.phase !== ESTIMATE_PHASES.VOIDED);
+
+// Cantidad disponible de un renglón para una estimación: lo contratado menos lo avanzado por las demás (al editar, lo propio se devuelve).
+export const availableQuantity = (item, ownQuantity = 0) => Math.round((Number(item.quantity) - Number(item.executedQuantity) + Number(ownQuantity || 0)) * 10000) / 10000;
+
+// Cantidades digitadas por renglón: { [itemId]: texto }. Vacío = sin avance en ese renglón.
+export const validateLineQuantities = (items = [], quantities = {}) => {
+  const errors = {};
+  let any = false;
+  items.forEach((item) => {
+    const raw = text(quantities[item.id]);
+    if (raw === '') return;
+    any = true;
+    if (!isQuantity(raw)) errors[item.id] = 'page.accProjects.estimate.error.lineQuantity';
+    else if (toUnitsLocal(raw) > toUnitsLocal(item.available)) errors[item.id] = 'page.accProjects.estimate.error.lineExceeded';
+  });
+  if (!any) errors._list = 'page.accProjects.estimate.error.linesRequired';
+  return errors;
+};
+const toUnitsLocal = (value) => Math.round(Number(value) * 10000);
+
+export const buildLinesPayload = (items = [], quantities = {}) => items.filter((item) => text(quantities[item.id]) !== '').map((item) => ({ itemId: item.id, quantity: Number(quantities[item.id]) }));
+export const linesTotal = (items = [], quantities = {}) => Math.round(items.reduce((sum, item) => (isQuantity(quantities[item.id]) ? sum + Math.round(lineAmount(quantities[item.id], item.unitPrice) * 100) : sum), 0)) / 100;
+export const quantitiesFromLines = (lines = []) => Object.fromEntries(lines.map((line) => [line.itemId, String(line.quantity)]));
