@@ -53,6 +53,13 @@ const ModalProjectRetention = ({ data: props, setOpen }) => {
             </Colxx>
           ))}
         </Row>
+        {props.phase === 'CERRADO' && (
+          <div className={`small mb-2 ${data.mayRelease ? 'text-success' : 'text-warning'}`}>
+            {data.warrantyMonths > 0
+              ? `${t('page.accProjects.retention.warranty')}: ${data.warrantyMonths} ${t('page.accProjects.retention.months')} · ${t('page.accProjects.retention.planned')} ${data.plannedDate}${data.daysLeft === null ? '' : ` (${data.daysLeft >= 0 ? `${data.daysLeft} ${t('page.accProjects.retention.daysLeft')}` : t('page.accProjects.retention.due')})`}`
+              : t('page.accProjects.retention.atClose')}
+          </div>
+        )}
         {canRelease(props.phase, data.held) ? (
           <Row className="mb-3">
             <Colxx xxs={12} sm={6}>

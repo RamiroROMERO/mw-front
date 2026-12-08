@@ -1,3 +1,4 @@
+import { validateAlertPercent } from './budgetControlRules';
 // Reglas de campos de Proyectos (SPEC v2-177-sr, parte A). Son las mismas que valida el back (ProjectDTO y projectRules): el back es quien decide, y esto solo evita una
 // llamada que ya se sabe rechazada. Cada mensaje es la CLAVE de traducción (el campo la traduce).
 
@@ -34,6 +35,9 @@ export const INITIAL_PROJECT_FORM = Object.freeze({
   responsibleId: 0,
   startDate: '',
   budgetAmount: '',
+  warrantyMonths: '0',
+  budgetAlertPercent: '80',
+  budgetControl: false,
   customerId: 0,
   contractAmount: '',
   advanceAmount: '',
@@ -107,6 +111,10 @@ export const validateProject = (form = {}) => {
   else if (!isCalendarDate(form.startDate)) errors.startDate = 'page.accProjects.error.startDate.invalid';
   const budget = text(form.budgetAmount);
   if (budget !== '' && !(Number.isFinite(Number(budget)) && Number(budget) >= 0 && Number(budget) <= MAX_BUDGET)) errors.budgetAmount = 'page.accProjects.error.budgetAmount.invalid';
+  const warranty = text(form.warrantyMonths);
+  if (warranty !== '' && !(/^\d+$/.test(warranty) && Number(warranty) >= 0 && Number(warranty) <= 120)) errors.warrantyMonths = 'page.accProjects.error.warrantyMonths.invalid';
+  const alertError = validateAlertPercent(form.budgetAlertPercent);
+  if (alertError) errors.budgetAlertPercent = alertError;
   if (Number(form.kind) === KINDS.EXTERNAL) Object.assign(errors, validateContractFields(form));
   return errors;
 };
@@ -120,7 +128,10 @@ export const buildProjectPayload = (form) => ({
   costCtaCode: text(form.costCtaCode),
   responsibleId: Number(form.responsibleId),
   startDate: text(form.startDate).slice(0, 10),
-  budgetAmount: text(form.budgetAmount) === '' ? 0 : Number(form.budgetAmount)
+  budgetAmount: text(form.budgetAmount) === '' ? 0 : Number(form.budgetAmount),
+  warrantyMonths: text(form.warrantyMonths) === '' ? 0 : Number(form.warrantyMonths),
+  budgetAlertPercent: text(form.budgetAlertPercent) === '' ? 80 : Number(form.budgetAlertPercent),
+  budgetControl: Boolean(form.budgetControl)
 });
 
 export const mapProjectToForm = (item = {}) => ({
@@ -132,6 +143,9 @@ export const mapProjectToForm = (item = {}) => ({
   responsibleId: Number(item.responsibleId) || 0,
   startDate: text(item.startDate).slice(0, 10),
   budgetAmount: item.budgetAmount === undefined || item.budgetAmount === null ? '' : String(Number(item.budgetAmount)),
+  warrantyMonths: item.warrantyMonths === undefined || item.warrantyMonths === null ? '0' : String(Number(item.warrantyMonths)),
+  budgetAlertPercent: item.budgetAlertPercent === undefined || item.budgetAlertPercent === null ? '80' : String(Number(item.budgetAlertPercent)),
+  budgetControl: Boolean(item.budgetControl),
   customerId: Number(item.customerId) || 0,
   contractAmount: moneyText(item.contractAmount),
   advanceAmount: moneyText(item.advanceAmount),

@@ -22,6 +22,7 @@ describe('retención de garantía (parte E3)', () => {
     expect(buildReleasePayload({ date: '2026-06-01', dueDate: '2026-07-01' })).toEqual({ date: '2026-06-01', dueDate: '2026-07-01' });
   });
   test('normaliza una respuesta ausente', () => {
-    expect(normalizeRetention()).toEqual({ held: 0, released: 0, estimates: 0, releases: [] });
+    expect(normalizeRetention()).toEqual({ warrantyMonths: 0, plannedDate: '', daysLeft: null, mayRelease: false, held: 0, released: 0, estimates: 0, releases: [] });
+    expect(normalizeRetention({ warrantyMonths: '6', plannedDate: '2027-02-28T00:00:00Z', daysLeft: 70, mayRelease: false })).toMatchObject({ warrantyMonths: 6, plannedDate: '2027-02-28', daysLeft: 70, mayRelease: false });
   });
 });

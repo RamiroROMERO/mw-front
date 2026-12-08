@@ -6,6 +6,10 @@ export const releasePath = (projectId) => `${retentionPath(projectId)}/release`;
 export const undoPath = (projectId, releaseId) => `${retentionPath(projectId)}/${releaseId}`;
 
 export const normalizeRetention = (data) => ({
+  warrantyMonths: Number(data?.warrantyMonths) || 0,
+  plannedDate: String(data?.plannedDate || '').slice(0, 10),
+  daysLeft: data?.daysLeft === null || data?.daysLeft === undefined ? null : Number(data.daysLeft),
+  mayRelease: Boolean(data?.mayRelease),
   held: Number(data?.held) || 0,
   released: Number(data?.released) || 0,
   estimates: Number(data?.estimates) || 0,

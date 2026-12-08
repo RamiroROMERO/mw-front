@@ -42,7 +42,7 @@ describe('validateProject (mismas reglas del back)', () => {
 describe('payload y mapeo', () => {
   test('buildProjectPayload normaliza y solo manda lo editable (nunca estado, cierre ni total)', () => {
     const payload = buildProjectPayload({ ...valid, name: '  Reparación   de Oficina  ', responsibleId: '7', kind: '1', budgetAmount: '', phase: 'CERRADO', closeDate: '2026-01-01', total: 9, id: 4 });
-    expect(payload).toEqual({ name: 'Reparación de Oficina', description: 'x', kind: 1, costCtaCode: '5010102025', responsibleId: 7, startDate: '2026-12-01', budgetAmount: 0 });
+    expect(payload).toEqual({ name: 'Reparación de Oficina', description: 'x', kind: 1, costCtaCode: '5010102025', responsibleId: 7, startDate: '2026-12-01', budgetAmount: 0, budgetAlertPercent: 80, budgetControl: false, warrantyMonths: 0 });
     ['phase', 'closeDate', 'total', 'id'].forEach((key) => expect(payload).not.toHaveProperty(key));
   });
   test('mapProjectToForm convierte la fila del back y oculta la fecha de "sin cierre"', () => {
@@ -50,6 +50,10 @@ describe('payload y mapeo', () => {
     expect(form).toMatchObject({ id: 3, kind: 2, startDate: '2026-12-01', budgetAmount: '1500.5', phase: 'EJECUCION', closeDate: '', total: 20.5 });
     expect(mapProjectToForm({ closeDate: '2026-12-05' }).closeDate).toBe('2026-12-05');
     expect(mapProjectToForm({}).phase).toBe(PHASES.OPEN);
+    expect(mapProjectToForm({ budgetAlertPercent: 70, budgetControl: 1 })).toMatchObject({ budgetAlertPercent: '70', budgetControl: true });
+    expect(mapProjectToForm({})).toMatchObject({ budgetAlertPercent: '80', budgetControl: false });
+    expect(buildProjectPayload({ ...valid, budgetAlertPercent: '', budgetControl: true })).toMatchObject({ budgetAlertPercent: 80, budgetControl: true });
+    expect(validateProject({ ...valid, budgetAlertPercent: '150' }).budgetAlertPercent).toMatch(/invalid/);
   });
 });
 

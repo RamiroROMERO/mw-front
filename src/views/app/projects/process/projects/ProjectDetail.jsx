@@ -1,6 +1,7 @@
 import { Badge, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
+import { Checkbox } from '@Components/checkbox';
 import { SimpleSelect } from '@Components/simpleSelect';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
@@ -12,7 +13,7 @@ import { KINDS, MAX_NAME, PHASE_COLOR, PHASE_TEXT, kindOptions } from './project
 // Formulario de Proyectos (Órdenes de Trabajo). `feedbackText` recibe la CLAVE de traducción (el componente la traduce). Un proyecto Cerrado o Anulado se ve en solo lectura.
 const ProjectDetail = ({ formState, onInputChange, errors, sendForm, listAccounts, listUsers, listCustomers = [], defaultCenters, editable, saved, contractLocked = false }) => {
   const intl = useIntl();
-  const { name, description, kind, costCtaCode, responsibleId, startDate, budgetAmount, phase, closeDate, total, customerId, contractAmount, advanceAmount, retentionPercent, taxPercent, incomeCtaCode, advanceCtaCode, retentionCtaCode } = formState;
+  const { name, description, kind, costCtaCode, responsibleId, startDate, budgetAmount, budgetAlertPercent, budgetControl, warrantyMonths, phase, closeDate, total, customerId, contractAmount, advanceAmount, retentionPercent, taxPercent, incomeCtaCode, advanceCtaCode, retentionCtaCode } = formState;
   const error = (field) => (sendForm ? errors[field] : undefined);
   const disabled = !editable;
   const isExternal = Number(kind) === KINDS.EXTERNAL;
@@ -47,6 +48,13 @@ const ProjectDetail = ({ formState, onInputChange, errors, sendForm, listAccount
         <Colxx xxs={12} sm={6} md={3}>
           <InputField name="budgetAmount" label="page.accProjects.input.budgetAmount" value={budgetAmount} onChange={onInputChange} type="number" min="0" step="0.01" disabled={disabled}
             invalid={!!error('budgetAmount')} feedbackText={error('budgetAmount')} />
+        </Colxx>
+        <Colxx xxs={12} sm={6} md={3}>
+          <InputField name="budgetAlertPercent" label="page.accProjects.input.budgetAlertPercent" value={budgetAlertPercent} onChange={onInputChange} type="number" min="0" max="100" step="1" disabled={disabled}
+            invalid={!!error('budgetAlertPercent')} feedbackText={error('budgetAlertPercent')} />
+        </Colxx>
+        <Colxx xxs={12} sm={6} md={3} className="d-flex align-items-center">
+          <Checkbox label="page.accProjects.input.budgetControl" name="budgetControl" value={budgetControl} onChange={onInputChange} disabled={disabled} />
         </Colxx>
         {saved && (
           <>
@@ -95,6 +103,10 @@ const ProjectDetail = ({ formState, onInputChange, errors, sendForm, listAccount
                   invalid={!!error(field)} feedbackText={error(field)} />
               </Colxx>
             ))}
+            <Colxx xxs={12} sm={6} md={3}>
+              <InputField name="warrantyMonths" label="page.accProjects.contract.warrantyMonths" value={warrantyMonths} onChange={onInputChange} type="number" min="0" max="120" step="1" disabled={disabled}
+                invalid={!!error('warrantyMonths')} feedbackText={error('warrantyMonths')} />
+            </Colxx>
           </Row>
           <Row>
             {[['incomeCtaCode', incomeCtaCode, 'page.accProjects.contract.incomeAccount'], ['advanceCtaCode', advanceCtaCode, 'page.accProjects.contract.advanceAccount'], ['retentionCtaCode', retentionCtaCode, 'page.accProjects.contract.retentionAccount']].map(([field, value, label]) => (
