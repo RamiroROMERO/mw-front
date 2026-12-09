@@ -7,6 +7,9 @@ import Modal from '@Components/modal';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { useBankStatements } from './useBankStatements';
 import ModalCreateDocument from './ModalCreateDocument';
+import ModalRules from './ModalRules';
+import ModalBatch from './ModalBatch';
+import { useStatementRules } from './useStatementRules';
 import { PAGE_SIZE, STATUSES, STATUS_COLOR, canConfirmSuggestion, canCreateFromLine, documentLabel } from './bankStatementRules';
 
 // Estados de cuenta bancarios (SPEC ERP-CRM-20): importar el archivo del banco, ver qué movimientos ya están en el libro y crear el documento de los
@@ -14,6 +17,7 @@ import { PAGE_SIZE, STATUSES, STATUS_COLOR, canConfirmSuggestion, canCreateFromL
 const Content = ({ setLoading }) => {
   const s = useBankStatements({ setLoading });
   const { t, money, detail, fileState } = s;
+  const r = useStatementRules({ s, setLoading });
   const fileInput = useRef(null);
 
   const onPick = (event) => {
@@ -107,6 +111,8 @@ const Content = ({ setLoading }) => {
                   <SearchSelect name="statement" label="page.bankStatements.select.statement" inputValue={s.selectedId} onChange={s.onSelectStatement} options={s.statementOptions} />
                 </Colxx>
                 <Colxx xxs="12" md="4" className="d-flex align-items-end justify-content-end gap-2">
+                  <Button color="secondary" size="sm" className="mb-3" onClick={r.fnOpenRules}><i className="bi bi-funnel" /> {t('page.bankStatements.rules.button.rules')}</Button>
+                  <Button color="primary" size="sm" className="mb-3" disabled={!s.selectedId || !s.privileges.canCreate} onClick={r.fnOpenBatch}><i className="bi bi-lightning-charge" /> {t('page.bankStatements.rules.button.apply')}</Button>
                   <Button color="secondary" size="sm" className="mb-3" disabled={!s.selectedId || !s.privileges.canCreate} onClick={s.fnRematch}><i className="bi bi-arrow-repeat" /> {t('page.bankStatements.button.rematch')}</Button>
                   <Button color="danger" size="sm" className="mb-3" disabled={!s.selectedId || !s.privileges.canDelete} onClick={s.fnAskDelete}><i className="bi bi-trash" /> {t('page.bankStatements.button.delete')}</Button>
                 </Colxx>
@@ -135,6 +141,9 @@ const Content = ({ setLoading }) => {
         </Colxx>
       </Row>
       <Confirmation {...s.propsToMsgDelete} />
+      <Confirmation open={Boolean(r.deleteRule)} setOpen={(open) => { if (!open) r.setDeleteRule(null); }} fnOnOk={r.fnConfirmDelete} setCurrentItem={() => {}} title="page.bankStatements.rules.msg.deleteConfirm" textLegend={r.deleteRule ? r.deleteRule.name : ''} />
+      <Modal open={r.rulesOpen} setOpen={(open) => { if (!open) r.fnCloseRules(); }} title="page.bankStatements.rules.title" maxWidth="xl" ModalContent={ModalRules} data={r} />
+      <Modal open={r.batchOpen} setOpen={(open) => { if (!open) r.fnCloseBatch(); }} title="page.bankStatements.rules.batch.title" maxWidth="xl" ModalContent={ModalBatch} data={r} />
       <Modal
         open={Boolean(s.createLine)}
         setOpen={(open) => { if (!open) s.fnCloseCreate(); }}

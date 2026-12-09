@@ -42,6 +42,7 @@ export const useBankStatements = ({ setLoading }) => {
   // --- catálogos para crear documentos
   const [documentTypes, setDocumentTypes] = useState({});
   const [accounts, setAccounts] = useState([]);
+  const [bankOptions, setBankOptions] = useState([]);
   const accountTypeOf = useCallback((code) => (accounts.find((a) => a.value === code) || {}).accountType, [accounts]);
   const costCenters = useDocumentCostCenters(accountTypeOf);
 
@@ -82,6 +83,7 @@ export const useBankStatements = ({ setLoading }) => {
   useEffect(() => {
     loadStatements();
     request.GET(`${BASE}/documentTypes`, (resp) => setDocumentTypes(resp.data || {}), () => {});
+    request.GET('banks/settings/banksAccounts/getSL', (resp) => setBankOptions((resp.data || []).map((b) => ({ value: b.code, label: `${b.code} - ${b.name}` }))), () => {});
     request.GET('accounting/settings/accountants/getSL', (resp) => setAccounts((resp.data || []).map((item) => buildAccountOption(item))), () => {});
   }, [loadStatements]);
 
@@ -254,7 +256,7 @@ export const useBankStatements = ({ setLoading }) => {
     fileState, importing, canImport, fnPickFile, fnClearFile, fnImport,
     statementOptions: statements.map(statementOption), selectedId, onSelectStatement, detail, status, onFilterStatus, search, setSearch, page, setPage, totalPages,
     fnConfirmSuggestion, fnRematch, reload,
-    accounts, costCenters, createLine, form, errors, confirming, creating, typeOptions, documentOptions, accountLabel, onFormChange, fnOpenCreate, fnCloseCreate, fnContinue, fnCreate,
+    accounts, documentTypes, bankOptions, costCenters, createLine, form, errors, confirming, creating, typeOptions, documentOptions, accountLabel, onFormChange, fnOpenCreate, fnCloseCreate, fnContinue, fnCreate,
     setConfirming,
     confirmValues: createLine ? confirmationValues(form, createLine, accountLabel) : null,
     propsToMsgDelete: { open: openDelete, setOpen: setOpenDelete, fnOnOk: fnDelete, setCurrentItem: () => {}, title: 'page.bankStatements.msg.deleteConfirm', textLegend: t('page.bankStatements.msg.deleteLegend') },
