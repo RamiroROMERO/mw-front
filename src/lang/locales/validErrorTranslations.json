@@ -169,6 +169,8 @@
     "bankStatement.balance.mismatch",
     "bankStatement.bank.invalid",
     "bankStatement.book.invalid",
+    "bankStatement.checkNumber.invalid",
+    "bankStatement.checkNumber.required",
     "bankStatement.currency.unsupported",
     "bankStatement.delete.hasDocuments",
     "bankStatement.document.invalid",

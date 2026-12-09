@@ -7,15 +7,21 @@ export const PRIVILEGE = '05.02.012';
 export const STATUSES = ['NONE', 'SUGGESTED', 'MATCHED'];
 export const STATUS_COLOR = { NONE: 'danger', SUGGESTED: 'warning', MATCHED: 'success' };
 
-export const DOCUMENT_TYPES = ['DEBIT_NOTE', 'WITHDRAWAL', 'CREDIT_NOTE', 'DEPOSIT'];
-export const TYPES_BY_DIRECTION = { debit: ['DEBIT_NOTE', 'WITHDRAWAL'], credit: ['CREDIT_NOTE', 'DEPOSIT'] };
+export const DOCUMENT_TYPES = ['DEBIT_NOTE', 'WITHDRAWAL', 'CHECK', 'TRANSFER', 'CREDIT_NOTE', 'DEPOSIT'];
+export const TYPES_BY_DIRECTION = { debit: ['DEBIT_NOTE', 'WITHDRAWAL', 'CHECK', 'TRANSFER'], credit: ['CREDIT_NOTE', 'DEPOSIT'] };
+
+// Cheque y Transferencia llevan beneficiario; el cheque, además, un número entero de hasta 9 dígitos (bco_cheques.nocheque).
+export const HAS_BENEFICIARY = ['CHECK', 'TRANSFER'];
+export const CHECK_NUMBER_PATTERN = /^\d{1,9}$/;
 
 // Mínimos de los DTO de cada documento (CashWithdrawalDTO, DepositDTO): descripción y referencia.
 export const MIN_LENGTHS = {
   DEBIT_NOTE: { description: 0, referenceCode: 0 },
   CREDIT_NOTE: { description: 0, referenceCode: 0 },
   WITHDRAWAL: { description: 5, referenceCode: 5 },
-  DEPOSIT: { description: 5, referenceCode: 3 }
+  DEPOSIT: { description: 5, referenceCode: 3 },
+  CHECK: { description: 0, referenceCode: 0 },
+  TRANSFER: { description: 0, referenceCode: 0 }
 };
 
 const money = (value) => Number(value) || 0;
@@ -41,7 +47,10 @@ export const emptyForm = (line = {}) => ({
   accountCode: '',
   description: String(line.description ?? '').trim(),
   referenceCode: String(line.reference || line.checkNumber || '').trim(),
-  customerName: ''
+  customerName: '',
+  providerName: '',
+  // El número del cheque: el del banco o, si la referencia es solo dígitos, la referencia (como el back).
+  checkNumber: String(line.checkNumber || (/^\d+$/.test(String(line.reference ?? '')) ? line.reference : '') || '').trim()
 });
 
 // Errores por campo del formulario de creación (claves de traducción). Un objeto vacío = se puede continuar.
@@ -54,6 +63,12 @@ export const validateCreateForm = (form, line) => {
   if (String(form.description ?? '').trim().length < min.description) errors.description = 'page.bankStatements.error.description';
   if (String(form.referenceCode ?? '').trim().length < min.referenceCode) errors.referenceCode = 'page.bankStatements.error.referenceCode';
   if (form.type === 'DEPOSIT' && !String(form.customerName || form.description || '').trim()) errors.customerName = 'page.bankStatements.error.customerName';
+  if (HAS_BENEFICIARY.includes(form.type) && !String(form.providerName || form.description || '').trim()) errors.providerName = 'page.bankStatements.error.providerName';
+  if (form.type === 'CHECK') {
+    const number = String(form.checkNumber ?? '').trim();
+    if (!number) errors.checkNumber = 'page.bankStatements.error.checkNumber';
+    else if (!CHECK_NUMBER_PATTERN.test(number)) errors.checkNumber = 'page.bankStatements.error.checkNumberInvalid';
+  }
   return errors;
 };
 
@@ -67,6 +82,8 @@ export const buildCreateBody = (form, costCenters = []) => {
     referenceCode: String(form.referenceCode ?? '').trim()
   };
   if (form.type === 'DEPOSIT') body.customerName = String(form.customerName || form.description || '').trim();
+  if (HAS_BENEFICIARY.includes(form.type)) body.providerName = String(form.providerName || form.description || '').trim();
+  if (form.type === 'CHECK') body.checkNumber = String(form.checkNumber ?? '').trim();
   if (Array.isArray(costCenters) && costCenters.length > 0) body.costCenters = costCenters;
   return body;
 };

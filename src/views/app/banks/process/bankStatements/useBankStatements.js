@@ -173,7 +173,11 @@ export const useBankStatements = ({ setLoading }) => {
   const onFormChange = ({ target: { name, value } }) => {
     setForm((prev) => {
       const next = { ...prev, [name]: value === '0' && ['type', 'documentCode', 'accountCode'].includes(name) ? '' : value };
-      if (name === 'type') next.documentCode = ''; // el documento depende del tipo
+      if (name === 'type') {
+        // el documento depende del tipo; si el tipo solo tiene uno (Cheque) se elige solo
+        const options = (documentTypes && documentTypes[next.type]) || [];
+        next.documentCode = options.length === 1 ? options[0].code : '';
+      }
       return next;
     });
     setErrors((prev) => ({ ...prev, [name]: undefined }));

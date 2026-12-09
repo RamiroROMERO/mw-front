@@ -8,12 +8,13 @@ const debitLine = { id: 5, date: '2026-11-05', reference: 'ZZ1', checkNumber: ''
 const creditLine = { ...debitLine, debit: '0.00', credit: '66.66' };
 
 describe('dirección y tipos', () => {
-  test('un débito del banco solo ofrece Nota de débito y Retiro; un crédito, Nota de crédito y Depósito vario', () => {
+  test('un débito del banco ofrece Nota de débito, Retiro, Cheque y Transferencia; un crédito, Nota de crédito y Depósito vario', () => {
     expect(lineDirection(debitLine)).toBe('debit');
-    expect(typesForLine(debitLine)).toEqual(['DEBIT_NOTE', 'WITHDRAWAL']);
+    expect(typesForLine(debitLine)).toEqual(['DEBIT_NOTE', 'WITHDRAWAL', 'CHECK', 'TRANSFER']);
     expect(lineDirection(creditLine)).toBe('credit');
     expect(typesForLine(creditLine)).toEqual(['CREDIT_NOTE', 'DEPOSIT']);
-    expect(TYPES_BY_DIRECTION.debit).not.toContain('CHEQUE');
+    expect(TYPES_BY_DIRECTION.credit).not.toContain('CHECK');
+    expect(TYPES_BY_DIRECTION.credit).not.toContain('TRANSFER');
   });
   test('el monto de la fila sale del lado que tiene valor', () => {
     expect(lineAmount(debitLine)).toBe(123.45);
@@ -66,6 +67,44 @@ describe('formulario de creación', () => {
     const base = { ...emptyForm(creditLine), type: 'DEPOSIT', documentCode: 'DEP', accountCode: '6010' };
     expect(validateCreateForm(base, creditLine)).toEqual({});
     expect(validateCreateForm({ ...base, description: '     ', customerName: '' }, creditLine).description).toBeDefined();
+  });
+});
+
+describe('Cheque y Transferencia', () => {
+  const base = { ...emptyForm(debitLine), documentCode: 'CH', accountCode: '6010' };
+  test('el número del cheque arranca con el del banco o con la referencia si es solo dígitos', () => {
+    expect(emptyForm({ ...debitLine, reference: '4455', checkNumber: '' }).checkNumber).toBe('4455');
+    expect(emptyForm({ ...debitLine, reference: 'FT25274W36SR', checkNumber: '' }).checkNumber).toBe('');
+    expect(emptyForm({ ...debitLine, reference: 'X', checkNumber: '5521' }).checkNumber).toBe('5521');
+  });
+  test('el cheque exige número entero de hasta 9 dígitos', () => {
+    const form = { ...base, type: 'CHECK', providerName: 'Prov' };
+    expect(validateCreateForm({ ...form, checkNumber: '' }, debitLine).checkNumber).toBe('page.bankStatements.error.checkNumber');
+    expect(validateCreateForm({ ...form, checkNumber: 'ABC' }, debitLine).checkNumber).toBe('page.bankStatements.error.checkNumberInvalid');
+    expect(validateCreateForm({ ...form, checkNumber: '1234567890' }, debitLine).checkNumber).toBe('page.bankStatements.error.checkNumberInvalid');
+    expect(validateCreateForm({ ...form, checkNumber: '123456789' }, debitLine)).toEqual({});
+  });
+  test('cheque y transferencia exigen beneficiario (la descripción vale)', () => {
+    const check = { ...base, type: 'CHECK', checkNumber: '1', description: '', providerName: '' };
+    expect(validateCreateForm(check, debitLine).providerName).toBeDefined();
+    expect(validateCreateForm({ ...check, description: 'Pago' }, debitLine).providerName).toBeUndefined();
+    const transfer = { ...base, type: 'TRANSFER', documentCode: 'TRB', description: '', providerName: '' };
+    expect(validateCreateForm(transfer, debitLine).providerName).toBeDefined();
+    expect(validateCreateForm({ ...transfer, providerName: 'Prov' }, debitLine)).toEqual({});
+  });
+  test('un depósito o una nota no piden beneficiario ni número de cheque', () => {
+    expect(validateCreateForm({ ...base, type: 'DEBIT_NOTE', documentCode: 'NDB' }, debitLine)).toEqual({});
+  });
+  test('el cuerpo del cheque lleva número y beneficiario; el de la transferencia, solo beneficiario', () => {
+    const check = buildCreateBody({ ...base, type: 'CHECK', checkNumber: ' 5521 ', providerName: ' Prov ' });
+    expect(check).toMatchObject({ type: 'CHECK', documentCode: 'CH', checkNumber: '5521', providerName: 'Prov' });
+    const transfer = buildCreateBody({ ...base, type: 'TRANSFER', documentCode: 'TRB', providerName: '', description: 'Pago' });
+    expect(transfer.providerName).toBe('Pago');
+    expect(transfer).not.toHaveProperty('checkNumber');
+    expect(buildCreateBody({ ...base, type: 'WITHDRAWAL' })).not.toHaveProperty('providerName');
+  });
+  test('un tipo del lado crédito no vale para un débito y al revés', () => {
+    expect(validateCreateForm({ ...base, type: 'CHECK', checkNumber: '1', providerName: 'P' }, creditLine).type).toBeDefined();
   });
 });
 

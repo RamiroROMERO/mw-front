@@ -66,6 +66,16 @@ const ModalCreateDocument = ({ data: s }) => {
           <Colxx xxs="12" md="4">
             <InputField name="referenceCode" label="page.bankStatements.field.referenceCode" value={form.referenceCode} onChange={s.onFormChange} maxLength={50} invalid={invalid('referenceCode')} feedbackText={text('referenceCode')} />
           </Colxx>
+          {(form.type === 'CHECK' || form.type === 'TRANSFER') && (
+            <Colxx xxs="12" md={form.type === 'CHECK' ? '8' : '12'}>
+              <InputField name="providerName" label="page.bankStatements.field.providerName" value={form.providerName} onChange={s.onFormChange} maxLength={100} invalid={invalid('providerName')} feedbackText={text('providerName')} />
+            </Colxx>
+          )}
+          {form.type === 'CHECK' && (
+            <Colxx xxs="12" md="4">
+              <InputField name="checkNumber" label="page.bankStatements.field.checkNumber" value={form.checkNumber} onChange={s.onFormChange} maxLength={9} invalid={invalid('checkNumber')} feedbackText={text('checkNumber')} />
+            </Colxx>
+          )}
           {form.type === 'DEPOSIT' && (
             <Colxx xxs="12">
               <InputField name="customerName" label="page.bankStatements.field.customerName" value={form.customerName} onChange={s.onFormChange} maxLength={120} invalid={invalid('customerName')} feedbackText={text('customerName')} />
