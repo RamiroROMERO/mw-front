@@ -972,6 +972,11 @@ const data = [
             icon: 'simple-icon-docs',
             label: 'menu.debCredNotes',
             to: `${adminRoot}/banks/process/debCredNotes`,
+          },
+          {
+            icon: 'iconsminds-bank',
+            label: 'menu.bankStatements',
+            to: `${adminRoot}/banks/process/bankStatements`,
           }
         ],
       },

@@ -93,6 +93,17 @@ const Process = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 10,
+    icon: "large-icon iconsminds-bank",
+    title: "menu.bankStatements",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/banks/process/bankStatements`,
+        { replace: true }
+      );
+    }
   }
   ]
   return (

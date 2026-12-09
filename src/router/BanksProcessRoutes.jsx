@@ -12,6 +12,7 @@ const CustomerDeposits = React.lazy(() => import('@Views/app/banks/process/custo
 const VariousDeposits = React.lazy(() => import('@Views/app/banks/process/variousDeposits'));
 const CashWithdrawal = React.lazy(() => import('@Views/app/banks/process/cashWithdrawal'));
 const DebCredNotes = React.lazy(() => import('@Views/app/banks/process/debCredNotes'));
+const BankStatements = React.lazy(() => import('@Views/app/banks/process/bankStatements'));
 
 const BanksProcessRoutes = (props) => {
   const { setLoading } = props;
@@ -52,6 +53,10 @@ const BanksProcessRoutes = (props) => {
       index
       path="/debCredNotes"
       element={<DebCredNotes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      index
+      path="/bankStatements"
+      element={<BankStatements setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route path={`/*`} element={<PageNotFound />} />
   </Routes>
 }
