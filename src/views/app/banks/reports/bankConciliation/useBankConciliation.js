@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { useForm, useReportPdfPreview } from '@Hooks';
 import { validFloat, formatNumber } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
@@ -8,8 +9,10 @@ import {
   DEBOUNCE_MS, buildPrintRequest, buildTotalsBody, shouldFetchTotals, toPanelTotals, totalsWithoutLines
 } from './bankConciliationTotalsClient';
 import { isClosed } from '../../settings/scheduling/schedulingRules';
+import { applyStatementMarks, statementMarksMessage } from './statementMarks';
 
 export const useBankConciliation = ({ setLoading }) => {
+  const intl = useIntl();
   const [listPeriods, setListPeriods] = useState([]);
   const [listBanks, setListBanks] = useState([]);
   const [totals, setTotals] = useState(() => totalsWithoutLines({ id: 0 }));
@@ -99,6 +102,27 @@ export const useBankConciliation = ({ setLoading }) => {
     }, () => setLoading(false));
   }
 
+  // Marca en banco los documentos que un estado de cuenta importado ya cruzó con el banco en el período (ERP-CRM-20). No guarda: el usuario revisa y guarda.
+  const fnApplyStatement = () => {
+    if (!(id > 0)) {
+      notification('warning', 'page.bankConciliation.msg.selectFirst', 'alert.warning.title');
+      return;
+    }
+    if (lines.length === 0) {
+      notification('warning', 'page.bankConciliation.statement.loadFirst', 'alert.warning.title');
+      return;
+    }
+    setLoading(true);
+    request.GET(`banks/process/conciliations/${id}/statementMarks`, (resp) => {
+      const { bookIds, statements } = resp.data || {};
+      const result = applyStatementMarks(lines, bookIds);
+      setLines(result.lines);
+      const message = statementMarksMessage({ statements, ...result });
+      notification(message.type, { text: intl.formatMessage({ id: message.id }, message.values) }, `alert.${message.type}.title`);
+      setLoading(false);
+    }, () => setLoading(false));
+  }
+
   const fnToggleConBank = (lineId) => {
     setLines((prev) => prev.map((l) => (l.id === lineId ? { ...l, isConBank: !l.isConBank } : l)));
   }
@@ -157,6 +181,11 @@ export const useBankConciliation = ({ setLoading }) => {
         title: 'page.bankConciliation.button.loadDocuments',
         icon: 'bi bi-arrow-repeat',
         onClick: fnLoadDocuments
+      },
+      {
+        title: 'page.bankConciliation.button.applyStatement',
+        icon: 'bi bi-bank',
+        onClick: fnApplyStatement
       },
       {
         title: 'button.print',
