@@ -1715,6 +1715,7 @@ const enLang = {
   "page.users.privileges.modal.addPrivileges.input.moduleName": "Module",
   "page.users.privileges.modal.addPrivileges.privileges.title": "Privileges",
   "page.users.privileges.modal.addPrivileges.options.title": "Options",
+  "page.users.privileges.modal.addPrivileges.general": "General",
   "page.users.privileges.modal.addPrivileges.empty": "There are no pending privileges to assign.",
   "page.users.privileges.modal.addPrivileges.pending": "{count} pending",
   "page.users.privileges.modal.addPrivileges.selected": "{count} selected",

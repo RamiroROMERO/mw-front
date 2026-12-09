@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useIntl } from "react-intl";
-import { Alert, Badge, Button, ModalBody, ModalFooter, Row } from "reactstrap";
+import { Alert, Badge, Button, Card, CardBody, CardTitle, ModalBody, ModalFooter, Row } from "reactstrap";
 import { request } from '@Helpers/core';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import notification from '@Containers/ui/Notifications';
@@ -70,11 +70,16 @@ const ModalNewPriv = (props) => {
     return (
       <>
         <ModalBody>
+          <Card>
+            <CardBody>
+          <CardTitle>{t(`${PREFIX}.general`)}</CardTitle>
           <Alert color="info" className="mb-0 text-center py-4">
             <i className="bi bi-check2-circle d-block mb-2" style={{ fontSize: '2rem' }} />
             <div>{t(`${PREFIX}.empty`)}</div>
             {moduleName && <div className="small mt-1">{moduleName}</div>}
           </Alert>
+            </CardBody>
+          </Card>
         </ModalBody>
         <ModalFooter>
           <Button color="danger" onClick={() => setOpen(false)}>
@@ -88,6 +93,9 @@ const ModalNewPriv = (props) => {
   return (
     <>
       <ModalBody>
+        <Card>
+          <CardBody>
+        <CardTitle>{t(`${PREFIX}.general`)}</CardTitle>
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3 border-bottom">
           <div>
             <span className="text-muted text-small d-block">{t(`${PREFIX}.input.moduleName`)}</span>
@@ -143,6 +151,8 @@ const ModalNewPriv = (props) => {
             </Colxx>
           )}
         </Row>
+          </CardBody>
+        </Card>
       </ModalBody>
       <ModalFooter>
         <Button color="primary" disabled={selected.length === 0} onClick={fnAssignPrivileges}>

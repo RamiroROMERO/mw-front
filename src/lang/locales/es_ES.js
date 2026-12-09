@@ -1746,6 +1746,7 @@ const esLang = {
   "page.users.privileges.modal.addPrivileges.input.moduleName": "Módulo",
   "page.users.privileges.modal.addPrivileges.privileges.title": "Privilegios",
   "page.users.privileges.modal.addPrivileges.options.title": "Opciones",
+  "page.users.privileges.modal.addPrivileges.general": "General",
   "page.users.privileges.modal.addPrivileges.empty": "No hay privilegios pendientes de asignar.",
   "page.users.privileges.modal.addPrivileges.pending": "{count} pendientes",
   "page.users.privileges.modal.addPrivileges.selected": "{count} seleccionados",
