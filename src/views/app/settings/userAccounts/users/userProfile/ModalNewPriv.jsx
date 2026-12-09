@@ -1,59 +1,53 @@
-import { useState, useEffect } from "react";
-import { Button, ModalBody, ModalFooter, Row, Card, CardBody, CardTitle, } from "reactstrap";
-import { IntlMessages } from "@Helpers/Utils";
+import { useState, useMemo } from "react";
+import { useIntl } from "react-intl";
+import { Alert, Badge, Button, ModalBody, ModalFooter, Row } from "reactstrap";
 import { request } from '@Helpers/core';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import notification from '@Containers/ui/Notifications';
-import { Checkbox } from "@Components/checkbox";
 
+const PREFIX = 'page.users.privileges.modal.addPrivileges';
+
+// Asignar privilegios pendientes a un usuario. Con la pestaña de pantallas ("1") se eligen además las opciones crear, editar y eliminar;
+// los permisos especiales no las llevan. Sin privilegios pendientes solo se muestra la leyenda (nada que elegir). Un solo `useIntl` arriba:
+// los textos nunca se piden dentro de condiciones.
 const ModalNewPriv = (props) => {
   const { data, setOpen } = props;
   const { moduleName, listModulesDetail, userData, activeTabPriv, setLoading, fnGetData } = data;
-  const [listModulesFilter, setModulesFilter] = useState([]);
-  const [listPrivSelected, setListPrivSelected] = useState([]);
-  const [optCreate, setOptCreate] = useState(false);
-  const [optUpdate, setOptUpdate] = useState(false);
-  const [optDelete, setOptDelete] = useState(false);
-  const [showOptions, setShowOptions] = useState('block');
-  const [colPrivileges, setColPrivileges] = useState('8');
+  const intl = useIntl();
+  const t = (id, values) => intl.formatMessage({ id }, values);
 
-  const fnChangePrivilegesSel = (list) => {
-    const filterCheked = list.filter(item => item.checked === true);
-    setListPrivSelected(filterCheked);
-  }
+  const withOptions = activeTabPriv === "1";
+  const pending = useMemo(
+    () => listModulesDetail.filter((item) => item.typeId === parseInt(activeTabPriv, 10)),
+    [listModulesDetail, activeTabPriv]
+  );
+  // Como antes, todos arrancan sin marcar: el usuario elige cuáles asignar.
+  const [selected, setSelected] = useState([]);
+  const [options, setOptions] = useState({ fnCreate: false, fnUpdate: false, fnDelete: false });
 
-  const handlePrivilegesChange = e => {
-    const list = listModulesFilter.map((item) => {
-      if (parseInt(e.target.id, 10) === item.id) {
-        item.checked = !item.checked;
-      }
-      return item;
-    });
-    fnChangePrivilegesSel(list);
-  }
+  const isSelected = (id) => selected.includes(id);
+  const toggle = (id) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const allSelected = pending.length > 0 && selected.length === pending.length;
+  const toggleAll = () => setSelected(allSelected ? [] : pending.map((item) => item.id));
+  const toggleOption = (name) => setOptions((prev) => ({ ...prev, [name]: !prev[name] }));
 
   const fnAssignPrivileges = () => {
-    let fnCreate = 0; let fnUpdate = 0; let fnDelete = 0;
-    if (optCreate === true) { fnCreate = 1 } else { fnCreate = 0 };
-    if (optUpdate === true) { fnUpdate = 1 } else { fnUpdate = 0 };
-    if (optDelete === true) { fnDelete = 1 } else { fnDelete = 0 };
-
-    if (listPrivSelected.length === 0) {
+    if (selected.length === 0) {
       notification('warning', 'msg.required.list.privileges', 'alert.warning.title');
       return;
     }
-
-    if (activeTabPriv === "1") {
-      if (fnCreate === 0 && fnUpdate === 0 && fnDelete === 0) {
-        notification('warning', 'msg.required.select', 'alert.warning.title');
-        return;
-      }
+    if (withOptions && !options.fnCreate && !options.fnUpdate && !options.fnDelete) {
+      notification('warning', 'msg.required.select', 'alert.warning.title');
+      return;
     }
 
     // SPEC v2-164-sr: un solo cuerpo { userId, items }; el módulo y el nombre de cada acceso los toma el back del catálogo.
+    const flags = {
+      fnCreate: options.fnCreate ? 1 : 0, fnUpdate: options.fnUpdate ? 1 : 0, fnDelete: options.fnDelete ? 1 : 0
+    };
     const newData = {
       userId: userData.id,
-      items: listPrivSelected.map((item) => ({ code: item.code, fnCreate, fnUpdate, fnDelete, active: 1 }))
+      items: pending.filter((item) => isSelected(item.id)).map((item) => ({ code: item.code, ...flags, active: 1 }))
     };
 
     setLoading(true);
@@ -64,112 +58,102 @@ const ModalNewPriv = (props) => {
     }, () => {
       setLoading(false);
     });
-  }
+  };
 
-  useEffect(() => {
-    if (activeTabPriv === "1") {
-      setShowOptions('block');
-      setColPrivileges('8');
-    } else {
-      setShowOptions('none');
-      setColPrivileges('12');
-    }
-    const filterModule = listModulesDetail.filter((item) => {
-      return item.typeId === parseInt(activeTabPriv, 10);
-    });
-    setModulesFilter(filterModule);
-    fnChangePrivilegesSel(filterModule);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const optionItems = [
+    { name: 'fnCreate', label: `${PREFIX}.check.optCreate`, icon: 'bi bi-plus-circle' },
+    { name: 'fnUpdate', label: `${PREFIX}.check.optUpdate`, icon: 'bi bi-pencil-square' },
+    { name: 'fnDelete', label: `${PREFIX}.check.optDelete`, icon: 'bi bi-trash' }
+  ];
+
+  if (pending.length === 0) {
+    return (
+      <>
+        <ModalBody>
+          <Alert color="info" className="mb-0 text-center py-4">
+            <i className="bi bi-check2-circle d-block mb-2" style={{ fontSize: '2rem' }} />
+            <div>{t(`${PREFIX}.empty`)}</div>
+            {moduleName && <div className="small mt-1">{moduleName}</div>}
+          </Alert>
+        </ModalBody>
+        <ModalFooter>
+          <Button color="danger" onClick={() => setOpen(false)}>
+            <i className="bi bi-box-arrow-right" /> {t('button.exit')}
+          </Button>
+        </ModalFooter>
+      </>
+    );
+  }
 
   return (
     <>
       <ModalBody>
-        <Row className="mb-4">
-          <Colxx xxs="12" xs="12" sm="5" md="5" lg="5">
-            <span className="text-muted text-small d-block">
-              {IntlMessages("page.users.privileges.modal.addPrivileges.input.moduleName")}
-            </span>
-            <h6 className="d-inline">
-              {moduleName}
-            </h6>
-          </Colxx>
-        </Row>
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3 border-bottom">
+          <div>
+            <span className="text-muted text-small d-block">{t(`${PREFIX}.input.moduleName`)}</span>
+            <h5 className="mb-0">{moduleName}</h5>
+          </div>
+          <div className="d-flex align-items-center gap-2">
+            <Badge color="secondary" pill>{t(`${PREFIX}.pending`, { count: pending.length })}</Badge>
+            <Badge color={selected.length ? 'primary' : 'light'} className={selected.length ? '' : 'text-muted'} pill>{t(`${PREFIX}.selected`, { count: selected.length })}</Badge>
+            <Button size="xs" color="primary" outline onClick={toggleAll}>
+              <i className={allSelected ? 'bi bi-square' : 'bi bi-check2-square'} /> {t(allSelected ? `${PREFIX}.selectNone` : `${PREFIX}.selectAll`)}
+            </Button>
+          </div>
+        </div>
         <Row>
-          <Colxx xxs={colPrivileges}>
-            <Card className="mb-3">
-              <CardBody style={{ padding: "15px" }}>
-                <CardTitle>{IntlMessages("page.users.privileges.modal.addPrivileges.privileges.title")}</CardTitle>
-                <Row>
-                  {listModulesFilter.map((item) => {
-                    return (
-                      <Colxx xxs="6" key={item.id}>
-                        <div className="form-check">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            id={item.id}
-                            name={item.id}
-                            onChange={handlePrivilegesChange}
-                            defaultChecked={item.checked}
-                          />
-                          <label className="form-check-label" htmlFor={item.id}>
-                            {item.name}
-                          </label>
-                        </div>
-                      </Colxx>
-                    )
-                  })}
-                </Row>
-              </CardBody>
-            </Card>
+          <Colxx xxs="12" lg={withOptions ? '8' : '12'} className="mb-3">
+            <div className="small text-muted mb-2">{t(`${PREFIX}.privileges.title`)}</div>
+            <div style={{ maxHeight: '52vh', overflowY: 'auto' }} className="pe-1">
+              <Row className="g-2">
+                {pending.map((item) => (
+                  <Colxx xxs="12" md={withOptions ? '12' : '6'} key={item.id}>
+                    <label
+                      htmlFor={`priv-${item.id}`}
+                      className={`d-flex align-items-center gap-2 mb-0 px-3 py-2 border rounded ${isSelected(item.id) ? 'border-primary' : ''}`}
+                      style={{ cursor: 'pointer', background: isSelected(item.id) ? 'rgba(13,110,253,0.08)' : undefined }}
+                    >
+                      <input className="form-check-input mt-0" type="checkbox" id={`priv-${item.id}`} checked={isSelected(item.id)} onChange={() => toggle(item.id)} />
+                      <span className="flex-grow-1">{item.name}</span>
+                      <span className="small text-muted">{item.code}</span>
+                    </label>
+                  </Colxx>
+                ))}
+              </Row>
+            </div>
           </Colxx>
-          <Colxx xxs="4" style={{ display: showOptions }}>
-            <Card className="mb-3">
-              <CardBody style={{ padding: "15px" }}>
-                <CardTitle>{IntlMessages("page.users.privileges.modal.addPrivileges.options.title")}</CardTitle>
-                <Row>
-                  <Colxx xxs="12">
-                    <Checkbox
-                      name="optCreate"
-                      value={optCreate}
-                      onChange={({ target }) => setOptCreate(target.checked)}
-                      label="page.users.privileges.modal.addPrivileges.check.optCreate"
-                    />
-                  </Colxx>
-                  <Colxx xxs="12">
-                    <Checkbox
-                      name="optUpdate"
-                      value={optUpdate}
-                      onChange={({ target }) => setOptUpdate(target.checked)}
-                      label="page.users.privileges.modal.addPrivileges.check.optUpdate"
-                    />
-                  </Colxx>
-                  <Colxx xxs="12">
-                    <Checkbox
-                      name="optDelete"
-                      value={optDelete}
-                      onChange={({ target }) => setOptDelete(target.checked)}
-                      label="page.users.privileges.modal.addPrivileges.check.optDelete"
-                    />
-                  </Colxx>
-                </Row>
-              </CardBody>
-            </Card>
-          </Colxx>
+          {withOptions && (
+            <Colxx xxs="12" lg="4" className="mb-3">
+              <div className="small text-muted mb-2">{t(`${PREFIX}.options.title`)}</div>
+              <div className="d-flex flex-column gap-2">
+                {optionItems.map((opt) => (
+                  <label
+                    key={opt.name}
+                    htmlFor={`opt-${opt.name}`}
+                    className={`d-flex align-items-center gap-2 mb-0 px-3 py-2 border rounded ${options[opt.name] ? 'border-primary' : ''}`}
+                    style={{ cursor: 'pointer', background: options[opt.name] ? 'rgba(13,110,253,0.08)' : undefined }}
+                  >
+                    <input className="form-check-input mt-0" type="checkbox" id={`opt-${opt.name}`} checked={options[opt.name]} onChange={() => toggleOption(opt.name)} />
+                    <i className={opt.icon} />
+                    <span>{t(opt.label)}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="small text-muted mt-2">{t(`${PREFIX}.options.hint`)}</div>
+            </Colxx>
+          )}
         </Row>
       </ModalBody>
       <ModalFooter>
-        <Button color="primary" onClick={fnAssignPrivileges}><i className="iconsminds-save" />
-          {` ${IntlMessages("button.save")}`}
+        <Button color="primary" disabled={selected.length === 0} onClick={fnAssignPrivileges}>
+          <i className="iconsminds-save" /> {t('button.save')}
         </Button>
-        <Button color="danger" onClick={() => { setOpen(false) }} >
-          <i className="bi bi-box-arrow-right" />
-          {` ${IntlMessages('button.exit')}`}
+        <Button color="danger" onClick={() => setOpen(false)}>
+          <i className="bi bi-box-arrow-right" /> {t('button.exit')}
         </Button>
       </ModalFooter>
     </>
-  )
-}
+  );
+};
 
 export default ModalNewPriv;
