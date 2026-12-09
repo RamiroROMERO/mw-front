@@ -52,7 +52,7 @@
     "redux": "^5.0.0",
     "redux-saga": "^1.2.3",
     "uuid": "^14.0.1",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@babel/parser": "^7.29.15",
