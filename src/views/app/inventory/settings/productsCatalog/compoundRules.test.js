@@ -11,17 +11,18 @@ const COMP = 'page.productsCatalog.error.comp';
 const fieldsOf = (form, opts = { fatherCode: FATHER }) => Object.keys(validateComponent(form, opts)).sort();
 
 describe('isValidQty', () => {
-  it.each([[0.01], [1], [2.5], [100], [0.1], [1.1], [4.35], [1.15], ['2.5'], ['0.01'], [99999999.99]])('acepta %p', (qty) => {
+  it.each([[0.01], [1], [2.5], [100], [0.1], [1.1], [4.35], [1.15], ['2.5'], ['0.01'], [99999.99999], [0.03125], [0.00001], [1.005], ['0.12345']])('acepta %p', (qty) => {
     expect(isValidQty(qty)).toBe(true);
   });
 
-  it.each([[0], [-1], [-0.01], [1.234], [0.001], [0.005], [2.505], ['1.234'], ['abc'], [''], ['  '], [null], [undefined], [NaN], [Infinity], [true], [[]], [{}]])('rechaza %p', (qty) => {
+  it.each([[0], [-1], [-0.01], [1.234567], [0.000001], [0.000005], [100000], ['1.234567'], ['abc'], [''], ['  '], [null], [undefined], [NaN], [Infinity], [true], [[]], [{}]])('rechaza %p', (qty) => {
     expect(isValidQty(qty)).toBe(false);
   });
 
   it('no se deja engañar por el ruido de coma flotante', () => {
     expect(isValidQty(0.1 + 0.2)).toBe(false);
-    expect(isValidQty(1.005)).toBe(false);
+    expect(isValidQty(1.005)).toBe(true);
+    expect(isValidQty(1e-7)).toBe(false);
   });
 });
 
@@ -62,7 +63,7 @@ describe('validateComponent: alta', () => {
     });
   });
 
-  it.each([[0], [-1], [1.234], ['1.234'], ['abc'], [true], [NaN]])('cantidad %p se rechaza como inválida', (qty) => {
+  it.each([[0], [-1], [1.234567], ['1.234567'], ['abc'], [true], [NaN]])('cantidad %p se rechaza como inválida', (qty) => {
     expect(validateComponent({ ...VALID, qty }, { fatherCode: FATHER })).toEqual({ qty: `${COMP}.qty` });
   });
 
@@ -84,7 +85,7 @@ describe('validateComponent: edición', () => {
 
   it('la unidad y la cantidad se siguen validando', () => {
     expect(validateComponent({ unitedOut: '', qty: '' }, { isEdit: true })).toEqual({ unitedOut: `${COMP}.unit`, qty: `${COMP}.qtyRequired` });
-    expect(validateComponent({ unitedOut: 'CAJ', qty: 1.234 }, { isEdit: true })).toEqual({ qty: `${COMP}.qty` });
+    expect(validateComponent({ unitedOut: 'CAJ', qty: 1.234567 }, { isEdit: true })).toEqual({ qty: `${COMP}.qty` });
   });
 });
 

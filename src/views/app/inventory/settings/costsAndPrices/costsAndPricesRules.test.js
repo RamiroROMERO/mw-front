@@ -1,51 +1,54 @@
 import { describe, it, expect } from 'vitest';
 import {
-  LIMITS, MAX_ROWS, PRODUCT_FIELDS, COSTS_PRIVILEGE_CODE, hasCostsPrivilege, hasCostChanged, validateRow, validateRows, firstProblem,
+  LIMITS, MAX_ROWS, PRODUCT_FIELDS, EDITABLE_FIELDS, COSTS_PRIVILEGE_CODE, hasCostsPrivilege, hasCostChanged, validateRow, validateRows, firstProblem,
   applyRowChange, buildSavePayload, mapOriginalCosts
 } from './costsAndPricesRules';
 
-// Mismos casos que CostsAndPricesRowsDTO.test.js y CostsAndPricesService.test.js del back.
+// Mismos casos que CostsAndPricesRowsDTO.test.js y CostsAndPricesService.test.js del back: la pantalla SOLO edita costo y precios.
 const ROW = {
-  rowKey: '5_70', productId: 5, distId: 70, code: 'A-1', productType: 1, name: 'Arroz', description: 'Grano', typeId: 1, tradeId: 2, packId: 3,
-  submConversion: 12, undinId: 4, paymentTax: true, percentTax: '15.00', costValue: 10, undoutId: 3, valChange: 1,
+  rowKey: '5_70', productId: 5, distId: 70, code: 'A-1', productType: 1, name: 'Arroz', costValue: 10, undOutName: 'Caja',
   localMinPrice: 12, localMedPrice: 13, localMaxPrice: 14, foranMinPrice: 15, foranMedPrice: 16, foranMaxPrice: 17, edited: true
 };
 const ctx = { originalCost: 10, canEditCosts: true };
 const fieldsOf = (patch, context = ctx) => Object.keys(validateRow({ ...ROW, ...patch }, context)).sort();
 
-describe('validateRow: textos e identificadores', () => {
-  it('una fila válida no tiene errores', () => expect(validateRow(ROW, ctx)).toEqual({}));
-  it('name obligatorio; 120 pasa y 121 no', () => {
-    [undefined, null, '', '   '].forEach((v) => expect(fieldsOf({ name: v })).toEqual(['name']));
-    expect(fieldsOf({ name: 'a'.repeat(120) })).toEqual([]);
-    expect(validateRow({ ...ROW, name: 'a'.repeat(121) }, ctx)).toEqual({ name: 'page.costsAndPrices.error.length' });
+describe('alcance: solo costo y precios', () => {
+  it('los únicos campos editables son el costo y los seis precios', () => {
+    expect(EDITABLE_FIELDS).toEqual(['costValue', 'localMinPrice', 'localMedPrice', 'localMaxPrice', 'foranMinPrice', 'foranMedPrice', 'foranMaxPrice']);
+    expect(PRODUCT_FIELDS).toEqual(['costValue']);
   });
-  it('description opcional; 120 pasa y 121 no', () => {
-    expect(fieldsOf({ description: '' })).toEqual([]);
-    expect(fieldsOf({ description: undefined })).toEqual([]);
-    expect(fieldsOf({ description: 'a'.repeat(120) })).toEqual([]);
-    expect(fieldsOf({ description: 'a'.repeat(121) })).toEqual(['description']);
+  it('applyRowChange ignora cualquier otro campo (nombre, marca, impuesto, factor...)', () => {
+    const rows = [{ ...ROW, edited: false }];
+    for (const field of ['name', 'description', 'typeId', 'tradeId', 'packId', 'undinId', 'submConversion', 'paymentTax', 'percentTax', 'valChange', 'undoutId']) {
+      expect(applyRowChange(rows, '5_70', field, 'X')).toBe(rows);
+    }
   });
-  it.each(['typeId', 'tradeId', 'packId', 'undinId'])('%s obligatorio, entero mayor a 0', (field) => {
-    [undefined, null, '', 0, -2, 1.5, 'x'].forEach((v) => expect(fieldsOf({ [field]: v })).toEqual([field]));
-    expect(fieldsOf({ [field]: '9' })).toEqual([]);
+  it('buildSavePayload envía solo costo y precios (nada del producto)', () => {
+    const [p] = buildSavePayload([{ ...ROW, name: 'HACK', typeId: 9, percentTax: 18, valChange: 50 }]);
+    expect(Object.keys(p).sort()).toEqual(['code', 'costValue', 'distId', 'foranMaxPrice', 'foranMedPrice', 'foranMinPrice', 'localMaxPrice', 'localMedPrice', 'localMinPrice', 'productId']);
   });
 });
 
-describe('validateRow: impuesto y factores', () => {
-  it('percentTax solo 0, 15 o 18 (llega como "15.00")', () => {
-    [0, '0.00', 15, '15.00', '18.00'].forEach((v) => expect(fieldsOf({ percentTax: v, paymentTax: false })).toEqual([]));
-    [10, '', undefined, 'x', -1].forEach((v) => expect(validateRow({ ...ROW, percentTax: v }, ctx)).toEqual({ percentTax: 'page.costsAndPrices.error.taxPercent' }));
+describe('validateRow: costo', () => {
+  it('una fila válida no tiene errores', () => expect(validateRow(ROW, ctx)).toEqual({}));
+  it('costValue obligatorio, número, no negativo y con tope decimal(17,5)', () => {
+    [undefined, '', 'x'].forEach((v) => expect(fieldsOf({ costValue: v })).toEqual(['costValue']));
+    expect(validateRow({ ...ROW, costValue: -1 }, ctx).costValue).toBe('page.costsAndPrices.error.negative');
+    expect(fieldsOf({ costValue: LIMITS.costValue }, { originalCost: LIMITS.costValue, canEditCosts: true })).toEqual([]);
+    expect(fieldsOf({ costValue: 100000000000 })).toEqual(['costValue']);
   });
-  it('con impuesto activo el porcentaje debe ser mayor a 0; sin impuesto puede ser 0', () => {
-    expect(validateRow({ ...ROW, paymentTax: true, percentTax: '0.00' }, ctx)).toEqual({ percentTax: 'page.costsAndPrices.error.taxRequired' });
-    expect(fieldsOf({ paymentTax: false, percentTax: '0.00' })).toEqual([]);
+  it('cambiar el costo sin el privilegio se rechaza; sin cambiarlo no importa el privilegio', () => {
+    expect(validateRow({ ...ROW, costValue: 11 }, { originalCost: 10, canEditCosts: false })).toEqual({ costValue: 'page.costsAndPrices.error.costForbidden' });
+    expect(validateRow(ROW, { originalCost: 10, canEditCosts: false })).toEqual({});
   });
-  it.each([['submConversion', Number('999999999.99999')], ['valChange', Number('9999999.99999')]])('%s: mayor a 0, con tope de la columna', (field, max) => {
-    [undefined, '', 0, -1, 'x'].forEach((v) => expect(fieldsOf({ [field]: v })).toEqual([field]));
-    expect(fieldsOf({ [field]: 0.00001 })).toEqual([]);
-    expect(fieldsOf({ [field]: max })).toEqual([]);
-    expect(fieldsOf({ [field]: max + 1 })).toEqual([field]);
+  it('un producto no puede quedar en costo 0 al cambiarlo; un servicio sí; el costo 0 que ya tenía no estorba', () => {
+    expect(validateRow({ ...ROW, costValue: 0 }, ctx)).toEqual({ costValue: 'page.costsAndPrices.error.costZero' });
+    expect(validateRow({ ...ROW, productType: 2, costValue: 0 }, ctx)).toEqual({});
+    expect(validateRow({ ...ROW, costValue: 0 }, { originalCost: 0, canEditCosts: false })).toEqual({});
+  });
+  it('el costo se compara a 5 decimales', () => {
+    expect(hasCostChanged({ costValue: '10.000001' }, 10)).toBe(false);
+    expect(hasCostChanged({ costValue: '10.00001' }, 10)).toBe(true);
   });
 });
 
@@ -59,117 +62,60 @@ describe('validateRow: precios', () => {
   it.each(['foranMinPrice', 'foranMedPrice', 'foranMaxPrice'])('%s opcional, no negativo, tope 999999.99', (field) => {
     [undefined, null, '', 0].forEach((v) => expect(fieldsOf({ [field]: v })).toEqual([]));
     [-1, 'x'].forEach((v) => expect(fieldsOf({ [field]: v })).toEqual([field]));
-    expect(fieldsOf({ [field]: 999999.99 })).toEqual([]);
+    expect(fieldsOf({ [field]: LIMITS.foranPrice })).toEqual([]);
     expect(fieldsOf({ [field]: 1000000 })).toEqual([field]);
   });
-  it('los valores llegan como texto desde las celdas', () => {
-    expect(fieldsOf({ costValue: '10.5', valChange: '1', localMinPrice: '12.50', foranMinPrice: '' }, { originalCost: 10.5, canEditCosts: true })).toEqual([]);
+  it('una fila sin distribución no valida precios (solo el costo)', () => {
+    expect(validateRow({ ...ROW, distId: null, localMinPrice: '', localMedPrice: undefined, localMaxPrice: 0 }, ctx)).toEqual({});
   });
-});
-
-describe('validateRow: costo', () => {
-  it('obligatorio, negativo no, tope decimal(17,5)', () => {
-    [undefined, '', 'x', -0.01].forEach((v) => expect(fieldsOf({ costValue: v })).toEqual(['costValue']));
-    expect(fieldsOf({ costValue: LIMITS.costValue }, { originalCost: LIMITS.costValue, canEditCosts: false })).toEqual([]);
-    expect(fieldsOf({ costValue: 100000000000 })).toEqual(['costValue']);
-  });
-  it('sin cambio de costo no pide el privilegio (se edita un precio sin tocar el costo)', () => {
-    expect(fieldsOf({ costValue: '10.00' }, { originalCost: '10.00000', canEditCosts: false })).toEqual([]);
-  });
-  it('cambiar el costo sin 99.02.005 se marca (el back rechazaría todo el lote con 403)', () => {
-    expect(validateRow({ ...ROW, costValue: 11 }, { originalCost: 10, canEditCosts: false })).toEqual({ costValue: 'page.costsAndPrices.error.costForbidden' });
-    expect(fieldsOf({ costValue: 11 }, { originalCost: 10, canEditCosts: true })).toEqual([]);
-  });
-  it('un producto no puede quedar con costo 0 al cambiarlo; un servicio sí', () => {
-    expect(validateRow({ ...ROW, costValue: 0 }, ctx)).toEqual({ costValue: 'page.costsAndPrices.error.costZero' });
-    expect(fieldsOf({ costValue: 0, productType: 2 })).toEqual([]);
-  });
-  it('el costo 0 que el producto ya tenía no bloquea editar otros campos (hay 99 productos así)', () => {
-    expect(fieldsOf({ costValue: 0 }, { originalCost: '0.00000', canEditCosts: false })).toEqual([]);
-  });
-  it('el costo en cero se avisa antes que la falta de privilegio', () => {
-    expect(validateRow({ ...ROW, costValue: 0 }, { originalCost: 10, canEditCosts: false })).toEqual({ costValue: 'page.costsAndPrices.error.costZero' });
-  });
-});
-
-describe('hasCostChanged', () => {
-  it('compara a 5 decimales y con textos', () => {
-    expect(hasCostChanged({ costValue: '10.00' }, '10.00000')).toBe(false);
-    expect(hasCostChanged({ costValue: 10.000001 }, 10)).toBe(false);
-    expect(hasCostChanged({ costValue: 10.00001 }, 10)).toBe(true);
-    expect(hasCostChanged({ costValue: '' }, 10)).toBe(true);
-    expect(hasCostChanged({ costValue: 'x' }, 10)).toBe(true);
+  it('varios errores en una fila se reportan todos', () => {
+    expect(fieldsOf({ costValue: '', localMinPrice: 0, localMaxPrice: 'x' })).toEqual(['costValue', 'localMaxPrice', 'localMinPrice']);
   });
 });
 
 describe('validateRows y firstProblem', () => {
-  it('reúne los errores por fila y reporta el primero con su código', () => {
-    const rows = [ROW, { ...ROW, rowKey: '6_80', code: 'B-2', name: '', localMinPrice: 0 }];
-    const { rowErrors, tooMany } = validateRows(rows, { originalCosts: { '5_70': 10, '6_80': 10 }, canEditCosts: true });
-    expect(Object.keys(rowErrors)).toEqual(['6_80']);
-    expect(firstProblem(rows, rowErrors)).toEqual({ rowKey: '6_80', code: 'B-2', field: 'name', id: 'page.costsAndPrices.error.required' });
+  it('valida solo lo recibido y usa el costo original de cada fila', () => {
+    const rows = [{ ...ROW, rowKey: 'a', costValue: 11 }, { ...ROW, rowKey: 'b', localMinPrice: 0 }];
+    const { rowErrors, tooMany } = validateRows(rows, { originalCosts: { a: 10, b: 10 }, canEditCosts: false });
+    expect(Object.keys(rowErrors).sort()).toEqual(['a', 'b']);
+    expect(rowErrors.a).toEqual({ costValue: 'page.costsAndPrices.error.costForbidden' });
     expect(tooMany).toBe(false);
+    expect(validateRows(Array.from({ length: MAX_ROWS + 1 }, (_, i) => ({ ...ROW, rowKey: String(i) })), { originalCosts: {}, canEditCosts: true }).tooMany).toBe(true);
   });
-  it('sin errores firstProblem es null', () => {
-    const { rowErrors } = validateRows([ROW], { originalCosts: { '5_70': 10 }, canEditCosts: true });
-    expect(firstProblem([ROW], rowErrors)).toBeNull();
-  });
-  it('1000 filas pasan y 1001 no', () => {
-    const many = (n) => Array.from({ length: n }, (_, i) => ({ ...ROW, rowKey: `k${i}` }));
-    expect(validateRows(many(MAX_ROWS), { canEditCosts: true, originalCosts: {} }).tooMany).toBe(false);
-    expect(validateRows(many(MAX_ROWS + 1), { canEditCosts: true, originalCosts: {} }).tooMany).toBe(true);
+  it('firstProblem devuelve el primero con su código de producto', () => {
+    expect(firstProblem([{ ...ROW, rowKey: 'a', code: 'X-9' }], { a: { localMedPrice: 'e1', costValue: 'e2' } })).toEqual({ rowKey: 'a', code: 'X-9', field: 'localMedPrice', id: 'e1' });
+    expect(firstProblem([ROW], {})).toBeNull();
   });
 });
 
 describe('applyRowChange', () => {
   const rows = [
-    { ...ROW, edited: false },
-    { ...ROW, rowKey: '5_71', distId: 71, undoutId: 4, edited: false },
-    { ...ROW, rowKey: '6_80', productId: 6, distId: 80, code: 'B-2', edited: false }
+    { ...ROW, rowKey: '5_70', distId: 70, edited: false }, { ...ROW, rowKey: '5_71', distId: 71, edited: false },
+    { ...ROW, rowKey: '6_80', productId: 6, distId: 80, edited: false }
   ];
-  it('un campo del producto se copia a las demás filas del mismo producto y las marca editadas', () => {
-    const next = applyRowChange(rows, '5_70', 'name', 'Nuevo');
-    expect(next.map((r) => [r.name, r.edited])).toEqual([['Nuevo', true], ['Nuevo', true], ['Arroz', false]]);
+  it('el costo se copia a las demás filas del mismo producto y no a otros productos', () => {
+    const next = applyRowChange(rows, '5_70', 'costValue', '20');
+    expect(next.map((r) => r.costValue)).toEqual(['20', '20', 10]);
+    expect(next.map((r) => r.edited)).toEqual([true, true, false]);
   });
-  it.each(PRODUCT_FIELDS)('%s es un campo del producto', (field) => {
-    const next = applyRowChange(rows, '5_70', field, 'v');
-    expect(next[1][field]).toBe('v');
-  });
-  it('un campo de la distribución solo cambia su fila', () => {
+  it('un precio solo cambia su fila', () => {
     const next = applyRowChange(rows, '5_70', 'localMinPrice', '99');
-    expect(next.map((r) => [r.localMinPrice, r.edited])).toEqual([['99', true], [12, false], [12, false]]);
+    expect(next.map((r) => r.localMinPrice)).toEqual(['99', 12, 12]);
+    expect(next.map((r) => r.edited)).toEqual([true, false, false]);
   });
-  it('una fila inexistente no cambia nada', () => expect(applyRowChange(rows, 'zz', 'name', 'x')).toBe(rows));
-  it('no muta el arreglo de entrada', () => {
-    applyRowChange(rows, '5_70', 'name', 'Nuevo');
-    expect(rows[0].name).toBe('Arroz');
-  });
+  it('una fila inexistente no cambia nada', () => expect(applyRowChange(rows, 'x', 'costValue', '1')).toBe(rows));
 });
 
-describe('buildSavePayload', () => {
-  it('solo las filas editadas, con números y foráneos vacíos en 0', () => {
-    const rows = [
-      { ...ROW, name: ' Arroz ', submConversion: '12', costValue: '10.5', foranMinPrice: '', foranMedPrice: null, foranMaxPrice: '3', paymentTax: 1, percentTax: '15.00' },
-      { ...ROW, rowKey: 'x', edited: false }
-    ];
-    const payload = buildSavePayload(rows);
-    expect(payload).toHaveLength(1);
-    expect(payload[0]).toEqual({
-      productId: 5, distId: 70, code: 'A-1', name: 'Arroz', description: 'Grano', typeId: 1, tradeId: 2, packId: 3, submConversion: 12, undinId: 4,
-      paymentTax: true, percentTax: 15, costValue: 10.5, undoutId: 3, valChange: 1,
-      localMinPrice: 12, localMedPrice: 13, localMaxPrice: 14, foranMinPrice: 0, foranMedPrice: 0, foranMaxPrice: 3
-    });
+describe('buildSavePayload y privilegio', () => {
+  it('solo las editadas; foráneos vacíos como 0', () => {
+    const out = buildSavePayload([{ ...ROW, foranMinPrice: '', foranMedPrice: undefined, foranMaxPrice: null }, { ...ROW, rowKey: 'z', edited: false }]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ productId: 5, distId: 70, costValue: 10, foranMinPrice: 0, foranMedPrice: 0, foranMaxPrice: 0 });
   });
-});
-
-describe('privilegio y costos de partida', () => {
-  it('99.02.005 activo', () => {
+  it('costos originales por fila y privilegio 99.02.005', () => {
+    expect(mapOriginalCosts([{ rowKey: 'a', costValue: 3 }])).toEqual({ a: 3 });
     expect(COSTS_PRIVILEGE_CODE).toBe('99.02.005');
     expect(hasCostsPrivilege({ active: 1 })).toBe(true);
-    expect(hasCostsPrivilege({ active: 0 })).toBe(false);
-    expect(hasCostsPrivilege(undefined)).toBe(false);
-  });
-  it('mapOriginalCosts indexa por rowKey', () => {
-    expect(mapOriginalCosts([ROW, { ...ROW, rowKey: 'b', costValue: 3 }])).toEqual({ '5_70': 10, b: 3 });
+    expect(hasCostsPrivilege(null)).toBe(false);
   });
 });

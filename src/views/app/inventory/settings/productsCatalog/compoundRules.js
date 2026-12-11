@@ -3,7 +3,7 @@
 // ya se sabe rechazada. Mismos casos que ComponentDTO.test.js, componentRules.test.js y ComponentService.create.test.js del back.
 //
 // Nombres de la API (`products/:id/components`): `productCode` (componente), `unitedOut` (CÓDIGO de la unidad de salida, no el
-// id), `qty` (mayor a 0, máximo 2 decimales), y en la lista `id`, `productName`.
+// id), `qty` (mayor a 0, máximo 5 decimales), y en la lista `id`, `productName`.
 
 import { round2 } from './priceRules';
 
@@ -25,11 +25,11 @@ export const mapComponentToForm = (row) => ({
   qty: isBlank(row.qty) ? '' : String(row.qty)
 });
 
-// La cantidad es un número mayor a 0 con como máximo 2 decimales (round2 desplaza el punto sobre el texto, sin toFixed:
-// 1.005 y 0.1 + 0.2 no son cantidades válidas, igual que en el back).
+// La cantidad es un número mayor a 0 con como máximo 5 decimales (la columna es DECIMAL(10,5): hasta 99999.99999), validado por el texto del número como en el back:
+// 0.1 + 0.2 (ruido de coma flotante) no es válida; 1.005 y 0.03125 sí.
 export const isValidQty = (value) => {
   const n = toNumber(value);
-  return Number.isFinite(n) && n > 0 && round2(n) === n;
+  return Number.isFinite(n) && n > 0 && n <= 99999.99999 && /^\d+(\.\d{1,5})?$/.test(String(n));
 };
 
 // El botón "Compuesto" solo se activa con "Producto compuesto" marcado y un producto guardado (SPEC v2-11-sr, paso 12).

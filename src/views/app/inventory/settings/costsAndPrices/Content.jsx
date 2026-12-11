@@ -3,17 +3,14 @@ import { Card, CardBody, Row, Button, Input } from 'reactstrap';
 import { IntlMessages } from "@Helpers/Utils";
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
-import { SimpleSelect } from '@Components/simpleSelect';
-import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import ReactTable from '@Components/reactTable';
 import useCostsAndPrices from './useCostsAndPrices';
-import { MAX_DESCRIPTION, MAX_NAME } from './costsAndPricesRules';
 import { countPages, describeRange } from '@Components/modalSearch/searchRules';
 
 const CostsAndPrices = ({ setLoading, canEditCosts = false }) => {
 
   const intl = useIntl();
-  const { dataFull, search, setSearch, currentPage, setCurrentPage, pageSize, pagination, listClassifications, listMeasurementUnits, listPackagingUnits, listMarks, listTaxPercent,
+  const { dataFull, search, setSearch, currentPage, setCurrentPage, pageSize, pagination,
     rowErrors, fnRowChange, fnSave, fnExport } = useCostsAndPrices({ setLoading, canEditCosts });
 
   // Marca la celda con error (borde rojo y el motivo al pasar el mouse); los errores solo existen después de intentar guardar.
@@ -23,13 +20,12 @@ const CostsAndPrices = ({ setLoading, canEditCosts = false }) => {
     return id ? <div className="border border-danger rounded" title={intl.formatMessage({ id })}>{node}</div> : node;
   };
 
-  const inputCell = (field, { maxLength, disabled = false } = {}) => function InputCell({ row }) {
+  const inputCell = (field, { disabled = false } = {}) => function InputCell({ row }) {
     return withError(row, field, (
       <Input
         bsSize="sm"
         type="text"
-        inputMode={maxLength ? undefined : 'decimal'}
-        maxLength={maxLength}
+        inputMode="decimal"
         disabled={disabled}
         invalid={!!errorOf(row, field)}
         value={row.original[field] ?? ''}
@@ -38,39 +34,13 @@ const CostsAndPrices = ({ setLoading, canEditCosts = false }) => {
     ));
   };
 
-  const searchSelectCell = (field, options) => function SearchSelectCell({ row }) {
-    return withError(row, field, (
-      <SearchSelect
-        name={field}
-        inputValue={row.original[field]}
-        options={options}
-        onChange={(e) => fnRowChange(row.original.rowKey, field, e.target.value)}
-      />
-    ));
+  // Los precios pertenecen a la distribución: una fila sin distribución no los tiene.
+  const priceCell = (field) => function PriceCell({ row }) {
+    if (!(Number(row.original.distId) > 0)) return <span className="text-muted">-</span>;
+    return inputCell(field)({ row });
   };
 
-  function TaxCell({ row }) {
-    return (
-      <input
-        type="checkbox"
-        checked={row.original.paymentTax}
-        onChange={(e) => fnRowChange(row.original.rowKey, 'paymentTax', e.target.checked)}
-      />
-    );
-  }
-
-  function TaxPercentCell({ row }) {
-    return withError(row, 'percentTax', (
-      <SimpleSelect
-        name="percentTax"
-        value={row.original.percentTax}
-        options={listTaxPercent}
-        onChange={(e) => fnRowChange(row.original.rowKey, 'percentTax', e.target.value)}
-      />
-    ));
-  }
-
-  // La unidad de salida de una distribución no se puede cambiar (SPEC v2-09-sr): se muestra como texto.
+  // La unidad de salida de una distribución se muestra como referencia (no se edita aquí).
   function OutputUnitCell({ row }) {
     return <span>{String(row.original.undOutName || '').toUpperCase()}</span>;
   }
@@ -89,24 +59,15 @@ const CostsAndPrices = ({ setLoading, canEditCosts = false }) => {
 
   const columns = [
     { header: IntlMessages("page.costsAndPrices.table.code"), accessorKey: "code", ...stickyStyle(CODE_WIDTH, 0) },
-    { header: IntlMessages("page.costsAndPrices.table.name"), accessorKey: "name", cell: inputCell('name', { maxLength: MAX_NAME }), ...stickyStyle(NAME_WIDTH, CODE_WIDTH) },
-    { header: IntlMessages("page.costsAndPrices.table.description"), accessorKey: "description", cell: inputCell('description', { maxLength: MAX_DESCRIPTION }), ...widthStyle(220) },
-    { header: IntlMessages("page.costsAndPrices.table.trademark"), accessorKey: "tradeId", cell: searchSelectCell('tradeId', listMarks), ...widthStyle(240) },
-    { header: IntlMessages("page.costsAndPrices.table.classification"), accessorKey: "typeId", cell: searchSelectCell('typeId', listClassifications), ...widthStyle(240) },
-    { header: IntlMessages("page.costsAndPrices.table.packaging"), accessorKey: "packId", cell: searchSelectCell('packId', listPackagingUnits), ...widthStyle(240) },
-    { header: IntlMessages("page.costsAndPrices.table.submConversion"), accessorKey: "submConversion", cell: inputCell('submConversion'), ...widthStyle(100) },
-    { header: IntlMessages("page.costsAndPrices.table.inputUnit"), accessorKey: "undinId", cell: searchSelectCell('undinId', listMeasurementUnits), ...widthStyle(240) },
-    { header: IntlMessages("page.costsAndPrices.table.tax"), accessorKey: "paymentTax", cell: TaxCell, ...widthStyle(60) },
-    { header: IntlMessages("page.costsAndPrices.table.taxPercent"), accessorKey: "percentTax", cell: TaxPercentCell, ...widthStyle(110) },
-    { header: IntlMessages("page.costsAndPrices.table.cost"), accessorKey: "costValue", cell: inputCell('costValue', { disabled: !canEditCosts }), ...widthStyle(110) },
+    { header: IntlMessages("page.costsAndPrices.table.name"), accessorKey: "name", ...stickyStyle(NAME_WIDTH, CODE_WIDTH) },
     { header: IntlMessages("page.costsAndPrices.table.outputUnit"), accessorKey: "undOutName", cell: OutputUnitCell, ...widthStyle(140) },
-    { header: IntlMessages("page.costsAndPrices.table.valChange"), accessorKey: "valChange", cell: inputCell('valChange'), ...widthStyle(110) },
-    { header: IntlMessages("page.costsAndPrices.table.price1"), accessorKey: "localMinPrice", cell: inputCell('localMinPrice'), ...widthStyle(110) },
-    { header: IntlMessages("page.costsAndPrices.table.price2"), accessorKey: "localMedPrice", cell: inputCell('localMedPrice'), ...widthStyle(110) },
-    { header: IntlMessages("page.costsAndPrices.table.price3"), accessorKey: "localMaxPrice", cell: inputCell('localMaxPrice'), ...widthStyle(110) },
-    { header: IntlMessages("page.costsAndPrices.table.price1Foran"), accessorKey: "foranMinPrice", cell: inputCell('foranMinPrice'), ...widthStyle(130) },
-    { header: IntlMessages("page.costsAndPrices.table.price2Foran"), accessorKey: "foranMedPrice", cell: inputCell('foranMedPrice'), ...widthStyle(130) },
-    { header: IntlMessages("page.costsAndPrices.table.price3Foran"), accessorKey: "foranMaxPrice", cell: inputCell('foranMaxPrice'), ...widthStyle(130) }
+    { header: IntlMessages("page.costsAndPrices.table.cost"), accessorKey: "costValue", cell: inputCell('costValue', { disabled: !canEditCosts }), ...widthStyle(110) },
+    { header: IntlMessages("page.costsAndPrices.table.price1"), accessorKey: "localMinPrice", cell: priceCell('localMinPrice'), ...widthStyle(110) },
+    { header: IntlMessages("page.costsAndPrices.table.price2"), accessorKey: "localMedPrice", cell: priceCell('localMedPrice'), ...widthStyle(110) },
+    { header: IntlMessages("page.costsAndPrices.table.price3"), accessorKey: "localMaxPrice", cell: priceCell('localMaxPrice'), ...widthStyle(110) },
+    { header: IntlMessages("page.costsAndPrices.table.price1Foran"), accessorKey: "foranMinPrice", cell: priceCell('foranMinPrice'), ...widthStyle(130) },
+    { header: IntlMessages("page.costsAndPrices.table.price2Foran"), accessorKey: "foranMedPrice", cell: priceCell('foranMedPrice'), ...widthStyle(130) },
+    { header: IntlMessages("page.costsAndPrices.table.price3Foran"), accessorKey: "foranMaxPrice", cell: priceCell('foranMaxPrice'), ...widthStyle(130) }
   ];
 
   return (
@@ -129,6 +90,7 @@ const CostsAndPrices = ({ setLoading, canEditCosts = false }) => {
                 <Button color="primary" onClick={fnSave}><i className="iconsminds-save" /> {IntlMessages("button.save")}</Button>
               </Colxx>
             </Row>
+            <p className="text-muted mt-2 mb-0">{intl.formatMessage({ id: "page.costsAndPrices.msg.scope" })}</p>
             {!canEditCosts && (
               <p className="text-muted mt-2 mb-0">{intl.formatMessage({ id: "page.costsAndPrices.msg.costReadOnly" })}</p>
             )}

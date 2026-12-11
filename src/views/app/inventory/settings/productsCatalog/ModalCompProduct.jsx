@@ -13,7 +13,7 @@ export const ModalCompProduct = ({ data }) => {
   const { productId: fatherId, productCode: fatherCode, productName, setLoading } = data;
 
   const {
-    formState, formValidation, sendForm, isEdit, productOptions, onProductSearch, units, onFieldChange, fnSave, fnReset, propsTable, propsToMsgDelete
+    formState, formValidation, sendForm, isEdit, productOptions, onProductSearch, units, onFieldChange, fnSave, fnReset, fnRecalculateCost, propsTable, propsToMsgDelete
   } = useModalCompProduct({ setLoading, fatherId, fatherCode });
 
   const { productCode, unitedOut, qty } = formState;
@@ -29,6 +29,7 @@ export const ModalCompProduct = ({ data }) => {
           </Colxx>
         </Row>
         <hr />
+        <p className='text-muted small'>{IntlMessages("page.productsCatalog.modal.compProduct.costNote")}</p>
         <Card className='mb-2'>
           <CardBody>
             <Row>
@@ -73,6 +74,7 @@ export const ModalCompProduct = ({ data }) => {
             <Row>
               <Colxx xxs={12} className='div-action-button-container'>
                 <Button onClick={fnReset} className='btn btn-secondary'><i className='bi bi-stars'></i> {IntlMessages("button.clear")}</Button>
+                <Button onClick={fnRecalculateCost} className='btn btn-info'><i className='bi bi-calculator'></i> {IntlMessages("page.productsCatalog.modal.compProduct.recalculate")}</Button>
                 <Button onClick={fnSave} className='btn btn-success'><i className='bi bi-floppy'></i> {IntlMessages("button.save")}</Button>
               </Colxx>
             </Row>

@@ -279,6 +279,11 @@ const data = [
             icon: 'bi bi-percent',
             label: 'menu.discounts',
             to: `${adminRoot}/billing/settings/discounts`,
+          },
+          {
+            icon: 'bi bi-cup-hot',
+            label: 'menu.cafeteriaSettings',
+            to: `${adminRoot}/billing/settings/cafeteriaSettings`,
           }
         ],
       },
@@ -329,6 +334,11 @@ const data = [
             to: `${adminRoot}/billing/process/pointSales`,
           },
           {
+            icon: 'bi bi-cup-hot',
+            label: 'menu.cafeteria',
+            to: `${adminRoot}/billing/process/cafeteria`,
+          },
+          {
             icon: 'simple-icon-docs',
             label: 'menu.custDebitNotes',
             to: `${adminRoot}/billing/process/custDebitNotes`,
@@ -375,6 +385,11 @@ const data = [
             icon: 'bi bi-bar-chart',
             label: 'menu.boxesReport',
             to: `${adminRoot}/billing/reports/cashReports`,
+          },
+          {
+            icon: 'simple-icon-cup',
+            label: 'menu.cafeteriaReports',
+            to: `${adminRoot}/billing/reports/cafeteriaReports`,
           },
           {
             icon: 'simple-icon-chart',

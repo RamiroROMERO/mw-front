@@ -25,7 +25,8 @@
 }
 
 .modal-dialog {
-  @include depth(2);
+  // La sombra va en `.modal-content` (el tema la define). En el contenedor pintaba un rectángulo con borde alrededor de la modal, tan alto como la ventana.
+  box-shadow: none;
 }
 
 .modal-right {

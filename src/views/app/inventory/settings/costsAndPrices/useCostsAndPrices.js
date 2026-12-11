@@ -9,12 +9,10 @@ import { FIELD_LABELS, MAX_ROWS, applyRowChange, buildSavePayload, firstProblem,
 const PAGE_SIZE = 50; // productos por página (cada uno con todas sus distribuciones)
 const SEARCH_DEBOUNCE_MS = 300;
 
-const listTaxPercent = [{ id: "0.00", name: "0.00" }, { id: "15.00", name: "15.00" }, { id: "18.00", name: "18.00" }];
-
-// Costos y Precios (inv_prod_edit.sc2) — grilla masiva sobre los productos habilitados, una fila por cada combinación
-// producto/distribución. Edita los FK normalizados del Catálogo de Productos (typeId/tradeId/packId/undinId); la unidad de salida
-// se muestra pero no se edita (es inmutable, SPEC v2-09-sr). Las mismas reglas del back se validan aquí (costsAndPricesRules.js)
-// para no llamar al back con un guardado que ya se sabe rechazado; el costo solo se edita con el privilegio 99.02.005.
+// Costos y Precios (inv_prod_edit.sc2) — grilla masiva sobre los productos habilitados, una fila por cada combinación producto/distribución.
+// SOLO se edita el costo del producto y los seis precios de cada distribución; el resto se muestra como referencia o no se muestra. Las mismas
+// reglas del back se validan aquí (costsAndPricesRules.js) para no llamar al back con un guardado que ya se sabe rechazado; el costo solo se
+// edita con el privilegio 99.02.005.
 const useCostsAndPrices = ({ setLoading, canEditCosts = false }) => {
 
   const intl = useIntl();
@@ -25,10 +23,6 @@ const useCostsAndPrices = ({ setLoading, canEditCosts = false }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState({ totalRecords: 0, limit: PAGE_SIZE, offset: 0 });
   const [showErrors, setShowErrors] = useState(false);
-  const [listClassifications, setListClassifications] = useState([]);
-  const [listMeasurementUnits, setListMeasurementUnits] = useState([]);
-  const [listPackagingUnits, setListPackagingUnits] = useState([]);
-  const [listMarks, setListMarks] = useState([]);
   const originalCosts = useRef({});
   const latest = useRef(0);
   const { fnExport: fnExportExcel } = useExportExcel(setLoading);
@@ -61,22 +55,6 @@ const useCostsAndPrices = ({ setLoading, canEditCosts = false }) => {
       if (requestId === latest.current) setLoading(false);
     });
   }
-
-  useEffect(() => {
-
-    request.GET('inventory/settings/productsClassifications', (resp) => {
-      setListClassifications(resp.data.map((item) => ({ label: item.name, value: item.id })));
-    }, () => { });
-    request.GET('inventory/settings/measurementUnits', (resp) => {
-      const units = resp.data.map((item) => ({ label: item.name.toUpperCase(), value: item.id, isPackaging: !!item.isPackaging }));
-      setListMeasurementUnits(units);
-      setListPackagingUnits(units.filter((item) => item.isPackaging));
-    }, () => { });
-    request.GET('inventory/settings/trademarks', (resp) => {
-      setListMarks(resp.data.map((item) => ({ label: item.name, value: item.id })));
-    }, () => { });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Búsqueda incremental: el servidor filtra 300 ms después de dejar de teclear y vuelve a la primera página.
   useEffect(() => {
@@ -156,11 +134,6 @@ const useCostsAndPrices = ({ setLoading, canEditCosts = false }) => {
     setCurrentPage,
     pageSize: PAGE_SIZE,
     pagination,
-    listClassifications,
-    listMeasurementUnits,
-    listPackagingUnits,
-    listMarks,
-    listTaxPercent,
     rowErrors,
     canEditCosts,
     fnRowChange,

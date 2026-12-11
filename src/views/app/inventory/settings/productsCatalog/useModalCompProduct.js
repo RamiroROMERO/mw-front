@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IntlMessages, validInt } from "@Helpers/Utils";
 import { request, buildUrl } from "@Helpers/core";
+import createNotification from "@Containers/ui/Notifications";
 import { useForm } from "@Hooks";
 import { useProductOptions } from "./useProductOptions";
 import { withSelectedOption } from "./pagingRules";
@@ -132,6 +133,15 @@ export const useModalCompProduct = ({ setLoading, fatherId, fatherCode }) => {
     }, () => setLoading(false));
   };
 
+  // Recalcula el costo del compuesto desde sus componentes (cantidad en su unidad x factor x costo). Se hace solo al cambiar la receta; esto es para después de nuevas compras.
+  const fnRecalculateCost = () => {
+    setLoading(true);
+    request.POST(`${componentsUrl(fatherId)}/recalculateCost`, {}, () => {
+      setLoading(false);
+      createNotification('success', 'page.productsCatalog.modal.compProduct.costUpdated', 'alert.success.title');
+    }, () => setLoading(false), false);
+  };
+
   const table = {
     title: IntlMessages("page.productsCatalog.modal.compProduct.table.title"),
     columns: [
@@ -151,7 +161,13 @@ export const useModalCompProduct = ({ setLoading, fatherId, fatherCode }) => {
         text: IntlMessages("page.productsCatalog.modal.compProduct.column.qty"),
         dataField: "qty",
         type: 'number',
-        decimals: 2,
+        decimals: 5,
+        headerStyle: { 'width': '10%' }
+      }, {
+        text: IntlMessages("page.productsCatalog.modal.compProduct.column.baseQty"),
+        dataField: "baseQty",
+        type: 'number',
+        decimals: 5,
         headerStyle: { 'width': '10%' }
       }
     ],
@@ -192,6 +208,7 @@ export const useModalCompProduct = ({ setLoading, fatherId, fatherCode }) => {
     onFieldChange,
     fnSave,
     fnReset,
+    fnRecalculateCost,
     propsTable: table,
     propsToMsgDelete
   };
