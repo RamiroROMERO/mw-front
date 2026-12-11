@@ -1,0 +1,63 @@
+// Ayuda de Ajustes > Tipos de Cliente. Reglas de AccountTypeDTO / AccountTypeService (v2-159-sr) y de useCustomerTypes.js.
+export default {
+  es: {
+    title: 'Tipos de Cliente',
+    purpose: 'Clasifica a los clientes y define las cuentas contables por defecto que se copian a cada cliente nuevo del tipo (ingreso, por cobrar, descuento, impuesto y otras).',
+    steps: [
+      'Escriba el Nombre y, si quiere, la Descripcion.',
+      'Elija la Cta. de Ingreso, la Cta. por Cobrar, la Cta. de Descuento y la Cta. de Impuesto; las demás cuentas son opcionales.',
+      'Marque Incluir en Flujo de Caja si los clientes de este tipo deben aparecer en ese reporte.',
+      'Pulse Guardar. El tipo aparece en la tabla.',
+      'Para modificar uno, use el lápiz de su fila; para eliminarlo, el ícono de eliminar. Pulse Nuevo para empezar otro.',
+    ],
+    fields: [
+      { label: 'Nombre', required: 'yes', description: 'Nombre del tipo de cliente.', note: 'Más de 5 y hasta 100 caracteres. No puede repetirse.' },
+      { label: 'Descripcion', required: 'no', description: 'Detalle del tipo.', note: 'Hasta 250 caracteres.' },
+      { label: 'Cta. de Ingreso', required: 'yes', description: 'Cuenta contable de los ingresos por ventas.', note: 'Debe ser una cuenta activa de movimiento.' },
+      { label: 'Cta. por Cobrar', required: 'yes', description: 'Cuenta contable de la cuenta por cobrar del cliente.', note: 'Debe ser una cuenta activa de movimiento.' },
+      { label: 'Cta. de Descuento', required: 'yes', description: 'Cuenta contable de los descuentos.', note: 'Debe ser una cuenta activa de movimiento.' },
+      { label: 'Cta. de Impuesto', required: 'yes', description: 'Cuenta contable del impuesto.', note: 'Debe ser una cuenta activa de movimiento.' },
+      { label: 'Cta. de Flete', required: 'no', description: 'Cuenta contable del flete.', note: 'Si la elige, debe ser una cuenta activa de movimiento.' },
+      { label: 'Cta. Bonificacion', required: 'no', description: 'Cuenta contable de las bonificaciones.', note: 'Si la elige, debe ser una cuenta activa de movimiento.' },
+      { label: 'Cta. Recargos', required: 'no', description: 'Cuenta contable de otros recargos.', note: 'Si la elige, debe ser una cuenta activa de movimiento.' },
+      { label: 'Cta. de Anticipos (Adelantos de Pacientes)', required: 'no', description: 'Cuenta donde se contabilizan los adelantos de pacientes.', note: 'Sin ella no se pueden registrar adelantos a clientes de este tipo.' },
+      { label: 'Incluir en Flujo de Caja', required: 'no', description: 'Incluye a los clientes de este tipo en el flujo de efectivo.' },
+      { label: 'Activo', required: 'no', description: 'Si lo desmarca, el tipo deja de ofrecerse.' },
+    ],
+    tips: [
+      'Las cuentas se copian a los clientes nuevos; para reaplicarlas a los existentes use Actualizar cuentas en Clientes.',
+      'Un tipo que ya usan clientes no se puede eliminar; desactívelo con Activo.',
+      'Las cuentas obligatorias solo se exigen mientras el tipo está activo.',
+    ],
+  },
+  en: {
+    title: 'Customer Types',
+    purpose: 'Classifies customers and defines the default ledger accounts copied to each new customer of the type (income, receivable, discount, tax and others).',
+    steps: [
+      'Enter the Name and, if you wish, the Description.',
+      'Choose Acct. Income, Acct. Payable (receivable), Acct. Discount and Acct. Tax; the other accounts are optional.',
+      'Check Include in Cash Flow if customers of this type should appear in that report.',
+      'Press Save. The type appears in the table.',
+      'To edit one, use the pencil on its row; to delete it, use the delete icon. Press New to start another.',
+    ],
+    fields: [
+      { label: 'Name', required: 'yes', description: 'Name of the customer type.', note: 'More than 5 and up to 100 characters. It cannot be repeated.' },
+      { label: 'Description', required: 'no', description: 'Detail of the type.', note: 'Up to 250 characters.' },
+      { label: 'Acct. Income', required: 'yes', description: 'Ledger account for sales income.', note: 'Must be an active posting account.' },
+      { label: 'Acct. Payable', required: 'yes', description: 'Ledger account for the customer accounts receivable.', note: 'Must be an active posting account.' },
+      { label: 'Acct. Discount', required: 'yes', description: 'Ledger account for discounts.', note: 'Must be an active posting account.' },
+      { label: 'Acct. Tax', required: 'yes', description: 'Ledger account for tax.', note: 'Must be an active posting account.' },
+      { label: 'Acct. Freight', required: 'no', description: 'Ledger account for freight.', note: 'If chosen, it must be an active posting account.' },
+      { label: 'Acct. Bonification', required: 'no', description: 'Ledger account for bonuses.', note: 'If chosen, it must be an active posting account.' },
+      { label: 'Acct. surcharges', required: 'no', description: 'Ledger account for other charges.', note: 'If chosen, it must be an active posting account.' },
+      { label: 'Advances Acct. (Patient Advances)', required: 'no', description: 'Account where patient advances are posted.', note: 'Without it, advances cannot be registered for customers of this type.' },
+      { label: 'Include in Cash Flow', required: 'no', description: 'Includes customers of this type in the cash flow.' },
+      { label: 'Active', required: 'no', description: 'If unchecked, the type is no longer offered.' },
+    ],
+    tips: [
+      'Accounts are copied to new customers; to reapply them to existing ones use Update accounts in Customers.',
+      'A type already used by customers cannot be deleted; deactivate it with Active.',
+      'Required accounts are only demanded while the type is active.',
+    ],
+  },
+};

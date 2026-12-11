@@ -1,0 +1,63 @@
+// Ayuda de Contabilidad > Proceso > Gastos Administrativos. Reglas de expenseRules.js y de AdminExpenseDTO del back.
+export default {
+  es: {
+    title: 'Gastos Administrativos',
+    purpose: 'Permite registrar un conjunto de gastos administrativos (facturas o comprobantes de gastos menores) con su cuenta contable, para luego cargarlos en una partida de diario o liquidarlos con un cheque.',
+    steps: [
+      'Escriba la Fecha, la Descripción y, si aplica, el Responsable del documento.',
+      'En cada línea escriba el No. Documento, la Fecha Docto., la Descripción, el Proveedor o Vendedor y elija la Cuenta Contable.',
+      'Digite los montos Exento, Gravado e Impuesto y pulse Agregar.',
+      'Revise el Total y pulse Guardar. Use Buscar para abrir un documento existente, Eliminar para borrarlo y Nuevo para empezar otro.',
+      'Para cambiar una línea use el botón de editar (modal Editar Item).',
+    ],
+    fields: [
+      { label: 'Fecha', required: 'yes', description: 'Fecha del documento de gastos.', note: 'Debe ser una fecha real y no futura.' },
+      { label: 'Descripción', required: 'yes', description: 'Descripción general del documento.', note: 'Máximo 200 caracteres.' },
+      { label: 'Responsable', required: 'no', description: 'Persona responsable de los gastos.', note: 'Máximo 50 caracteres.' },
+      { label: 'No. Documento', required: 'yes', description: 'Número de la factura o comprobante de la línea.', note: 'Máximo 20 caracteres.' },
+      { label: 'Fecha Docto.', required: 'yes', description: 'Fecha de la factura o comprobante de la línea.', note: 'Debe ser una fecha real.' },
+      { label: 'Descripción (línea)', required: 'yes', description: 'Detalle del gasto de la línea.', note: 'Máximo 120 caracteres.' },
+      { label: 'Proveedor o Vendedor', required: 'yes', description: 'Quién emitió el comprobante.', note: 'Máximo 120 caracteres.' },
+      { label: 'Cuenta Contable', required: 'yes', description: 'Cuenta a la que se carga el gasto.', note: 'Debe existir, estar activa, ser de movimiento y no estar bloqueada.' },
+      { label: 'Exento', required: 'conditional', description: 'Parte exenta del valor.', note: 'Número no negativo con máximo 2 decimales. La suma de Exento, Gravado e Impuesto no puede ser 0.' },
+      { label: 'Gravado', required: 'conditional', description: 'Parte gravada del valor.', note: 'Mismas reglas que Exento.' },
+      { label: 'Impuesto', required: 'conditional', description: 'Impuesto de la línea.', note: 'Mismas reglas que Exento.' },
+    ],
+    tips: [
+      'El valor de cada línea y el Total los calcula el sistema (Exento + Gravado + Impuesto).',
+      'Un documento sin líneas o con más de 500 no se guarda.',
+      'Un gasto ya liquidado con cheque no se puede modificar ni eliminar.',
+      'Para guardar o eliminar necesita el permiso de la pantalla.',
+    ],
+  },
+  en: {
+    title: 'Administrative Expenses',
+    purpose: 'Lets you record a set of administrative expenses (invoices or vouchers for minor expenses) with their ledger account, to later load them into a journal entry or settle them with a check.',
+    steps: [
+      'Enter the Date, the Description and, if applicable, the Responsible person of the document.',
+      'On each line enter the Document No., the Document Date, the Description, the Provider or Vendor and choose the Ledger Account.',
+      'Enter the Exempt, Taxed and Tax amounts and press Add.',
+      'Review the Total and press Save. Use Search to open an existing document, Delete to remove it and New to start another.',
+      'To change a line use the edit button (Edit Item modal).',
+    ],
+    fields: [
+      { label: 'Date', required: 'yes', description: 'Date of the expenses document.', note: 'Must be a real, non-future date.' },
+      { label: 'Description', required: 'yes', description: 'General description of the document.', note: 'Maximum 200 characters.' },
+      { label: 'Responsible', required: 'no', description: 'Person responsible for the expenses.', note: 'Maximum 50 characters.' },
+      { label: 'Document No.', required: 'yes', description: 'Number of the invoice or voucher of the line.', note: 'Maximum 20 characters.' },
+      { label: 'Document Date', required: 'yes', description: 'Date of the invoice or voucher of the line.', note: 'Must be a real date.' },
+      { label: 'Description (line)', required: 'yes', description: 'Detail of the expense on the line.', note: 'Maximum 120 characters.' },
+      { label: 'Provider or Vendor', required: 'yes', description: 'Who issued the voucher.', note: 'Maximum 120 characters.' },
+      { label: 'Ledger Account', required: 'yes', description: 'Account charged with the expense.', note: 'It must exist, be active, be a posting account and not be locked.' },
+      { label: 'Exempt', required: 'conditional', description: 'Exempt part of the amount.', note: 'Non-negative number with max 2 decimals. The sum of Exempt, Taxed and Tax cannot be 0.' },
+      { label: 'Taxed', required: 'conditional', description: 'Taxed part of the amount.', note: 'Same rules as Exempt.' },
+      { label: 'Tax', required: 'conditional', description: 'Tax of the line.', note: 'Same rules as Exempt.' },
+    ],
+    tips: [
+      'The value of each line and the Total are calculated by the system (Exempt + Taxed + Tax).',
+      'A document without lines or with more than 500 is not saved.',
+      'An expense already settled with a check cannot be modified or deleted.',
+      'You need the screen permission to save or delete.',
+    ],
+  },
+};

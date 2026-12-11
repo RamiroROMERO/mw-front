@@ -1,0 +1,61 @@
+// Ayuda de Ajustes > Documentos Fiscales. Reglas de TaxDocumentDTO / TaxDocumentService (v2-160-sr) y de useTaxDocuments.js.
+export default {
+  es: {
+    title: 'Documentos Fiscales',
+    purpose: 'Aquí se registran los documentos fiscales con el CAI y el rango de numeración autorizados por la SAR. Los documentos internos que emiten factura se ligan a uno de estos para obtener su número fiscal.',
+    steps: [
+      'Escriba el Nombre y la Descripción del documento fiscal.',
+      'Complete el CAI en sus seis partes y el Correlativo (número actual) en sus cuatro partes.',
+      'Indique la Fecha Limite de emisión, los Documentos Minimos y el Rango autorizado.',
+      'Si lo desea, elija el Departamento y el Municipio.',
+      'Pulse Guardar. El documento aparece en la tabla.',
+      'Para modificar uno, use el lápiz de su fila; para eliminarlo, el ícono de eliminar. Pulse Nuevo para empezar otro.',
+    ],
+    fields: [
+      { label: 'Nombre', required: 'yes', description: 'Nombre del documento fiscal.', note: 'Más de 5 y hasta 50 caracteres. No puede repetirse.' },
+      { label: 'Descripción', required: 'yes', description: 'Detalle del documento.', note: 'Más de 5 y hasta 50 caracteres.' },
+      { label: 'CAI', required: 'yes', description: 'Código de Autorización de Impresión, en seis partes.', note: 'Las primeras cinco partes llevan exactamente 6 caracteres y la sexta 2; solo letras y números. El mismo CAI y serie no puede repetirse.' },
+      { label: 'Correlativo', required: 'yes', description: 'Número fiscal actual, en cuatro partes (establecimiento, punto de emisión, tipo de documento y número).', note: 'Largos exactos de 3, 3, 2 y 8 dígitos. El número no puede bajar del valor guardado.' },
+      { label: 'Fecha Limite', required: 'yes', description: 'Fecha límite de emisión autorizada.', note: 'No puede ser anterior a hoy.' },
+      { label: 'Documentos Minimos', required: 'no', description: 'Cantidad mínima de documentos disponibles antes de avisar.', note: 'Entero de 0 a 99999999.' },
+      { label: 'Rango', required: 'yes', description: 'Rango de numeración autorizado por la SAR.', note: 'Hasta 42 caracteres.' },
+      { label: 'Departamento', required: 'no', description: 'Departamento del establecimiento.' },
+      { label: 'Municipio', required: 'no', description: 'Municipio del establecimiento; debe pertenecer al departamento elegido.' },
+      { label: 'Activo', required: 'no', description: 'Si lo desmarca, el documento fiscal deja de ofrecerse.' },
+    ],
+    tips: [
+      'El número fiscal nunca puede bajar: repetiría números ya emitidos.',
+      'Un documento fiscal que ya usan documentos internos no se puede eliminar; desactívelo con Activo.',
+      'Revise la Fecha Limite: con el CAI vencido no se pueden emitir documentos.',
+    ],
+  },
+  en: {
+    title: 'Tax Documents',
+    purpose: 'Here you register tax documents with the CAI and numbering range authorized by the tax authority. Internal documents that issue invoices are linked to one of these to obtain their fiscal number.',
+    steps: [
+      'Enter the Name and Description of the tax document.',
+      'Fill in the CAI in its six parts and the Correlative (current number) in its four parts.',
+      'Enter the Limit Date for issuing, the Min Doctos and the authorized Range.',
+      'If you wish, choose the Department and Municipality.',
+      'Press Save. The document appears in the table.',
+      'To edit one, use the pencil on its row; to delete it, use the delete icon. Press New to start another.',
+    ],
+    fields: [
+      { label: 'Name', required: 'yes', description: 'Name of the tax document.', note: 'More than 5 and up to 50 characters. It cannot be repeated.' },
+      { label: 'Description', required: 'yes', description: 'Detail of the document.', note: 'More than 5 and up to 50 characters.' },
+      { label: 'CAI', required: 'yes', description: 'Printing Authorization Code, in six parts.', note: 'The first five parts take exactly 6 characters and the sixth 2; letters and numbers only. The same CAI and series cannot be repeated.' },
+      { label: 'Correlative', required: 'yes', description: 'Current fiscal number, in four parts (establishment, issuing point, document type and number).', note: 'Exact lengths of 3, 3, 2 and 8 digits. The number cannot go below the saved value.' },
+      { label: 'Limit Date', required: 'yes', description: 'Authorized deadline for issuing.', note: 'It cannot be before today.' },
+      { label: 'Min Doctos', required: 'no', description: 'Minimum number of available documents before warning.', note: 'Integer from 0 to 99999999.' },
+      { label: 'Range', required: 'yes', description: 'Numbering range authorized by the tax authority.', note: 'Up to 42 characters.' },
+      { label: 'Department', required: 'no', description: 'Department of the establishment.' },
+      { label: 'Municipality', required: 'no', description: 'Municipality of the establishment; it must belong to the chosen department.' },
+      { label: 'Active', required: 'no', description: 'If unchecked, the tax document is no longer offered.' },
+    ],
+    tips: [
+      'The fiscal number can never go down: it would repeat numbers already issued.',
+      'A tax document already used by internal documents cannot be deleted; deactivate it with Active.',
+      'Check the Limit Date: documents cannot be issued with an expired CAI.',
+    ],
+  },
+};

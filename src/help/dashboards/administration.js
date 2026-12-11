@@ -1,0 +1,61 @@
+// Ayuda de Dashboards > Administración. Fuente: views/home/admin (AdminDashboard.jsx, useAdminDashboard.js) y AdminDashboardService del back (GET admin/dashboard).
+export default {
+  es: {
+    title: 'Panel de administración',
+    purpose: 'Resume en una sola pantalla el estado general de la empresa: ventas, cuentas por cobrar y por pagar, saldos de bancos, estado del inventario y de la contabilidad, y las alertas que requieren atención.',
+    steps: [
+      'Lea las tarjetas de arriba: Ventas del mes, Ventas de hoy, Por cobrar y Por pagar.',
+      'Revise el gráfico de ventas de los últimos 6 meses y la lista Requiere atención; pulse una alerta para ir a la pantalla donde se corrige.',
+      'Consulte los saldos de Bancos y el Estado del sistema.',
+      'Use Accesos rápidos para entrar a las pantallas de uso frecuente.',
+      'Pulse Actualizar para recalcular; el encabezado indica la fecha y la hora de la última actualización.',
+    ],
+    fields: [
+      { label: 'Actualizar', required: 'no', description: 'Vuelve a calcular todos los indicadores saltándose la copia guardada.' },
+      { label: 'Ventas del mes', required: 'no', description: 'Informativo. Total facturado en el mes en curso y su cambio contra el mes anterior.' },
+      { label: 'Ventas de hoy', required: 'no', description: 'Informativo. Total facturado hoy y número de facturas.' },
+      { label: 'Por cobrar', required: 'no', description: 'Informativo. Saldo de cuentas por cobrar y la parte vencida con su porcentaje.' },
+      { label: 'Por pagar', required: 'no', description: 'Informativo. Saldo de cuentas por pagar a crédito y la parte vencida con su porcentaje.' },
+      { label: 'Ventas de los últimos 6 meses', required: 'no', description: 'Gráfico de barras por mes; el último es el mes en curso.' },
+      { label: 'Requiere atención', required: 'no', description: 'Alertas: documentos fiscales vencidos o por vencer, partidas descuadradas, períodos contables, existencias negativas o bajo el mínimo y cartera vencida. Cada una enlaza a su pantalla.' },
+      { label: 'Bancos', required: 'no', description: 'Saldo total y las cuentas con mayor saldo (hasta 6; el resto se indica como "y N cuenta(s) más").' },
+      { label: 'Estado del sistema', required: 'no', description: 'Productos activos, bajo el mínimo y con existencia negativa; período contable, partidas descuadradas del mes y usuarios en línea.' },
+      { label: 'Accesos rápidos', required: 'no', description: 'Atajos a pantallas de Facturación, Inventario, Contabilidad, Bancos y Ajustes, según los módulos que use su empresa.' },
+    ],
+    tips: [
+      'Las ventas incluyen facturas con número fiscal o de documento que no estén eliminadas; una anulada queda en cero.',
+      'Los datos se guardan unos 2 minutos para que el tablero abra rápido; use Actualizar si necesita la cifra al instante.',
+      'Solo aparecen las tarjetas de los módulos activos en su empresa.',
+      'Si un indicador falla, la tarjeta muestra "No se pudo calcular este indicador" y el resto sigue disponible.',
+    ],
+  },
+  en: {
+    title: 'Administration dashboard',
+    purpose: 'Summarizes the overall state of the company on one screen: sales, receivables and payables, bank balances, inventory and accounting status, and the alerts that need attention.',
+    steps: [
+      'Read the cards at the top: Sales this month, Sales today, Receivable and Payable.',
+      'Review the sales chart for the last 6 months and the Needs attention list; press an alert to go to the screen where it is fixed.',
+      'Check the Banks balances and the System status.',
+      'Use Quick access to open frequently used screens.',
+      'Press Refresh to recalculate; the header shows the date and time of the last update.',
+    ],
+    fields: [
+      { label: 'Refresh', required: 'no', description: 'Recalculates every indicator, skipping the saved copy.' },
+      { label: 'Sales this month', required: 'no', description: 'Informational. Total invoiced in the current month and its change against the previous month.' },
+      { label: 'Sales today', required: 'no', description: 'Informational. Total invoiced today and number of invoices.' },
+      { label: 'Receivable', required: 'no', description: 'Informational. Accounts receivable balance and the overdue part with its percentage.' },
+      { label: 'Payable', required: 'no', description: 'Informational. Credit accounts payable balance and the overdue part with its percentage.' },
+      { label: 'Sales for the last 6 months', required: 'no', description: 'Bar chart by month; the last one is the current month.' },
+      { label: 'Needs attention', required: 'no', description: 'Alerts: expired or expiring fiscal documents, unbalanced entries, accounting periods, negative or below-minimum stock and overdue receivables. Each one links to its screen.' },
+      { label: 'Banks', required: 'no', description: 'Total balance and the accounts with the largest balance (up to 6; the rest shows as "and N more account(s)").' },
+      { label: 'System status', required: 'no', description: 'Active products, below minimum and with negative stock; accounting period, unbalanced entries this month and users online.' },
+      { label: 'Quick access', required: 'no', description: 'Shortcuts to Billing, Inventory, Accounting, Banks and Settings screens, according to the modules your company uses.' },
+    ],
+    tips: [
+      'Sales include invoices with a fiscal or document number that are not deleted; a voided one is left at zero.',
+      'Data is kept for about 2 minutes so the dashboard opens fast; use Refresh if you need the figure right now.',
+      'Only the cards for the modules active in your company appear.',
+      'If an indicator fails, its card shows "This indicator could not be calculated" and the rest stays available.',
+    ],
+  },
+};

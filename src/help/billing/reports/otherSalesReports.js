@@ -1,0 +1,61 @@
+// Ayuda de Facturación > Reportes > Otros Reportes de Ventas. Reglas de otherSalesRules.js y del back (validateOtherSalesQuery).
+export default {
+  es: {
+    title: 'Otros Reportes de Ventas',
+    purpose: 'Reúne 17 reportes de ventas distintos en una sola pantalla: por área, cliente, facturador, departamento y tipo de producto, ventas al contado y al crédito, gastos de caja, resumen por día, reportes mensuales, frecuencia de compra, promedio mensual por cliente y última compra de clientes.',
+    steps: [
+      'Elija el Tipo de Reporte; la pantalla muestra solo los filtros que ese reporte admite.',
+      'Escriba el rango de fechas (por defecto, del primer día del mes a hoy); la Última Compra de Clientes no usa fechas.',
+      'Si el reporte lo permite, afine con cliente, facturador, solo afiliados, días mínimos, clasificaciones de productos o el promedio mensual.',
+      'Pulse Buscar para ver el reporte en la tabla con sus totales.',
+      'Pulse Imprimir para ver el PDF en pantalla o Exportar para bajar el Excel.',
+    ],
+    fields: [
+      { label: 'Tipo de Reporte', required: 'yes', description: 'Cuál de los reportes se quiere ver (resumen por área, detalle por área, ventas por cliente, gastos de caja, por facturador, al contado, al crédito, por departamento, por tipo de producto, resumen por día, mensuales, frecuencia de compra, promedio mensual y última compra).' },
+      { label: 'Cliente', required: 'no', description: 'Limita el reporte a un cliente (solo en Ventas por Cliente).', note: 'Incluye clientes inactivos y eliminados porque es un histórico de ventas.' },
+      { label: 'Cajero', required: 'no', description: 'Limita el reporte a un facturador (solo en Ventas por Facturador).' },
+      { label: 'Solo Afiliados', required: 'no', description: 'Limita el reporte a clientes afiliados (en los reportes que lo admiten).' },
+      { label: 'Días Mínimos', required: 'no', description: 'Última Compra de Clientes: solo clientes que llevan al menos esos días sin comprar.', note: 'Número entero de hasta 4 dígitos.' },
+      { label: 'Clasificación de Productos', required: 'no', description: 'Promedio mensual por cliente: tipos de producto que se incluyen (casillas).', note: 'Sin marcar = todas.' },
+      { label: 'Promedio Mensual', required: 'no', description: 'Promedio mensual por cliente: condición sobre el promedio (Sin filtro, Menor o igual que, Mayor o igual que, Entre).' },
+      { label: 'Valor', required: 'conditional', description: 'Valor contra el que se compara el promedio mensual.', note: 'Obligatorio si elige una condición; mayor que 0 y con máximo 2 decimales.' },
+      { label: 'Hasta', required: 'conditional', description: 'Segundo valor cuando la condición es Entre.', note: 'Mayor que 0 y no menor que el primero.' },
+      { label: 'Fecha Inicio', required: 'conditional', description: 'Primera fecha incluida.', note: 'Obligatoria en todos los reportes excepto Última Compra de Clientes.' },
+      { label: 'Fecha Fin', required: 'conditional', description: 'Última fecha incluida.', note: 'Fecha real, no anterior a la inicial; máximo 366 días de rango.' },
+      { label: 'Moneda', required: 'no', description: 'Lempiras o Dólares.', note: 'Solo en los reportes con montos y si la empresa factura en ambas monedas.' },
+    ],
+    tips: [
+      'Los reportes mensuales y de frecuencia traen una columna por mes o por vendedor, según lo arma el sistema.',
+      'Máximo 20,000 filas por consulta; si hay más, acorte el rango.',
+    ],
+  },
+  en: {
+    title: 'Other Sales Reports',
+    purpose: 'Brings together 17 different sales reports in one screen: by area, customer, cashier, department and product type, cash and credit sales, cash expenses, daily summary, monthly reports, purchase frequency, monthly average per customer and customers\' last purchase.',
+    steps: [
+      'Choose the Report Type; the screen shows only the filters that report supports.',
+      'Enter the date range (by default, from the first day of the month to today); Customers\' Last Purchase does not use dates.',
+      'If the report allows it, refine with customer, cashier, partners only, minimum days, product classifications or the monthly average.',
+      'Press Search to see the report in the table with its totals.',
+      'Press Print to see the PDF on screen or Export to download the Excel.',
+    ],
+    fields: [
+      { label: 'Report Type', required: 'yes', description: 'Which report you want to see (summary by area, detail by area, sales by customer, cash expenses, by cashier, cash, credit, by department, by product type, daily summary, monthly, purchase frequency, monthly average and last purchase).' },
+      { label: 'Customer', required: 'no', description: 'Limits the report to one customer (Sales by Customer only).', note: 'It includes inactive and deleted customers because it is a sales history.' },
+      { label: 'Cashier', required: 'no', description: 'Limits the report to one cashier (Sales by Cashier only).' },
+      { label: 'Partners Only', required: 'no', description: 'Limits the report to partner customers (in the reports that support it).' },
+      { label: 'Minimum Days', required: 'no', description: 'Customers\' Last Purchase: only customers that have gone at least that many days without buying.', note: 'Whole number of up to 4 digits.' },
+      { label: 'Product Classification', required: 'no', description: 'Monthly average per customer: product types that are included (boxes).', note: 'None ticked = all.' },
+      { label: 'Monthly Average', required: 'no', description: 'Monthly average per customer: condition on the average (No filter, Less than or equal to, Greater than or equal to, Between).' },
+      { label: 'Value', required: 'conditional', description: 'Value the monthly average is compared against.', note: 'Required if a condition is chosen; greater than 0 with at most 2 decimals.' },
+      { label: 'To', required: 'conditional', description: 'Second value when the condition is Between.', note: 'Greater than 0 and not less than the first.' },
+      { label: 'Start Date', required: 'conditional', description: 'First date included.', note: 'Required in every report except Customers\' Last Purchase.' },
+      { label: 'End Date', required: 'conditional', description: 'Last date included.', note: 'A real date, not before the start date; the range is at most 366 days.' },
+      { label: 'Currency', required: 'no', description: 'Lempiras or Dollar.', note: 'Only in reports with amounts and if the company invoices in both currencies.' },
+    ],
+    tips: [
+      'Monthly and frequency reports bring one column per month or per seller, as the system builds them.',
+      'At most 20,000 rows per query; if there are more, shorten the range.',
+    ],
+  },
+};

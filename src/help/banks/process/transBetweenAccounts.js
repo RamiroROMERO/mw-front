@@ -1,0 +1,63 @@
+// Ayuda de Bancos > Proceso > Traslados entre Cuentas. Reglas de TransferAccountDTO / TransferAccountService (mw-back).
+export default {
+  es: {
+    title: 'Traslados entre Cuentas',
+    purpose: 'Registra el movimiento de dinero entre dos cuentas bancarias propias de la empresa. En un solo documento se anotan los dos lados: la salida de la cuenta origen y la entrada a la cuenta destino.',
+    steps: [
+      'Elija la Fecha, escriba el Valor en Lps y una Descripción.',
+      'En Cuenta Origen elija el documento (Doc), la cuenta y escriba su No. Referencia (Origen) y el No. Documento.',
+      'En Cuenta Destino elija el documento (Doc), la cuenta y escriba su No. Referencia (Destino) y el No. Documento.',
+      'Pulse Guardar.',
+      'Pulse Aplicar Contabilidad para generar las partidas contables y el auxiliar bancario de ambos lados.',
+      'Use Imprimir para ver el documento y Eliminar para borrarlo (pide confirmación).',
+    ],
+    fields: [
+      { label: 'Fecha', required: 'yes', description: 'Fecha del traslado.', note: 'Debe estar en un período de Bancos abierto.' },
+      { label: 'Valor en Lps', required: 'yes', description: 'Monto que se traslada, en lempiras.', note: 'Debe ser mayor que cero.' },
+      { label: 'Tipo de Cambio', required: 'no', description: 'Tasa de cambio, solo informativa; el traslado se registra en lempiras.' },
+      { label: 'Descripción', required: 'no', description: 'Explicación del traslado.' },
+      { label: 'Doc', required: 'yes', description: 'Documento que numera cada lado (uno en Cuenta Origen y otro en Cuenta Destino).' },
+      { label: 'Cuenta Origen', required: 'yes', description: 'Cuenta bancaria de origen.' },
+      { label: 'Cuenta Destino', required: 'yes', description: 'Cuenta bancaria de destino.', note: 'No puede ser la misma que la cuenta origen.' },
+      { label: 'No. Cuenta', required: 'no', description: 'Número de la cuenta bancaria; se llena al elegir la cuenta.' },
+      { label: 'No. Referencia (Origen)', required: 'yes', description: 'Número de referencia (por ejemplo el de la boleta o transferencia) del lado de origen.' },
+      { label: 'No. Referencia (Destino)', required: 'yes', description: 'Número de referencia del lado de destino.' },
+      { label: 'No. Documento', required: 'no', description: 'Correlativo del documento de cada lado; lo asigna el sistema.' },
+    ],
+    tips: [
+      'Con el período de Bancos cerrado no se puede crear, editar ni eliminar, salvo con el permiso de operar fuera de cierre (99.20.008).',
+      'Al eliminar el traslado se borran también sus partidas y el auxiliar bancario.',
+      'Debe guardar el traslado antes de aplicar contabilidad o imprimir.',
+    ],
+  },
+  en: {
+    title: 'Transfers Between Accounts',
+    purpose: 'Records the movement of money between two own bank accounts of the company. A single document holds both sides: the outflow from the origin account and the inflow to the destination account.',
+    steps: [
+      'Choose the Date, enter the Value in Lps and a Description.',
+      'In Origin Account choose the document (Doc), the account and enter its Reference No. (Origin) and the Document No.',
+      'In Destination Account choose the document (Doc), the account and enter its Reference No. (Destination) and the Document No.',
+      'Press Save.',
+      'Press Apply Accounting to generate the journal entries and the bank auxiliary for both sides.',
+      'Use Print to view the document and Delete to remove it (asks for confirmation).',
+    ],
+    fields: [
+      { label: 'Date', required: 'yes', description: 'Date of the transfer.', note: 'Must fall in an open Banks period.' },
+      { label: 'Value in Lps', required: 'yes', description: 'Amount transferred, in lempiras.', note: 'Must be greater than zero.' },
+      { label: 'Exchange Rate', required: 'no', description: 'Exchange rate, informational only; the transfer is recorded in lempiras.' },
+      { label: 'Description', required: 'no', description: 'Explanation of the transfer.' },
+      { label: 'Doc', required: 'yes', description: 'Document that numbers each side (one in Origin Account and one in Destination Account).' },
+      { label: 'Origin Account', required: 'yes', description: 'Origin bank account.' },
+      { label: 'Destination Account', required: 'yes', description: 'Destination bank account.', note: 'It cannot be the same as the origin account.' },
+      { label: 'No. Account', required: 'no', description: 'Bank account number; filled in when choosing the account.' },
+      { label: 'Reference No. (Origin)', required: 'yes', description: 'Reference number (for example the deposit slip or transfer number) of the origin side.' },
+      { label: 'Reference No. (Destination)', required: 'yes', description: 'Reference number of the destination side.' },
+      { label: 'Document No.', required: 'no', description: 'Correlative of the document of each side; assigned by the system.' },
+    ],
+    tips: [
+      'With the Banks period closed you cannot create, edit or delete, except with the permission to operate outside the closing (99.20.008).',
+      'Deleting the transfer also removes its journal entries and the bank auxiliary.',
+      'You must save the transfer before applying accounting or printing.',
+    ],
+  },
+};

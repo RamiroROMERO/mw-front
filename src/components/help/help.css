@@ -1,0 +1,20 @@
+.mw-help-fab {
+  position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 1040;
+  width: 40px; height: 48px; border: 0; border-radius: 8px 0 0 8px;
+  background: var(--primary-color, #922c88); color: #fff; font-size: 1.2rem;
+  box-shadow: -2px 2px 8px rgba(0, 0, 0, .25); cursor: pointer; transition: width .15s;
+}
+.mw-help-fab:hover { width: 48px; }
+.mw-help-panel { width: 420px !important; max-width: 100vw; z-index: 1060; }
+.mw-help-section { margin-bottom: 1.25rem; }
+.mw-help-section h6 { font-weight: 700; text-transform: uppercase; font-size: .72rem; letter-spacing: .04em; opacity: .7; margin-bottom: .5rem; }
+.mw-help-section ol, .mw-help-section ul { padding-left: 1.2rem; margin: 0; }
+.mw-help-section li { margin-bottom: .35rem; }
+.mw-help-fields { margin: 0; }
+.mw-help-field { padding: .5rem 0; border-bottom: 1px solid rgba(128, 128, 128, .2); }
+.mw-help-field dt { font-weight: 600; }
+.mw-help-field dd { margin: .15rem 0 0; }
+.mw-help-badge { margin-left: .5rem; padding: 0 .4rem; border-radius: 4px; font-size: .65rem; font-weight: 700; vertical-align: middle; }
+.mw-help-badge-yes { background: #dc3545; color: #fff; }
+.mw-help-badge-cond { background: #ffc107; color: #333; }
+@media print { .mw-help-fab, .mw-help-panel { display: none !important; } }

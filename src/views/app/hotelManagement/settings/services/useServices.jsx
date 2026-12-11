@@ -43,7 +43,7 @@ export const useServices = ({ setLoading, screenControl }) => {
       setDataServices(data);
       setTotalPages(pageTotal);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -70,7 +70,7 @@ export const useServices = ({ setLoading, screenControl }) => {
         setLoading(false);
         fnGetData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       })
     } else {
@@ -83,7 +83,7 @@ export const useServices = ({ setLoading, screenControl }) => {
         setLoading(false);
         fnGetData();
         fnClear();
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     }
@@ -100,7 +100,7 @@ export const useServices = ({ setLoading, screenControl }) => {
         fnGetData();
         fnClear();
         setLoading(false);
-      }, (err) => {
+      }, () => {
 
         setLoading(false);
       });

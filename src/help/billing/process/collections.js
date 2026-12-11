@@ -1,0 +1,61 @@
+// Ayuda de Facturación > Proceso > Cobranza. Reglas de collectionRules.js y del back (modules/billing/collections).
+export default {
+  es: {
+    title: 'Cobranza asistida',
+    purpose: 'Muestra los clientes con cartera vencida, ordenados por prioridad, y permite llevar la bitácora de cada gestión de cobro (llamadas, visitas, correos, WhatsApp, notas y promesas de pago). Así se sabe a quién cobrar primero y qué se prometió.',
+    steps: [
+      'Revise los indicadores de arriba: clientes a cobrar, saldo vencido, promesas incumplidas, para hoy y pendientes, y gestiones de hoy.',
+      'Si lo necesita, filtre la lista por cliente (nombre o RTN), días mínimos de atraso o código de vendedor y pulse Actualizar.',
+      'Pulse Gestionar en el cliente al que va a cobrar; se abre su bitácora.',
+      'Elija el tipo de gestión, la fecha, la persona contactada y escriba una nota; si es una promesa de pago indique la fecha y el monto prometidos.',
+      'Pulse Registrar gestión. Cuando llegue la fecha de una promesa abierta puede marcarla Cumplida o Incumplida (el sistema también la marca solo según lo cobrado).',
+      'Para corregir un error use Anular en la gestión e indique el motivo: las gestiones no se borran.',
+    ],
+    fields: [
+      { label: 'Buscar cliente (nombre o RTN)', required: 'no', description: 'Filtra la lista de clientes por nombre o RTN.' },
+      { label: 'Días mínimos de atraso', required: 'no', description: 'Solo muestra clientes con documentos vencidos desde hace al menos esos días.' },
+      { label: 'Código de vendedor', required: 'no', description: 'Solo muestra los clientes de ese vendedor.' },
+      { label: 'Tipo de gestión', required: 'yes', description: 'Clase de gestión: Llamada, Visita, Correo, WhatsApp, Nota o Promesa de pago.' },
+      { label: 'Fecha de la gestión', required: 'yes', description: 'Cuándo se hizo la gestión.', note: 'Fecha real; no puede ser futura.' },
+      { label: 'Persona contactada', required: 'no', description: 'Nombre de la persona del cliente con quien se habló.', note: 'Máximo 80 caracteres.' },
+      { label: 'Nota', required: 'conditional', description: 'Resumen de lo conversado o acordado.', note: 'Obligatoria en todos los tipos excepto Promesa de pago. Máximo 500 caracteres.' },
+      { label: 'Fecha prometida de pago', required: 'conditional', description: 'Fecha en que el cliente promete pagar.', note: 'Solo en Promesa de pago; no puede ser anterior a la fecha de la gestión.' },
+      { label: 'Monto prometido', required: 'conditional', description: 'Monto que el cliente promete pagar.', note: 'Solo en Promesa de pago; debe ser mayor que 0.' },
+      { label: 'Motivo de la anulación', required: 'yes', description: 'Razón por la que se anula una gestión.', note: 'Obligatorio al anular; máximo 400 caracteres.' },
+    ],
+    tips: [
+      'La lista se ordena por el saldo vencido de cada tramo, dando más peso a los más antiguos.',
+      'Las promesas vencidas se marcan como cumplidas o incumplidas al consultar, según lo cobrado entre la gestión y la fecha prometida.',
+      'Una gestión anulada queda visible en la bitácora pero deja de contar.',
+    ],
+  },
+  en: {
+    title: 'Assisted collections',
+    purpose: 'Shows the customers with overdue receivables, sorted by priority, and keeps the log of each collection action (calls, visits, emails, WhatsApp, notes and payment promises). This tells you who to chase first and what was promised.',
+    steps: [
+      'Review the indicators at the top: customers to collect, overdue balance, broken promises, promises due today and pending, and actions today.',
+      'If needed, filter the list by customer (name or tax ID), minimum days overdue or seller code and press Refresh.',
+      'Press Manage on the customer you are going to collect from; their log opens.',
+      'Choose the action type, the date, the person contacted and write a note; for a payment promise enter the promised date and amount.',
+      'Press Register action. When the date of an open promise arrives you can mark it Kept or Broken (the system also marks it by itself according to what was collected).',
+      'To fix a mistake use Cancel action on the entry and give the reason: actions are never deleted.',
+    ],
+    fields: [
+      { label: 'Search customer (name or tax ID)', required: 'no', description: 'Filters the customer list by name or tax ID.' },
+      { label: 'Minimum days overdue', required: 'no', description: 'Only shows customers with documents overdue by at least that many days.' },
+      { label: 'Seller code', required: 'no', description: 'Only shows the customers of that seller.' },
+      { label: 'Action type', required: 'yes', description: 'Kind of action: Call, Visit, Email, WhatsApp, Note or Payment promise.' },
+      { label: 'Action date', required: 'yes', description: 'When the action took place.', note: 'A real date; it cannot be in the future.' },
+      { label: 'Person contacted', required: 'no', description: 'Name of the customer\'s person who was spoken to.', note: 'Maximum 80 characters.' },
+      { label: 'Note', required: 'conditional', description: 'Summary of what was discussed or agreed.', note: 'Required for every type except Payment promise. Maximum 500 characters.' },
+      { label: 'Promised payment date', required: 'conditional', description: 'Date on which the customer promises to pay.', note: 'Only for Payment promise; it cannot be earlier than the action date.' },
+      { label: 'Promised amount', required: 'conditional', description: 'Amount the customer promises to pay.', note: 'Only for Payment promise; must be greater than 0.' },
+      { label: 'Cancellation reason', required: 'yes', description: 'Reason an action is cancelled.', note: 'Required when cancelling; maximum 400 characters.' },
+    ],
+    tips: [
+      'The list is sorted by the overdue balance of each aging bucket, giving more weight to the oldest.',
+      'Overdue promises are marked kept or broken when consulted, according to what was collected between the action and the promised date.',
+      'A cancelled action stays visible in the log but stops counting.',
+    ],
+  },
+};

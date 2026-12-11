@@ -25,7 +25,7 @@ const Detail = ({formState, formValidation, onInputChange, sendForm, fnClear, fn
           </Colxx>
           <Colxx xxs={12} md={4}>
             <InputField
-              name="name"
+              name="price"
               label="input.price"
               onChange={onInputChange}
               value={price}

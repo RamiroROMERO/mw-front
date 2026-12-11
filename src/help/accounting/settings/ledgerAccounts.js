@@ -1,0 +1,63 @@
+// Ayuda de Contabilidad > Ajustes > Cuentas Contables. Reglas de ledgerAccountRules.js y de AccountDTO/AccountService del back.
+export default {
+  es: {
+    title: 'Cuentas Contables',
+    purpose: 'Es el catálogo de cuentas de la contabilidad (el plan de cuentas). Aquí crea, edita, desactiva o elimina cuentas y define si reciben movimientos (posteables).',
+    steps: [
+      'Escriba el código y el nombre de la cuenta; elija el tipo de cuenta y el tipo de gasto.',
+      'Marque Posteable si la cuenta va a recibir partidas (cuentas de detalle) y las demás opciones que apliquen.',
+      'Pulse Guardar. La cuenta aparece en la Tabla de Cuentas Contables.',
+      'Para cambiar una cuenta, pulse Editar en su fila, modifique y guarde de nuevo.',
+      'Use Nuevo para limpiar el formulario y Exportar para bajar el listado a Excel.',
+      'El botón Configuración permite definir el Formato de Cuentas (cuántos dígitos tiene cada nivel).',
+    ],
+    fields: [
+      { label: 'Codigo', required: 'yes', description: 'Código de la cuenta, sin separadores.', note: 'Solo dígitos, máximo 25. Su largo debe coincidir con un nivel del formato de cuentas; el nivel lo calcula el sistema. Una vez creada la cuenta el código no se puede cambiar.' },
+      { label: 'Nombre', required: 'yes', description: 'Nombre de la cuenta.', note: 'Máximo 120 caracteres.' },
+      { label: 'Tipo de Cuenta', required: 'yes', description: 'Clasificación de la cuenta (Activo, Pasivo, Capital, Ingresos, Costos, Gastos).' },
+      { label: 'Tipo de Gasto', required: 'yes', description: 'Clasificación del gasto de la cuenta.' },
+      { label: 'Moneda', required: 'conditional', description: 'Moneda extranjera de la cuenta.', note: 'Solo es obligatoria si marca Usa Moneda Extranjera.' },
+      { label: 'Fecha Cierre', required: 'no', description: 'Fecha de cierre de la cuenta. Si la deja vacía no tiene fecha.' },
+      { label: 'Posteable', required: 'no', description: 'Indica que la cuenta recibe movimientos (es de detalle).', note: 'No se puede quitar si la cuenta ya tiene partidas ni activar si tiene cuentas hijas.' },
+      { label: 'Usa Moneda Extranjera', required: 'no', description: 'La cuenta maneja una moneda extranjera; exige elegir la Moneda.' },
+      { label: 'Detallar Auxiliar', required: 'no', description: 'La cuenta se detalla por auxiliar (cliente, proveedor, etc.) en las partidas.' },
+      { label: 'Asiento Contable', required: 'no', description: 'Permite que la cuenta se use en asientos contables.' },
+      { label: 'Activo', required: 'no', description: 'Si lo desmarca la cuenta deja de ofrecerse, pero sigue existiendo con su historial.' },
+    ],
+    tips: [
+      'Una cuenta con cuentas hijas o con movimientos no se puede eliminar; desactívela con Activo.',
+      'Con cuentas creadas, en Configuración solo se pueden cambiar los separadores del formato, no cuántos dígitos tiene cada nivel.',
+      'Para crear, editar o eliminar necesita el permiso de la pantalla con esas acciones habilitadas.',
+    ],
+  },
+  en: {
+    title: 'Ledger Accounts',
+    purpose: 'Chart of accounts of the accounting module. Here you create, edit, deactivate or delete accounts and define whether they receive entries (postable).',
+    steps: [
+      'Enter the account code and name; choose the account type and the expense type.',
+      'Check Posteable if the account will receive entries (detail accounts) and any other options that apply.',
+      'Press Save. The account appears in the Ledger Account Table.',
+      'To change an account, press Edit on its row, modify and save again.',
+      'Use New to clear the form and Export to download the list to Excel.',
+      'The Settings button lets you define the Account Format (how many digits each level has).',
+    ],
+    fields: [
+      { label: 'Code', required: 'yes', description: 'Account code, without separators.', note: 'Digits only, maximum 25. Its length must match a level of the account format; the system calculates the level. Once the account is created the code cannot be changed.' },
+      { label: 'Name', required: 'yes', description: 'Account name.', note: 'Maximum 120 characters.' },
+      { label: 'Type Account', required: 'yes', description: 'Account classification (Asset, Liability, Equity, Income, Costs, Expenses).' },
+      { label: 'Type Spent', required: 'yes', description: 'Expense classification of the account.' },
+      { label: 'Currency', required: 'conditional', description: 'Foreign currency of the account.', note: 'Only required if you check Use Foreign Currency.' },
+      { label: 'Date Closing', required: 'no', description: 'Closing date of the account. Leave empty for no date.' },
+      { label: 'Posteable', required: 'no', description: 'Marks the account as one that receives entries (detail account).', note: 'It cannot be removed if the account already has entries nor enabled if it has child accounts.' },
+      { label: 'Use Foreign Currency', required: 'no', description: 'The account uses a foreign currency; you must then choose the Currency.' },
+      { label: 'Detail Auxiliary', required: 'no', description: 'The account is detailed by auxiliary (customer, supplier, etc.) in entries.' },
+      { label: 'Accounting Entry', required: 'no', description: 'Allows the account to be used in accounting entries.' },
+      { label: 'Active', required: 'no', description: 'If unchecked the account is no longer offered, but it remains with its history.' },
+    ],
+    tips: [
+      'An account with child accounts or movements cannot be deleted; deactivate it with Active.',
+      'Once accounts exist, Settings only allows changing the format separators, not the digits per level.',
+      'To create, edit or delete you need the screen permission with those actions enabled.',
+    ],
+  },
+};

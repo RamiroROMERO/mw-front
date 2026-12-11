@@ -5,6 +5,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Topnav from '@Containers/navs/Topnav'
 import Footer from '@Containers/navs/Footer'
 import Sidebar from '@Containers/navs/Sidebar'
+import HelpButton from '@Components/help/HelpButton'
 
 const AppLayout = ({ containerClassnames, children }) => {
 
@@ -23,6 +24,7 @@ const AppLayout = ({ containerClassnames, children }) => {
       <main>
         <div className="container-fluid">{children ? children : <Outlet />}</div>
       </main>
+      <HelpButton />
       <Footer />
     </div>
   )
