@@ -27,6 +27,10 @@ Multiwork 2.0 is a multi-tenant/white-label ERP frontend (React 19 + Vite) cover
 - `request.getFile()` (`core.js`) never rejects — it catches internally and returns `undefined` on failure. None of its ~7 callers use try/catch (fire-and-forget `await` pattern), so don't remove that internal catch when touching `core.js` again.
 - Large screen hooks (`useEmployees.jsx`, `usePurchases.js`) split reference-data loading and cohesive sub-flows into colocated sibling hooks (e.g. `useEmployeeReferenceData.js`, `usePurchaseFormLists.js`, `usePurchaseOrders.js`) rather than one big file — follow that pattern for other monolithic hooks. The actual save/update logic (`fnSaveEmployee`, `fnSavePurchase`) was deliberately left untouched during that refactor (no real backend available to verify a full save round-trip) — treat that as a higher-risk area needing extra care.
 
+## Ayuda por pantalla (regla fija)
+
+Cada pantalla con ayuda tiene un archivo `src/help/<ruta>.js` (la ruta del navegador sin `#`; modelo: `src/help/billing/settings/discounts.js`) que muestra el botón flotante y el panel lateral derecho (`src/components/help/`). **Toda pantalla nueva lleva su archivo de ayuda (es y en), y toda corrección o mejora de una pantalla actualiza su ayuda en el mismo cambio.** Los `label` son el texto exacto de la pantalla; los obligatorios y rangos se verifican en `*Rules.js` y en el back. `npx vitest run src/components/help` valida la estructura. RRHH y Producción quedan fuera por ahora.
+
 ## Git workflow
 
 - Use feature branches + PRs (not direct commits to `main`), even though recent history shows small commits landing straight on `main`.
