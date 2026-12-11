@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isPostedDeposit, needsEditPostedConfirmation, resolveSaveAction } from './variousDepositRules';
+import { isPostedDeposit, needsEditPostedConfirmation, resolveSaveAction, validateAdvanceValue } from './variousDepositRules';
 
 describe('isPostedDeposit', () => {
   it.each([
@@ -65,5 +65,31 @@ describe('resolveSaveAction', () => {
   it('un depósito nuevo guarda directo aunque no tenga permiso', () => {
     expect(resolveSaveAction({ id: 0, pdaNumber: 0 }, false)).toBe('save');
     expect(resolveSaveAction({ id: 0, pdaNumber: 100028207 }, false)).toBe('save');
+  });
+});
+
+describe('validateAdvanceValue (valor a aplicar del anticipo)', () => {
+  const base = { advanceId: 5, value: 1000, advanceValue: 400, advanceBalance: 600 };
+  it('sin anticipo elegido no valida nada', () => {
+    expect(validateAdvanceValue({ advanceId: 0, advanceValue: 0, value: 0 })).toBe('');
+    expect(validateAdvanceValue()).toBe('');
+  });
+  it('un valor dentro del depósito y del saldo es válido, también en el límite exacto', () => {
+    expect(validateAdvanceValue(base)).toBe('');
+    expect(validateAdvanceValue({ ...base, advanceValue: 600 })).toBe('');
+    expect(validateAdvanceValue({ ...base, advanceValue: 1000, advanceBalance: 1000 })).toBe('');
+  });
+  it('rechaza 0, negativo o vacío', () => {
+    ['0', 0, '', '-5', 'abc'].forEach((v) => expect(validateAdvanceValue({ ...base, advanceValue: v })).toBe('page.variousDeposits.error.advanceValue'));
+  });
+  it('rechaza un valor mayor que el del depósito', () => {
+    expect(validateAdvanceValue({ ...base, value: 300, advanceBalance: 600, advanceValue: 400 })).toBe('page.variousDeposits.error.advanceExceedsDeposit');
+  });
+  it('rechaza un valor mayor que el saldo conocido, y si no se conoce el saldo lo decide el back', () => {
+    expect(validateAdvanceValue({ ...base, advanceValue: 600.01 })).toBe('page.variousDeposits.error.advanceExceedsBalance');
+    expect(validateAdvanceValue({ ...base, advanceValue: 900, advanceBalance: 0 })).toBe('');
+  });
+  it('compara en centavos (sin ruido de coma flotante)', () => {
+    expect(validateAdvanceValue({ advanceId: 1, value: 0.3, advanceValue: 0.1 + 0.2, advanceBalance: 0.3 })).toBe('');
   });
 });

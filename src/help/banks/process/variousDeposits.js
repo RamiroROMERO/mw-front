@@ -23,7 +23,7 @@ export default {
       { label: 'Fecha', required: 'yes', description: 'Fecha del depósito.', note: 'No puede ser futura y debe estar en un período de Bancos abierto.' },
       { label: 'Valor en Lps', required: 'yes', description: 'Monto depositado.', note: 'Debe ser mayor que cero.' },
       { label: 'Tipo de Cambio', required: 'no', description: 'Tasa de cambio, solo informativa; el depósito se registra en lempiras.' },
-      { label: 'Valor a Aplicar del Anticipo', required: 'conditional', description: 'Parte del anticipo a proveedor que se cancela con este depósito.', note: 'Solo aplica si seleccionó un anticipo. Al elegirlo se propone el saldo del anticipo. Debe ser mayor que 0, no puede superar el Valor del depósito ni el saldo disponible del anticipo (el sistema lo valida al guardar).' },
+      { label: 'Valor a Aplicar del Anticipo', required: 'conditional', description: 'Parte del anticipo a proveedor que se cancela con este depósito.', note: 'Solo aplica si seleccionó un anticipo. Al elegirlo se propone el saldo del anticipo. Debe ser mayor que 0, no puede superar el Valor del depósito ni el saldo disponible del anticipo (la pantalla lo valida al guardar y el sistema lo vuelve a validar).' },
     ],
     tips: [
       'Un depósito contabilizado muestra la Partida No. en un aviso. Editarlo exige el permiso para modificar documentos contabilizados (99.20.006) y regenera la partida y el auxiliar bancario al guardar (pide confirmación).',
@@ -54,7 +54,7 @@ export default {
       { label: 'Date', required: 'yes', description: 'Date of the deposit.', note: 'Cannot be in the future and must fall in an open Banks period.' },
       { label: 'Value in Lps', required: 'yes', description: 'Amount deposited.', note: 'Must be greater than zero.' },
       { label: 'Exchange Rate', required: 'no', description: 'Exchange rate, informational only; the deposit is recorded in lempiras.' },
-      { label: 'Advance Amount to Apply', required: 'conditional', description: 'Part of the provider advance that is cancelled with this deposit.', note: 'Only applies if you selected an advance. When you pick it the advance balance is suggested. Must be greater than 0 and cannot exceed the deposit Value or the advance available balance (validated on save).' },
+      { label: 'Advance Amount to Apply', required: 'conditional', description: 'Part of the provider advance that is cancelled with this deposit.', note: 'Only applies if you selected an advance. When you pick it the advance balance is suggested. Must be greater than 0 and cannot exceed the deposit Value or the advance available balance (the screen validates it on save and the system checks it again).' },
     ],
     tips: [
       'A posted deposit shows the Journal Entry No. in a notice. Editing it requires the permission to modify posted documents (99.20.006) and regenerates the entry and the bank auxiliary when saved (asks for confirmation).',

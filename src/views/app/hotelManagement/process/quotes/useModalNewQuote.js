@@ -17,16 +17,18 @@ export const useModalNewQuote = ({ currentItem, setLoading, fnGetData, listCusto
 
   const validation = {
     date: [(val) => val !== "", "msg.required.input.date"],
+    dni: [(val) => String(val ?? "").trim() !== "" && String(val).trim() !== "0", "msg.required.input.dni"],
     name: [(val) => val !== "", "msg.required.select.customer"],
+    phone: [(val) => String(val ?? "").trim() !== "", "msg.required.input.phone"],
     checkInDate: [(val) => val !== "", "msg.required.input.checkInDate"],
     checkOutDate: [(val) => val !== "", "msg.required.input.checkOutDate"]
   }
 
-  const { formState, onInputChange, onResetForm, onBulkForm, formValidation, isFormValid } = useForm({
+  const { formState, onInputChange, onBulkForm, formValidation, isFormValid } = useForm({
     id: currentItem?.id || 0,
     date: currentItem?.date || "",
     customerId: currentItem?.customerId || 0,
-    dni: currentItem?.dni || 0,
+    dni: currentItem?.dni || "",
     name: currentItem?.name || "",
     phone: currentItem?.phone || "",
     email: currentItem?.email || "",
@@ -228,7 +230,7 @@ export const useModalNewQuote = ({ currentItem, setLoading, fnGetData, listCusto
       setDetailQuote([]);
       fnPrintPdf(resp.data.quote);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -243,7 +245,7 @@ export const useModalNewQuote = ({ currentItem, setLoading, fnGetData, listCusto
       });
       setDetailQuote(data);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }

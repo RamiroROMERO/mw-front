@@ -5,6 +5,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { InputField } from '@Components/inputFields';
 import DateCalendar from '@Components/dateCalendar';
 import { useIntl } from 'react-intl';
+import { validateAdvanceValue } from './variousDepositRules';
 
 export const UseVariousDepositsForm = (props) => {
   // Un solo useIntl arriba: las etiquetas de abajo salen dentro de condiciones y un hook no puede llamarse así.
@@ -15,6 +16,7 @@ export const UseVariousDepositsForm = (props) => {
     formValidationIndex, sendForm, fnSelectAdvance, fnRemoveAdvance, isPosted, canEditPosted
   } = props;
 
+  const advanceError = validateAdvanceValue(formStateIndex);
   const {
     documentCode, documentId, date, bankCode, bankAccountName, description, referenceCode,
     idCtaCont, value, exchangeRate, customerId, customerName, advanceId, advanceProviderName, advanceValue, pdaNumber
@@ -174,6 +176,8 @@ export const UseVariousDepositsForm = (props) => {
                     onChange={onInputChangeIndex}
                     label="page.variousDeposits.input.advanceValue"
                     type="text"
+                    invalid={sendForm && !!advanceError}
+                    feedbackText={sendForm && (advanceError || null)}
                   />
                   <Button color="danger" outline size="sm" className="mt-1" onClick={fnRemoveAdvance}>
                     <i className="bi bi-x-circle" /> {t('page.variousDeposits.button.removeAdvance')}

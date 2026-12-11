@@ -21,7 +21,7 @@ const ModalProjectRetention = ({ data: props, setOpen }) => {
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ date: localToday(), dueDate: '' });
   const [undo, setUndo] = useState(null);
-  const errors = useMemo(() => validateRelease(form, localToday()), [form]);
+  const errors = useMemo(() => validateRelease(form, localToday(), props.closeDate), [form, props.closeDate]);
 
   const load = () => {
     setBusy(true);

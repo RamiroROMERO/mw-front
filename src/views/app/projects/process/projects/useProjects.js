@@ -191,7 +191,7 @@ export const useProjects = ({ setLoading }) => {
     attachmentsData: { projectId: Number(id), ...attachmentAccess() },
     openModalRetention,
     setOpenModalRetention,
-    retentionData: { projectId: Number(id), phase, onChanged: () => fnLoadProject(id) },
+    retentionData: { projectId: Number(id), phase, closeDate: formState.closeDate, onChanged: () => fnLoadProject(id) },
     propsToMsgDelete: { open: openMsgDelete, setOpen: setOpenMsgDelete, fnOnOk: fnDelete, title: 'page.accProjects.msg.confirm.void' },
     propsToMsgAction: { open: openMsgAction, setOpen: setOpenMsgAction, fnOnOk: fnConfirmAction, title: `page.accProjects.msg.confirm.${pendingAction || 'start'}` },
     openModalClose,

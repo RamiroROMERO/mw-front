@@ -31,7 +31,7 @@ export default {
         "label": "Identidad",
         "required": "yes",
         "description": "Identidad o RTN del cliente.",
-        "note": "El back exige un valor al crear la cotización; si falta, rechaza el guardado."
+        "note": "Obligatoria: la pantalla avisa si queda vacía. Máximo 20 caracteres."
       },
       {
         "label": "Correo",
@@ -42,7 +42,7 @@ export default {
         "label": "Teléfono",
         "required": "yes",
         "description": "Teléfono del cliente.",
-        "note": "El back exige un valor al crear la cotización (máximo 40 caracteres); si falta, rechaza el guardado."
+        "note": "Obligatorio: la pantalla avisa si queda vacío. Máximo 30 caracteres."
       },
       {
         "label": "Fecha de Registro",
@@ -159,7 +159,7 @@ export default {
         "label": "Id",
         "required": "yes",
         "description": "Customer identity or tax number.",
-        "note": "The back end requires a value when creating the quote; if missing, it rejects the save."
+        "note": "Required: the screen warns if it is empty. Maximum 20 characters."
       },
       {
         "label": "Email",
@@ -170,7 +170,7 @@ export default {
         "label": "Phone",
         "required": "yes",
         "description": "Customer phone.",
-        "note": "The back end requires a value when creating the quote (max 40 characters); if missing, it rejects the save."
+        "note": "Required: the screen warns if it is empty. Maximum 30 characters."
       },
       {
         "label": "Check-in Date",

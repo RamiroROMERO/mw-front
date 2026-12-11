@@ -33,8 +33,8 @@ export default {
       { label: 'Garantía de la retención (meses)', required: 'no', description: 'Meses que deben pasar desde el cierre para liberar la retención.', note: 'Entero de 0 a 120. Antes de ese plazo solo se libera con un permiso especial.' },
       { label: 'Fecha de cierre', required: 'yes', description: 'En la ventana Cerrar proyecto: fecha en que se cierra.', note: 'Real, no futura y no anterior a la fecha de inicio.' },
       { label: 'Rubro', required: 'yes', description: 'En Presupuesto, rubro al que se asigna un monto presupuestado (una fila por rubro).', note: 'Debe ser un rubro activo; no se puede repetir en el mismo presupuesto. Hasta 200 rubros.' },
-      { label: 'Monto', required: 'yes', description: 'En Presupuesto, monto presupuestado del rubro. El Total presupuestado es la suma y se guarda como Presupuesto del proyecto.', note: 'Mayor que 0, con máximo 2 decimales.' },
-      { label: 'Fecha de liberación', required: 'yes', description: 'En Retención, fecha en que se libera la retención de garantía (pasa a cobrarse al cliente).', note: 'Real y no futura; el back además no la acepta anterior al cierre del proyecto. Por defecto es hoy.' },
+      { label: 'Monto', required: 'yes', description: 'En Presupuesto, monto presupuestado del rubro. El Total presupuestado es la suma y se guarda como Presupuesto del proyecto.', note: 'Mayor que 0, con máximo 2 decimales. Para no presupuestar un rubro, quite su línea: un monto 0 se rechaza.' },
+      { label: 'Fecha de liberación', required: 'yes', description: 'En Retención, fecha en que se libera la retención de garantía (pasa a cobrarse al cliente).', note: 'Real, no futura y no anterior a la fecha de cierre del proyecto (la pantalla lo valida). Por defecto es hoy.' },
       { label: 'Vencimiento (opcional)', required: 'no', description: 'En Retención, fecha de vencimiento de la cuenta por cobrar que se genera.', note: 'Real y no anterior a la fecha de liberación. Si se deja vacío se calcula con los días de crédito del cliente.' },
     ],
     tips: [
@@ -81,8 +81,8 @@ export default {
       { label: 'Retention warranty (months)', required: 'no', description: 'Months that must pass since closing to release the retention.', note: 'Whole number 0 to 120. Before that period it can only be released with a special privilege.' },
       { label: 'Close date', required: 'yes', description: 'In the Close project window: date the project is closed.', note: 'Real date, not in the future and not earlier than the start date.' },
       { label: 'Rubric', required: 'yes', description: 'In Budget, rubric assigned a budgeted amount (one row per rubric).', note: 'Must be an active rubric; it cannot repeat in the same budget. Up to 200 rubrics.' },
-      { label: 'Amount', required: 'yes', description: 'In Budget, budgeted amount of the rubric. The Total budgeted is the sum and is saved as the project Budget.', note: 'Greater than 0, max 2 decimals.' },
-      { label: 'Release date', required: 'yes', description: 'In Retention, date the warranty retention is released (it becomes receivable from the customer).', note: 'Real and not in the future; the back end also rejects a date earlier than the project close. Default is today.' },
+      { label: 'Amount', required: 'yes', description: 'In Budget, budgeted amount of the rubric. The Total budgeted is the sum and is saved as the project Budget.', note: 'Greater than 0, max 2 decimals. To leave a rubric out of the budget, remove its line: an amount of 0 is rejected.' },
+      { label: 'Release date', required: 'yes', description: 'In Retention, date the warranty retention is released (it becomes receivable from the customer).', note: 'Real, not in the future and not earlier than the project close date (the screen validates it). Default is today.' },
       { label: 'Due date (optional)', required: 'no', description: 'In Retention, due date of the receivable that is generated.', note: 'Real and not earlier than the release date. If empty it is computed from the customer credit days.' },
     ],
     tips: [

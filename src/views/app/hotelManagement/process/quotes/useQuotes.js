@@ -3,9 +3,10 @@ import { API_URLS } from '@Helpers/APIUrl';
 import { request, buildUrl } from '@Helpers/core';
 import { formatDate, formatNumber, IntlMessages } from '@Helpers/Utils';
 import { useEffect, useState } from 'react'
+import createNotification from "@Containers/ui/Notifications";
 
 export const useQuotes = ({ setLoading, screenControl }) => {
-  const { fnCreate, fnUpdate, fnDelete } = screenControl;
+  const { fnCreate, fnUpdate } = screenControl;
   const [openModalAdd, setOpenModalAdd] = useState(false);
   const [listCustomers, setListCustomers] = useState([]);
   const [listRooms, setListRooms] = useState([]);
@@ -24,7 +25,7 @@ export const useQuotes = ({ setLoading, screenControl }) => {
 
   const fnAddQuote = () => {
     if (fnCreate === false) {
-      notification('warning', 'msg.alert.unauthorizedUser', 'alert.warning.title');
+      createNotification('warning', 'msg.alert.unauthorizedUser', 'alert.warning.title');
       return;
     }
     setCurrentItem({});
@@ -33,7 +34,7 @@ export const useQuotes = ({ setLoading, screenControl }) => {
 
   const fnEditDocument = (item) => {
     if (fnUpdate === false) {
-      notification('warning', 'msg.alert.unauthorizedUser', 'alert.warning.title');
+      createNotification('warning', 'msg.alert.unauthorizedUser', 'alert.warning.title');
       return;
     }
     setCurrentItem(item);
@@ -49,7 +50,7 @@ export const useQuotes = ({ setLoading, screenControl }) => {
     request.GETPdfUrl(`${API_URLS.HOTEL_PROC_QUOTES}/exportQuotePDF`, dataPrint, (resp) => {
       setDocumentPath(resp);
       setOpenViewFile(true);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -67,7 +68,7 @@ export const useQuotes = ({ setLoading, screenControl }) => {
       }
       setTable(tableData);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -155,7 +156,7 @@ export const useQuotes = ({ setLoading, screenControl }) => {
       });
       setListCustomers(customers);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -175,7 +176,7 @@ export const useQuotes = ({ setLoading, screenControl }) => {
       setListTypesRooms(filterTypeRooms);
       setListRooms(rooms);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });

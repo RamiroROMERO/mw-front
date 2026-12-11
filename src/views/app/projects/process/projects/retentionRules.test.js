@@ -17,6 +17,11 @@ describe('retención de garantía (parte E3)', () => {
     expect(validateRelease({ date: '2026-06-01', dueDate: '2026-05-01' }, '2026-12-01').dueDate).toBeTruthy();
     expect(validateRelease({ date: '2026-06-01', dueDate: '' }, '2026-12-01')).toEqual({});
   });
+  test('la liberación no puede ser anterior al cierre del proyecto', () => {
+    expect(validateRelease({ date: '2026-05-31' }, '2026-12-01', '2026-06-01').date).toBe('page.accProjects.retention.error.dateBeforeClose');
+    expect(validateRelease({ date: '2026-06-01' }, '2026-12-01', '2026-06-01')).toEqual({});
+    expect(validateRelease({ date: '2026-05-31' }, '2026-12-01')).toEqual({});
+  });
   test('el cuerpo omite un vencimiento vacío', () => {
     expect(buildReleasePayload({ date: '2026-06-01', dueDate: '' })).toEqual({ date: '2026-06-01' });
     expect(buildReleasePayload({ date: '2026-06-01', dueDate: '2026-07-01' })).toEqual({ date: '2026-06-01', dueDate: '2026-07-01' });

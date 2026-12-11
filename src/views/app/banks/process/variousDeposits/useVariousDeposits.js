@@ -4,7 +4,7 @@ import { request, buildUrl } from '@Helpers/core';
 import { buildAccountOption } from '@Helpers/accountOptions';
 import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
 import notification from '@Containers/ui/Notifications';
-import { isPostedDeposit, resolveSaveAction } from './variousDepositRules';
+import { isPostedDeposit, resolveSaveAction, validateAdvanceValue } from './variousDepositRules';
 
 export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
   const [listDocto, setListDocto] = useState([]);
@@ -47,6 +47,7 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
     advanceId: 0,
     advanceProviderName: '',
     advanceValue: 0,
+    advanceBalance: 0,
     pdaNumber: 0,
     status: true
   }, validDeposit)
@@ -65,7 +66,7 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
   const fnLoadDeposit = (depositId) => {
     setLoading(true);
     request.GET(`banks/process/deposits/${depositId}`, (resp) => {
-      setBulkFormIndex(resp.data);
+      setBulkFormIndex({ ...resp.data, advanceBalance: 0 });
       costCenters.load(resp.data.costCenters);
       setSendForm(false);
       setLoading(false);
@@ -91,13 +92,13 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
     if (id > 0) {
       const wasPosted = isPosted;
       request.PUT(`banks/process/deposits/${id}`, payload, (resp) => {
-        setBulkFormIndex(resp.data.header);
+        setBulkFormIndex({ ...resp.data.header, advanceBalance: 0 });
         if (wasPosted) notification('success', 'page.variousDeposits.msg.editedPostedOk', 'alert.success.title');
         setLoading(false);
       }, () => setLoading(false));
     } else {
       request.POST('banks/process/deposits', payload, (resp) => {
-        setBulkFormIndex(resp.data.header);
+        setBulkFormIndex({ ...resp.data.header, advanceBalance: 0 });
         setLoading(false);
       }, () => setLoading(false));
     }
@@ -106,6 +107,7 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
   const fnSaveDeposit = () => {
     setSendForm(true);
     if (!isFormValidIndex) return;
+    if (validateAdvanceValue(formStateIndex)) return;
     // Antes de guardar: si la cuenta es de resultados y falta algun centro de costo, se avisa cual (el back valida igual).
     if (costCenters.warnMissing(formStateIndex.idCtaCont)) return;
 
@@ -152,13 +154,13 @@ export const useVariousDeposits = ({ setLoading, canEditPosted = false }) => {
 
   const fnApplyAdvance = (advance) => {
     setBulkFormIndex({
-      advanceId: advance.id, advanceProviderName: advance.providerName, advanceValue: advance.balance
+      advanceId: advance.id, advanceProviderName: advance.providerName, advanceValue: advance.balance, advanceBalance: advance.balance
     });
     setOpenModalAdvance(false);
   }
 
   const fnRemoveAdvance = () => {
-    setBulkFormIndex({ advanceId: 0, advanceProviderName: '', advanceValue: 0 });
+    setBulkFormIndex({ advanceId: 0, advanceProviderName: '', advanceValue: 0, advanceBalance: 0 });
   }
 
   const fnAskDeleteDeposit = () => {

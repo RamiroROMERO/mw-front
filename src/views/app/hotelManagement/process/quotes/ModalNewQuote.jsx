@@ -17,7 +17,7 @@ const ModalNewQuote = ({data, setOpen}) => {
 
   const {roomId, qtyNight, qtyRooms, priceUsd, priceLps, subtotalUsd, subtotalLps, notes } = formStateDeta;
 
-  const {dateValid, nameValid, checkInDateValid, checkOutDateValid} = formValidation;
+  const {dateValid, dniValid, nameValid, phoneValid, checkInDateValid, checkOutDateValid} = formValidation;
 
   const {roomIdValid, qtyNightValid, qtyRoomsValid} = formValidationDeta;
 
@@ -55,6 +55,9 @@ const ModalNewQuote = ({data, setOpen}) => {
                     label='input.dni'
                     value={dni}
                     onChange={onInputChange}
+                    maxLength={20}
+                    invalid={sendForm && !!dniValid}
+                    feedbackText={sendForm && (dniValid || null)}
                   />
                 </Colxx>
                 <Colxx xxs={12} sm={6} md={6} xl={4}>
@@ -81,6 +84,9 @@ const ModalNewQuote = ({data, setOpen}) => {
                     label='input.phone'
                     value={phone}
                     onChange={onInputChange}
+                    maxLength={30}
+                    invalid={sendForm && !!phoneValid}
+                    feedbackText={sendForm && (phoneValid || null)}
                   />
                 </Colxx>
               </Row>
