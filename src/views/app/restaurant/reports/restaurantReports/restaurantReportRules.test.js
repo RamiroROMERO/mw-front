@@ -26,3 +26,15 @@ describe('restaurantReportRules', () => {
     expect(rules.fileName('Ventas', 'pdf')).toBe('Ventas.pdf');
   });
 });
+
+describe('restaurantReportRules columnas con fecha', () => {
+  it('solo day y lastVisit se muestran con el formato de la empresa', () => {
+    expect(rules.isDateField('day')).toBe(true);
+    expect(rules.isDateField('lastVisit')).toBe(true);
+    expect(rules.isDateField('total')).toBe(false);
+  });
+  it('los tipos con fecha declaran esas columnas', () => {
+    expect(rules.typeOf('byDay').columns.some((c) => rules.isDateField(c.field))).toBe(true);
+    expect(rules.typeOf('topCustomers').columns.some((c) => rules.isDateField(c.field))).toBe(true);
+  });
+});

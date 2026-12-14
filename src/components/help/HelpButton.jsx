@@ -17,8 +17,8 @@ const FieldList = ({ title, fields, badge }) => (fields.length === 0 ? null : (
   <section className="mw-help-section">
     <h6>{title}</h6>
     <dl className="mw-help-fields">
-      {fields.map((f) => (
-        <div key={f.label} className="mw-help-field">
+      {fields.map((f, i) => (
+        <div key={`${f.label}-${i}`} className="mw-help-field">
           <dt>{f.label}{badge && <span className={`mw-help-badge mw-help-badge-${badge.kind}`}>{badge.text}</span>}</dt>
           <dd>{f.description}{f.note && <small className="d-block text-muted">{f.note}</small>}</dd>
         </div>
@@ -63,7 +63,7 @@ const HelpButton = () => {
           </section>
           <section className="mw-help-section">
             <h6>{labels.steps}</h6>
-            <ol>{help.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+            <ol>{help.steps.map((s, i) => <li key={`${i}-${s}`}>{s}</li>)}</ol>
           </section>
           <FieldList title={labels.required} fields={groups.required} badge={{ kind: 'yes', text: labels.requiredMark }} />
           <FieldList title={labels.conditional} fields={groups.conditional} badge={{ kind: 'cond', text: '*' }} />
@@ -71,7 +71,7 @@ const HelpButton = () => {
           {help.tips?.length > 0 && (
             <section className="mw-help-section">
               <h6>{labels.tips}</h6>
-              <ul>{help.tips.map((t) => <li key={t}>{t}</li>)}</ul>
+              <ul>{help.tips.map((t, i) => <li key={`${i}-${t}`}>{t}</li>)}</ul>
             </section>
           )}
         </OffcanvasBody>

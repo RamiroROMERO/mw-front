@@ -162,7 +162,7 @@ const Restaurant = ({ setLoading, canDiscount = false, canWaste = false, canAdju
                     <div className="small"><i className="bi bi-telephone me-1" />{o.customerPhone}</div>
                     <div className="small text-muted"><i className="bi bi-geo-alt me-1" />{o.deliveryAddress}</div>
                     <div className="d-flex align-items-center justify-content-between mt-2">
-                      <Badge color={o.deliveryState === 'ON_THE_WAY' ? 'info' : 'warning'}>{t(`page.restaurant.delivery.state.${o.deliveryState}`)}</Badge>
+                      <Badge color={{ ON_THE_WAY: 'info', DELIVERED: 'success' }[o.deliveryState] || 'warning'}>{t(`page.restaurant.delivery.state.${o.deliveryState}`)}</Badge>
                       <div className="d-flex gap-1">
                         {o.state === 'OPEN' && <Button size="sm" color="secondary" outline disabled={c.busy} onClick={() => c.loadOrder(o.id)}>{t('page.restaurant.delivery.open')}</Button>}
                         {nextDeliveryState(o.deliveryState) && <Button size="sm" color="success" disabled={c.busy} onClick={() => c.advanceDelivery(o)}>{t(`page.restaurant.delivery.action.${nextDeliveryState(o.deliveryState)}`)}</Button>}

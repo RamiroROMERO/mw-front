@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { request, buildUrl, notifyError } from '@Helpers/core';
-import { BASE_PATH } from './restaurantPayRules';
+import { BASE_PATH, ticketsDay } from './restaurantPayRules';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -9,6 +9,7 @@ export const useRestaurantTickets = () => {
   const [open, setOpen] = useState(false);
   const [list, setList] = useState([]);
   const [session, setSession] = useState(null);
+  const [day, setDay] = useState('');
   const [invoiceFor, setInvoiceFor] = useState(null);
   const [voidFor, setVoidFor] = useState(null);
   const [customer, setCustomer] = useState({ name: '', dni: '' });
@@ -16,18 +17,17 @@ export const useRestaurantTickets = () => {
   const [sendForm, setSendForm] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(() => {
-    request.GET(buildUrl(`${BASE_PATH}/tickets`, { date: today() }), (res) => setList(Array.isArray(res?.data) ? res.data : []), () => setList([]));
+  const load = useCallback((date) => {
+    request.GET(buildUrl(`${BASE_PATH}/tickets`, { date: date || today() }), (res) => setList(Array.isArray(res?.data) ? res.data : []), () => setList([]));
   }, []);
 
   const openList = () => {
     setOpen(true);
-    load();
-    request.GET(`${BASE_PATH}/session`, (res) => setSession(res?.data || null), () => setSession(null));
+    request.GET(`${BASE_PATH}/session`, (res) => { const s = res?.data || null; const d = ticketsDay(s); setSession(s); setDay(d); load(d); }, () => { setSession(null); setDay(''); load(''); });
   };
 
   const fail = (err) => { setBusy(false); notifyError(err, 'page.restaurant.msg.error'); };
-  const done = () => { setBusy(false); setInvoiceFor(null); setVoidFor(null); setReason(''); setSendForm(false); load(); };
+  const done = () => { setBusy(false); setInvoiceFor(null); setVoidFor(null); setReason(''); setSendForm(false); load(day); };
 
   const askInvoice = (ticket) => { setCustomer({ name: ticket.customerName === 'Consumidor final' ? '' : ticket.customerName, dni: '' }); setSendForm(false); setInvoiceFor(ticket); };
   const askVoid = (ticket) => { setReason(''); setSendForm(false); setVoidFor(ticket); };

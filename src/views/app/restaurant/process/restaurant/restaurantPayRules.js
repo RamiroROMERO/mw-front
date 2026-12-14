@@ -78,6 +78,9 @@ export const buildPayBody = ({ sessionId, mode, lines, selected, rows, receivedV
   return body;
 };
 
+// Los tickets llevan la fecha de la sesión de caja (la "fecha en proceso"), que puede no ser la de hoy: la lista del día se pide con esa fecha. Sin sesión, vacío (el back pide todas).
+export const ticketsDay = (session) => { const d = String(session?.session?.date || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : ''; };
+
 export const normalizeSettings = (data) => ({
   configured: Boolean(data?.configured), ticketDocumentCode: data?.ticketDocumentCode || '', invoiceDocumentCode: data?.invoiceDocumentCode || '', allowTicket: Boolean(data?.allowTicket), allowInvoice: Boolean(data?.allowInvoice),
   tipEnabled: Boolean(data?.tipEnabled), tipCashAccounting: Boolean(data?.tipCashAccounting), tipPayPeriod: data?.tipPayPeriod || 'DAY', tipsPayableCtaCode: data?.tipsPayableCtaCode || '', recipeStock: Boolean(data?.recipeStock),

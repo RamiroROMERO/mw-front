@@ -141,3 +141,16 @@ describe('restaurantPayRules propina sugerida', () => {
     expect(rules.normalizeSettings({ tipSuggested: '5,10' }).tipSuggested).toBe('5,10');
   });
 });
+
+describe('restaurantPayRules ticketsDay (fecha de la lista de tickets)', () => {
+  it('usa la fecha de la sesión de caja, no la de hoy', () => {
+    expect(rules.ticketsDay({ session: { date: '2026-12-10' } })).toBe('2026-12-10');
+    expect(rules.ticketsDay({ session: { date: '2026-12-10T00:00:00.000Z' } })).toBe('2026-12-10');
+  });
+  it('sin sesión o con una fecha inválida devuelve vacío', () => {
+    expect(rules.ticketsDay(null)).toBe('');
+    expect(rules.ticketsDay({})).toBe('');
+    expect(rules.ticketsDay({ session: { date: 'ayer' } })).toBe('');
+    expect(rules.ticketsDay({ session: { date: '' } })).toBe('');
+  });
+});

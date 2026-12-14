@@ -6,6 +6,10 @@ const P = 'page.restaurantReports';
 
 const col = (field, isNumber = false) => ({ field, label: `${P}.col.${field}`, isNumber });
 
+// Columnas con fecha: en pantalla se muestran con el formato de la empresa (el back las manda como YYYY-MM-DD).
+export const DATE_FIELDS = ['day', 'lastVisit'];
+export const isDateField = (field) => DATE_FIELDS.includes(field);
+
 // Un tipo por reporte; las columnas siguen a las del back (`restaurantReportDefinitions.js`).
 export const REPORT_TYPES = [
   { type: 'byProduct', columns: [col('productCode'), col('productName'), col('qty', true), col('avgPrice', true), col('total', true)] },

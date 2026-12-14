@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { request, buildUrl, notifyError } from '@Helpers/core';
 import { formatNumber } from '@Helpers/Utils';
+import { showDate } from '@Helpers/companyDate';
 import { useForm } from '@Hooks';
 import * as rules from './restaurantReportRules';
 
@@ -51,6 +52,7 @@ export const useRestaurantReports = ({ setLoading }) => {
   const columns = useMemo(() => (rules.typeOf(formState.type)?.columns || []).map((c) => {
     const column = { text: intl.formatMessage({ id: c.label }), dataField: c.field };
     if (c.isNumber) { column.style = { textAlign: 'right' }; column.cell = ({ row }) => formatNumber(row.original[c.field], '', 2); }
+    if (rules.isDateField(c.field)) column.cell = ({ row }) => showDate(row.original[c.field]);
     return column;
   }), [formState.type, intl]);
 
