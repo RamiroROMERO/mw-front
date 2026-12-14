@@ -7666,6 +7666,7 @@ const esLang = {
   "page.restaurant.reservations.error.notes": "Las notas no pueden pasar de 250 caracteres",
   "page.restaurant.waste.title": "Mermas",
   "page.restaurant.waste.notConfigured": "Falta elegir el centro de costo de mermas en la configuración del restaurante (Cobro, ticket y propinas)",
+  "page.restaurant.waste.select": "Seleccione",
   "page.restaurant.waste.store": "Almacén de donde sale",
   "page.restaurant.waste.reason": "Motivo",
   "page.restaurant.waste.date": "Fecha",

@@ -7669,6 +7669,7 @@ const enLang = {
   "page.restaurant.reservations.error.notes": "The notes cannot exceed 250 characters",
   "page.restaurant.waste.title": "Waste",
   "page.restaurant.waste.notConfigured": "The waste cost center must be chosen in the restaurant settings (Payment, ticket and tips)",
+  "page.restaurant.waste.select": "Select",
   "page.restaurant.waste.store": "Store it comes out of",
   "page.restaurant.waste.reason": "Reason",
   "page.restaurant.waste.date": "Date",

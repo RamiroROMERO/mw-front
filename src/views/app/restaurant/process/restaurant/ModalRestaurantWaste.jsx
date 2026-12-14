@@ -24,12 +24,12 @@ const ModalRestaurantWaste = ({ waste }) => {
             <div className="row">
               <div className="col-md-4"><FormGroup><Label>{t('page.restaurant.waste.store')}</Label>
                 <Input type="select" bsSize="lg" invalid={invalid('storeId')} value={waste.form.storeId} onChange={(e) => waste.setField('storeId', e.target.value)}>
-                  <option value="">{t('page.restaurant.reservations.select')}</option>
+                  <option value="">{t('page.restaurant.waste.select')}</option>
                   {waste.config.stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </Input>{err('storeId')}</FormGroup></div>
               <div className="col-md-4"><FormGroup><Label>{t('page.restaurant.waste.reason')}</Label>
                 <Input type="select" bsSize="lg" invalid={invalid('reasonId')} value={waste.form.reasonId} onChange={(e) => waste.setField('reasonId', e.target.value)}>
-                  <option value="">{t('page.restaurant.reservations.select')}</option>
+                  <option value="">{t('page.restaurant.waste.select')}</option>
                   {waste.config.reasons.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </Input>{err('reasonId')}</FormGroup></div>
               <div className="col-md-4"><DateCalendar name="date" label="page.restaurant.waste.date" value={waste.form.date} maxDate={localDate()} onChange={(e) => waste.setField('date', e.target.value)} feedbackText={waste.form?.sendForm ? waste.errors.date : undefined} /></div>
