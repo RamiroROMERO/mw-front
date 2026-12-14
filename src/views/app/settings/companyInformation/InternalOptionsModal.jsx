@@ -22,7 +22,7 @@ export const InternalOptionsModal = ({ data, setOpen }) => {
 
   const { laboratoryControl, hospitalControl, closeControl, costCenterControl, requirePurchaseOrder, sellerMenu, inventoryMenu, accountingMenu, bankMenu, taxesMenu, fixedAssetsMenu, rrhhMenu, hospitalMenu, laboratoryMenu,
     coffeeControl, farmsConrol, activitiesControl, containerControl, flourControl,
-    exportControl, comercialControl, posControl, payrollSeatControl, hotelMenu, projectsMenu, cafeteriaMenu, percentSAR, exchangeType, formatDate } = formState;
+    exportControl, comercialControl, posControl, payrollSeatControl, hotelMenu, projectsMenu, restaurantMenu, percentSAR, exchangeType, formatDate } = formState;
 
   return (
     <>
@@ -121,9 +121,9 @@ export const InternalOptionsModal = ({ data, setOpen }) => {
                 </Colxx>
                 <Colxx xxs={12}>
                   <Checkbox
-                    label="page.companyInformation.check.cafeteriaMenu"
-                    name="cafeteriaMenu"
-                    value={cafeteriaMenu}
+                    label="page.companyInformation.check.restaurantMenu"
+                    name="restaurantMenu"
+                    value={restaurantMenu}
                     onChange={onInputChange}
                   />
                 </Colxx>

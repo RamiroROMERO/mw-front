@@ -280,11 +280,6 @@ const data = [
             label: 'menu.discounts',
             to: `${adminRoot}/billing/settings/discounts`,
           },
-          {
-            icon: 'bi bi-cup-hot',
-            label: 'menu.cafeteriaSettings',
-            to: `${adminRoot}/billing/settings/cafeteriaSettings`,
-          }
         ],
       },
       {
@@ -334,11 +329,6 @@ const data = [
             to: `${adminRoot}/billing/process/pointSales`,
           },
           {
-            icon: 'bi bi-cup-hot',
-            label: 'menu.cafeteria',
-            to: `${adminRoot}/billing/process/cafeteria`,
-          },
-          {
             icon: 'simple-icon-docs',
             label: 'menu.custDebitNotes',
             to: `${adminRoot}/billing/process/custDebitNotes`,
@@ -385,11 +375,6 @@ const data = [
             icon: 'bi bi-bar-chart',
             label: 'menu.boxesReport',
             to: `${adminRoot}/billing/reports/cashReports`,
-          },
-          {
-            icon: 'simple-icon-cup',
-            label: 'menu.cafeteriaReports',
-            to: `${adminRoot}/billing/reports/cafeteriaReports`,
           },
           {
             icon: 'simple-icon-chart',
@@ -846,6 +831,58 @@ const data = [
             icon: 'bi bi-graph-up',
             label: 'menu.projectReports',
             to: `${adminRoot}/projects/reports/projectReports`,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'restaurant',
+    icon: 'bi bi-cup-hot',
+    label: 'menu.restaurant',
+    to: `${adminRoot}/restaurant/process/restaurant`,
+    subs: [
+      {
+        id: 'restaurant-settings',
+        icon: 'simple-icon-settings',
+        label: 'menu.submenu.settings',
+        to: `${adminRoot}/restaurant/settings/restaurantSettings`,
+        subs: [
+          {
+            icon: 'bi bi-cup-hot',
+            label: 'menu.restaurantSettings',
+            to: `${adminRoot}/restaurant/settings/restaurantSettings`,
+          },
+        ],
+      },
+      {
+        id: 'restaurant-process',
+        icon: 'simple-icon-layers',
+        label: 'menu.submenu.process',
+        to: `${adminRoot}/restaurant/process/restaurant`,
+        subs: [
+          {
+            icon: 'bi bi-cup-hot',
+            label: 'menu.restaurant',
+            to: `${adminRoot}/restaurant/process/restaurant`,
+          },
+          {
+            icon: 'bi bi-display',
+            label: 'menu.restaurantKitchen',
+            to: `${adminRoot}/restaurant/process/restaurantKitchen`,
+          },
+        ],
+      },
+      {
+        id: 'restaurant-reports',
+        icon: 'simple-icon-chart',
+        label: 'menu.submenu.reports',
+        to: `${adminRoot}/restaurant/reports/restaurantReports`,
+        subs: [
+          {
+            icon: 'simple-icon-cup',
+            label: 'menu.restaurantReports',
+            to: `${adminRoot}/restaurant/reports/restaurantReports`,
           },
         ],
       },

@@ -1,4 +1,3 @@
-/* eslint-disable no-alert */
 import IntlMessages from '@Helpers/IntlMessages';
 import { NotificationManager } from '@Components/common/react-notifications';
 
@@ -36,7 +35,7 @@ const createNotification = (type, title, message, className) => {
       );
       break;
     case 'info':
-      NotificationManager.info(title, message, 3000, null, null, cName);
+      NotificationManager.info(toNode(title), toNode(message), 3000, null, null, cName);
       break;
     case 'success':
       NotificationManager.success(

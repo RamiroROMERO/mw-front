@@ -11,5 +11,12 @@ export const formatCompanyDate = (value, code) => {
 
 // Código de formato de fecha de la empresa de la sesión (mw_current_company.form_date); si no se puede leer, DMY.
 export const companyDateCode = () => {
-  try { return JSON.parse(localStorage.getItem('mw_current_company'))?.form_date || 'DMY'; } catch { return 'DMY'; }
+  try { const company = JSON.parse(localStorage.getItem('mw_current_company')); return company?.formatDate || company?.form_date || 'DMY'; } catch { return 'DMY'; }
 };
+
+// Fecha de una tabla o texto con el formato de la empresa de la sesión (DD/MM/YYYY si la empresa no tiene uno).
+export const showDate = (value) => formatCompanyDate(value, companyDateCode());
+
+// Formato del selector de fecha (tokens de date-fns) según el código de la empresa.
+const PICKER_FORMATS = { DMY: 'dd/MM/yyyy', AMERICAN: 'MM/dd/yyyy', YMD: 'yyyy/MM/dd', GERMAN: 'dd.MM.yyyy' };
+export const datePickerFormat = (code = companyDateCode()) => PICKER_FORMATS[String(code || '').trim().toUpperCase()] || PICKER_FORMATS.DMY;

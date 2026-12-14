@@ -22,6 +22,7 @@ const InventoryRoutes = React.lazy(() => import('@Router/InventoryRoutes'));
 const AccountingRoutes = React.lazy(() => import('@Router/AccountingRoutes'));
 const TaxRoutes = React.lazy(() => import('@Router/TaxRoutes'));
 const ProjectsRoutes = React.lazy(() => import('@Router/ProjectsRoutes'));
+const RestaurantRoutes = React.lazy(() => import('@Router/RestaurantRoutes'));
 const BanksRoutes = React.lazy(() => import('@Router/BanksRoutes'));
 const HRRoutes = React.lazy(() => import('@Router/HRRoutes'));
 const FARoutes = React.lazy(() => import('@Router/FARoutes'));
@@ -80,6 +81,9 @@ const App = (props) => {
                 <Route
                   path={`${adminRoot}/projects/*`}
                   element={<ProjectsRoutes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+                <Route
+                  path={`${adminRoot}/restaurant/*`}
+                  element={<RestaurantRoutes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
                 <Route
                   path={`${adminRoot}/hospitalManagement/*`}
                   element={<HospitalRoutes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />

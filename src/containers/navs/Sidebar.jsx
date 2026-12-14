@@ -7,7 +7,7 @@ import classnames from 'classnames';
 import { setContainerClassnames, addContainerClassname, changeSelectedMenuHasSubItems } from '@Redux/actions';
 import IntlMessages from '@Helpers/IntlMessages';
 import menuTesting from '@Constants/menu';
-import { stripCafeteria } from '@Helpers/cafeteriaGate';
+import { stripRestaurant } from '@Helpers/restaurantGate';
 
 const fnValidMenuItems = (menuItems) => {
 
@@ -21,7 +21,7 @@ const fnValidMenuItems = (menuItems) => {
   const companyData = JSON.parse(localStorage.getItem('mw_current_company'));
   if (companyData) {
     const { enableBankMenu, enableContabMenu, enableFixedAssetsMenu, enableHospitalMenu, enableInventoryMenu, enableInvoiceMenu,
-      enableLabMenu, enableLoansMenu, enableRRHHMenu, enableTaxMenu, enableHotelMenu, enableProductionMenu, enableProjectsMenu, enableCafeteriaMenu } = companyData;
+      enableLabMenu, enableLoansMenu, enableRRHHMenu, enableTaxMenu, enableHotelMenu, enableProductionMenu, enableProjectsMenu, enableRestaurantMenu } = companyData;
     if (!enableBankMenu) {
       menuItems = menuItems.filter(menu => menu.id !== 'banks');
     }
@@ -74,8 +74,8 @@ const fnValidMenuItems = (menuItems) => {
       menuItems = menuItems.filter(menu => menu.id !== 'production');
     };
 
-    // Cafetería: sus pantallas (ajustes, pedidos y reportes) solo se ofrecen con la bandera de la empresa.
-    menuItems = stripCafeteria(menuItems, Boolean(enableCafeteriaMenu));
+    // Restaurante: sus pantallas (ajustes, pedidos y reportes) solo se ofrecen con la bandera de la empresa.
+    menuItems = stripRestaurant(menuItems, Boolean(enableRestaurantMenu));
 
     return menuItems;
   }

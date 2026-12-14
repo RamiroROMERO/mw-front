@@ -282,7 +282,7 @@ const useProductsCatalog = ({ setLoading, canEditCosts = false, canRefreshStock 
     }
   }
 
-  // Aviso (no bloqueo) al guardar un producto compuesto sin componentes: la cafetería no puede venderlo con receta activa (SPEC ERP-CRM-22, entrega 4).
+  // Aviso (no bloqueo) al guardar un producto compuesto sin componentes: el restaurante no puede venderlo con receta activa (SPEC ERP-CRM-22, entrega 4).
   const warnCompoundWithoutComponents = (productId, isCompound) => {
     if (!(Number(isCompound) === 1 || isCompound === true)) return;
     request.GET(`inventory/settings/products/${productId}/components`, (res) => {
