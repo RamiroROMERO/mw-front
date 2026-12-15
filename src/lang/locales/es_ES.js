@@ -5732,6 +5732,8 @@ const esLang = {
   "page.quotes.error.details.max": "La cotización no puede tener más de 500 líneas!",
   "page.billingPurchaseOrders.modal.sendEmail.defaultSubject": "Orden de Compra No.",
   "page.billingPurchaseOrders.modal.sendEmail.defaultBody": "Estimado(a) cliente,\n\nAdjunto encontrará la orden de compra solicitada.\n\nSaludos.",
+  "page.purchaseOrders.modal.sendEmail.defaultSubject": "Orden de Compra No.",
+  "page.purchaseOrders.modal.sendEmail.defaultBody": "Estimado(a) proveedor,\n\nAdjunto encontrará nuestra orden de compra.\n\nSaludos.",
   "page.billingPurchaseOrders.msg.locked": "La orden es anterior al límite de edición: solo se puede consultar, imprimir o enviar por correo.",
   "page.billingPurchaseOrders.msg.loadQuote.savedOrder": "No puede cargar una cotización a una orden ya creada!",
   "page.billingPurchaseOrders.error.customer.required": "Seleccione un cliente creado: use Buscar Cliente o Nuevo Cliente!",

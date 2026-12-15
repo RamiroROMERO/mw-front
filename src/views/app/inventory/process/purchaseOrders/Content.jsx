@@ -3,7 +3,7 @@ import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import { useForm, usePdfPreview } from '@Hooks';
 import { request, buildUrl } from '@Helpers/core';
-import { formatDate, formatNumber, validFloat } from '@Helpers/Utils';
+import { formatDate, formatNumber, validFloat, validInt, IntlMessagesFn } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import notification from '@Containers/ui/Notifications';
 import ControlPanel from '@Components/controlPanel';
@@ -11,6 +11,7 @@ import ApprovalPanel from '@Components/approvals/ApprovalPanel';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from "@Components/modal";
 import ModalViewProd from '../../settings/productsCatalog/ModalViewProd';
+import ModalSendEmail from '../../../billing/process/quotes/ModalSendEmail';
 import ModalEditItem from './ModalEditItem';
 import ModalSearchOrders from './ModalSearchOrders';
 import ModalDiscounts from './ModalDiscounts';
@@ -44,6 +45,7 @@ const PurchaseOrders = (props) => {
   const [openMsgProcess, setOpenMsgProcess] = useState(false);
   const [openModalViewDoctos, setOpenModalViewDoctos] = useState(false);
   const [openMsgDelete, setOpenMsgDelete] = useState(false);
+  const [openSendEmail, setOpenSendEmail] = useState(false);
   const [sendForm, setSendForm] = useState(false);
 
   const { formState, onInputChange, onResetForm, setBulkForm } = useForm({
@@ -146,6 +148,18 @@ const PurchaseOrders = (props) => {
 
   // Legacy (Controlpanelbtn1, Inv_OC_receipt): hoja de recepción con cantidad, lote y vencimiento por producto.
   const fnPrintReceipt = () => fnPrintDocument(id, 'Recepcion de Orden de Compra.pdf', 'receipt');
+
+  // El correo sale con la orden GUARDADA (el back arma el PDF); el destinatario sugerido es el correo del proveedor.
+  const fnOpenSendEmail = () => {
+    if (validInt(id) <= 0) {
+      notification('warning', 'msg.print.saveFirst', 'alert.warning.title');
+      return;
+    }
+    setOpenSendEmail(true);
+  };
+
+  const emailSubject = IntlMessagesFn('page.purchaseOrders.modal.sendEmail.defaultSubject');
+  const emailBody = IntlMessagesFn('page.purchaseOrders.modal.sendEmail.defaultBody');
 
   const fnDeletePurchaseOrder = () => {
     if (id > 0) {
@@ -331,7 +345,8 @@ const PurchaseOrders = (props) => {
           address: item.address,
           creditDays: item.creditDays,
           cai: item.cai,
-          providerType: item.providerType
+          providerType: item.providerType,
+          email: item.email
         }
       });
       setListProviders(providers);
@@ -409,6 +424,11 @@ const PurchaseOrders = (props) => {
         onClick: fnPrintReceipt
       },
       {
+        title: "button.sendEmail",
+        icon: "bi bi-envelope",
+        onClick: fnOpenSendEmail
+      },
+      {
         title: "button.viewDoctos",
         icon: "bi bi-list-check",
         onClick: fnViewDoctos
@@ -416,6 +436,23 @@ const PurchaseOrders = (props) => {
     ],
     buttonsOptions: [],
     buttonsAdmin: []
+  }
+
+  const propsToModalSendEmail = {
+    ModalContent: ModalSendEmail,
+    title: "button.sendEmail",
+    open: openSendEmail,
+    setOpen: setOpenSendEmail,
+    maxWidth: 'md',
+    data: {
+      setLoading,
+      sendUrl: `inventory/process/purchaseOrders/${id}/email`,
+      documentId: id,
+      attachmentName: `Orden de Compra_${id}.pdf`,
+      defaultTo: listProviders.find((item) => item.value === providerId)?.email || '',
+      defaultSubject: `${emailSubject} ${id}`,
+      defaultBody: emailBody
+    }
   }
 
   const propsToFormOrder = {
@@ -585,6 +622,7 @@ const PurchaseOrders = (props) => {
       <Modal {...propsToModalProcess} />
       <Modal {...propsToModalViewDoctos} />
       <Modal {...propsToModalViewPdf} />
+      <Modal {...propsToModalSendEmail} />
       <Confirmation {...propsToMsgProcess} />
       <Confirmation {...propsToMsgDelete} />
     </>

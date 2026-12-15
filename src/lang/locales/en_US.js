@@ -5749,6 +5749,8 @@ const enLang = {
   "page.quotes.error.details.max": "The quote cannot have more than 500 lines!",
   "page.billingPurchaseOrders.modal.sendEmail.defaultSubject": "Purchase Order No.",
   "page.billingPurchaseOrders.modal.sendEmail.defaultBody": "Dear customer,\n\nPlease find attached the requested purchase order.\n\nRegards.",
+  "page.purchaseOrders.modal.sendEmail.defaultSubject": "Purchase Order No.",
+  "page.purchaseOrders.modal.sendEmail.defaultBody": "Dear supplier,\n\nPlease find attached our purchase order.\n\nRegards.",
   "page.billingPurchaseOrders.msg.locked": "This order is older than the editing limit: it can only be viewed, printed or emailed.",
   "page.billingPurchaseOrders.msg.loadQuote.savedOrder": "You cannot load a quote into an order that already exists!",
   "page.billingPurchaseOrders.error.customer.required": "Select an existing customer: use Search Customer or New Customer!",

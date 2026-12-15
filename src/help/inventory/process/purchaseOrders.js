@@ -8,6 +8,7 @@ export default {
       'Agregue productos en el detalle: código, unidad, cantidad, precio y, si aplica, descuento, lote y vencimiento. El sistema calcula subtotal, impuesto y total.',
       'Use Descuento para aplicar un descuento general a todas las líneas (por porcentaje o por valor).',
       'Pulse Guardar. Para imprimir la orden use Imprimir de la barra, y Recepción para imprimir la hoja de recepción.',
+      'Pulse Enviar por Correo para mandar la orden guardada al proveedor en PDF: se propone el correo del proveedor y puede cambiarlo, junto con el asunto y el mensaje.',
       'Cuando llegue la mercadería pulse Procesar, indique lo realmente recibido y los datos de la factura; se crea la compra y la orden descuenta lo recibido.',
       'Pulse Ver Documentos para ver las compras y boletas ligadas a la orden.',
       'Eliminar borra la orden solo si todavía no tiene compras ligadas.',
@@ -43,7 +44,7 @@ export default {
     tips: [
       'La orden debe tener al menos un producto y todos con precio mayor que 0 (máximo 500 líneas).',
       'Una orden con compras ligadas no se puede eliminar.',
-      'Si la empresa usa aprobaciones de compras, la orden debe estar aprobada antes de imprimir la recepción o procesarla; editarla después cancela la aprobación.',
+      'Si la empresa usa aprobaciones de compras, la orden debe estar aprobada antes de imprimir la recepción, enviarla por correo o procesarla; editarla después cancela la aprobación.',
       'Si el proyecto tiene control de presupuesto, guardar la orden puede rechazarse o generar alertas por exceso.',
     ],
   },
@@ -55,6 +56,7 @@ export default {
       'Add products in the detail: code, unit, quantity, price and, if applicable, discount, lot and expiration. The system calculates subtotal, tax and total.',
       'Use Discount to apply a general discount to all lines (by percentage or by value).',
       'Press Save. To print the order use Print in the toolbar, and Reception to print the reception sheet.',
+      'Press Send by Email to mail the saved order to the provider as a PDF: the provider email is suggested and you can change it, along with the subject and message.',
       'When the goods arrive press Process, enter what was actually received and the invoice data; a purchase is created and the order deducts what was received.',
       'Press View Documents to see the purchases and tickets linked to the order.',
       'Delete removes the order only if it has no linked purchases yet.',
@@ -90,7 +92,7 @@ export default {
     tips: [
       'The order must have at least one product and all of them with a price greater than 0 (maximum 500 lines).',
       'An order with linked purchases cannot be deleted.',
-      'If the company uses purchase approvals, the order must be approved before printing the reception or processing it; editing it afterwards cancels the approval.',
+      'If the company uses purchase approvals, the order must be approved before printing the reception, emailing it or processing it; editing it afterwards cancels the approval.',
       'If the project has budget control, saving the order may be rejected or raise alerts for exceeding the budget.',
     ],
   },
