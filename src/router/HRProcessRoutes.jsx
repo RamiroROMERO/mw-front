@@ -17,9 +17,7 @@ const ResumePayroll = React.lazy(() => import('@Views/app/humanResources/process
 const PaymentPlans = React.lazy(() => import('@Views/app/humanResources/process/paymentPlans'));
 const ThirteenthMonth = React.lazy(() => import('@Views/app/humanResources/process/thirteenthMonth'));
 const FourteenthMonth = React.lazy(() => import('@Views/app/humanResources/process/fourteenthMonth'));
-const VacationPayroll = React.lazy(() => import('@Views/app/humanResources/process/vacationPayroll'));
 const NeighborhoodTaxPayroll = React.lazy(() => import('@Views/app/humanResources/process/neighborhoodTax'));
-const AttendanceControl = React.lazy(() => import('@Views/app/humanResources/process/attendanceControl'));
 const Incomes = React.lazy(() => import('@Views/app/humanResources/process/incomes'));
 const PaymentBenefits = React.lazy(() => import('@Views/app/humanResources/process/paymentBenefits'));
 const MeetingNotices = React.lazy(() => import('@Views/app/humanResources/process/meetingNotices'));
@@ -99,16 +97,8 @@ const HRProcessRoutes = (props) => {
       element={<FourteenthMonth setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
-      path="/vacationPayroll"
-      element={<VacationPayroll setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-    <Route
-      index
       path="/neighborhoodTaxPayroll"
       element={<NeighborhoodTaxPayroll setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-    <Route
-      index
-      path="/attendanceControl"
-      element={<AttendanceControl setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/incomes"
