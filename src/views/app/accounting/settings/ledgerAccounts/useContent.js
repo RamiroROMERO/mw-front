@@ -17,6 +17,8 @@ export const useContent = ({ setLoading }) => {
   const [levels, setLevels] = useState([]);
   const [codeFormat, setCodeFormat] = useState('');
   const [sendForm, setSendForm] = useState(false);
+  // La moneda de la cuenta solo se elige si la empresa trabaja con doble moneda; si no, siempre es Lempiras.
+  const [hasDualCurrency, setHasDualCurrency] = useState(false);
   const listCurrency = [{ id: "1", name: "Lempiras" },
   { id: "2", name: "Dolares" }];
 
@@ -160,6 +162,7 @@ export const useContent = ({ setLoading }) => {
     request.GET('accounting/settings/accountExpenseTypes', (resp) => {
       setlistTypeSpent(resp.data.map((item) => ({ id: item.id, name: item.name })));
     }, () => { });
+    request.GET('admin/companies/getOperationalSettings', (resp) => setHasDualCurrency(!!resp.data.hasDualCurrency), () => { });
     fnLoadFormat();
     fnGetData();
   }, []);
@@ -170,6 +173,7 @@ export const useContent = ({ setLoading }) => {
     listTypeAccount,
     listTypeSpent,
     listCurrency,
+    hasDualCurrency,
     formState,
     errors,
     codeFormat,

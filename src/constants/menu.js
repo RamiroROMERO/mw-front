@@ -299,12 +299,12 @@ const data = [
             to: `${adminRoot}/billing/process/customer360`,
           },
           {
-            icon: 'iconsminds-telephone',
+            icon: 'iconsminds-phone-3',
             label: 'menu.collections',
             to: `${adminRoot}/billing/process/collections`,
           },
           {
-            icon: 'iconsminds-funnel',
+            icon: 'iconsminds-filter-2',
             label: 'menu.pipeline',
             to: `${adminRoot}/billing/process/pipeline`,
           },

@@ -458,14 +458,14 @@ const request = {
   },
   // Sube UN archivo con campos de texto (multipart), p. ej. un adjunto de un documento. Sin Content-Type: el navegador arma el límite del multipart. Un rechazo del back
   // muestra su mensaje real (mismo criterio que POST); `showMessage` en false deja el aviso a quien llama.
-  uploadFile: (url, fields = {}, file, fnSuccess, fnError, showMessage = true) => {
+  uploadFile: (url, fields = {}, file, fnSuccess, fnError, showMessage = true, method = 'POST') => {
     if (!file) return;
     const formData = new FormData();
     Object.entries(fields).forEach(([key, value]) => formData.append(key, String(value)));
     formData.append('file', file);
     const token = fnGetToken();
     fetchWithTimeout(`${urlAPI}${url}`, {
-      method: 'POST',
+      method,
       headers: { 'Authorization': `Bearer ${token}` },
       body: formData
     }, 120000)

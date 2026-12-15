@@ -1,20 +1,15 @@
 import { Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
-import ReactTable from "@Components/reactTable";
-import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from "@Components/modal";
 import { InternalOptionsModal } from './InternalOptionsModal';
 import { MailOptionsModal } from './MailOptionsModal';
 import { useCompanyInf } from './useCompanyInf';
 import Detail from './Detail';
-import { useDetailTable } from './useDetailTable';
 
 const CompanyInformation = (props) => {
   const { setLoading } = props;
 
-  const {companyId, propsToDetail, propsToDetailTable, propsToMsgDelete, openInternalOptionsModal, openMailOptionsModal, setOpenInternalOptionsModal, setOpenMailOptionsModal} = useCompanyInf({setLoading});
-
-  const {table} = useDetailTable({...propsToDetailTable});
+  const {companyId, propsToDetail, openInternalOptionsModal, openMailOptionsModal, setOpenInternalOptionsModal, setOpenMailOptionsModal} = useCompanyInf({setLoading});
 
   const propsToModalInternalOptions = {
     ModalContent: InternalOptionsModal,
@@ -45,15 +40,9 @@ const CompanyInformation = (props) => {
         <Colxx xxs="12">
           <Detail {...propsToDetail}/>
         </Colxx>
-        <Colxx xxs="12">
-          <ReactTable
-            {...table}
-          />
-        </Colxx>
       </Row>
       <Modal {...propsToModalInternalOptions} />
       <Modal {...propsToModalMailOptions} />
-      <Confirmation {...propsToMsgDelete} />
     </>
   );
 }

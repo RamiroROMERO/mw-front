@@ -6,6 +6,7 @@ import { Breadcrumb, BreadcrumbItem, Row } from 'reactstrap';
 import IntlMessages from '@Helpers/IntlMessages';
 import { adminRoot } from '@Constants/defaultValues';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
+import { logoUrl } from '@Views/app/settings/companyInformation/logoRules';
 
 const getMenuTitle = (sub) => {
   if (`/${sub}` === adminRoot) return <IntlMessages id="menu.home" />;
@@ -16,20 +17,28 @@ const getUrl = (path, sub) => {
   return path.split(sub)[0] + sub;
 };
 
-const BreadcrumbContainer = ({ heading, match }) => {
+const BreadcrumbContainer = () => {
   const { screenTitle, breadCrumbPath: path } = useSelector(state => state.generalData);
-  const companyData = JSON.parse(localStorage.getItem('mw_current_company'));
   const [companyLogo, setCompanyLogo] = useState("");
 
+  // El logo que se sube en Información de la Empresa (`logo_web`) manda; si no hay, el `logo2` heredado de la carpeta pública del front.
   useEffect(() => {
-    if (companyData && companyData.logo2) {
-      const nameLogo = companyData.logo2.split('/')[companyData.logo2.split('/').length - 1]
-      if (nameLogo) {
-        setCompanyLogo(`/assets/logos/${nameLogo}`);
+    const readLogo = () => {
+      let companyData = null;
+      try { companyData = JSON.parse(localStorage.getItem('mw_current_company')); } catch { companyData = null; }
+      if (companyData?.logo_web) {
+        setCompanyLogo(logoUrl(companyData.logo_web, String(companyData.logo_web)));
+      } else if (companyData?.logo2) {
+        const nameLogo = companyData.logo2.split('/').pop();
+        setCompanyLogo(nameLogo ? `/assets/logos/${nameLogo}` : "");
+      } else {
+        setCompanyLogo("");
       }
-    }
-  }, [])
-
+    };
+    readLogo();
+    window.addEventListener('mw-company-updated', readLogo);
+    return () => window.removeEventListener('mw-company-updated', readLogo);
+  }, []);
 
   return (
     <>

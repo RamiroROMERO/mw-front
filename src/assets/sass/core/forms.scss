@@ -8,6 +8,11 @@
   margin-bottom: 1rem;
 }
 
+// Un campo sin etiqueta no necesita el espacio que se reserva para ella: queda más pegado al siguiente.
+.form-group.form-group-no-label {
+  margin-bottom: 0.4rem;
+}
+
 .av-invalid .av-label,
 .form-group.text-danger,
 .was-validated .form-check-input:invalid~.form-check-label,

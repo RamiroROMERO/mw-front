@@ -15,7 +15,7 @@ import { useContent } from './useContent';
 const LedgerAccounts = (props) => {
   const { setLoading } = props;
 
-  const { listTypeAccount, listTypeSpent, listCurrency, formState, errors, codeFormat, isEdit, onInputChange, sendForm, table, fnClearInputs, fnSave, fnExport, propsToMsgDelete, formatConfig, openFormatModal, setOpenFormatModal, fnLoadFormat } = useContent({ setLoading });
+  const { listTypeAccount, listTypeSpent, listCurrency, hasDualCurrency, formState, errors, codeFormat, isEdit, onInputChange, sendForm, table, fnClearInputs, fnSave, fnExport, propsToMsgDelete, formatConfig, openFormatModal, setOpenFormatModal, fnLoadFormat } = useContent({ setLoading });
 
   const propsToModalFormat = {
     ModalContent: ModalAccountFormat,
@@ -95,6 +95,7 @@ const LedgerAccounts = (props) => {
                     onChange={onInputChange}
                   />
                 </Colxx>
+                {hasDualCurrency && (
                 <Colxx xss="12" sm="6" lg="12">
                   <SimpleSelect
                     label="page.ledgerAccount.select.typeCurrency"
@@ -106,6 +107,7 @@ const LedgerAccounts = (props) => {
                     feedbackText={show('currencyId')}
                   />
                 </Colxx>
+                )}
               </Row>
               <Row>
                 <Colxx xss="12" xs="6" md="4" lg="12">
@@ -116,6 +118,7 @@ const LedgerAccounts = (props) => {
                     label="page.ledgerAccounts.check.posteable"
                   />
                 </Colxx>
+                {hasDualCurrency && (
                 <Colxx xss="12" xs="6" md="4" lg="12">
                   <Checkbox
                     onChange={onInputChange}
@@ -124,6 +127,7 @@ const LedgerAccounts = (props) => {
                     label="page.ledgerAccounts.check.foreignCurrency"
                   />
                 </Colxx>
+                )}
                 <Colxx xss="12" xs="6" md="4" lg="12">
                   <Checkbox
                     onChange={onInputChange}

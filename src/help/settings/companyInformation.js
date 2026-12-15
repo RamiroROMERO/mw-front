@@ -11,6 +11,7 @@ export default {
       'Pulse Ajustes de Correo para configurar el servidor, las copias permanentes y las notificaciones; use Correo de Prueba antes de guardar.',
     ],
     fields: [
+      { label: 'Logo de la empresa', required: 'no', description: 'Imagen de la empresa que se ve en la pantalla y en los reportes impresos (PDF).', note: 'Cambiar logo: PNG o JPG, máximo 2 MB; se guarda al elegir el archivo (no hace falta pulsar Guardar). Quitar logo vuelve al logo por defecto.' },
       { label: 'R.T.N.', required: 'yes', description: 'Registro Tributario Nacional de la empresa.', note: 'De 13 a 30 caracteres, sin guiones, espacios ni signos.' },
       { label: 'Nombre 1', required: 'yes', description: 'Nombre legal de la empresa.', note: 'Máximo 100 caracteres.' },
       { label: 'Nombre 2', required: 'no', description: 'Nombre comercial.', note: 'Máximo 50 caracteres.' },
@@ -59,6 +60,7 @@ export default {
       'Press Mail Settings to set the server, permanent copies and notifications; use Test Mail before saving.',
     ],
     fields: [
+      { label: 'Company logo', required: 'no', description: 'Company image shown on screen and in printed reports (PDF).', note: 'Change logo: PNG or JPG, 2 MB maximum; it is saved as soon as you choose the file (no need to press Save). Remove logo goes back to the default logo.' },
       { label: 'R.T.N.', required: 'yes', description: 'Company national tax registry number.', note: '13 to 30 characters, no hyphens, spaces or signs.' },
       { label: 'Name 1', required: 'yes', description: 'Legal name of the company.', note: 'Maximum 100 characters.' },
       { label: 'Name 2', required: 'no', description: 'Trade name.', note: 'Maximum 50 characters.' },

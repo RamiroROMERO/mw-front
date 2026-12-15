@@ -93,88 +93,100 @@ const Customers = (props) => {
               </Nav>
               <TabContent activeTab={activeTab}>
                 <TabPane tabId="1">
+                  <style>{`@media (min-width: 992px){.customer-split-main{flex:0 0 60%;max-width:60%}.customer-split-side{flex:0 0 40%;max-width:40%}}`}</style>
                   <Row>
-                    <Colxx xxs="12" xs="12" sm="12" md="12" lg="5">
-                      <Row>
-                        <Colxx xxs="12" sm="6" lg="12">
-                          <SimpleSelect
-                            label="page.customers.modal.modalNew.select.typeCustomer"
-                            name="customerTypeId"
-                            value={customerTypeId}
-                            onChange={onTypeChange}
-                            options={listTypeCustomers}
-                            invalid={sendForm && !!errors.customerTypeId}
-                            feedbackText={sendForm && (errors.customerTypeId || null)}
-                          />
-                        </Colxx>
-                        <Colxx xxs="12" sm="6" lg="12">
-                          <InputField
-                            value={dni}
-                            name="dni"
-                            onChange={onInputChange}
-                            onBlur={fnLookupRtn}
-                            maxLength={20}
-                            type="text"
-                            label="page.customers.modal.modalNew.input.dni"
-                            invalid={sendForm && !!errors.dni}
-                            feedbackText={sendForm && (errors.dni || null)}
-                          />
-                        </Colxx>
-                      </Row>
-                      <Row>
-                        <Colxx xxs="12" sm="6" lg="12">
-                          <InputField
-                            value={name}
-                            name="name"
-                            onChange={onInputChange}
-                            type="text"
-                            maxLength={120}
-                            label="page.customers.modal.modalNew.input.name"
-                            invalid={sendForm && !!errors.name}
-                            feedbackText={sendForm && (errors.name || null)}
-                          />
-                        </Colxx>
-                        <Colxx xxs="12" sm="6" lg="12">
-                          <DateCalendar
-                            value={entryDate}
-                            label="page.customers.modal.modalNew.input.dateAdmission"
-                            name="entryDate"
-                            maxDate={new Date()}
-                            onChange={onInputChange}
-                            invalid={sendForm && !!errors.entryDate}
-                            feedbackText={sendForm && (errors.entryDate || null)}
-                          />
-                        </Colxx>
-                      </Row>
-                      <Row>
-                        <Colxx xxs="12" sm="6" lg="12">
-                          <InputField
-                            value={phone}
-                            name="phone"
-                            onChange={onInputChange}
-                            type="text"
-                            maxLength={60}
-                            invalid={sendForm && !!errors.phone}
-                            feedbackText={sendForm && (errors.phone || null)}
-                            label="page.customers.modal.modalNew.input.phone"
-                          />
-                        </Colxx>
-                        <Colxx xxs="12" sm="6" lg="12">
-                          <InputField
-                            value={phone2}
-                            name="phone2"
-                            onChange={onInputChange}
-                            type="text"
-                            maxLength={45}
-                            label="page.customers.modal.modalNew.input.phone2"
-                          />
-                        </Colxx>
-                      </Row>
+                    <Colxx xxs="12" className="customer-split-main">
+                      <ContainerWithLabel>
+                        <Row>
+                          <Colxx xxs="6">
+                            <SimpleSelect
+                              label="page.customers.modal.modalNew.select.typeCustomer"
+                              name="customerTypeId"
+                              value={customerTypeId}
+                              onChange={onTypeChange}
+                              options={listTypeCustomers}
+                              invalid={sendForm && !!errors.customerTypeId}
+                              feedbackText={sendForm && (errors.customerTypeId || null)}
+                            />
+                          </Colxx>
+                          <Colxx xxs="6">
+                            <SimpleSelect
+                              label="table.column.seller"
+                              name="sellerId"
+                              value={sellerId}
+                              onChange={onInputChange}
+                              options={listSellers}
+                            />
+                          </Colxx>
+                          <Colxx xxs="12" style={{ flex: '0 0 70%', maxWidth: '70%' }}>
+                            <InputField
+                              value={dni}
+                              name="dni"
+                              onChange={onInputChange}
+                              onBlur={fnLookupRtn}
+                              maxLength={20}
+                              type="text"
+                              label="page.customers.modal.modalNew.input.dni"
+                              invalid={sendForm && !!errors.dni}
+                              feedbackText={sendForm && (errors.dni || null)}
+                            />
+                          </Colxx>
+                          <Colxx xxs="12" style={{ flex: '0 0 30%', maxWidth: '30%' }}>
+                            <DateCalendar
+                              value={entryDate}
+                              label="page.customers.modal.modalNew.input.dateAdmission"
+                              name="entryDate"
+                              maxDate={new Date()}
+                              onChange={onInputChange}
+                              invalid={sendForm && !!errors.entryDate}
+                              feedbackText={sendForm && (errors.entryDate || null)}
+                            />
+                          </Colxx>
+                        </Row>
+                        <Row>
+                          <Colxx xxs="12">
+                            <InputField
+                              value={name}
+                              name="name"
+                              onChange={onInputChange}
+                              type="text"
+                              maxLength={120}
+                              label="page.customers.modal.modalNew.input.name"
+                              invalid={sendForm && !!errors.name}
+                              feedbackText={sendForm && (errors.name || null)}
+                            />
+                          </Colxx>
+                        </Row>
+                        <Row>
+                          <Colxx xxs="6">
+                            <InputField
+                              value={phone}
+                              name="phone"
+                              onChange={onInputChange}
+                              type="text"
+                              maxLength={60}
+                              invalid={sendForm && !!errors.phone}
+                              feedbackText={sendForm && (errors.phone || null)}
+                              label="page.customers.modal.modalNew.input.phone"
+                            />
+                          </Colxx>
+                          <Colxx xxs="6">
+                            <InputField
+                              value={phone2}
+                              name="phone2"
+                              onChange={onInputChange}
+                              type="text"
+                              maxLength={45}
+                              label="page.customers.modal.modalNew.input.phone2"
+                            />
+                          </Colxx>
+                        </Row>
+                      </ContainerWithLabel>
                       <Row>
                         <Colxx xxs="12">
                           <ContainerWithLabel label="page.customers.modal.modalNew.input.address">
                             <Row>
-                              <Colxx xxs="12" md={6} lg={12}>
+                              <Colxx xxs="12" style={{ flex: '0 0 40%', maxWidth: '40%' }}>
                                 <SimpleSelect
                                   label="select.department"
                                   name="deptoCode"
@@ -185,7 +197,7 @@ const Customers = (props) => {
                                   feedbackText={sendForm && (errors.deptoCode || null)}
                                 />
                               </Colxx>
-                              <Colxx xxs="12" md={6} lg={12}>
+                              <Colxx xxs="12" style={{ flex: '0 0 60%', maxWidth: '60%' }}>
                                 <SimpleSelect
                                   label="select.municipality"
                                   name="municCode"
@@ -212,6 +224,30 @@ const Customers = (props) => {
                         </Colxx>
                       </Row>
                       <Row>
+                        <Colxx xxs="12" style={{ flex: '0 0 70%', maxWidth: '70%' }}>
+                          <InputField
+                            value={exonerationNumber}
+                            name="exonerationNumber"
+                            onChange={onInputChange}
+                            maxLength={50}
+                            label="page.customers.modal.modalNew.input.exoneratedNumber"
+                          />
+                        </Colxx>
+                        <Colxx xxs="12" style={{ flex: '0 0 30%', maxWidth: '30%' }}>
+                          <InputField
+                            value={globalDiscount}
+                            name="globalDiscount"
+                            onChange={onInputChange}
+                            type="number"
+                            label="page.customers.modal.modalNew.input.globalDiscount"
+                            invalid={sendForm && !!errors.globalDiscount}
+                            feedbackText={sendForm && (errors.globalDiscount || null)}
+                          />
+                        </Colxx>
+                      </Row>
+                    </Colxx>
+                    <Colxx xxs="12" className="customer-split-side">
+                      <Row>
                         <Colxx xxs="12">
                           <RadioGroup
                             label="page.customers.modal.modalNew.label.typeCustomer"
@@ -227,41 +263,6 @@ const Customers = (props) => {
                           />
                         </Colxx>
                       </Row>
-                      <Row>
-                        <Colxx xxs="12">
-                          <InputField
-                            value={exonerationNumber}
-                            name="exonerationNumber"
-                            onChange={onInputChange}
-                            maxLength={50}
-                            label="page.customers.modal.modalNew.input.exoneratedNumber"
-                          />
-                        </Colxx>
-                      </Row>
-                      <Row>
-                        <Colxx xxs="12" sm="6" lg="12">
-                          <SimpleSelect
-                            label="table.column.seller"
-                            name="sellerId"
-                            value={sellerId}
-                            onChange={onInputChange}
-                            options={listSellers}
-                          />
-                        </Colxx>
-                        <Colxx xxs="12" sm="6" lg="12">
-                          <InputField
-                            value={globalDiscount}
-                            name="globalDiscount"
-                            onChange={onInputChange}
-                            type="number"
-                            label="page.customers.modal.modalNew.input.globalDiscount"
-                            invalid={sendForm && !!errors.globalDiscount}
-                            feedbackText={sendForm && (errors.globalDiscount || null)}
-                          />
-                        </Colxx>
-                      </Row>
-                    </Colxx>
-                    <Colxx xxs="12" xs="12" sm="12" md="12" lg="7">
                       <ContainerWithLabel label="page.customers.modal.modalNew.title.creditStatus">
                         <Row>
                           <Colxx xxs="12" sm="5">
@@ -591,7 +592,7 @@ const Customers = (props) => {
                 </TabPane>
                 <TabPane tabId="3">
                   <Row>
-                    <Colxx xxs="12" sm="6" lg="4" xxl="3">
+                    <Colxx xxs="6">
                       <SearchSelect
                         name="receivableCtaCode"
                         inputValue={receivableCtaCode}
@@ -602,7 +603,7 @@ const Customers = (props) => {
                         feedbackText={sendForm && (errors.receivableCtaCode || null)}
                       />
                     </Colxx>
-                    <Colxx xxs="12" sm="6" lg="4" xxl="3">
+                    <Colxx xxs="6">
                       <SearchSelect
                         name="discountCtaCode"
                         inputValue={discountCtaCode}
@@ -613,7 +614,7 @@ const Customers = (props) => {
                         feedbackText={sendForm && (errors.discountCtaCode || null)}
                       />
                     </Colxx>
-                    <Colxx xxs="12" sm="6" lg="4" xxl="3">
+                    <Colxx xxs="6">
                       <SearchSelect
                         name="taxCtaCode"
                         inputValue={taxCtaCode}
@@ -624,7 +625,7 @@ const Customers = (props) => {
                         feedbackText={sendForm && (errors.taxCtaCode || null)}
                       />
                     </Colxx>
-                    <Colxx xxs="12" sm="6" lg="4" xxl="3">
+                    <Colxx xxs="6">
                       <SearchSelect
                         name="freightCtaCode"
                         inputValue={freightCtaCode}
@@ -633,7 +634,7 @@ const Customers = (props) => {
                         label="page.customers.modal.modalNew.check.freightAccount"
                       />
                     </Colxx>
-                    <Colxx xxs="12" sm="6" lg="4" xxl="3">
+                    <Colxx xxs="6">
                       <SearchSelect
                         name="bonusCtaCode"
                         inputValue={bonusCtaCode}

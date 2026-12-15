@@ -8,7 +8,7 @@ export const InputLabel = ({ label = "", feedbackText = undefined, bold = false,
   // inconsistente entre renders).
   const intl = useIntl()
   return (
-    <div className='form-group has-float-label'>
+    <div className={`form-group has-float-label${label === '' ? ' form-group-no-label' : ''}`}>
       {children}
       {label !== "" && (<span
         className={bold ? 'fw-bold' : ''}

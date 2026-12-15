@@ -4,13 +4,12 @@ import { validInt } from '@Helpers/Utils';
 import { useForm } from '@Hooks/useForms';
 import createNotification from '@Containers/ui/Notifications';
 
+const COMPANY_ID = 1;
+
 export const useCompanyInf = ({ setLoading }) => {
-  const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
-  const [checkActive, setCheckActive] = useState(true);
   const [sendForm, setSendForm] = useState(false);
   const [openInternalOptionsModal, setOpenInternalOptionsModal] = useState(false);
   const [openMailOptionsModal, setOpenMailOptionsModal] = useState(false);
-  const [tableData, setTableData] = useState([]);
   const [listAccount, setListAccount] = useState([]);
   const [listProducts, setListProducts] = useState([]);
 
@@ -22,7 +21,7 @@ export const useCompanyInf = ({ setLoading }) => {
     email: [(val) => val !== "", "msg.required.input.mail"]
   }
 
-  const { formState, formValidation, isFormValid, onInputChange, onResetForm, onBulkForm } = useForm({
+  const { formState, formValidation, isFormValid, onInputChange, onBulkForm } = useForm({
     id: 0,
     dni: '',
     name: '',
@@ -57,35 +56,33 @@ export const useCompanyInf = ({ setLoading }) => {
     auxContainerControl: false,
     farmsActivitiesControl: false,
     isDefault: false,
+    logo_web: '',
     lastCloseDate: '',
     status: true
   }, companyValid);
 
   const { id } = formState;
 
-  const checkChange = (item) => {
-    onInputChange(item);
-    if (formState.hasStoreControl > 0) {
-      setCheckActive(true);
-    } else {
-      setCheckActive(false);
-    }
-  }
+  // Los controles de existencias y de lotes/vencimiento solo se habilitan con "Almacenes de Productos"; se deriva del formulario para que también funcione al cargar la empresa.
+  const checkActive = !formState.hasStoreControl;
 
+  // Al desactivar "Almacenes de Productos" se desmarcan los dos controles que dependen de él.
+  const checkChange = (event) => {
+    onInputChange(event);
+    if (!event.target.checked) {
+      onBulkForm({ hasStockControl: false, hasDateOutControl: false });
+    }
+  };
+
+  // Hay una sola empresa por base: se carga siempre la de id 1.
   const fnGetData = () => {
     setLoading(true);
-    request.GET('admin/companies', (resp) => {
-      const data = resp.data;
-      setTableData(data);
+    request.GET(`admin/companies/${COMPANY_ID}`, (resp) => {
+      onBulkForm(resp.data);
       setLoading(false);
     }, () => {
       setLoading(false);
     });
-  }
-
-  const fnClearInputs = () => {
-    onResetForm();
-    setSendForm(false);
   }
 
   const fnSave = () => {
@@ -96,36 +93,13 @@ export const useCompanyInf = ({ setLoading }) => {
 
     formState.lastCloseDate = formState.lastCloseDate === '' ? "1900-01-01" : formState.lastCloseDate
 
-    if (formState.id > 0) {
-      setLoading(true);
-      request.PUT(`admin/companies/${formState.id}`, formState, () => {
-        fnClearInputs();
-        fnGetData();
-        setLoading(false);
-      }, () => {
-        setLoading(false);
-      });
-    } else {
-      // Hay una sola empresa por base: no se crean nuevas (SPEC v2-162-sr).
-      createNotification('warning', "msg.required.select.companyId", 'alert.warning.title');
-    }
-  }
-
-  const fnDisableDocument = () => {
-    setOpenMsgQuestion(false);
-    const data = {
-      status: 0
-    }
-    if (formState.id && formState.id > 0) {
-      setLoading(true);
-      request.PUT(`admin/companies/${formState.id}`, data, () => {
-        fnGetData();
-        fnClearInputs();
-        setLoading(false);
-      }, () => {
-        setLoading(false);
-      });
-    }
+    setLoading(true);
+    request.PUT(`admin/companies/${COMPANY_ID}`, formState, () => {
+      setSendForm(false);
+      fnGetData();
+    }, () => {
+      setLoading(false);
+    });
   }
 
   const onViewInternalOptions = () => {
@@ -168,36 +142,25 @@ export const useCompanyInf = ({ setLoading }) => {
     }, () => { });
   }, []);
 
-  const propsToMsgDelete = { open: openMsgQuestion, setOpen: setOpenMsgQuestion, fnOnOk: fnDisableDocument, title: "alert.question.title", onResetForm }
-
-  const propsToDetailTable = {
-    tableData,
-    onBulkForm,
-    setOpenMsgQuestion
-  }
-
   const propsToDetail = {
     formState,
     formValidation,
     isFormValid,
     sendForm,
     checkActive,
+    checkChange,
     listAccount,
     listProducts,
     onViewInternalOptions,
     onViewMailOptions,
-    checkChange,
     onInputChange,
-    fnSave,
-    fnClearInputs
+    fnSave
   };
 
   return (
     {
       companyId: id,
       propsToDetail,
-      propsToDetailTable,
-      propsToMsgDelete,
       openInternalOptionsModal,
       openMailOptionsModal,
       setOpenInternalOptionsModal,
