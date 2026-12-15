@@ -12,14 +12,9 @@ const Incapacities = React.lazy(() => import('@Views/app/humanResources/process/
 const Admonitions = React.lazy(() => import('@Views/app/humanResources/process/admonitions'));
 const ProofWork = React.lazy(() => import('@Views/app/humanResources/process/proofWork'));
 const Projects = React.lazy(() => import('@Views/app/humanResources/process/projects'));
-const DailyReport = React.lazy(() => import('@Views/app/humanResources/process/dailyReport'));
-const DailyPayroll = React.lazy(() => import('@Views/app/humanResources/process/dailyPayroll'));
-const SeventhDay = React.lazy(() => import('@Views/app/humanResources/process/seventhDay'));
 const Deductions = React.lazy(() => import('@Views/app/humanResources/process/deductions'));
 const ResumePayroll = React.lazy(() => import('@Views/app/humanResources/process/resumePayroll'));
-const BiweeklyPayroll = React.lazy(() => import('@Views/app/humanResources/process/biweeklyPayroll'));
 const PaymentPlans = React.lazy(() => import('@Views/app/humanResources/process/paymentPlans'));
-const DeductionBiweekly = React.lazy(() => import('@Views/app/humanResources/process/deductionBiweekly'));
 const ThirteenthMonth = React.lazy(() => import('@Views/app/humanResources/process/thirteenthMonth'));
 const FourteenthMonth = React.lazy(() => import('@Views/app/humanResources/process/fourteenthMonth'));
 const VacationPayroll = React.lazy(() => import('@Views/app/humanResources/process/vacationPayroll'));
@@ -84,40 +79,16 @@ const HRProcessRoutes = (props) => {
       element={<Projects setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
-      path="/dailyReport"
-      element={<DailyReport setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-    <Route
-      index
-      path="/dailyPayroll"
-      element={<DailyPayroll setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-    <Route
-      index
-      path="/seventhDay"
-      element={<SeventhDay setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-    <Route
-      index
       path="/deductions"
       element={<Deductions setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-    <Route
-      index
-      path="/seventhDay"
-      element={<SeventhDay setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/resumePayroll"
       element={<ResumePayroll setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
-      path="/biweeklyPayroll"
-      element={<BiweeklyPayroll setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-    <Route
-      index
       path="/paymentPlans"
       element={<PaymentPlans setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-    <Route
-      index
-      path="/deductionBiweekly"
-      element={<DeductionBiweekly setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/thirteenthMonth"

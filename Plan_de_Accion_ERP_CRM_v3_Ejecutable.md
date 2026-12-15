@@ -12,7 +12,7 @@ Entre el 28 Sep y hoy el trabajo se fue a una **revalidación pantalla por panta
 | Etapa | Estado | Evidencia |
 |---|---|---|
 | **0 — Blindar** | **Mayormente hecha** | Tests nómina RRHH v2-01 a v2-09 (Implementado, incl. correcciones de bugs); tests facturación v2-10/v2-12; activos fijos v2-35; revalidaciones de Bancos, Contabilidad, Impuestos, Inventario, POS, Hospital; ensayo de despliegue en 6 bases (1 dic). |
-| 0 — pendientes | **Abiertos** | (a) verificación en navegador de Bancos y Activos Fijos: sin evidencia de cierre; (b) política de backups RPO/RTO + restore test: no existe; (c) decisión sobre las 7 pantallas ocultas de RRHH: sin decisión registrada. |
+| 0 — pendientes | **Abiertos** | (a) verificación en navegador de Bancos y Activos Fijos: sin evidencia de cierre; (b) política de backups RPO/RTO + restore test: no existe; (c) las 7 pantallas ocultas de RRHH: **decidido el 2026-12-15, se conservan ocultas** (campo: dailyReport, dailyPayroll, seventhDay; oficina: biweeklyPayroll, deductionBiweekly) y se reactivan por cliente; quedan por decidir attendanceControl y vacationPayroll. |
 | **1 — Fundaciones** | Parcial | v2-163/v2-164 (Usuarios, Asignar accesos) son base de RBAC. Centros de costo para las 6 marcas y auditoría de entidad: no cerrados. |
 | **2 — SAR e-factura** | **Investigada, en vigilancia** (2 dic 2026) | ERP-CRM-01: ninguna de las 6 marcas recibió notificación del SAR; no hay calendario, especificación técnica, sandbox ni exigencia de software homologado. Sin código por ahora. Informe: `mw-back/specs/migration-review/erp_crm_sar_factura_electronica.md`. |
 | **3 — ERP core** | Sin iniciar | Sin trabajo específico de Ficohsa/BAC/Atlántida; Compras (Admin/Cond. Pago/Anticipos) sigue diferido. |

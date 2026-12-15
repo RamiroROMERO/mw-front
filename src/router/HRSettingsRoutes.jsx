@@ -11,7 +11,6 @@ const NeighborhoodTax = React.lazy(() => import('@Views/app/humanResources/setti
 const Overtime = React.lazy(() => import('@Views/app/humanResources/settings/overtime'));
 const VacationSetting = React.lazy(() => import('@Views/app/humanResources/settings/vacations'));
 const FaultTypes = React.lazy(() => import('@Views/app/humanResources/settings/faultTypes'));
-const Biweeklys = React.lazy(() => import('@Views/app/humanResources/settings/biweeklys'));
 const DeductionTypes = React.lazy(() => import('@Views/app/humanResources/settings/deductionTypes'));
 const DaysTypes = React.lazy(() => import('@Views/app/humanResources/settings/daysTypes'));
 const DeductionDefaults = React.lazy(() => import('@Views/app/humanResources/settings/deductionDefaults'));
@@ -55,10 +54,6 @@ const HRSettingsRoutes = (props) => {
       index
       path="/faultTypes"
       element={<FaultTypes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-    <Route
-      index
-      path="/biweeklys"
-      element={<Biweeklys setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/deductionTypes"

@@ -530,10 +530,6 @@ const FaultTypes = React.lazy(() =>
   import('./humanResources/settings/faultTypes')
 );
 
-const Biweeklys = React.lazy(() =>
-  import('./humanResources/settings/biweeklys')
-);
-
 const HumanResourcesProcess = React.lazy(() =>
   import('./humanResources/process')
 );
@@ -574,18 +570,6 @@ const Projects = React.lazy(() =>
   import('./humanResources/process/projects')
 );
 
-const DailyReport = React.lazy(() =>
-  import('./humanResources/process/dailyReport')
-);
-
-const DailyPayroll = React.lazy(() =>
-  import('./humanResources/process/dailyPayroll')
-);
-
-const SeventhDay = React.lazy(() =>
-  import('./humanResources/process/seventhDay')
-);
-
 const Deductions = React.lazy(() =>
   import('./humanResources/process/deductions')
 );
@@ -594,16 +578,8 @@ const ResumePayroll = React.lazy(() =>
   import('./humanResources/process/resumePayroll')
 );
 
-const BiweeklyPayroll = React.lazy(() =>
-  import('./humanResources/process/biweeklyPayroll')
-);
-
 const PaymentPlans = React.lazy(() =>
   import('./humanResources/process/paymentPlans')
-);
-
-const DeductionBiweekly = React.lazy(() =>
-  import('./humanResources/process/deductionBiweekly')
 );
 
 const HumanResourcesReports = React.lazy(() =>
@@ -1287,11 +1263,6 @@ const App = ({ match }) => {
               render={(props) => <FaultTypes setLoading={setLoading} {...props} />}
             />
             <Route
-              path={`${match.url}/humanResources/settings/biweeklys`}
-              exact
-              render={(props) => <Biweeklys setLoading={setLoading} {...props} />}
-            />
-            <Route
               path={`${match.url}/humanResources/process`}
               exact
               render={(props) => <HumanResourcesProcess setLoading={setLoading} {...props} />}
@@ -1342,21 +1313,6 @@ const App = ({ match }) => {
               render={(props) => <Projects setLoading={setLoading} {...props} />}
             />
             <Route
-              path={`${match.url}/humanResources/process/dailyReport`}
-              exact
-              render={(props) => <DailyReport setLoading={setLoading} {...props} />}
-            />
-            <Route
-              path={`${match.url}/humanResources/process/dailyPayroll`}
-              exact
-              render={(props) => <DailyPayroll setLoading={setLoading} {...props} />}
-            />
-            <Route
-              path={`${match.url}/humanResources/process/seventhDay`}
-              exact
-              render={(props) => <SeventhDay setLoading={setLoading} {...props} />}
-            />
-            <Route
               path={`${match.url}/humanResources/process/deductions`}
               exact
               render={(props) => <Deductions setLoading={setLoading} {...props} />}
@@ -1367,19 +1323,9 @@ const App = ({ match }) => {
               render={(props) => <ResumePayroll setLoading={setLoading} {...props} />}
             />
             <Route
-              path={`${match.url}/humanResources/process/biweeklyPayroll`}
-              exact
-              render={(props) => <BiweeklyPayroll setLoading={setLoading} {...props} />}
-            />
-            <Route
               path={`${match.url}/humanResources/process/paymentPlans`}
               exact
               render={(props) => <PaymentPlans setLoading={setLoading} {...props} />}
-            />
-            <Route
-              path={`${match.url}/humanResources/process/deductionBiweekly`}
-              exact
-              render={(props) => <DeductionBiweekly setLoading={setLoading} {...props} />}
             />
             <Route
               path={`${match.url}/humanResources/reports`}
