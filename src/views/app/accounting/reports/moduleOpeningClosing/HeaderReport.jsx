@@ -2,6 +2,7 @@ import { Button, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import { IntlMessages } from '@Helpers/Utils';
+import { showDate } from '@Helpers/companyDate';
 
 const HeaderReport = ({ yearText, setYearText, yearError, load, settings, t }) => (
   <>
@@ -28,7 +29,7 @@ const HeaderReport = ({ yearText, setYearText, yearError, load, settings, t }) =
       <Row className="mt-2"><Colxx xxs="12"><div className="alert alert-warning mb-0">{t('page.moduleOpeningClosing.msg.notEnforced')}</div></Colxx></Row>
     )}
     {settings.globalCloseDate && (
-      <Row className="mt-2"><Colxx xxs="12"><div className="alert alert-info mb-0">{`${t('page.moduleOpeningClosing.msg.globalClose')} ${settings.globalCloseDate}`}</div></Colxx></Row>
+      <Row className="mt-2"><Colxx xxs="12"><div className="alert alert-info mb-0">{`${t('page.moduleOpeningClosing.msg.globalClose')} ${showDate(settings.globalCloseDate)}`}</div></Colxx></Row>
     )}
   </>
 );
