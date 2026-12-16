@@ -244,6 +244,11 @@ const data = [
           icon: 'bi bi-bar-chart',
           label: 'menu.hospitalManagement.honorariosReport',
           to: `${adminRoot}/hospitalManagement/reports/honorariosReport`,
+        }, {
+          id: 'hospitalManagement-reports-managementReport',
+          icon: 'bi bi-graph-up-arrow',
+          label: 'menu.hospitalManagement.managementReport',
+          to: `${adminRoot}/hospitalManagement/reports/managementReport`,
         }]
       }
     ]

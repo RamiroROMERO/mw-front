@@ -97,6 +97,7 @@ describe('breadcrumbs de todas las pantallas', () => {
     ['humanResources/reports/paymentsHistory', '/humanResources/reports/paymentsHistory'],
     ['humanResources/process/neighborhoodTax', '/humanResources/process/neighborhoodTaxPayroll'],
     ['hospitalManagement/reports/honorariosReport', '/hospitalManagement/reports/hospitalManagement.honorariosReport'],
+    ['hospitalManagement/reports/managementReport', '/hospitalManagement/reports/hospitalManagement.managementReport'],
   ])('%s despacha %s (corregido en la SPEC v2-21)', (folder, expected) => {
     expect(screens.find((s) => s.folder === folder).dispatched).toBe(expected);
   });

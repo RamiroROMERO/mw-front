@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { isValidDni, isValidBirthDate, validatePhones, fullName, printFileOptions, printEventOptions } from './patientRules';
+import { isGeneratedDni, isValidDni, isValidBirthDate, validatePhones, fullName, printFileOptions, printEventOptions } from './patientRules';
 
 describe('isValidDni', () => {
   test('de 13 a 20 caracteres, sin guiones, puntos, comas ni espacios', () => {
@@ -10,6 +10,22 @@ describe('isValidDni', () => {
     expect(isValidDni('0801-1990-12345')).toBe(false);
     expect(isValidDni('0801 1990 12345')).toBe(false);
     expect(isValidDni('')).toBe(false);
+  });
+});
+
+describe('paciente sin documento', () => {
+  test('isValidDni acepta el campo vacío cuando noDocument', () => {
+    expect(isValidDni('', true)).toBe(true);
+    expect(isValidDni('', false)).toBe(false);
+  });
+  test('isGeneratedDni reconoce solo SD + 11 dígitos', () => {
+    expect(isGeneratedDni('SD00000000001')).toBe(true);
+    expect(isGeneratedDni(' SD00000000123 ')).toBe(true);
+    expect(isGeneratedDni('SD0000000001')).toBe(false);
+    expect(isGeneratedDni('SD000000000012')).toBe(false);
+    expect(isGeneratedDni('0801199012345')).toBe(false);
+    expect(isGeneratedDni('')).toBe(false);
+    expect(isGeneratedDni(null)).toBe(false);
   });
 });
 

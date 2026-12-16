@@ -24,7 +24,7 @@ const ModalSearch = ({ data, setOpen }) => {
         }
       });
       setListCities(munic);
-      onBulkForm(row);
+      onBulkForm({ ...row, noDocument: false });
       setOpen(false);
       setLoading(false);
     }, () => {

@@ -1,4 +1,5 @@
 import { Row } from 'reactstrap';
+import { useIntl } from 'react-intl';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import { InputField } from '@Components/inputFields';
@@ -6,7 +7,9 @@ import { SimpleSelect } from '@Components/simpleSelect';
 import DateCalendar from '@Components/dateCalendar';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { SimpleTable } from '@Components/SimpleTable/SimpleTable';
-import { formatDate } from '@Helpers/Utils';
+import { Checkbox } from '@Components/checkbox';
+import { formatDate, validInt } from '@Helpers/Utils';
+import { isGeneratedDni } from './patientRules';
 
 // Eventos del paciente (lista corta de solo lectura).
 const EVENT_COLUMNS = [
@@ -18,7 +21,9 @@ const EVENT_COLUMNS = [
 
 const Detail = ({formState, onInputChange, onStateChange, formValidation, sendForm, listNationalities, listGenders, listCivilStatus, listStates, listCities, eventsData}) => {
 
-  const {dateIn, dni, code, firstName, secondName, lastName, secondLastName, birthDay, natinalityId, genderId, civilStatusId, phone, phone2, email, address, contactName1, contactPhone1, contactName2, contactPhone2, estateCode, cityCode} = formState;
+  const intl = useIntl();
+  const isNew = validInt(formState.id) === 0;
+  const {noDocument, dateIn, dni, code, firstName, secondName, lastName, secondLastName, birthDay, natinalityId, genderId, civilStatusId, phone, phone2, email, address, contactName1, contactPhone1, contactName2, contactPhone2, estateCode, cityCode} = formState;
 
   const {dateInValid, dniValid, firstNameValid, lastNameValid, birthDayValid} = formValidation;
 
@@ -33,10 +38,23 @@ const Detail = ({formState, onInputChange, onStateChange, formValidation, sendFo
                   name="dni"
                   label="input.dni"
                   onChange={onInputChange}
-                  value={dni}
+                  value={noDocument ? '' : dni}
+                  disabled={noDocument}
+                  placeholder={noDocument ? intl.formatMessage({ id: 'page.patientFiles.noDocument.placeholder' }) : undefined}
                   invalid={sendForm && !!dniValid}
                   feedbackText={sendForm && (dniValid || null)}
                 />
+                {isNew && (
+                  <Checkbox
+                    label="page.patientFiles.noDocument"
+                    name="noDocument"
+                    value={!!noDocument}
+                    onChange={onInputChange}
+                  />
+                )}
+                {isGeneratedDni(dni) && (
+                  <small className="text-warning d-block mb-2">{intl.formatMessage({ id: 'page.patientFiles.generatedDni' })}</small>
+                )}
               </Colxx>
               <Colxx xxs={12} xs={6} md={12} lg={6} xl={4}>
                 <DateCalendar

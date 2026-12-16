@@ -5,6 +5,10 @@ const MAX_DNI = 20;
 const FORBIDDEN_DNI_CHARS = /[-:,.\s]/;
 const PHONE_PATTERN = /^\+?\d{7,15}$/;
 
+// Número que genera el back (SPEC v2-192-sr) para un paciente sin documento: 'SD' + 11 dígitos. Se identifica así en pantalla y no se imprime como RTN.
+export const GENERATED_DNI_PATTERN = /^SD\d{11}$/;
+export const isGeneratedDni = (value) => GENERATED_DNI_PATTERN.test(String(value ?? '').trim());
+
 const text = (value) => String(value ?? '').trim();
 const cleanPhone = (value) => text(value).replace(/[ ()-]/g, '');
 
@@ -16,7 +20,9 @@ export const isCalendarDate = (value) => {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 };
 
-export const isValidDni = (value) => {
+// Con `noDocument` (solo en alta) el DNI no se escribe: lo asigna el back.
+export const isValidDni = (value, noDocument = false) => {
+  if (noDocument) return true;
   const dni = text(value);
   return dni.length >= MIN_DNI && dni.length <= MAX_DNI && !FORBIDDEN_DNI_CHARS.test(dni);
 };

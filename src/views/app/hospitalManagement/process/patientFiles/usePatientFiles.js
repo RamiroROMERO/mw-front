@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { IntlMessages, validInt } from '@Helpers/Utils';
 import { request, buildUrl } from '@Helpers/core';
 import { useForm } from '@Hooks';
@@ -20,9 +20,12 @@ export const usePatientFiles = ({ setLoading }) => {
   const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
   const [openModalEvents, setOpenModalEvents] = useState(false);
 
+  // El DNI no se exige con "Paciente sin documento": lo genera el back (SPEC v2-192-sr). La referencia evita validar con el estado de la renderización anterior.
+  const noDocumentRef = useRef(false);
+
   const validation = {
     dateIn: [(val) => val !== "", IntlMessages("msg.required.input.date")],
-    dni: [(val) => isValidDni(val), IntlMessages("msg.required.input.dni")],
+    dni: [(val) => isValidDni(val, noDocumentRef.current), IntlMessages("msg.required.input.dni")],
     firstName: [(val) => String(val).trim().length >= 1, IntlMessages("msg.required.input.firstName")],
     lastName: [(val) => String(val).trim().length >= 1, IntlMessages("msg.required.input.lastName")],
     birthDay: [(val) => isValidBirthDate(val, DateHelper.format(DateHelper.now())), IntlMessages("msg.required.input.birthDay")],
@@ -32,6 +35,7 @@ export const usePatientFiles = ({ setLoading }) => {
     id: 0,
     dateIn: '',
     dni: '',
+    noDocument: false,
     name: '',
     code: '',
     firstName: '',
@@ -54,6 +58,8 @@ export const usePatientFiles = ({ setLoading }) => {
     cityCode: '',
     status: true
   }, validation);
+
+  noDocumentRef.current = !!formState.noDocument && validInt(formState.id) === 0;
 
   const { id, code, dni, firstName, secondName, lastName, secondLastName } = formState;
 
@@ -172,26 +178,6 @@ export const usePatientFiles = ({ setLoading }) => {
     });
   }
 
-  const fnGenerateId = () => {
-    let generic1 = 0, generic2 = 0, generic3 = 0;
-
-    do {
-      generic1 = Math.round(Math.random() * 10000);
-    } while (generic1 < 1830)
-
-    do {
-      generic2 = Math.round(Math.random() * 10000);
-    } while (generic2 < 2100)
-
-    do {
-      generic3 = Math.round(Math.random() * 100000);
-    } while (generic3 < 10000)
-
-    onInputChange({ target: { name: 'dni', value: `${generic1}-${generic2}-${generic3}`, type: 'text' } });
-  }
-
-
-
   useEffect(() => {
     setLoading(true);
     request.GET('rrhh/catalogs/nationalities', (resp) => {
@@ -279,11 +265,6 @@ export const usePatientFiles = ({ setLoading }) => {
     fnPrint: fnPrintDocument,
     fnDelete: fnDeleteDocument,
     buttonsHome: [
-      {
-        title: "button.genericId",
-        icon: "bi bi-shuffle",
-        onClick: fnGenerateId
-      },
       {
         title: "button.event",
         icon: "bi bi-plus-lg",

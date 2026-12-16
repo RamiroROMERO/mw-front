@@ -76,6 +76,7 @@ const ModalAdvances = (props) => {
   const t = {
     pending: IntlMessages('page.pointSales.advance.pending'),
     none: IntlMessages('page.pointSales.advance.none'),
+    accountNotice: IntlMessages('page.pointSales.advance.accountNotice'),
     date: IntlMessages('page.invoicing.table.date'),
     document: IntlMessages('page.pointSales.advance.table.document'),
     value: IntlMessages('page.invoicing.table.value'),
@@ -99,6 +100,7 @@ const ModalAdvances = (props) => {
         <Row>
           <Colxx xxs="12">
             <InputField name="patient" label="page.pointSales.hospital.table.patient" value={customer.name} onChange={() => { }} type="text" disabled />
+            <p className="text-muted small mb-3">{t.accountNotice}</p>
           </Colxx>
         </Row>
         <Row>

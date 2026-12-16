@@ -88,6 +88,7 @@ export const SHORTCUTS = [
   { id: 'appointments', icon: 'bi-calendar-check', to: hp('process/scheduledAppointments') },
   { id: 'pointSales', icon: 'bi-receipt', to: `${adminRoot}/billing/process/pointSales` },
   { id: 'honorarios', icon: 'bi-cash-coin', to: hp('reports/honorariosReport') },
+  { id: 'managementReport', icon: 'bi-graph-up-arrow', to: hp('reports/managementReport') },
   { id: 'specialists', icon: 'bi-person-badge', to: hp('settings/specialists') },
   { id: 'rooms', icon: 'bi-door-open', to: hp('settings/rooms') }
 ];
