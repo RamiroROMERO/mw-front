@@ -9,7 +9,7 @@ import {
 } from 'reactstrap';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { request } from '@Helpers/core';
-import { PROJECT_ALERTS_NAV, PROJECT_ALERTS_PATH, REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeProjectAlerts, canSeeReminders, hasProjectAlerts, hasReminderNotice, normalizeBellSummary, normalizeProjectAlerts, reminderNavigation } from '@Helpers/reminderBell';
+import { CHECKLIST_NAV, CHECKLIST_PATH, canSeeChecklist, normalizeChecklistPending, PROJECT_ALERTS_NAV, PROJECT_ALERTS_PATH, REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeProjectAlerts, canSeeReminders, hasProjectAlerts, hasReminderNotice, normalizeBellSummary, normalizeProjectAlerts, reminderNavigation } from '@Helpers/reminderBell';
 import ApprovalInboxModal from '@Components/approvals/ApprovalInboxModal';
 import { normalizeSummary } from '@Components/approvals/approvalRules';
 import { APPROVALS_PATH } from '@Components/approvals/useApproval';
@@ -48,6 +48,23 @@ const ProjectAlertsNotice = ({ summary, setOpen, onRead }) => {
           {summary.alerts.slice(0, 3).map((a) => <p key={a.id} className="text-muted mb-0 text-small">{label(a)}</p>)}
         </NavLink>
         <NavLink onClick={onRead} href="#" className="px-0 text-small">{intl.formatMessage({ id: 'topnav.projectAlerts.markRead' })}</NavLink>
+      </div>
+    </div>
+  );
+};
+
+// Tareas del checklist de cierre mensual pendientes del usuario (SPEC v2-204-sr).
+const ChecklistNotice = ({ summary, setOpen }) => {
+  const navigate = useNavigate();
+  const intl = useIntl();
+  return (
+    <div className="d-flex flex-row mb-3 pb-3 border-bottom">
+      <div className="ps-3 pe-2">
+        <NavLink onClick={() => { navigate(CHECKLIST_NAV); setOpen(false); }} href="#">
+          <p className="font-weight-medium mb-1">{intl.formatMessage({ id: 'topnav.checklist.title' })}</p>
+          <p className="text-muted mb-1 text-small">{intl.formatMessage({ id: 'topnav.checklist.detail' }, { count: summary.count, overdue: summary.overdue })}</p>
+          {summary.first.map((a) => <p key={a.id} className="text-muted mb-0 text-small">{a.period} · {a.name}</p>)}
+        </NavLink>
       </div>
     </div>
   );
@@ -94,6 +111,14 @@ const TopnavNotifications = () => {
   }, []);
 
   // Alertas de presupuesto de los proyectos del usuario: al abrir y cada 5 minutos, solo con el privilegio de Proyectos.
+  const [checklist, setChecklist] = useState({ count: 0, overdue: 0, first: [] });
+  const loadChecklist = () => request.GET(`${CHECKLIST_PATH}/pending`, (resp) => setChecklist(normalizeChecklistPending(resp?.data)), () => { });
+  useEffect(() => {
+    if (!canSeeChecklist()) return undefined;
+    loadChecklist();
+    const timer = setInterval(loadChecklist, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, []);
   const loadProjectAlerts = () => request.GET(`${PROJECT_ALERTS_PATH}/pending`, (resp) => setProjectAlerts(normalizeProjectAlerts(resp?.data)), () => { });
   useEffect(() => {
     if (!canSeeProjectAlerts()) return undefined;
@@ -111,7 +136,7 @@ const TopnavNotifications = () => {
           color="empty"
         >
           <i className="simple-icon-bell" />
-          <span className="count">{bellCount(reminderSummary, 0, approvals.pending, projectAlerts.unread)}</span>
+          <span className="count">{bellCount(reminderSummary, 0, approvals.pending, projectAlerts.unread, checklist.count)}</span>
         </DropdownToggle>
         <DropdownMenu
           className="position-absolute mt-3 scroll"
@@ -122,6 +147,7 @@ const TopnavNotifications = () => {
             options={{ suppressScrollX: true, wheelPropagation: false }}
           >
             {approvals.pending > 0 && <ApprovalNotice pending={approvals.pending} onOpen={() => setInboxOpen(true)} setOpen={setOpenNotifications} />}
+            {checklist.count > 0 && <ChecklistNotice summary={checklist} setOpen={setOpenNotifications} />}
             {hasProjectAlerts(projectAlerts) && <ProjectAlertsNotice summary={projectAlerts} setOpen={setOpenNotifications} onRead={markProjectAlertsRead} />}
             {hasReminderNotice(reminderSummary) && <ReminderNotice summary={reminderSummary} setOpen={setOpenNotifications} />}
           </PerfectScrollbar>

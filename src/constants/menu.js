@@ -668,6 +668,11 @@ const data = [
             to: `${adminRoot}/accounting/process/accountReconciliation`,
           },
           {
+            icon: 'bi bi-calendar-check',
+            label: 'menu.closeChecklist',
+            to: `${adminRoot}/accounting/process/closeChecklist`,
+          },
+          {
             icon: 'bi bi-cash-coin',
             label: 'menu.cashFlow',
             to: `${adminRoot}/accounting/process/cashFlow`,
