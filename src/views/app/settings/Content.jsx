@@ -104,6 +104,17 @@ const Production = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 11,
+    icon: "large-icon bi bi-alarm",
+    title: "menu.scheduledTasks",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/settings/scheduledTasks`,
+        { replace: true }
+      );
+    }
   }
   // Intercompañías oculto hasta que se necesite: descomentar (y agregar la coma de la tarjeta anterior) para mostrarlo de nuevo.
   // {

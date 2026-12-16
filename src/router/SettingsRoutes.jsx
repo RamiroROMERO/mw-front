@@ -11,6 +11,7 @@ const Currency = React.lazy(() => import('@Views/app/settings/currency'));
 const ProviderTypes = React.lazy(() => import('@Views/app/settings/providerTypes'));
 const CustomerTypes = React.lazy(() => import('@Views/app/settings/customerTypes'));
 const ChangeHistory = React.lazy(() => import('@Views/app/settings/changeHistory'));
+const ScheduledTasks = React.lazy(() => import('@Views/app/settings/scheduledTasks'));
 const Roles = React.lazy(() => import('@Views/app/settings/roles'));
 const ApprovalRules = React.lazy(() => import('@Views/app/settings/approvalRules'));
 // Intercompañías oculto hasta que se necesite: descomentar este import y su ruta para mostrarlo de nuevo.
@@ -63,6 +64,9 @@ const SettingsRoutes = (props) => {
     <Route
       path={`/changeHistory`}
       element={<ChangeHistory {...props} setLoading={setLoading} match={{ isExact: true, params: {} }} />} />
+    <Route
+      path={`/scheduledTasks`}
+      element={<ScheduledTasks {...props} setLoading={setLoading} match={{ isExact: true, params: {} }} />} />
     <Route
       path={`/customerTypes`}
       element={<CustomerTypes {...props} setLoading={setLoading} match={{ isExact: true, params: {} }} />} />

@@ -1475,6 +1475,11 @@ const data = [
         to: `${adminRoot}/settings/changeHistory`,
       },
       {
+        icon: 'bi bi-alarm',
+        label: 'menu.scheduledTasks',
+        to: `${adminRoot}/settings/scheduledTasks`,
+      },
+      {
         icon: 'bi bi-person-badge',
         label: 'menu.roles',
         to: `${adminRoot}/settings/roles`,
