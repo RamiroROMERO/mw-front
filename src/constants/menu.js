@@ -663,6 +663,11 @@ const data = [
             to: `${adminRoot}/accounting/process/loans`,
           },
           {
+            icon: 'bi bi-clipboard-check',
+            label: 'menu.accountReconciliation',
+            to: `${adminRoot}/accounting/process/accountReconciliation`,
+          },
+          {
             icon: 'bi bi-cash-coin',
             label: 'menu.cashFlow',
             to: `${adminRoot}/accounting/process/cashFlow`,
