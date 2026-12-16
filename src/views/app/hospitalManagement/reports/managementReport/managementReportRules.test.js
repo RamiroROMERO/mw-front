@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TYPES, GROUPS, COLUMNS, validateRange, buildRequest, formatCell, kpiType } from './managementReportRules';
+import { TYPES, GROUPS_BY_TYPE, groupsFor, defaultGroup, COLUMNS, validateRange, buildRequest, formatCell, kpiType } from './managementReportRules';
 
 describe('Reportes de Gerencia: validación del rango', () => {
   it('acepta un rango válido', () => {
@@ -29,10 +29,14 @@ describe('Reportes de Gerencia: petición', () => {
     expect(url).toBe('hospital/reports/managementReports/kpis');
     expect(params).toEqual({ dateStart: '2026-01-01', dateEnd: '2026-01-31' });
   });
-  it('groupBy solo viaja en Ingresos y se corrige si es inválido', () => {
+  it('groupBy solo viaja en Ingresos y Atenciones, y se corrige si es inválido para el tipo', () => {
     expect(buildRequest({ type: 'occupancy', dateStart: 'a', dateEnd: 'b', groupBy: 'doctor' }).params.groupBy).toBeUndefined();
     expect(buildRequest({ type: 'revenue', dateStart: 'a', dateEnd: 'b', groupBy: 'doctor' }).params.groupBy).toBe('doctor');
     expect(buildRequest({ type: 'revenue', dateStart: 'a', dateEnd: 'b', groupBy: 'zzz' }).params.groupBy).toBe('area');
+    expect(buildRequest({ type: 'attendance', dateStart: 'a', dateEnd: 'b', groupBy: 'specialty' }).params.groupBy).toBe('specialty');
+    expect(buildRequest({ type: 'attendance', dateStart: 'a', dateEnd: 'b', groupBy: 'area' }).params.groupBy).toBe('month');
+    expect(buildRequest({ type: 'revenue', dateStart: 'a', dateEnd: 'b', groupBy: 'month' }).params.groupBy).toBe('area');
+    ['appointments', 'returns', 'operational'].forEach((type) => expect(buildRequest({ type, dateStart: 'a', dateEnd: 'b', groupBy: 'doctor' }).params.groupBy).toBeUndefined());
   });
   it('PDF y Excel agregan el formato; ver no', () => {
     expect(buildRequest({ type: 'stay', dateStart: 'a', dateEnd: 'b' }, 'pdf').params.format).toBe('pdf');
@@ -47,7 +51,16 @@ describe('Reportes de Gerencia: petición', () => {
 describe('Reportes de Gerencia: columnas y formatos', () => {
   it('cada tipo tiene columnas', () => {
     TYPES.forEach((type) => expect(COLUMNS[type].length).toBeGreaterThan(0));
-    expect(GROUPS).toEqual(['area', 'doctor', 'specialty']);
+    expect(TYPES).toEqual(['kpis', 'occupancy', 'stay', 'revenue', 'insurers', 'attendance', 'appointments', 'returns', 'operational']);
+    expect(GROUPS_BY_TYPE).toEqual({ revenue: ['area', 'doctor', 'specialty'], attendance: ['month', 'specialty', 'doctor'] });
+    expect(groupsFor('kpis')).toEqual([]);
+    expect(defaultGroup('attendance')).toBe('month');
+    expect(defaultGroup('revenue')).toBe('area');
+    expect(defaultGroup('stay')).toBe('');
+    const keys = Object.values(COLUMNS).flat().map((c) => c.key);
+    expect(keys).toContain('cancelPercent');
+    expect(COLUMNS.returns.filter((c) => c.type === 'date').map((c) => c.key)).toEqual(['previousDate', 'returnDate']);
+    expect(COLUMNS.appointments.find((c) => c.key === 'cancelPercent').type).toBe('percent');
   });
   const fmt = (n, d) => n.toFixed(d);
   it('da formato a dinero, enteros y porcentajes y deja vacío lo ausente', () => {

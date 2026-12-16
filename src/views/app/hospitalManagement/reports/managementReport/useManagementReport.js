@@ -5,9 +5,9 @@ import DateHelper from '@Helpers/DateHelper';
 import { useForm, useReportPdfPreview } from '@Hooks';
 import { request, notifyError } from '@Helpers/core';
 import { NotificationManager } from '@Components/common/react-notifications';
-import { TYPES, GROUPS, COLUMNS, validateRange, buildRequest, formatCell, kpiType } from './managementReportRules';
+import { TYPES, COLUMNS, groupsFor, defaultGroup, validateRange, buildRequest, formatCell, kpiType } from './managementReportRules';
 
-// SPEC v2-194-sr: cinco reportes de gerencia (indicadores, ocupación, egresos y estancia, ingresos y aseguradoras con cartera). El back arma el JSON, el PDF y el Excel con las mismas filas;
+// SPEC v2-194-sr y v2-195-sr: nueve reportes de gerencia (indicadores, ocupación, estancia, ingresos, aseguradoras, atenciones, agenda de citas, reingresos y control operativo). El back arma el JSON, el PDF y el Excel con las mismas filas;
 // aquí solo se pide, se muestra, se imprime (con vista previa en el visor) y se exporta (descarga directa).
 export const useManagementReport = ({ setLoading }) => {
   // Un solo useIntl arriba: IntlMessages es un hook y no puede llamarse dentro de condiciones ni de useMemo.
@@ -18,7 +18,7 @@ export const useManagementReport = ({ setLoading }) => {
 
   const { formState, onInputChange } = useForm({
     type: 'kpis',
-    groupBy: 'area',
+    groupBy: defaultGroup('kpis'),
     dateStart: DateHelper.format(DateHelper.startOf(DateHelper.now(), 'month')),
     dateEnd: today
   });
@@ -30,7 +30,8 @@ export const useManagementReport = ({ setLoading }) => {
   const [error, setError] = useState('');
 
   const typeOptions = TYPES.map((id) => ({ id, label: `page.managementReport.type.${id}` }));
-  const groupOptions = GROUPS.map((id) => ({ id, name: t(`page.managementReport.group.${id}`) }));
+  // Las opciones de agrupación dependen del tipo (Ingresos: área, médico, especialidad; Atenciones: mes, especialidad, médico).
+  const groupOptions = groupsFor(type).map((id) => ({ id, name: t(`page.managementReport.group.${id}`) }));
 
   const fmt = (value, decimals) => formatNumber(value, '', decimals);
   const columns = useMemo(() => COLUMNS[type].map((col) => ({ ...col, text: t(col.label) })),
@@ -80,11 +81,15 @@ export const useManagementReport = ({ setLoading }) => {
   };
 
   const onTypeChange = (event) => {
+    const nextType = event.target.value;
     onInputChange(event);
+    // Al cambiar de tipo la agrupación vuelve a la predeterminada del nuevo tipo (la del anterior puede no existir en él).
+    const nextGroup = defaultGroup(nextType);
+    onInputChange({ target: { name: 'groupBy', value: nextGroup } });
     setRows([]);
     setTotals({});
     setWarnings([]);
-    fnSearch(event.target.value);
+    fnSearch(nextType, nextGroup);
   };
 
   const onGroupChange = (event) => {

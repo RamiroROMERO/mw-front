@@ -1,6 +1,10 @@
 // Reglas de los Reportes de Gerencia de Hospital (SPEC v2-194-sr): las mismas del back (`validateManagementReportQuery`). El back decide siempre; esto evita llamarlo con datos inválidos.
-export const TYPES = ['kpis', 'occupancy', 'stay', 'revenue', 'insurers'];
-export const GROUPS = ['area', 'doctor', 'specialty'];
+export const TYPES = ['kpis', 'occupancy', 'stay', 'revenue', 'insurers', 'attendance', 'appointments', 'returns', 'operational'];
+// SPEC v2-195-sr: Ingresos y Atenciones agrupan; cada uno con sus opciones (la primera es la predeterminada).
+export const GROUPS_BY_TYPE = { revenue: ['area', 'doctor', 'specialty'], attendance: ['month', 'specialty', 'doctor'] };
+export const GROUPS = ['month', 'area', 'doctor', 'specialty'];
+export const groupsFor = (type) => GROUPS_BY_TYPE[type] || [];
+export const defaultGroup = (type) => groupsFor(type)[0] || '';
 export const MAX_RANGE_DAYS = 366;
 
 const toUtc = (value) => {
@@ -24,11 +28,12 @@ export const validateRange = ({ dateStart, dateEnd }, today = '') => {
   return '';
 };
 
-// Parámetros del GET (en `params`, no en la URL: `GETPdf` los agrega) para ver, imprimir (`pdf`) o exportar (`xlsx`). `groupBy` solo aplica a Ingresos.
-export const buildRequest = ({ type, dateStart, dateEnd, groupBy = 'area' }, format = 'json') => {
+// Parámetros del GET (en `params`, no en la URL: `GETPdf` los agrega) para ver, imprimir (`pdf`) o exportar (`xlsx`). `groupBy` solo aplica a Ingresos y Atenciones, cada uno con sus opciones.
+export const buildRequest = ({ type, dateStart, dateEnd, groupBy = '' }, format = 'json') => {
   if (!TYPES.includes(type)) throw new Error(`Tipo de reporte inválido: ${type}`);
   const params = { dateStart, dateEnd };
-  if (type === 'revenue') params.groupBy = GROUPS.includes(groupBy) ? groupBy : 'area';
+  const groups = groupsFor(type);
+  if (groups.length) params.groupBy = groups.includes(groupBy) ? groupBy : groups[0];
   if (format !== 'json') params.format = format;
   return { url: `hospital/reports/managementReports/${type}`, params };
 };
@@ -77,6 +82,40 @@ export const COLUMNS = {
     { key: 'd31to60', label: 'page.managementReport.col.d31to60', type: 'number' },
     { key: 'd61to90', label: 'page.managementReport.col.d61to90', type: 'number' },
     { key: 'over90', label: 'page.managementReport.col.over90', type: 'number' }
+  ],
+  attendance: [
+    { key: 'label', label: 'page.managementReport.col.group' },
+    { key: 'events', label: 'page.managementReport.col.events', type: 'integer' },
+    { key: 'consultations', label: 'page.managementReport.col.consultations', type: 'integer' },
+    { key: 'hospitalizations', label: 'page.managementReport.col.hospitalizations', type: 'integer' },
+    { key: 'patients', label: 'page.managementReport.col.patients', type: 'integer' },
+    { key: 'newPatients', label: 'page.managementReport.col.newPatients', type: 'integer' },
+    { key: 'returningPatients', label: 'page.managementReport.col.returningPatients', type: 'integer' }
+  ],
+  appointments: [
+    { key: 'doctorName', label: 'page.managementReport.col.doctor' },
+    { key: 'scheduled', label: 'page.managementReport.col.scheduled', type: 'integer' },
+    { key: 'cancelled', label: 'page.managementReport.col.cancelled', type: 'integer' },
+    { key: 'total', label: 'page.managementReport.col.total', type: 'integer' },
+    { key: 'cancelPercent', label: 'page.managementReport.col.cancelPercent', type: 'percent' },
+    { key: 'attended', label: 'page.managementReport.col.attended', type: 'integer' },
+    { key: 'unattended', label: 'page.managementReport.col.unattended', type: 'integer' }
+  ],
+  returns: [
+    { key: 'kind', label: 'page.managementReport.col.kind' },
+    { key: 'patientName', label: 'page.managementReport.col.patient' },
+    { key: 'previousDate', label: 'page.managementReport.col.previousDate', type: 'date' },
+    { key: 'returnDate', label: 'page.managementReport.col.returnDate', type: 'date' },
+    { key: 'days', label: 'page.managementReport.col.days', type: 'integer' },
+    { key: 'eventId', label: 'page.managementReport.col.event', type: 'integer' }
+  ],
+  operational: [
+    { key: 'alert', label: 'page.managementReport.col.alert' },
+    { key: 'eventId', label: 'page.managementReport.col.event', type: 'integer' },
+    { key: 'date', label: 'page.managementReport.col.date', type: 'date' },
+    { key: 'patientName', label: 'page.managementReport.col.patient' },
+    { key: 'doctorName', label: 'page.managementReport.col.doctor' },
+    { key: 'days', label: 'page.managementReport.col.daysOpen', type: 'integer' }
   ]
 };
 

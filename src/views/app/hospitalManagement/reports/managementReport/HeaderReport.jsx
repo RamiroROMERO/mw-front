@@ -23,7 +23,7 @@ const HeaderReport = ({ type, typeOptions, groupBy, groupOptions, dateStart, dat
         <Colxx xxs="12" md="6" lg="3">
           <DateCalendar name="dateEnd" label="select.dateEnd" value={dateEnd} onChange={onInputChange} maxDate={today} />
         </Colxx>
-        {type === 'revenue' && (
+        {groupOptions.length > 0 && (
           <Colxx xxs="12" md="6" lg="3">
             <SimpleSelect name="groupBy" value={groupBy} onChange={onGroupChange} options={groupOptions} label="page.managementReport.input.groupBy" />
           </Colxx>
