@@ -109,24 +109,31 @@ const Content = ({ setLoading }) => {
       <ModalHeader toggle={() => h.setEditing(null)}>{tx('page.loans.modal.loan')}</ModalHeader>
       <ModalBody>
         {e.locked && <Alert color="info" className="py-2">{tx('page.loans.locked')}</Alert>}
+        <h6 className="text-muted text-uppercase mt-2">{tx('page.loans.section.identity')}</h6>
         <Row>
           <Colxx xxs="12" md="4"><InputField name="name" label="page.loans.col.name" value={e.form.name} onChange={set} maxLength={80} feedbackText={err('name')} /></Colxx>
           <Colxx xxs="12" md="4"><InputField name="lender" label="page.loans.col.lender" value={e.form.lender} onChange={set} maxLength={80} feedbackText={err('lender')} /></Colxx>
           <Colxx xxs="12" md="4"><InputField name="contractNumber" label="page.loans.field.contract" value={e.form.contractNumber} onChange={set} maxLength={40} feedbackText={err('contractNumber')} /></Colxx>
         </Row>
+        <h6 className="text-muted text-uppercase mt-2">{tx('page.loans.section.terms')}</h6>
         <Row>
           <Colxx xxs="12" md="3"><InputField name="principal" label="page.loans.col.principal" value={e.form.principal} onChange={set} type="number" step="0.01" min={0} feedbackText={err('principal')} /></Colxx>
           <Colxx xxs="12" md="3"><InputField name="annualRate" label="page.loans.field.annualRate" value={e.form.annualRate} onChange={set} type="number" step="0.0001" min={0} max={100} feedbackText={err('annualRate')} /></Colxx>
           <Colxx xxs="12" md="3"><InputField name="termMonths" label="page.loans.col.term" value={e.form.termMonths} onChange={set} type="number" min={1} feedbackText={err('termMonths')} /></Colxx>
           <Colxx xxs="12" md="3"><SearchSelect label="page.loans.field.method" name="method" inputValue={e.form.method} options={METHODS.map((m) => ({ value: m.id, label: tx(m.name) }))} onChange={set} feedbackText={err('method')} /></Colxx>
         </Row>
+        <h6 className="text-muted text-uppercase mt-2">{tx('page.loans.section.dates')}</h6>
         <Row>
           <Colxx xxs="12" md="6"><DateCalendar label="page.loans.field.disbursementDate" name="disbursementDate" value={e.form.disbursementDate} onChange={set} feedbackText={err('disbursementDate')} /></Colxx>
           <Colxx xxs="12" md="6"><DateCalendar label="page.loans.col.firstDue" name="firstDueDate" value={e.form.firstDueDate} onChange={set} minDate={e.form.disbursementDate} feedbackText={err('firstDueDate')} /></Colxx>
         </Row>
+        <h6 className="text-muted text-uppercase mt-2">{tx('page.loans.section.accountsBank')}</h6>
         <Row>
           <Colxx xxs="12" md="6"><SearchSelect label="page.loans.field.bankCta" name="bankCta" inputValue={e.form.bankCta} options={h.accounts} onChange={set} feedbackText={err('bankCta')} /></Colxx>
           <Colxx xxs="12" md="6"><SearchSelect label="page.loans.field.interestCta" name="interestCta" inputValue={e.form.interestCta} options={h.accounts} onChange={set} feedbackText={err('interestCta')} /></Colxx>
+        </Row>
+        <h6 className="text-muted text-uppercase mt-2">{tx('page.loans.section.accountsLiability')}</h6>
+        <Row>
           <Colxx xxs="12" md="6"><SearchSelect label="page.loans.field.shortCta" name="shortCta" inputValue={e.form.shortCta} options={h.accounts} onChange={set} feedbackText={err('shortCta')} /></Colxx>
           <Colxx xxs="12" md="6"><SearchSelect label="page.loans.field.longCta" name="longCta" inputValue={e.form.longCta} options={h.accounts} onChange={set} feedbackText={err('longCta')} /></Colxx>
         </Row>
