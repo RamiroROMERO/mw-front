@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateSetting, buildSettingPayload, validatePeriod, buildRunPayload, normalizeRuns, stateColor, hourLabel, formFromTask } from './scheduledTasksRules';
+import { validateSetting, buildSettingPayload, validatePeriod, buildRunPayload, normalizeRuns, stateColor, hourLabel, formFromTask, formatDateTime, formatPeriodKey } from './scheduledTasksRules';
 
 const ok = { enabled: true, runHour: 2, runDay: 1, maxAttempts: 3, retryMinutes: 30 };
 describe('scheduledTasksRules', () => {
@@ -35,5 +35,24 @@ describe('scheduledTasksRules', () => {
     expect(stateColor('x')).toBe('secondary');
     expect(hourLabel(2)).toBe('02:00');
     expect(formFromTask({ enabled: 1, runHour: 2, runDay: 0, maxAttempts: 3, retryMinutes: 30 }).runDay).toBe(1);
+  });
+});
+
+describe('formatDateTime y formatPeriodKey (formato de fecha de la empresa)', () => {
+  it('texto local del servidor usa el formato de la empresa', () => {
+    expect(formatDateTime('2026-12-17 03:00:00', 'DMY')).toBe('17/12/2026 03:00:00');
+    expect(formatDateTime('2026-12-17 03:00:00', 'AMERICAN')).toBe('12/17/2026 03:00:00');
+    expect(formatDateTime('2026-12-17 03:00:00', 'GERMAN')).toBe('17.12.2026 03:00:00');
+  });
+  it('marca ISO con Z se pasa a hora local y vacío es guion', () => {
+    const d = new Date('2026-12-16T12:08:19.000Z');
+    const p = (n) => String(n).padStart(2, '0');
+    expect(formatDateTime('2026-12-16T12:08:19.000Z', 'YMD')).toBe(`${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`);
+    expect(formatDateTime('', 'DMY')).toBe('-');
+    expect(formatDateTime(null, 'DMY')).toBe('-');
+  });
+  it('llave de periodo: diaria con formato, mensual tal cual', () => {
+    expect(formatPeriodKey('2026-12-16', 'DMY')).toBe('16/12/2026');
+    expect(formatPeriodKey('2026-12', 'DMY')).toBe('2026-12');
   });
 });

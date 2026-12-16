@@ -2,7 +2,8 @@ import { Badge, Button, Card, CardBody, Col, FormGroup, Input, Label, Modal, Mod
 import { useIntl } from 'react-intl';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { useScheduledTasks } from './useScheduledTasks';
-import { PAGE_SIZE, stateColor, hourLabel } from './scheduledTasksRules';
+import { companyDateCode } from '@Helpers/companyDate';
+import { PAGE_SIZE, stateColor, hourLabel, formatDateTime, formatPeriodKey } from './scheduledTasksRules';
 
 const ScheduledTasks = ({ setLoading }) => {
   const intl = useIntl();
@@ -10,7 +11,8 @@ const ScheduledTasks = ({ setLoading }) => {
   const h = useScheduledTasks({ setLoading });
   const { editing, running, history } = h;
   const stateText = (state) => t(`page.scheduledTasks.state.${state}`);
-  const when = (value) => value || '-';
+  const when = (value) => formatDateTime(value, companyDateCode());
+  const period = (key) => formatPeriodKey(key, companyDateCode());
 
   return (
     <>
@@ -37,7 +39,7 @@ const ScheduledTasks = ({ setLoading }) => {
                         {!task.enabled && <Badge color="secondary" className="ml-2">{t('page.scheduledTasks.disabled')}</Badge>}
                       </td>
                       <td>{t(`page.scheduledTasks.schedule.${task.schedule}`)} · {hourLabel(task.runHour)}{task.schedule === 'MONTHLY' ? ` · ${t('page.scheduledTasks.dayN', { day: task.runDay })}` : ''}</td>
-                      <td><Badge color={stateColor(task.currentState)}>{stateText(task.currentState)}</Badge> <small className="text-muted">{task.currentPeriod}</small></td>
+                      <td><Badge color={stateColor(task.currentState)}>{stateText(task.currentState)}</Badge> <small className="text-muted">{period(task.currentPeriod)}</small></td>
                       <td>{task.enabled ? when(task.nextRun) : '-'}</td>
                       <td>{task.lastRun ? <><Badge color={stateColor(task.lastRun.state)}>{stateText(task.lastRun.state)}</Badge> <small>{when(task.lastRun.startedAt)}</small></> : '-'}</td>
                       <td className="text-right text-nowrap">
@@ -115,7 +117,7 @@ const ScheduledTasks = ({ setLoading }) => {
               <tbody>
                 {history.rows.map((run) => (
                   <tr key={run.id}>
-                    <td>{run.periodKey}</td><td>{run.attempt}</td>
+                    <td>{period(run.periodKey)}</td><td>{run.attempt}</td>
                     <td><Badge color={stateColor(run.state)}>{stateText(run.state)}</Badge></td>
                     <td>{t(`page.scheduledTasks.trigger.${run.trigger}`)}</td>
                     <td>{when(run.startedAt)}</td><td>{when(run.finishedAt)}</td>

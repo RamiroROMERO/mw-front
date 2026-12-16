@@ -1,4 +1,6 @@
 // Reglas de la pantalla Tareas Programadas (SPEC v2-200-sr), las mismas de `modules/system/scheduler/schedulerRules.js` del back.
+import { formatCompanyDate } from '@Helpers/companyDate';
+
 export const BASE_PATH = 'system/scheduler';
 export const PRIVILEGE_SCREEN = '20.01.015';
 export const PRIVILEGE_FORCE = '99.20.012';
@@ -44,3 +46,23 @@ export const normalizeTasks = (resp) => (Array.isArray(resp?.data) ? resp.data :
 export const normalizeRuns = (resp) => ({ rows: Array.isArray(resp?.data) ? resp.data : [], totalRecords: Number(resp?.pagination?.totalRecords) || 0 });
 export const stateColor = (state) => STATE_COLORS[state] || 'secondary';
 export const hourLabel = (hour) => `${String(hour).padStart(2, '0')}:00`;
+
+const pad = (n) => String(n).padStart(2, '0');
+// Fecha y hora con el formato de fecha de la empresa. Una marca ISO con zona (`...Z`) se pasa a la hora local del equipo; un texto `YYYY-MM-DD HH:mm:ss` ya viene en hora local del servidor.
+export const formatDateTime = (value, code) => {
+  const text = String(value ?? '').trim();
+  if (!text) return '-';
+  let datePart = text.slice(0, 10);
+  let timePart = text.length > 10 ? text.slice(11, 19) : '';
+  if (/^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(text)) {
+    const d = new Date(text);
+    if (!Number.isNaN(d.getTime())) {
+      datePart = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      timePart = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+  }
+  const shown = formatCompanyDate(datePart, code);
+  return timePart ? `${shown} ${timePart}` : shown;
+};
+// Llave de periodo: diaria (`YYYY-MM-DD`) con el formato de la empresa; mensual (`YYYY-MM`) tal cual.
+export const formatPeriodKey = (key, code) => (/^\d{4}-\d{2}-\d{2}$/.test(String(key || '')) ? formatCompanyDate(key, code) : (key || '-'));
