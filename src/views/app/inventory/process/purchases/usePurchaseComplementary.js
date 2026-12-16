@@ -215,15 +215,8 @@ export const usePurchaseComplementary = ({ setLoading, fatherId, listProviders, 
         }
       }
 
-      // Legacy oDocto = Thisform.Crudvfp1.fnGendoctofiscal(cDocument): genera el número de
-      // documento fiscal interno al crear (igual que fnSavePurchase de la compra padre).
-      if (validInt(idComplementary) === 0) {
-        request.POST('admin/documents/getCurrentNumber', { code: payload.documentCode }, (resp3) => {
-          fnPersist({ ...payload, documentId: resp3.data.codeInt });
-        }, () => { setLoading(false); });
-      } else {
-        fnPersist(payload);
-      }
+      // El número del documento fiscal interno lo asigna el back al crear, dentro de la transacción del alta.
+      fnPersist(payload);
     }, () => { setLoading(false); });
   }
 
