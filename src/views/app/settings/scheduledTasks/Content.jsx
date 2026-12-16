@@ -1,9 +1,15 @@
 import { Badge, Button, Card, CardBody, Col, FormGroup, Input, Label, Modal, ModalBody, ModalFooter, ModalHeader, Row, Table } from 'reactstrap';
 import { useIntl } from 'react-intl';
+import { createPortal } from 'react-dom';
+import ReactDatePicker from 'react-datepicker';
+import DateCalendar from '@Components/dateCalendar';
+import { localToday } from '../../billing/process/pointSales/posSessionRules';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { useScheduledTasks } from './useScheduledTasks';
 import { companyDateCode } from '@Helpers/companyDate';
 import { PAGE_SIZE, stateColor, hourLabel, formatDateTime, formatPeriodKey } from './scheduledTasksRules';
+
+const renderInBody = ({ children }) => createPortal(children, document.body);
 
 const ScheduledTasks = ({ setLoading }) => {
   const intl = useIntl();
@@ -86,11 +92,18 @@ const ScheduledTasks = ({ setLoading }) => {
           <ModalHeader toggle={() => h.setRunning(null)}>{t('page.scheduledTasks.run.title', { name: running.task.name })}</ModalHeader>
           <ModalBody>
             <p>{t('page.scheduledTasks.run.confirm')}</p>
-            <FormGroup>
-              <Label>{t('page.scheduledTasks.field.period')} ({running.task.schedule === 'MONTHLY' ? 'AAAA-MM' : 'AAAA-MM-DD'})</Label>
-              <Input value={running.periodKey} placeholder={running.task.currentPeriod} invalid={!!running.error} onChange={(e) => h.changeRun('periodKey', e.target.value)} />
-              {running.error && <div className="invalid-feedback d-block">{t(running.error)}</div>}
-            </FormGroup>
+            {running.task.schedule === 'MONTHLY' ? (
+              <FormGroup>
+                <Label>{t('page.scheduledTasks.field.period')}</Label>
+                <div>
+                  <ReactDatePicker selected={running.periodKey ? new Date(`${running.periodKey}-15T12:00:00`) : null} onChange={(d) => h.changeRun('periodKey', d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` : '')}
+                    dateFormat="MM/yyyy" showMonthYearPicker maxDate={new Date()} isClearable placeholderText={running.task.currentPeriod} className={`form-control${running.error ? ' is-invalid' : ''}`} popperContainer={renderInBody} />
+                </div>
+                {running.error && <div className="invalid-feedback d-block">{t(running.error)}</div>}
+              </FormGroup>
+            ) : (
+              <DateCalendar name="periodKey" label="page.scheduledTasks.field.period" value={running.periodKey} maxDate={localToday()} onChange={(e) => h.changeRun('periodKey', e.target.value)} feedbackText={running.error || undefined} />
+            )}
             {h.canForce && (
               <FormGroup check>
                 <Label check><Input type="checkbox" checked={running.force} onChange={(e) => h.changeRun('force', e.target.checked)} /> {t('page.scheduledTasks.field.force')}</Label>
