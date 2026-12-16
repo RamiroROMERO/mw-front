@@ -15,7 +15,7 @@ import { KIND_LABEL, canCancel, stateColor } from './deferralRules';
 const renderInBody = ({ children }) => createPortal(children, document.body);
 // Formato del selector de mes según el formato de fecha de la empresa.
 const monthFormat = () => ({ YMD: 'yyyy/MM', GERMAN: 'MM.yyyy' }[String(companyDateCode()).toUpperCase()] || 'MM/yyyy');
-const money = (value) => formatNumber(Number(value || 0), 2);
+const money = (value) => formatNumber(Number(value || 0), '', 2);
 
 // Selector de mes (AAAA-MM) con el formato de fecha de la empresa; el back solo procesa meses ya cerrados.
 export const MonthPicker = ({ value, onChange, error, label }) => {

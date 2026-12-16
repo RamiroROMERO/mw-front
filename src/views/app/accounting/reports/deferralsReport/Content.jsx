@@ -8,7 +8,7 @@ import { showDate } from '@Helpers/companyDate';
 import { MonthPicker } from '../../process/deferrals/Content';
 import { BASE_PATH, lastClosedMonth, normalizeReport, stateColor, validatePeriod } from '../../process/deferrals/deferralRules';
 
-const money = (value) => formatNumber(Number(value || 0), 2);
+const money = (value) => formatNumber(Number(value || 0), '', 2);
 
 // Reporte de saldos de diferidos y provisiones al cierre de un mes (SPEC v2-201-sr).
 const Content = ({ setLoading }) => {
