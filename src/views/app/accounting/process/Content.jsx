@@ -83,6 +83,16 @@ const Process = () => {
           { replace: true }
         );
       }
+    },{
+      id: 9,
+      icon: "large-icon bi bi-hourglass-split",
+      title: "menu.deferrals",
+      fnOnclick: () => {
+        navigate(
+          `${adminRoot}/accounting/process/deferrals`,
+          { replace: true }
+        );
+      }
     }
   ]
   return (

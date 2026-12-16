@@ -44,10 +44,11 @@ export const useRecurringItems = ({ setLoading }) => {
     name: '',
     descrip: '',
     dayRun: '',
-    status: true
+    status: true,
+    autoPost: false
   });
 
-  const { id, name, descrip, dayRun, status } = formState;
+  const { id, name, descrip, dayRun, status, autoPost } = formState;
 
   useEffect(() => {
     // Formato de cuentas (cont_ctas_set) para mostrar el número de cuenta formateado en el detalle.
@@ -81,7 +82,7 @@ export const useRecurringItems = ({ setLoading }) => {
     setLoading(true);
     request.GET(`accounting/settings/recurringItems/${row.id}`, (resp) => {
       const { header, lines: detailLines } = resp.data;
-      onBulkForm({ ...header, status: !!header.status });
+      onBulkForm({ ...header, status: !!header.status, autoPost: !!header.autoPost });
       setLines(detailLines);
       setOpenSearchModal(false);
       setLoading(false);
@@ -167,7 +168,7 @@ export const useRecurringItems = ({ setLoading }) => {
       return;
     }
 
-    const header = { name, descrip, dayRun: validFloat(dayRun, 0), status };
+    const header = { name, descrip, dayRun: validFloat(dayRun, 0), status, autoPost: autoPost ? 1 : 0 };
     const payloadLines = lines.map((l) => ({
       idCtaAccount: l.idCtaAccount,
       name: l.name,

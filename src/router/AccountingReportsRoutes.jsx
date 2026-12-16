@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router-dom"
 const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
 
 const AccountingReports = React.lazy(() => import('@Views/app/accounting/reports'));
+const DeferralsReport = React.lazy(() => import('@Views/app/accounting/reports/deferralsReport'));
 const ModuleAudit = React.lazy(() => import('@Views/app/accounting/reports/moduleAudit'));
 const ModuleOpeningClosing = React.lazy(() => import('@Views/app/accounting/reports/moduleOpeningClosing'));
 const AccountingClosures = React.lazy(() => import('@Views/app/accounting/reports/accountingClosures'));
@@ -33,6 +34,10 @@ const AccountingReportsRoutes = (props) => {
       index
       element={<AccountingReports {...props} setLoading={setLoading} match={{ isExact: true, params: {} }} />}
     />
+    <Route
+      index
+      path="/deferralsReport"
+      element={<DeferralsReport setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/moduleAudit"

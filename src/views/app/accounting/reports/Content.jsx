@@ -159,7 +159,17 @@ const Reports = (props) => {
         { replace: true }
       );
     }
-  }
+  },{
+      id: 15,
+      icon: "large-icon bi bi-hourglass-split",
+      title: "menu.deferralsReport",
+      fnOnclick: () => {
+        navigate(
+          `${adminRoot}/accounting/reports/deferralsReport`,
+          { replace: true }
+        );
+      }
+    }
   ]
   return (
     <>

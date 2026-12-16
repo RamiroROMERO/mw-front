@@ -653,6 +653,11 @@ const data = [
             to: `${adminRoot}/accounting/process/ledger`,
           },
           {
+            icon: 'bi bi-hourglass-split',
+            label: 'menu.deferrals',
+            to: `${adminRoot}/accounting/process/deferrals`,
+          },
+          {
             icon: 'bi bi-cash-coin',
             label: 'menu.cashFlow',
             to: `${adminRoot}/accounting/process/cashFlow`,
@@ -675,6 +680,11 @@ const data = [
         label: 'menu.submenu.reports',
         to: `${adminRoot}/accounting/reports`,
         subs: [
+          {
+            icon: 'bi bi-hourglass-bottom',
+            label: 'menu.deferralsReport',
+            to: `${adminRoot}/accounting/reports/deferralsReport`,
+          },
           {
             icon: 'iconsminds-check',
             label: 'menu.moduleAudit',

@@ -41,7 +41,7 @@ const RecurringItems = ({ setLoading }) => {
     propsToMsgDeleteLine, propsToMsgDeleteDoc, accountFormat
   } = useRecurringItems({ setLoading });
 
-  const { name, descrip, dayRun, status } = formState;
+  const { name, descrip, dayRun, status, autoPost } = formState;
   const [newLine, setNewLine] = useState(emptyLine);
 
   const onNewLineChange = ({ target }) => {
@@ -94,6 +94,9 @@ const RecurringItems = ({ setLoading }) => {
           </Colxx>
           <Colxx xxs="6" sm="3">
             <Checkbox name="status" value={status} onChange={onInputChange} label="page.recurringItems.check.active" />
+          </Colxx>
+          <Colxx xxs="6" sm="3">
+            <Checkbox name="autoPost" value={autoPost} onChange={onInputChange} label="page.recurringItems.check.autoPost" />
           </Colxx>
         </Row>
         <Row className="align-items-end">
