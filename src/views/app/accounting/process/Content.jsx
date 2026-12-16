@@ -93,6 +93,16 @@ const Process = () => {
           { replace: true }
         );
       }
+    },{
+      id: 10,
+      icon: "large-icon bi bi-bank",
+      title: "menu.loans",
+      fnOnclick: () => {
+        navigate(
+          `${adminRoot}/accounting/process/loans`,
+          { replace: true }
+        );
+      }
     }
   ]
   return (

@@ -294,6 +294,9 @@ const Deferrals = React.lazy(() =>
   import('./accounting/process/deferrals')
 );
 
+const Loans = React.lazy(() =>
+  import('./accounting/process/loans')
+);
 const DeferralsReport = React.lazy(() =>
   import('./accounting/reports/deferralsReport')
 );
@@ -974,6 +977,11 @@ const App = ({ match }) => {
               path={`${match.url}/accounting/process/deferrals`}
               exact
               render={(props) => <Deferrals setLoading={setLoading} {...props} />}
+            />
+            <Route
+              path={`${match.url}/accounting/process/loans`}
+              exact
+              render={(props) => <Loans setLoading={setLoading} {...props} />}
             />
             <Route
               path={`${match.url}/accounting/process/adminExpenses`}
