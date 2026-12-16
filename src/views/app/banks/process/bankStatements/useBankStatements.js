@@ -111,6 +111,7 @@ export const useBankStatements = ({ setLoading }) => {
     }
   };
 
+  const [applyRules, setApplyRules] = useState(false);
   const fnClearFile = () => setFileState({ fileName: '', parsed: null, summary: null, error: '' });
 
   const canImport = Boolean(fileState.parsed && fileState.summary?.chain.ok && privileges.canCreate && !importing);
@@ -119,11 +120,15 @@ export const useBankStatements = ({ setLoading }) => {
     if (!canImport) return;
     setImporting(true);
     setLoading(true);
-    request.POST(BASE, buildImportBody(fileState.parsed, fileState.fileName), (resp) => {
+    request.POST(BASE, buildImportBody(fileState.parsed, fileState.fileName, applyRules), (resp) => {
       setImporting(false);
       setLoading(false);
       const r = resp.data || {};
       notification('success', { text: t('page.bankStatements.msg.imported', { lines: r.lines, matched: r.matched, suggested: r.suggested, none: r.none }) }, 'alert.success.title');
+      if (r.rules) {
+        const warn = r.rules.failed > 0 || r.rules.error;
+        notification(warn ? 'warning' : 'success', { text: t('page.bankStatements.msg.rulesApplied', { created: r.rules.created, failed: r.rules.failed }) }, warn ? 'alert.warning.title' : 'alert.success.title');
+      }
       fnClearFile();
       setStatus('');
       setSearch('');
@@ -253,7 +258,7 @@ export const useBankStatements = ({ setLoading }) => {
 
   return {
     t, money, privileges, intl,
-    fileState, importing, canImport, fnPickFile, fnClearFile, fnImport,
+    fileState, importing, canImport, applyRules, setApplyRules, fnPickFile, fnClearFile, fnImport,
     statementOptions: statements.map(statementOption), selectedId, onSelectStatement, detail, status, onFilterStatus, search, setSearch, page, setPage, totalPages,
     fnConfirmSuggestion, fnRematch, reload,
     accounts, documentTypes, bankOptions, costCenters, createLine, form, errors, confirming, creating, typeOptions, documentOptions, accountLabel, onFormChange, fnOpenCreate, fnCloseCreate, fnContinue, fnCreate,

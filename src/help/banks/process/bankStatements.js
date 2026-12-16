@@ -5,8 +5,10 @@ export default {
     purpose: 'Permite subir el archivo de Excel que descarga del banco (BAC o Ficohsa, en lempiras), cruzar cada movimiento con lo registrado en el libro de bancos y crear en el momento los documentos que faltan (notas, retiros, depósitos, cheques o transferencias).',
     steps: [
       'En Importar estado de cuenta pulse Elegir archivo y seleccione el .xls o .xlsx del banco; el sistema verifica que los saldos cuadren.',
+      'Si marca "Aplicar las reglas a los movimientos sin registro al importar", al importar se crean y contabilizan los documentos de los movimientos que coinciden con una regla (solo los tipos de documento para los que tenga permiso; los que fallen quedan pendientes).',
       'Pulse Importar. Se informa cuántos movimientos quedaron cruzados, sugeridos y sin registro.',
       'En Estados de cuenta importados elija un estado de cuenta; filtre los movimientos por Estado (Cruzado, Sugerido, Sin registro).',
+      'Un movimiento Sugerido es un documento del libro con el mismo monto y lado y fecha a no más de 3 días del movimiento (o misma fecha y distinta referencia).',
       'En un movimiento Sugerido pulse Confirmar el cruce sugerido; en uno Sin registro pulse Crear documento, complete los datos y confirme con Sí, crear y contabilizar.',
       'Use Reglas para definir cuentas automáticas por texto de la descripción y Aplicar reglas para crear en lote los documentos de los movimientos que coinciden (con vista previa y confirmación).',
       'Volver a cruzar repite el cruce con el libro; Eliminar borra el estado de cuenta importado.',
@@ -42,8 +44,10 @@ export default {
     purpose: 'Lets you upload the Excel file downloaded from the bank (BAC or Ficohsa, in lempiras), match each movement against what is recorded in the bank book and create on the spot the documents that are missing (notes, withdrawals, deposits, checks or transfers).',
     steps: [
       'In Import bank statement press Choose file and select the bank .xls or .xlsx; the system checks that the balances add up.',
+      'If you tick "Apply the rules to unmatched movements when importing", importing also creates and posts the documents of the movements that match a rule (only for the document types you may create; failures stay pending).',
       'Press Import. It reports how many movements were matched, suggested and not recorded.',
       'In Imported bank statements choose a statement; filter the movements by Status (Matched, Suggested, Not recorded).',
+      'A Suggested movement is a book document with the same amount and side dated within 3 days of the movement (or same date with a different reference).',
       'On a Suggested movement press Confirm the suggested match; on a Not recorded one press Create document, complete the data and confirm with Yes, create and post.',
       'Use Rules to define automatic accounts by description text and Apply rules to create in batch the documents of the matching movements (with preview and confirmation).',
       'Match again repeats the match with the book; Delete removes the imported statement.',

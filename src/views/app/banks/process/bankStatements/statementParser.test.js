@@ -137,4 +137,8 @@ describe('checkChain y resumen', () => {
     expect(Object.keys(body).sort()).toEqual(['accountNumber', 'bank', 'fileName', 'lines', 'openingBalance']);
     expect(body.fileName).toBe('oct.xls');
   });
+  test('applyRules solo viaja cuando se pide', () => {
+    expect(buildImportBody(parseStatementRows(FICOHSA), 'a.xls', true).applyRules).toBe(true);
+    expect('applyRules' in buildImportBody(parseStatementRows(FICOHSA), 'a.xls', false)).toBe(false);
+  });
 });

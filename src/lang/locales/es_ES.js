@@ -7641,6 +7641,8 @@ const esLang = {
   "page.bankStatements.error.description": "La descripción es muy corta para este tipo de documento",
   "page.bankStatements.error.referenceCode": "La referencia es muy corta para este tipo de documento",
   "page.bankStatements.error.customerName": "Escriba el cliente o una descripción",
+  "page.bankStatements.applyRulesOnImport": "Aplicar las reglas a los movimientos sin registro al importar",
+  "page.bankStatements.msg.rulesApplied": "Reglas aplicadas: {created} documentos creados y {failed} con error (siguen pendientes).",
   "page.bankStatements.msg.imported": "Estado de cuenta importado: {lines} movimientos ({matched} cruzados, {suggested} sugeridos y {none} sin registro).",
   "page.bankStatements.msg.rematched": "Cruce actualizado: {matched} cruzados, {suggested} sugeridos y {none} sin registro.",
   "page.bankStatements.msg.linked": "Cruce confirmado",

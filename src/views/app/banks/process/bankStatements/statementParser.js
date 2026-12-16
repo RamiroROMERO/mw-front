@@ -189,7 +189,8 @@ export const summarizeParsed = (parsed) => {
   };
 };
 
-export const buildImportBody = (parsed, fileName) => ({
+export const buildImportBody = (parsed, fileName, applyRules = false) => ({
+  ...(applyRules ? { applyRules: true } : {}),
   bank: parsed.bank,
   accountNumber: parsed.accountNumber,
   fileName: String(fileName ?? ''),

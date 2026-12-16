@@ -7644,6 +7644,8 @@ const enLang = {
   "page.bankStatements.error.description": "The description is too short for this document type",
   "page.bankStatements.error.referenceCode": "The reference is too short for this document type",
   "page.bankStatements.error.customerName": "Enter the customer or a description",
+  "page.bankStatements.applyRulesOnImport": "Apply the rules to unmatched movements when importing",
+  "page.bankStatements.msg.rulesApplied": "Rules applied: {created} documents created and {failed} failed (still pending).",
   "page.bankStatements.msg.imported": "Bank statement imported: {lines} movements ({matched} matched, {suggested} suggested and {none} not recorded).",
   "page.bankStatements.msg.rematched": "Matching updated: {matched} matched, {suggested} suggested and {none} not recorded.",
   "page.bankStatements.msg.linked": "Match confirmed",

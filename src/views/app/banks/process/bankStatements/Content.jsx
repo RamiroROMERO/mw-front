@@ -91,6 +91,10 @@ const Content = ({ setLoading }) => {
                   {summary.chain.ok
                     ? <Alert color="success" className="mb-3">{t('page.bankStatements.parse.chainOk')}</Alert>
                     : <Alert color="danger" className="mb-3">{t('page.bankStatements.parse.chain', { line: summary.chain.line, expected: money(summary.chain.expected), actual: money(summary.chain.actual) })}</Alert>}
+                  <div className="form-check mb-3">
+                    <input id="applyRulesOnImport" type="checkbox" className="form-check-input" checked={s.applyRules} disabled={s.importing} onChange={(e) => s.setApplyRules(e.target.checked)} />
+                    <label htmlFor="applyRulesOnImport" className="form-check-label">{t('page.bankStatements.applyRulesOnImport')}</label>
+                  </div>
                   <div className="d-flex gap-2">
                     <Button color="primary" disabled={!s.canImport} onClick={s.fnImport}><i className="bi bi-upload" /> {t('page.bankStatements.button.import')}</Button>
                     <Button color="secondary" disabled={s.importing} onClick={s.fnClearFile}><i className="bi bi-x-lg" /> {t('page.bankStatements.button.cancel')}</Button>
