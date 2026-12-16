@@ -30,8 +30,8 @@ export const useInventoryReport = ({ setLoading }) => {
   }), [report.rows, formState, downloading, intl.locale]);
 
   useEffect(() => {
-    request.GET('inventory/settings/stores?type=1', (resp) => setListStores(resp.data.map((item) => ({ label: item.name, value: item.id }))));
-    request.GET('inventory/settings/stores?type=2', (resp) => setListDestinations(resp.data.map((item) => ({ label: item.name, value: item.id }))));
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => setListStores(resp.data.map((item) => ({ label: item.name, value: item.id }))));
+    request.GET('inventory/settings/stores/getSL?type=2', (resp) => setListDestinations(resp.data.map((item) => ({ label: item.name, value: item.id }))));
   }, []);
 
   const propsToHeaderReport = {

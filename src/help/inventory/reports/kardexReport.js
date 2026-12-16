@@ -2,13 +2,13 @@
 export default {
   es: {
     title: 'Reportes de Kardex',
-    purpose: 'Genera los reportes de existencias del kardex a una fecha de corte: existencias por almacén, general de todos los almacenes, productos sin movimiento y existencias por fecha de vencimiento. Se descargan en PDF o en Excel.',
+    purpose: 'Genera los reportes de existencias del kardex a una fecha de corte: existencias por almacén, general de todos los almacenes, productos sin movimiento y existencias por fecha de vencimiento. Se ven en una tabla en pantalla y se descargan en PDF o en Excel.',
     steps: [
       'Elija el Reporte: Reporte de Existencias, Reporte General de Existencias, Productos sin Movimiento o Existencias por Fecha de Vencimiento.',
       'Elija en Opciones qué existencias incluir: Productos con Existencia, En Cero y Negativos o Todos.',
       'Escriba la Fecha Límite del reporte.',
       'Elija el Almacén (no se pide en el Reporte General de Existencias).',
-      'Pulse PDF para verlo e imprimirlo en un visor, o Excel para descargarlo.',
+      'Pulse Ver para mostrar el reporte en una tabla con sus totales, PDF para verlo e imprimirlo en un visor, o Excel para descargarlo.',
     ],
     fields: [
       { label: 'Reporte', required: 'yes', description: 'Cuál de los cuatro reportes obtener.' },
@@ -24,13 +24,13 @@ export default {
   },
   en: {
     title: 'Kardex Reports',
-    purpose: 'Generates the kardex stock reports at a cut-off date: stock by store, general of all stores, products with no movement and stock by expiration date. They are downloaded as PDF or Excel.',
+    purpose: 'Generates the kardex stock reports at a cut-off date: stock by store, general of all stores, products with no movement and stock by expiration date. They are shown in a table on screen and downloaded as PDF or Excel.',
     steps: [
       'Choose the Report: Stock Report, General Stock Report, Products with No Movement or Stock by Expiry Date.',
       'In Options choose which stock to include: Products with Stock, Zero and Negative or All.',
       'Enter the Cutoff Date of the report.',
       'Choose the Store (not asked in the General Stock Report).',
-      'Press PDF to view and print it in a viewer, or Excel to download it.',
+      'Press View to show the report in a table with its totals, PDF to view and print it in a viewer, or Excel to download it.',
     ],
     fields: [
       { label: 'Report', required: 'yes', description: 'Which of the four reports to obtain.' },

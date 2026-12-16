@@ -342,7 +342,7 @@ export const useChecks = ({ setLoading, lines, setLines, setEditingLineIndex }) 
       setListBanks(banks);
     });
 
-    request.GET(buildUrl('inventory/process/providers', { status: 1 }), (resp) => {
+    request.GET(buildUrl('inventory/process/providers/getSL', { status: 1 }), (resp) => {
       const providerValue = resp.data.map((item) => ({
         value: item.id,
         label: ` ${item.dni} | ${item.name}`,

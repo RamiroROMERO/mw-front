@@ -287,7 +287,7 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useInv=1&useTaxDocument=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useInv=1&useTaxDocument=1', (resp) => {
       const documents = resp.data.map((item) => {
         return {
           value: item.code,
@@ -302,7 +302,7 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
     });
 
     setLoading(true);
-    request.GET(`inventory/process/providers`, (resp) => {
+    request.GET(`inventory/process/providers/getSL`, (resp) => {
       const providers = resp.data.filter(isActive).map((item) => {
         return {
           label: item.name,
@@ -349,7 +349,7 @@ export const useTicketPurchase = ({ setLoading, setTicketDetail, ticketDetail, o
     });
 
     setLoading(true);
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       const stores = resp.data.filter(isActive).map((item) => {
         return {
           label: item.name,

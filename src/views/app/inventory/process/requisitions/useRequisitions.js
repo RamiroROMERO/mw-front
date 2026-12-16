@@ -271,7 +271,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useInv=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useInv=1', (resp) => {
       const documents = resp.data.filter((item) => item.code === REQUISITION_DOCUMENT).map((item) => ({
         value: item.code, code: item.code, label: `${item.code} | ${item.name}`
       }));
@@ -283,7 +283,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
 
     // Origen: almacenes tipo 1. Destino: centros de costo (tipo 2).
     setLoading(true);
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setListStores(resp.data.map(toOption));
       setLoading(false);
     }, () => {
@@ -295,7 +295,7 @@ export const useRequisitions = ({ setLoading, requisitionDetail, setRequisitionD
     }, () => { });
 
     setLoading(true);
-    request.GET('inventory/settings/stores?type=2', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=2', (resp) => {
       setListDestinations(resp.data.map(toOption));
       setLoading(false);
     }, () => {

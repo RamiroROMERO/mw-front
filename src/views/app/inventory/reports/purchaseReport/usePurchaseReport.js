@@ -35,10 +35,10 @@ export const usePurchaseReport = ({ setLoading }) => {
   }), [report.rows, type, providerId, storeId, productId, dateStart, dateEnd, downloading, intl.locale]);
 
   useEffect(() => {
-    request.GET('inventory/process/providers', (resp) => {
+    request.GET('inventory/process/providers/getSL', (resp) => {
       setListProviders(resp.data.map((item) => ({ label: item.name, value: item.id })));
     });
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setListStores(resp.data.map((item) => ({ label: item.name, value: item.id })));
     });
   }, []);

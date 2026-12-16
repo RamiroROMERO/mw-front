@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildKardexRequest, validateKardexReport, KARDEX_REPORT_URL } from './kardexReportRules';
+import { buildKardexRequest, buildKardexViewRequest, validateKardexReport, KARDEX_REPORT_URL } from './kardexReportRules';
 
 const form = { typeId: 1, storeId: 2, dateEnd: '2026-08-31', valueFilterId: 3 };
 
@@ -16,5 +16,13 @@ describe('kardexReportRules', () => {
     expect(validateKardexReport(form)).toEqual({});
     expect(validateKardexReport({ ...form, storeId: 0 })).toEqual({ storeId: 'msg.required.select' });
     expect(validateKardexReport({ ...form, dateEnd: '' }).dateEnd).toBe('msg.required.input.date');
+  });
+});
+
+describe('ver en tabla', () => {
+  test('misma consulta en formato json, con la URL del Kardex y los parámetros en params', () => {
+    const r = buildKardexViewRequest(form);
+    expect(r.url).toBe(KARDEX_REPORT_URL);
+    expect(r.params).toEqual({ type: 'stock', dateEnd: '2026-08-31', valueFilter: 'all', format: 'json', storeId: 2 });
   });
 });

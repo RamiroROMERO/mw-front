@@ -337,7 +337,7 @@ const PurchaseOrders = (props) => {
       setLoading(false);
     });
     setLoading(true);
-    request.GET(`inventory/process/providers`, (resp) => {
+    request.GET(`inventory/process/providers/getSL`, (resp) => {
       const providers = resp.data.map((item) => {
         return {
           label: item.name,
@@ -371,7 +371,7 @@ const PurchaseOrders = (props) => {
       setLoading(false);
     });
     setLoading(true);
-    request.GET('admin/documents?status=1&useInv=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useInv=1', (resp) => {
       const documents = resp.data.map((item) => {
         return {
           value: item.code,

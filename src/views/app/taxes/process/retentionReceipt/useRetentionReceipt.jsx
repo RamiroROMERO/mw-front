@@ -199,7 +199,7 @@ export const useRetentionReceipt = ({ setLoading }) => {
   };
 
   useEffect(() => {
-    request.GET('admin/documents?status=1&useTax=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useTax=1', (resp) => {
       setListDocuments(resp.data.map((item) => ({ value: item.code, label: `${item.code} | ${item.name}` })));
     }, () => { });
     request.GET('inventory/process/providers/getSL', (resp) => {

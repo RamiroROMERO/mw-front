@@ -208,7 +208,7 @@ export const useQuotes = ({ setLoading, setActiveTab, screenControl = {}, canDel
       setSellerList(currSellers);
     });
 
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setStoreList(resp.data);
     }, () => { });
 

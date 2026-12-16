@@ -4,11 +4,12 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
 import { RadioGroup } from '@Components/radioGroup';
 import { IntlMessages } from '@Helpers/Utils';
+import StockReportTable from '../../process/stock/StockReportTable';
 import { useKardexReport } from './useKardexReport';
 import { REPORT_TYPES, VALUE_FILTERS } from './kardexReportRules';
 
 const KardexReport = () => {
-  const { formState, onInputChange, errors, sendForm, downloading, listStores, askStore, fnDownload } = useKardexReport();
+  const { formState, onInputChange, errors, sendForm, downloading, listStores, report, fnView, askStore, fnDownload } = useKardexReport();
   const show = (field) => (sendForm ? errors[field] : undefined);
 
   return (
@@ -34,6 +35,9 @@ const KardexReport = () => {
                 </Colxx>
               )}
               <Colxx xxs="12" md="5" className="div-action-button-container align-items-end">
+                <Button color="info" disabled={downloading} onClick={fnView}>
+                  <i className="bi bi-table" /> {IntlMessages('page.stock.report.view')}
+                </Button>
                 <Button color="primary" disabled={downloading} onClick={() => fnDownload('pdf')}>
                   <i className="bi bi-file-earmark-pdf" /> {IntlMessages('page.stock.report.pdf')}
                 </Button>
@@ -42,6 +46,7 @@ const KardexReport = () => {
                 </Button>
               </Colxx>
             </Row>
+            {report && <StockReportTable report={report} />}
           </CardBody>
         </Card>
       </Colxx>

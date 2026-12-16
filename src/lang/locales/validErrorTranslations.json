@@ -74,6 +74,7 @@
     "accountsReceivable.manual.invalid",
     "accountsReceivable.notManual",
     "adjustment.noChanges",
+    "adjustment.notApplied",
     "adminExpense.account.invalid",
     "adminExpense.total.zero",
     "advance.account.missing",

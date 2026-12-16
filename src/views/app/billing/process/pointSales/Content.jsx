@@ -740,7 +740,7 @@ const PointSales = (props) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useBill=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useBill=1', (resp) => {
       const documents = resp.data.map((item) => {
         return {
           id: item.code,
@@ -781,7 +781,7 @@ const PointSales = (props) => {
       setLoading(false);
     });
     setLoading(true);
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       const warehouse = resp.data;
       setListWarehouse(warehouse);
       setLoading(false);

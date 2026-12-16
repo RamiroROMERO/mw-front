@@ -95,7 +95,7 @@ export const useBoxesReport = ({ setLoading }) => {
   }), [payments.rows, intl.locale]);
 
   const propsToHeaderReport = {
-    formState, errors, sendForm, onInputChange, downloading, filters,
+    formState, errors, sendForm, onInputChange, downloading, filters, totals: payments.totals,
     fnSearchReport, fnViewSummary, fnViewCashClose, fnViewTips,
     fnPrint: () => fnDownload(ROUTE_PAYMENTS, 'pdf'), fnExport: () => fnDownload(ROUTE_PAYMENTS, 'xlsx')
   };

@@ -1,25 +1,12 @@
 import { useNavigate } from "react-router-dom"
 import { Row } from 'reactstrap';
-import { Colxx, Separator } from '@Components/common/CustomBootstrap';
-import Breadcrumb from '@Containers/navs/Breadcrumb';
+import { Colxx } from '@Components/common/CustomBootstrap';
 import IconCard from '@Components/cards/IconCard';
 import { adminRoot } from '@Constants/defaultValues';
 
-const Settings = (props) => {
-  const { match } = props;
+const Settings = () => {
   const history = useNavigate();
   const propsToCard = [
-    {
-      id: 1,
-      icon: "large-icon bi bi-card-list",
-      title: "menu.defaultValues",
-      fnOnclick: () => {
-        history(
-          `${adminRoot}/humanResources/settings/defaultValues`,
-          { replace: true }
-        );
-      }
-    },
     {
       id: 2,
       icon: "large-icon bi bi-list-ol",
@@ -104,17 +91,6 @@ const Settings = (props) => {
       fnOnclick: () => {
         history(
           `${adminRoot}/humanResources/settings/faultTypes`,
-          { replace: true }
-        );
-      }
-    },
-    {
-      id: 10,
-      icon: "large-icon bi bi-calendar-event",
-      title: "menu.biweeklys",
-      fnOnclick: () => {
-        history(
-          `${adminRoot}/humanResources/settings/biweeklys`,
           { replace: true }
         );
       }

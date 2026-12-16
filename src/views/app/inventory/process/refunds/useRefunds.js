@@ -305,7 +305,7 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useInv=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useInv=1', (resp) => {
       const documents = resp.data.filter((item) => item.code === REFUND_DOCUMENT).map((item) => ({
         value: item.code, code: item.code, label: `${item.code} | ${item.name}`
       }));
@@ -317,7 +317,7 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
 
     // Almacén del documento: tipo 1. Destino (modo almacén): tipo 2.
     setLoading(true);
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setListStores(resp.data.map(toOption));
       setLoading(false);
     }, () => {
@@ -325,7 +325,7 @@ export const useRefunds = ({ setLoading, refundDetail, setRefundDetail, onResetF
     });
 
     setLoading(true);
-    request.GET('inventory/settings/stores?type=2', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=2', (resp) => {
       setListDestinations(resp.data.map(toOption));
       setLoading(false);
     }, () => {

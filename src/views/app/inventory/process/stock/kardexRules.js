@@ -95,6 +95,13 @@ export const documentLabel = (row) => {
   return [code, number].filter(Boolean).join(' ');
 };
 
+// Color del saldo del panel: rojo si es menor que 0, verde si es mayor que 0 y sin color en 0 (el valor llega como texto formateado).
+export const balanceColor = (value) => {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n === 0) return undefined;
+  return n < 0 ? '#dc3545' : '#198754';
+};
+
 // Campos del panel de totales (texto ya formateado), con los mismos datos que el legacy: costo máximo y mínimo de los movimientos del
 // rango, costo promedio (`costo`) y última compra (`ultcosto`) de la ficha, y el valor = costo vigente x existencia.
 export const buildSummary = (kardex) => {

@@ -32,7 +32,7 @@ const Stock = ({ setLoading }) => {
     title: 'page.stock.modal.stockReports.title',
     open: openModalReports,
     setOpen: setOpenModalReports,
-    maxWidth: 'md',
+    maxWidth: 'xl',
     data: { listStores }
   };
 

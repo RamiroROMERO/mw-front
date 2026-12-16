@@ -38,7 +38,7 @@ export const useStock = ({ setLoading }) => {
   );
 
   useEffect(() => {
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setListStores((resp.data || []).map((item) => ({ label: item.name, value: item.id })));
     }, () => { });
   }, []);

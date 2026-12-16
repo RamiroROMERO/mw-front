@@ -15,7 +15,7 @@ export const usePurchaseFormLists = ({ setLoading }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useInv=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useInv=1', (resp) => {
       const documents = resp.data.map((item) => {
         return {
           value: item.code,
@@ -30,7 +30,7 @@ export const usePurchaseFormLists = ({ setLoading }) => {
       setLoading(false);
     });
     setLoading(true);
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       const stores = resp.data;
       setListStores(stores);
       setLoading(false);
@@ -39,7 +39,7 @@ export const usePurchaseFormLists = ({ setLoading }) => {
       setLoading(false);
     });
     setLoading(true);
-    request.GET(`inventory/process/providers`, (resp) => {
+    request.GET(`inventory/process/providers/getSL`, (resp) => {
       const providers = resp.data.map((item) => {
         return {
           label: item.name,

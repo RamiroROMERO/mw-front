@@ -69,7 +69,7 @@ export const useDebitNotes = ({ setLoading, screenControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useBill=1&useTaxDocument=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useBill=1&useTaxDocument=1', (resp) => {
       const documents = resp.data.map((item) => ({
         id: item.code,
         code: item.code,

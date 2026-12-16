@@ -3,13 +3,16 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import DateCalendar from '@Components/dateCalendar';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { RadioGroup } from '@Components/radioGroup';
-import { IntlMessages } from '@Helpers/Utils';
+import { InputField } from '@Components/inputFields';
+import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import { GROUP_NONE, GROUP_CASHIER, GROUP_PAYMENT_TYPE } from './cashReportRules';
+
+const TOTAL_STYLE = { resize: 'none', boxShadow: '0 0 5px rgba(0, 0, 0, 0.1)', fontWeight: 'bold' };
 
 // SPEC v2-108-sr: caja, cajero (los cajeros reales, no los vendedores), forma de pago, fechas y agrupación de los cobros; un rango inválido se marca y no llama al back.
 // Buscar (cobros), Resumen, Cierres y Propinas (modales), Exportar (Excel) e Imprimir (PDF) de los cobros.
 const HeaderReport = ({
-  formState, errors, sendForm, onInputChange, filters, downloading, fnSearchReport, fnViewSummary, fnViewCashClose, fnViewTips, fnPrint, fnExport
+  formState, errors, sendForm, onInputChange, filters, totals, downloading, fnSearchReport, fnViewSummary, fnViewCashClose, fnViewTips, fnPrint, fnExport
 }) => {
   const { startDate, endDate, cashierId, cashId, paymentTypeId, groupBy } = formState;
   return (
@@ -25,6 +28,9 @@ const HeaderReport = ({
             </Colxx>
             <Colxx xxs="12">
               <SearchSelect label='select.paymentMethod' name='paymentTypeId' inputValue={paymentTypeId} onChange={onInputChange} options={filters.paymentTypes} />
+            </Colxx>
+            <Colxx xxs="12" sm="4" xl="3">
+              <InputField name="total" label='table.column.total' value={formatNumber(totals?.total)} type="text" disabled style={TOTAL_STYLE} />
             </Colxx>
           </Row>
         </Colxx>

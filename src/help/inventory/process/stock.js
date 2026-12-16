@@ -7,7 +7,7 @@ export default {
       'Elija el Almacén y el Producto, y el rango de fechas (Fecha Inicio y Hasta).',
       'Pulse el botón de consulta (Ver Detalle) para cargar el kardex; verá el saldo inicial, cada movimiento y los totales.',
       'Pulse Imprimir Detalle o Exportar Detalle para obtener el kardex consultado en PDF o Excel; se habilitan después de consultar y se deshabilitan si cambia el filtro.',
-      'En Opciones > Reportes de Existencias elija el tipo de reporte, el almacén, la fecha "Al" y los valores, y descárguelo en PDF o Excel.',
+      'En Opciones > Reportes de Existencias elija el tipo de reporte, el almacén, la fecha "Al" y los valores, y pulse Ver para mostrarlo en una tabla con sus totales, o descárguelo en PDF o Excel.',
       'En Opciones > Movimiento por Producto elija el tipo de producto, el rango y si quiere Detalle o Resumen, y descárguelo en PDF o Excel.',
     ],
     fields: [
@@ -42,7 +42,7 @@ export default {
       'Choose the Store and the Product, and the date range (Start Date and End Date).',
       'Press the query button (View Detail) to load the kardex; you will see the opening balance, each movement and the totals.',
       'Press Print Detail or Export Detail to get the queried kardex as PDF or Excel; they are enabled after querying and disabled if the filter changes.',
-      'In Options > Stock Reports choose the report type, the store, the "As of" date and the values, and download it as PDF or Excel.',
+      'In Options > Stock Reports choose the report type, the store, the "As of" date and the values, and press View to show it as a table with its totals, or download it as PDF or Excel.',
       'In Options > Product Movement choose the product type, the range and whether you want Detail or Summary, and download it as PDF or Excel.',
     ],
     fields: [

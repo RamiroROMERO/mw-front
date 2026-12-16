@@ -4,7 +4,7 @@ import { request, buildUrl, notifyError } from '@Helpers/core';
 import { validInt } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
 import createNotification from '@Containers/ui/Notifications';
-import { printOptions } from './adjustmentPrintRules';
+import { printOptions, appliedPrintOptions, canPrintApplied } from './adjustmentPrintRules';
 import {
   ADJUSTMENT_DOCUMENT, DEFAULT_APPLY_TO, adjustmentState, buildAdjustmentPayload, detailsFromApi, isNotToday, isValidCount, lineFromProduct,
   replaceCount, restLines, summarizeAdjustments, upsertLine, validateAdjustment, warningTexts
@@ -115,6 +115,13 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
   // Regla de impresiones del proyecto: el PDF se ve en pantalla antes de descargarlo (el back lo arma en memoria y lo envía en línea).
   const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.inventoryMovement' });
   const fnPrintDocument = () => { const { path, suffix } = printOptions(id); previewPdf({ path, id, suffix, valueTitle: `${formState.documentCode}-${formState.documentId}` }); };
+
+  // Cantidades y valores que el ajuste aplicó al inventario (solo con el ajuste ya aplicado o anulado).
+  const showApplied = canPrintApplied({ id, applied: isProcessed, voided: isVoided });
+  const fnPrintApplied = () => {
+    const { path, suffix } = appliedPrintOptions(id);
+    previewPdf({ path, id, suffix, valueTitle: `${formState.documentCode}-${formState.documentId}`, title: 'modal.viewDocument.adjustmentApplied' });
+  };
 
   const fnDeleteDocument = () => {
     if (id > 0 && !disabled) setOpenMsgDeleteDocument(true);
@@ -271,7 +278,7 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useInv=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useInv=1', (resp) => {
       setListDocuments(resp.data.filter((item) => item.code === ADJUSTMENT_DOCUMENT).map((item) => ({
         value: item.code, code: item.code, label: `${item.code} | ${item.name}`
       })));
@@ -279,7 +286,7 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
     }, () => { setLoading(false); });
 
     setLoading(true);
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setListStores(resp.data.map((item) => ({ label: item.name, value: item.id })));
       setLoading(false);
     }, () => { setLoading(false); });
@@ -296,6 +303,7 @@ export const useInventory = ({ inventoryDetail, setInventoryDetail, setLoading }
       { title: "button.applyAdjustment", icon: "bi bi-check-lg", onClick: fnAskProcess }
     ] : [],
     buttonsOptions: [
+      ...(showApplied ? [{ title: 'button.printApplied', icon: 'bi bi-printer', onClick: fnPrintApplied }] : []),
       { title: 'page.transfersToStores.button.addMany', icon: 'bi bi-plus-square-dotted', onClick: fnOpenAddMany },
       { title: 'button.addRemaining', icon: 'bi bi-plus-circle', onClick: !disabled ? fnAskAddRemaining : () => { } }
     ],

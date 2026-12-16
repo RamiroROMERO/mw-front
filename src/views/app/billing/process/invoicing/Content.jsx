@@ -589,7 +589,7 @@ const Invoicing = (props) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useBill=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useBill=1', (resp) => {
       const documents = resp.data.map((item) => {
         return {
           id: item.code,
@@ -628,7 +628,7 @@ setLoading(false);
 setLoading(false);
     });
     setLoading(true);
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       const warehouse = resp.data;
       setListWarehouse(warehouse);
       setLoading(false);
@@ -636,7 +636,7 @@ setLoading(false);
 setLoading(false);
     });
     setLoading(true);
-    request.GET('admin/users?isSeller=1&status=1', (resp) => {
+    request.GET('admin/users/getSellers', (resp) => {
       const users = resp.data.map((item) => {
         return {
           label: `${item.sellerCode} | ${item.name}`,

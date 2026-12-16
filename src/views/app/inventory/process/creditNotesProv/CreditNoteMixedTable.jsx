@@ -1,6 +1,7 @@
 import { Row, Form, Button, Table, Input } from 'reactstrap';
 import { useIntl } from 'react-intl';
 import { formatNumber } from '@Helpers/Utils';
+import { showDate } from '@Helpers/companyDate';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import { InputField } from '@Components/inputFields';
@@ -122,7 +123,7 @@ const CreditNoteMixedTable = (props) => {
                       )}
                     </td>
                     <td>{item.lotCode}</td>
-                    <td>{item.dateExp}</td>
+                    <td>{showDate(item.dateExp)}</td>
                     {returnMode && <td align="right">{formatNumber(item.subtotal)}</td>}
                     {returnMode && <td align="right">{formatNumber(item.taxValue)}</td>}
                     <td align="right">{formatNumber(item.total)}</td>

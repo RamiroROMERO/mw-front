@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateKardexFilter, buildKardexParams, currentCost, normalizeKardex, formatQty, documentLabel, buildSummary, isValidCalendarDate, todayText, EMPTY_KARDEX, filterKey, canExportDetail, buildReportRequest } from './kardexRules';
+import { validateKardexFilter, buildKardexParams, currentCost, normalizeKardex, formatQty, documentLabel, buildSummary, balanceColor, isValidCalendarDate, todayText, EMPTY_KARDEX, filterKey, canExportDetail, buildReportRequest } from './kardexRules';
 
 // Los casos del filtro son los mismos de modules/inventory/stocks/__tests__/kardexRules.test.js del back.
 const VALID = { storeId: 1, productCode: 'HPL-00001', dateStart: '2026-08-01', dateEnd: '2026-08-31' };
@@ -124,5 +124,14 @@ describe('imprimir y exportar el detalle (SPEC v2-43-sr)', () => {
   it('un formato distinto de xlsx es pdf', () => {
     expect(buildReportRequest(VALID, 'otro').params.format).toBe('pdf');
     expect(buildReportRequest(VALID).fileName).toBe('Movimiento de Producto.pdf');
+  });
+});
+
+describe('balanceColor', () => {
+  it('rojo si es negativo, verde si es positivo y sin color en 0 o no numérico', () => {
+    expect(balanceColor('-88.00')).toBe('#dc3545');
+    expect(balanceColor('50.00')).toBe('#198754');
+    expect(balanceColor('0.00')).toBeUndefined();
+    expect(balanceColor('abc')).toBeUndefined();
   });
 });

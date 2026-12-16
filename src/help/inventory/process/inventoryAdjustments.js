@@ -10,6 +10,7 @@ export default {
       'Pulse Guardar.',
       'Pulse Aplicar Ajuste: el sistema calcula la diferencia contra el kardex a la fecha, mueve las existencias y genera la partida. Le muestra el resumen de entradas y salidas.',
       'Imprimir genera el documento; Anular revierte el ajuste con un motivo.',
+      'Con el ajuste ya aplicado, Opciones > Imprimir Aplicado al Inventario genera el documento de lo que realmente se movió: por producto, la existencia anterior, lo contado, la entrada o salida, el costo y el valor, con el total aplicado.',
       'Eliminar borra un ajuste que todavía no se ha aplicado.',
     ],
     fields: [
@@ -42,6 +43,7 @@ export default {
       'Press Save.',
       'Press Apply Adjustment: the system calculates the difference against the kardex at the date, moves the stock and generates the entry. It shows you the summary of entries and exits.',
       'Print generates the document; Cancel reverts the adjustment with a reason.',
+      'Once the adjustment is applied, Options > Print Applied to Inventory generates the document of what was actually moved: per product, the previous stock, the counted quantity, the entry or exit, the cost and the value, with the total applied.',
       'Delete removes an adjustment that has not been applied yet.',
     ],
     fields: [

@@ -1,6 +1,7 @@
 import { Row, Form, Button, Table, Input } from 'reactstrap';
 import { useIntl } from 'react-intl';
 import { formatNumber } from '@Helpers/Utils';
+import { showDate } from '@Helpers/companyDate';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import { InputField } from '@Components/inputFields';
@@ -62,7 +63,7 @@ const CreditNoteInvoicesTable = (props) => {
               <tbody>
                 {detail1.map((item, idx) => (
                   <tr key={idx}>
-                    <td>{item.invoiceDate}</td>
+                    <td>{showDate(item.invoiceDate)}</td>
                     <td>{item.invoiceNumber}</td>
                     <td align="right">{formatNumber(item.balance)}</td>
                     <td align="right">

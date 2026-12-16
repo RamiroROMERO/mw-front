@@ -15,7 +15,7 @@ const BanksBooks = ({ setLoading }) => {
     propsToModalViewPdf, openPrintByDocument, setOpenPrintByDocument, propsToPrintByDocument
   } = useBanksBook({ setLoading });
   const modalEdit = {
-    ModalContent: ModalEditRecord, title: 'page.banksBook.edit.title', open: openEdit, setOpen: setOpenEdit, maxWidth: 'lg', data: propsToEdit
+    ModalContent: ModalEditRecord, title: 'page.banksBook.edit.title', open: openEdit, setOpen: setOpenEdit, data: propsToEdit
   };
 
   const modalPrintByDocument = {

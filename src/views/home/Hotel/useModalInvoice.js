@@ -251,7 +251,7 @@ export const useModalInvoice = ({ bookingId, baseRate, creditDays, roomId, check
     });
 
     setLoading(true);
-    request.GET('admin/documents?status=1&useBill=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useBill=1', (resp) => {
       const documents = resp.data.map((item) => {
         return {
           id: item.code,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { REPORT_TYPES, VALUE_FILTERS, validateStockReport, buildStockReportRequest, needsStore, reportTypeOf, defaultReportForm } from './stockReportRules';
+import { REPORT_TYPES, VALUE_FILTERS, validateStockReport, buildStockReportRequest, needsStore, reportTypeOf, defaultReportForm, buildStockReportViewParams, formatReportCell } from './stockReportRules';
 
 const VALID = { typeId: 1, storeId: 1, dateEnd: '2026-10-31', valueFilterId: 3 };
 
@@ -68,5 +68,26 @@ describe('buildStockReportRequest', () => {
   });
   it('el valor inicial del modal es el reporte de existencias, todos los valores y la fecha de hoy', () => {
     expect(defaultReportForm('2026-11-16')).toEqual({ typeId: 1, storeId: 0, dateEnd: '2026-11-16', valueFilterId: 3 });
+  });
+});
+
+describe('ver el reporte en tabla', () => {
+  it('pide el mismo reporte con formato json y los parámetros en params (no en la URL)', () => {
+    const { url, params } = buildStockReportViewParams(VALID);
+    expect(url).toBe('inventory/process/stocks/reports');
+    expect(params).toEqual({ type: 'stock', dateEnd: '2026-10-31', valueFilter: 'all', format: 'json', storeId: 1 });
+  });
+
+  it('el general no envía el almacén', () => {
+    expect(buildStockReportViewParams({ ...VALID, typeId: 2 }).params.storeId).toBeUndefined();
+  });
+
+  it('formatea cada celda según su tipo: fecha de la empresa, cantidad con decimales y dinero con miles', () => {
+    expect(formatReportCell('date', '2026-10-31')).toBe('31/10/2026');
+    expect(formatReportCell('date', '')).toBe('');
+    expect(formatReportCell('qty', 0.3)).toBe('0.30');
+    expect(formatReportCell('qty', 1.25)).toBe('1.25');
+    expect(formatReportCell('money', 1234.5)).toBe('1,234.50');
+    expect(formatReportCell('text', null)).toBe('');
   });
 });

@@ -3,7 +3,6 @@ import { Route, Routes } from "react-router-dom"
 
 const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
 const HRSettings = React.lazy(() => import('@Views/app/humanResources/settings'));
-const DefaultValues = React.lazy(() => import('@Views/app/humanResources/settings/defaultValues'));
 const JobPositions = React.lazy(() => import('@Views/app/humanResources/settings/jobpositions'));
 const Schedules = React.lazy(() => import('@Views/app/humanResources/settings/schedules'));
 const TaxCalculation = React.lazy(() => import('@Views/app/humanResources/settings/taxCalculation'));
@@ -22,10 +21,6 @@ const HRSettingsRoutes = (props) => {
       index
       element={<HRSettings {...props} setLoading={setLoading} match={{ isExact: true, params: {} }} />}
     />
-    <Route
-      index
-      path="/defaultValues"
-      element={<DefaultValues setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/jobPositions"

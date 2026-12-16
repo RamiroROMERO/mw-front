@@ -1,7 +1,8 @@
 // Reportes de existencias (SPEC v2-44-sr): existencias, general, sin movimiento y por vencimiento, en PDF o Excel. El back decide
 // (`validateReportQuery`: tipo, fecha, almacén, filtro y formato); esto solo evita una llamada que ya se sabe rechazada y arma la petición.
 // Los casos son los de stockReportRules.test.js del back. Sin fecha inicial: los reportes son "al" una fecha (la fija 2011 del legacy se quitó).
-import { isValidCalendarDate, todayText } from './kardexRules';
+import { isValidCalendarDate, todayText, formatQty } from './kardexRules';
+import { showDate } from '@Helpers/companyDate';
 
 export const REPORT_URL = 'inventory/process/stocks/reports';
 
@@ -40,6 +41,21 @@ export const validateStockReport = (form = {}) => {
   else if (!isValidCalendarDate(date)) errors.dateEnd = 'page.stock.report.error.dateInvalid';
   if (needsStore(form.typeId) && !(Number(form.storeId) > 0)) errors.storeId = 'msg.required.select';
   return errors;
+};
+
+// Petición del reporte para verlo en pantalla (misma consulta del PDF y del Excel, con formato json): { url, params } para `buildUrl`.
+export const buildStockReportViewParams = (form = {}) => {
+  const { url, params } = buildStockReportRequest(form, 'pdf');
+  return { url, params: { ...params, format: 'json' } };
+};
+
+// Texto de una celda de la tabla en pantalla según el tipo de columna del back: fecha con el formato de la empresa, cantidades con sus
+// decimales (hasta 5) y dinero con 2 decimales y miles.
+export const formatReportCell = (kind, value) => {
+  if (kind === 'date') return showDate(value);
+  if (kind === 'qty') return formatQty(value);
+  if (kind === 'money') return (Number(value) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return String(value ?? '');
 };
 
 // Petición para `request.GETPdf(url, params, fileName, ...)`. GETPdf agrega `?` + `params` a la URL en un GET, así que los parámetros

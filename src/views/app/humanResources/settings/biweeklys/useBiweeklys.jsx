@@ -39,7 +39,7 @@ export const useBiweeklys = ({ setLoading, screenControl }) => {
       });
       setDataBiweeklies(biweeklies);
       setLoading(false);
-    }, (err) => {
+    }, () => {
 
       setLoading(false);
     });
@@ -67,7 +67,7 @@ export const useBiweeklys = ({ setLoading, screenControl }) => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
-      }, (err) => {
+      }, () => {
 
         setLoading(false);
       });
@@ -81,7 +81,7 @@ export const useBiweeklys = ({ setLoading, screenControl }) => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
-      }, (err) => {
+      }, () => {
 
         setLoading(false);
       });
@@ -95,11 +95,11 @@ export const useBiweeklys = ({ setLoading, screenControl }) => {
     }
     if (formState.id && formState.id > 0) {
       setLoading(true);
-      request.PUT(`rrhh/catalogs/overtimes/${formState.id}`, data, () => {
+      request.PUT(`rrhh/process/byweeklies/${formState.id}`, data, () => {
         fnGetData();
         fnClearInputs();
         setLoading(false);
-      }, (err) => {
+      }, () => {
 
         setLoading(false);
       });

@@ -72,7 +72,7 @@ export const useCreditNotes = ({ setLoading, screenControl }) => {
     setLoading(true);
     // Solo con facturación en dos monedas la pantalla muestra el valor en dólares, el tipo de cambio y la moneda.
     request.GET('billing/process/creditNotes/settings', (resp) => setHasDualCurrency(resp.data?.hasDualCurrency === true), () => { });
-    request.GET('admin/documents?status=1&useBill=1&useTaxDocument=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useBill=1&useTaxDocument=1', (resp) => {
       const documents = resp.data.map((item) => ({
         id: item.code,
         code: item.code,

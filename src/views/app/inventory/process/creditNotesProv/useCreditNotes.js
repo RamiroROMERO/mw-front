@@ -81,7 +81,7 @@ export const useCreditNotes = ({ setLoading }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useInv=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useInv=1', (resp) => {
       const documents = resp.data.map((item) => ({ id: item.code, code: item.code, name: `${item.code} | ${item.name}` }));
       setListDocuments(documents);
       if (documents.some((item) => item.code === DEFAULT_DOCUMENT)) {
@@ -91,11 +91,11 @@ export const useCreditNotes = ({ setLoading }) => {
       setLoading(false);
     }, () => { setLoading(false); });
 
-    request.GET('inventory/process/providers', (resp) => {
+    request.GET('inventory/process/providers/getSL', (resp) => {
       setListProviders(resp.data.map((item) => ({ id: item.id, label: item.name, value: item.id, rtn: item.dni, name: item.name })));
     }, () => { });
 
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setListStores((resp.data || []).map((item) => ({ label: item.name, value: item.id })));
     }, () => { });
 

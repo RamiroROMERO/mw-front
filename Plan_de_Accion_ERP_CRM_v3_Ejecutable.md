@@ -5,24 +5,32 @@
 
 ---
 
-## Estado real al 2 Dic 2026 (verificado contra repo y specs)
+## Estado real al 15 Dic 2026 (actualizado; la base original es del 2 Dic, verificada contra repo y specs)
 
 Entre el 28 Sep y hoy el trabajo se fue a una **revalidación pantalla por pantalla de la migración** (specs `v2-NN-sr-*` en `mw-back/specs`, ~212 archivos, ~490 commits en mw-back), no a las Etapas de este plan. La numeración `v2-NN` quedó con dos series mezcladas: `tests/correcciones` (las de este plan) y `sr` (screen review).
 
 | Etapa | Estado | Evidencia |
 |---|---|---|
 | **0 — Blindar** | **Mayormente hecha** | Tests nómina RRHH v2-01 a v2-09 (Implementado, incl. correcciones de bugs); tests facturación v2-10/v2-12; activos fijos v2-35; revalidaciones de Bancos, Contabilidad, Impuestos, Inventario, POS, Hospital; ensayo de despliegue en 6 bases (1 dic). |
-| 0 — pendientes | **Abiertos** | (a) verificación en navegador de Bancos y Activos Fijos: sin evidencia de cierre; (b) política de backups RPO/RTO + restore test: no existe; (c) las 7 pantallas ocultas de RRHH: **decidido el 2026-12-15, se conservan ocultas** (campo: dailyReport, dailyPayroll, seventhDay; oficina: biweeklyPayroll, deductionBiweekly) y se reactivan por cliente; attendanceControl queda pendiente (reloj marcador) y vacationPayroll oculta (parte de la planilla quincenal administrativa). Las 7 con rutas desmontadas por seguridad (back y front); se vuelven a montar al reactivarlas. |
-| **1 — Fundaciones** | Parcial | v2-163/v2-164 (Usuarios, Asignar accesos) son base de RBAC. Centros de costo para las 6 marcas y auditoría de entidad: no cerrados. |
+| 0 — pendientes | **Abiertos** | (a) verificación en navegador de Bancos y Activos Fijos: **HECHA el 2026-12-15** (20 pantallas abren sin errores propios; buscadores, cargar e imprimir registros reales, Libro de Bancos con Excel y PDF en visor, Conciliación con totales y Resumido/Detallado/Excel, Pagos CxP, 6 reportes de Activos Fijos y 14 formularios con guardar vacío sin llamar al back; en `fc_dipharma` faltaba `06.02.004` del usuario 1 y se insertó; "Aplicar depreciación" rechaza con datos de prueba sin cuentas, por diseño); (b) política de backups RPO/RTO + restore test: **EJECUTADA** (marcado por el usuario el 2026-12-15; scripts en `mw-back/scripts/backup/`); (c) las 7 pantallas ocultas de RRHH: **decidido el 2026-12-15, se conservan ocultas** (campo: dailyReport, dailyPayroll, seventhDay; oficina: biweeklyPayroll, deductionBiweekly) y se reactivan por cliente; attendanceControl queda pendiente (reloj marcador) y vacationPayroll oculta (parte de la planilla quincenal administrativa). Las 7 con rutas desmontadas por seguridad (back y front); se vuelven a montar al reactivarlas. |
+| **1 — Fundaciones** | **Implementada; falta el gate** | Hecho: RBAC con roles (ERP-CRM-13, `/admin/roles`, 7 roles base con `seedRoles.js`), historial de cambios de un registro (ERP-CRM-12), centros de costo A a E2 (ERP-CRM-14) y períodos de Caja revisados (2026-12-15: único hueco, el cierre del día del restaurante, corregido y probado). **Pendiente del gate:** asignar roles a usuarios reales y probarlos con 2 o más perfiles distintos, rol Hospital (no está entre los 7 base) y configurar centros de costo (`cc_control`, dimensiones y centros) en las 6 marcas. |
 | **2 — SAR e-factura** | **Investigada, en vigilancia** (2 dic 2026) | ERP-CRM-01: ninguna de las 6 marcas recibió notificación del SAR; no hay calendario, especificación técnica, sandbox ni exigencia de software homologado. Sin código por ahora. Informe: `mw-back/specs/migration-review/erp_crm_sar_factura_electronica.md`. |
-| **3 — ERP core** | Sin iniciar | Sin trabajo específico de Ficohsa/BAC/Atlántida; Compras (Admin/Cond. Pago/Anticipos) sigue diferido. |
-| **4 — CRM 360** | Sin iniciar | |
-| **5 — RRHH a `modules/`** | Sin iniciar | Solo existe `modules/humanResources/dashboard`; la nómina sigue en legacy, pero ya con red de tests. |
-| **6 — Aprobaciones / 7 — Integraciones** | Sin iniciar | |
+| **3 — ERP core** | Implementada con dobles/API; falta prueba con archivos reales | Estados de cuenta bancarios (ERP-CRM-20) y reglas y lotes (ERP-CRM-21), verificados por API en `fc_dipharma` y en pantalla; esperan las copias de Dipharma y el `.xls` real para la prueba completa. |
+| **4 — CRM 360** | Implementada | Vista 360 (ERP-CRM-15), cobranza asistida (16), pipeline de ventas con recordatorios, aviso y ciclo de venta (17). |
+| **5 — RRHH a `modules/`** | Migrada la parte que usa el front | Planillas, empleados, asistencia, vacaciones, permisos, incapacidades, planes de pago, reportes y catálogos con paridad exacta contra el legacy; pantallas ocultas conservadas y con rutas desmontadas. El front ya apunta a las rutas nuevas. |
+| **6 — Aprobaciones / 7 — Integraciones** | Implementadas | Aprobaciones de compras (ERP-CRM-18) y adjuntos en Google Drive (ERP-CRM-19, verificada contra Drive real el 2026-12-04). Antes de usar Drive con una marca: publicar la app OAuth "En producción". |
+
+**Gate de salida de la Etapa 0, Nivel A verificado en navegador (2026-12-15, confirmado por el usuario):** nómina, facturación, contabilidad, impuestos, inventario, caja, bancos y CxC/CxP fueron probados en pantalla por el usuario durante las revisiones, con mejoras visuales en el camino. Queda aparte la prueba de Estados de Cuenta bancarios (esperan las copias de Dipharma).
+
+**Bugs de RRHH de la Etapa 0 (2026-12-15):** `biweeklys` corregido (`fnDisableDocument` apuntaba a `rrhh/catalogs/overtimes`; ahora a `rrhh/process/byweeklies`; la pantalla sigue oculta con su ruta desmontada). `defaultValues` era un placeholder sin back ni persistencia: se quitó su tarjeta y su ruta (queda 404) junto con la tarjeta de quincenas en Ajustes de RRHH; los archivos se conservan.
+
+**Restore test del respaldo (2026-12-15, confirmado por el usuario):** la restauración de un backup de MySQL se probó y funciona correctamente. Con esto la política de backups cumple el gate de salida de la Etapa 0 (documentada y probada al menos una vez con restore real). El script de prueba (`mw-back/scripts/backup/`, con verificación de checksum, conteos y registro) y el instructivo (`instructivo-despliegue-backups.md`) quedan como procedimiento para repetirla periódicamente. No se anotaron aquí la base restaurada, el checksum ni los conteos de esa corrida.
+
+**Despliegue de la base de datos (2026-12-15, confirmado por el usuario):** la migración de permisos, los campos nuevos, la eliminación de campos viejos (`company_id`, `int_id`...) y las tablas nuevas ya están ejecutadas en todas las bases, incluidas `fc_provasa` y `fc_hiperlimpieza` (confirmado por el usuario el 2026-12-15). Queda el despliegue del back y el front.
 
 **Bloqueo transversal:** los specs `sr` están "Implementado (pendiente de aprobación)" y **ningún cambio de la migración v2 está en producción**. El orden de scripts está en `mw-back/specs/despliegue-produccion-orden-de-scripts.md`. Desplegar es el cuello de botella real antes de abrir etapas nuevas.
 
-**Próximo paso recomendado:** (1) desplegar; (2) política de backups con restore test; (3) ~~spec de investigación SAR~~ (hecha, ERP-CRM-01: no hay nada contra qué construir; vigilancia activa); seguir con la Etapa 1.
+**Próximo paso recomendado (15 dic):** (1) cerrar el gate de la Etapa 1: asignar roles a usuarios reales y probar con 2 o más perfiles, crear el rol Hospital y configurar centros de costo en las 6 marcas; (2) desplegar back y front (la base de datos ya está migrada); (3) prueba completa de Estados de Cuenta con los archivos de Dipharma; (4) SAR sigue en vigilancia (ERP-CRM-01).
 
 ---
 
@@ -67,6 +75,7 @@ El v2 tenía tres esquemas de orden de ejecución sin mapeo entre sí (Fases 0�
 - Decisión pendiente sobre las 7 pantallas ocultas de RRHH (dailyReport, dailyPayroll, seventhDay, attendanceControl, vacationPayroll, biweeklyPayroll, deductionBiweekly): reactivar en menú o retirar del código.
 
 **Gate de salida:** Nivel A completo (nómina, facturación, contabilidad, impuestos, inventario, caja, bancos, CxC/CxP) verificado en browser + con tests que cubran el cálculo crítico, y política de backup documentada y probada al menos una vez (restore test real).
+   - Prueba en navegador (15 dic 2026, `cmi_clinic`, back y front aparte en 2101/3101): rol **Hospital** creado (11 accesos: `13.xx` + POS `01.02.010`) y probado con dos usuarios de prueba (`zz.hospital@prueba.com` y `zz.contador@prueba.com`, clave `Prueba2026*`, solo permisos del rol). Hospital carga sus pantallas con los datos existentes (14 especialidades, 18 especialistas, 66 hospitalizaciones, citas) y crea un dato nuevo (201); Contador queda bloqueado en Hospital (401) y ve Contabilidad. Hallazgo: combos de otros módulos (`inventory/settings/stores?type=1`, `admin/documents`, `inventory/process/providers`) exigen el privilegio de su pantalla y dan 401 al rol Hospital/POS; decidir si se abren como listas (`getSL`) o se suman al rol.
 
 ---
 
@@ -80,7 +89,7 @@ Se toma del v2 solo lo que las decisiones de alcance justifican ahora; se deja f
 - Auditoría empresarial básica: timeline de entidad, antes/después, usuario, documento relacionado — sobre lo que ya existe en `audit_log`, sin sobre-construir.
 - Periodos y cierres: extender el control existente (contable/fiscal) a inventario y caja donde falte. Validación de período abierto/cerrado sigue **fuera de alcance** (ya era una decisión explícita previa, confirmada en memoria del proyecto).
 
-**Gate de salida:** roles configurables end-to-end probados con al menos 2 usuarios reales de distinto perfil; centros de costo operativos en Accounting para las 6 marcas.
+**Gate de salida:** roles configurables end-to-end probados con al menos 2 usuarios reales de distinto perfil; centros de costo operativos en Accounting para las 6 marcas. **Verificado el 15 dic 2026 en `fc_dipharma`:** (a) roles: los 7 roles base creados; rol "Facturación / cajero" asignado y revertido en un usuario de caja y rol "Contador" en otro de contabilidad: los accesos del rol se copian, los ajustes manuales se conservan y ganan, y el middleware permite lo del rol y rechaza lo que no (401 sin acceso, 403 inactivo); quitar el rol deja al usuario como estaba. (b) centros de costo: dimensiones y centros de prueba asignados retroactivamente a ~55 mil líneas de resultados de 2025-2026 (con ~10 % sin centro a propósito); el Estado de Resultado por Centro cuadra al centavo con el Estado de Resultado normal y cada columna con el reporte filtrado por ese centro, y el control de partidas sin centro coincide con SQL. **Los centros de costo se dan por cerrados en el sistema: activarlos (`cc_control`) en cada marca depende del contador de la marca, no del desarrollo.**
 
 ---
 

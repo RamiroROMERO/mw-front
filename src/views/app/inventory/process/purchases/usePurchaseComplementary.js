@@ -85,7 +85,7 @@ export const usePurchaseComplementary = ({ setLoading, fatherId, listProviders, 
   }, [valueExonerated, valueExempt, valueTaxable, tax, freight, otherCharges]);
 
   const fnLoadComplementaryLists = () => {
-    request.GET('admin/documents?status=1&useInv=1&useTaxDocument=0', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useInv=1&useTaxDocument=0', (resp) => {
       const documents = resp.data.map((item) => ({ value: item.code, code: item.code, label: `${item.code} | ${item.name}` }));
       setListDocumentsComplementary(documents);
     }, () => { });

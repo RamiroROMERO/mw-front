@@ -197,7 +197,7 @@ export const useCheckRequest = ({ setLoading }) => {
   };
 
   useEffect(() => {
-    request.GET(buildUrl('inventory/process/providers', { status: 1 }), (resp) => {
+    request.GET(buildUrl('inventory/process/providers/getSL', { status: 1 }), (resp) => {
       setListProvider((resp.data || []).map((item) => ({ value: item.id, label: `${item.dni} | ${item.name}`, name: item.name })));
     }, () => { });
   }, []);

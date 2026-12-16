@@ -76,7 +76,7 @@ export const useHospitalizations = ({ setLoading }) => {
     });
 
     setLoading(true);
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       const data = resp.data.map((item) => {
         item.value = item.id
         item.label = item.name

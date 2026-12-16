@@ -98,7 +98,7 @@ export const useSalesReport = ({ setLoading }) => {
     request.GET('admin/users/getSellers', (resp) => {
       setListSellers(resp.data.map((item) => ({ label: `${item.sellerCode} | ${item.name}`, value: item.sellerCode })));
     }, () => setListSellers([]));
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setListStores(resp.data.map((item) => ({ label: item.name, value: item.id })));
     }, () => setListStores([]));
     request.GET('admin/utils/getUsdChange/', (resp) => {

@@ -203,7 +203,7 @@ export const usePurchaseOrders = ({ setLoading, setActiveTab, screenControl = {}
       setSellerList(data.map(elem => ({ id: elem.id, name: `${elem.sellerCode} - ${elem.name}` })));
     });
 
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setStoreList(resp.data);
     }, () => { });
 

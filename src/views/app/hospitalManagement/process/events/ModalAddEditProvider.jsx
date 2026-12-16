@@ -4,7 +4,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import { formatNumber, IntlMessages } from '@Helpers/Utils';
-import { request, buildUrl } from '@Helpers/core';
+import { request } from '@Helpers/core';
 import { useForm } from '@Hooks';
 import createNotification from '@Containers/ui/Notifications'
 import { splitProvider, isValidQuantity } from './eventDetailRules';
@@ -21,7 +21,7 @@ const ModalAddEditProvider = ({ data, setOpen }) => {
   const split = splitProvider({ quantity, price, hospValue });
 
   useEffect(() => {
-    request.GET(buildUrl('inventory/process/providers', { status: 1 }), (resp) => {
+    request.GET('inventory/process/providers/getSL', (resp) => {
       setListProviders(resp.data);
     }, () => { });
   }, []);

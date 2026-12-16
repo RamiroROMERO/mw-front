@@ -6,13 +6,14 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
 import Modal from '@Components/modal';
 import { useModalStock } from './useModalStock';
+import StockReportTable from './StockReportTable';
 import { REPORT_TYPES, VALUE_FILTERS } from './stockReportRules';
 
 // Reportes de Existencias (SPEC v2-44-sr). Ya no pide producto, unidades, fecha inicial ni la casilla de exportar: son reportes "al" una
-// fecha y el formato se elige con el botón (PDF o Excel).
+// fecha y el formato se elige con el botón (Ver en tabla, PDF o Excel).
 const ModalStockReport = ({ setOpen, data }) => {
   const { listStores } = data;
-  const { form, errors, sendForm, downloading, askStore, propsToModalViewPdf, onInputChange, onStoreChange, fnDownload } = useModalStock({ setOpen });
+  const { form, errors, sendForm, downloading, report, fnView, askStore, propsToModalViewPdf, onInputChange, onStoreChange, fnDownload } = useModalStock({ setOpen });
   const showError = (field) => (sendForm ? errors[field] : undefined);
 
   return (
@@ -60,8 +61,12 @@ const ModalStockReport = ({ setOpen, data }) => {
             />
           </Colxx>
         </Row>
+        {report && <StockReportTable report={report} />}
       </ModalBody>
       <ModalFooter>
+        <Button color="info" disabled={downloading} onClick={fnView}>
+          <i className="bi bi-table" /> {` ${IntlMessages('page.stock.report.view')}`}
+        </Button>
         <Button color="primary" disabled={downloading} onClick={() => fnDownload('pdf')}>
           <i className="bi bi-file-earmark-pdf" /> {` ${IntlMessages('page.stock.report.pdf')}`}
         </Button>

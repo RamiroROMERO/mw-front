@@ -47,7 +47,7 @@ export const useEmployeesByCust = ({ setLoading, adminControl }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('billing/settings/customers?status=1', (resp) => {
+    request.GET('billing/settings/customers/getSL?status=1', (resp) => {
       const customers = resp.data.map((item) => {
         return {
           id: item.id,

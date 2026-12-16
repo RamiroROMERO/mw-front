@@ -247,7 +247,7 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/documents?status=1&useInv=1', (resp) => {
+    request.GET('admin/documents/getSL?status=1&useInv=1', (resp) => {
       const documents = resp.data.filter((item) => item.code === TRANSFER_DOCUMENT).map((item) => {
         return {
           value: item.code,
@@ -262,7 +262,7 @@ export const useTranfers = ({ setLoading, transferDetail, setTransferDetail, onR
     });
 
     setLoading(true);
-    request.GET('inventory/settings/stores?type=1', (resp) => {
+    request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       const stores = resp.data.map((item) => {
         return {
           label: item.name,

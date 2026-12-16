@@ -2,8 +2,6 @@ import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable'
 import Modal from '@Components/modal';
-import { InputField } from '@Components/inputFields';
-import { formatNumber } from '@Helpers/Utils';
 import { useBoxesReport } from './useBoxesReport';
 import HeaderReport from './HeaderReport';
 import ModalSummary from './ModalSummary';
@@ -13,7 +11,7 @@ import { CLOSE_COLUMNS, TIP_COLUMNS, ROUTE_CLOSES, ROUTE_SUMMARY, ROUTE_TIPS } f
 const BoxesReport = ({ setLoading }) => {
 
   const {
-    table, totals, formState, errors, sendForm, onInputChange, downloading, summary, closes, tips, fnReadSummary, fnDownload,
+    table, formState, errors, sendForm, onInputChange, downloading, summary, closes, tips, fnReadSummary, fnDownload,
     openModalSummary, setOpenModalSummary, openModalCashClose, setOpenModalCashClose, openModalTips, setOpenModalTips, propsToHeaderReport, propsToModalViewPdf
   } = useBoxesReport({ setLoading });
 
@@ -71,15 +69,6 @@ const BoxesReport = ({ setLoading }) => {
               <ReactTable {...table} />
             </Colxx>
           </Row>
-          <Card className='mb-3 mt-3'>
-            <CardBody>
-              <Row>
-                <Colxx xxs="12" xs="6" sm="4" lg="3" xxl="2">
-                  <InputField name="total" label='table.column.total' value={formatNumber(totals.total)} type="text" disabled />
-                </Colxx>
-              </Row>
-            </CardBody>
-          </Card>
         </Colxx>
       </Row>
       <Modal {...propsToModalSummary} />
