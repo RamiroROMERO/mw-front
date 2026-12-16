@@ -11,6 +11,7 @@ export default {
       'Un movimiento Sugerido es un documento del libro con el mismo monto y lado y fecha a no más de 3 días del movimiento (o misma fecha y distinta referencia).',
       'En un movimiento Sugerido pulse Confirmar el cruce sugerido; en uno Sin registro pulse Crear documento, complete los datos y confirme con Sí, crear y contabilizar.',
       'Use Reglas para definir cuentas automáticas por texto de la descripción y Aplicar reglas para crear en lote los documentos de los movimientos que coinciden (con vista previa y confirmación).',
+      'Si un documento creado desde un movimiento fue un error, pulse Deshacer documento (requiere permiso de eliminar): se elimina el documento con su partida y el movimiento vuelve a Sin registro. No se puede si el documento ya está conciliado ni con cheques.',
       'Volver a cruzar repite el cruce con el libro; Eliminar borra el estado de cuenta importado.',
     ],
     fields: [
@@ -50,6 +51,7 @@ export default {
       'A Suggested movement is a book document with the same amount and side dated within 3 days of the movement (or same date with a different reference).',
       'On a Suggested movement press Confirm the suggested match; on a Not recorded one press Create document, complete the data and confirm with Yes, create and post.',
       'Use Rules to define automatic accounts by description text and Apply rules to create in batch the documents of the matching movements (with preview and confirmation).',
+      'If a document created from a line was a mistake, press Undo document (requires delete permission): the document is deleted with its journal entry and the line goes back to Unmatched. Not possible if the document is already reconciled, nor for checks.',
       'Match again repeats the match with the book; Delete removes the imported statement.',
     ],
     fields: [

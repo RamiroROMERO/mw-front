@@ -229,6 +229,24 @@ export const useBankStatements = ({ setLoading }) => {
     }, false);
   };
 
+  // ---------------------------------------------------------------- deshacer el documento creado desde una fila
+  const [undoLine, setUndoLine] = useState(null);
+  const fnUndo = () => {
+    const line = undoLine;
+    setUndoLine(null);
+    if (!line) return;
+    setLoading(true);
+    request.DELETE(`${BASE}/${selectedId}/lines/${line.id}/document`, (resp) => {
+      setLoading(false);
+      const r = resp.data || {};
+      notification('success', { text: t('page.bankStatements.msg.undone', { document: r.document || `${r.documentCode}-${r.documentId}` }) }, 'alert.success.title');
+      reload();
+    }, (err) => {
+      setLoading(false);
+      notifyError(err, 'page.bankStatements.msg.undoError');
+    }, false);
+  };
+
   // ---------------------------------------------------------------- eliminar el estado
   const fnDelete = () => {
     setOpenDelete(false);
@@ -265,6 +283,8 @@ export const useBankStatements = ({ setLoading }) => {
     setConfirming,
     confirmValues: createLine ? confirmationValues(form, createLine, accountLabel) : null,
     propsToMsgDelete: { open: openDelete, setOpen: setOpenDelete, fnOnOk: fnDelete, setCurrentItem: () => {}, title: 'page.bankStatements.msg.deleteConfirm', textLegend: t('page.bankStatements.msg.deleteLegend') },
+    propsToMsgUndo: { open: Boolean(undoLine), setOpen: (v) => { if (!v) setUndoLine(null); }, fnOnOk: fnUndo, setCurrentItem: () => {}, title: 'page.bankStatements.msg.undoConfirm', textLegend: t('page.bankStatements.msg.undoLegend', { document: undoLine?.createdDocument || '' }) },
+    fnAskUndo: setUndoLine,
     fnAskDelete: () => setOpenDelete(true)
   };
 };

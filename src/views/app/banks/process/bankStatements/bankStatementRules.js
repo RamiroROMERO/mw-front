@@ -33,6 +33,8 @@ export const typesForLine = (line) => TYPES_BY_DIRECTION[lineDirection(line)];
 
 // Una fila se puede crear si no está cruzada ni tiene documento creado; se puede confirmar si hay una sugerencia.
 export const canCreateFromLine = (line) => line.matchStatus !== 'MATCHED' && !line.createdDocument;
+// Deshacer: la fila tiene un documento creado desde este estado de cuenta (el back vuelve a validar tipo, conciliación y período).
+export const canUndoLine = (line) => line.matchStatus === 'MATCHED' && Boolean(line.createdDocument) && Number(line.bookId) > 0;
 export const canConfirmSuggestion = (line) => line.matchStatus === 'SUGGESTED' && Number(line.bookId) > 0;
 
 export const documentLabel = (line) => {

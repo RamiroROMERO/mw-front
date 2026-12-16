@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  typesForLine, lineDirection, lineAmount, canCreateFromLine, canConfirmSuggestion, documentLabel, emptyForm, validateCreateForm, buildCreateBody,
+  typesForLine, lineDirection, lineAmount, canCreateFromLine, canConfirmSuggestion, canUndoLine, documentLabel, emptyForm, validateCreateForm, buildCreateBody,
   linesParams, statementOption, confirmationValues, TYPES_BY_DIRECTION
 } from './bankStatementRules';
 
@@ -136,5 +136,13 @@ describe('listas', () => {
     expect(confirmationValues({ type: 'WITHDRAWAL', documentCode: 'RET', referenceCode: 'ZZ1', accountCode: '6010' }, debitLine, '6010 - GASTOS')).toEqual({
       type: 'WITHDRAWAL', documentCode: 'RET', date: '2026-11-05', amount: 123.45, reference: 'ZZ1', account: '6010 - GASTOS'
     });
+  });
+});
+describe('canUndoLine', () => {
+  test('solo una fila cruzada con documento creado y libro', () => {
+    expect(canUndoLine({ matchStatus: 'MATCHED', createdDocument: 'RET-9', bookId: 7 })).toBe(true);
+    expect(canUndoLine({ matchStatus: 'MATCHED', createdDocument: '', bookId: 7 })).toBe(false);
+    expect(canUndoLine({ matchStatus: 'SUGGESTED', createdDocument: 'RET-9', bookId: 7 })).toBe(false);
+    expect(canUndoLine({ matchStatus: 'MATCHED', createdDocument: 'RET-9', bookId: 0 })).toBe(false);
   });
 });

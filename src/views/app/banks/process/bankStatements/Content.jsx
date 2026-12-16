@@ -10,7 +10,7 @@ import ModalCreateDocument from './ModalCreateDocument';
 import ModalRules from './ModalRules';
 import ModalBatch from './ModalBatch';
 import { useStatementRules } from './useStatementRules';
-import { PAGE_SIZE, STATUSES, STATUS_COLOR, canConfirmSuggestion, canCreateFromLine, documentLabel } from './bankStatementRules';
+import { PAGE_SIZE, STATUSES, STATUS_COLOR, canConfirmSuggestion, canCreateFromLine, canUndoLine, documentLabel } from './bankStatementRules';
 
 // Estados de cuenta bancarios (SPEC ERP-CRM-20): importar el archivo del banco, ver qué movimientos ya están en el libro y crear el documento de los
 // que faltan, una fila por vez. Un solo useIntl (`t`) arriba: los textos nunca se piden dentro de condiciones.
@@ -40,6 +40,7 @@ const Content = ({ setLoading }) => {
         <div className="d-flex gap-1">
           {s.privileges.canCreate && canConfirmSuggestion(row.original) && <Button color="success" size="xs" title={t('page.bankStatements.button.confirmSuggestion')} onClick={() => s.fnConfirmSuggestion(row.original)}><i className="bi bi-check2" /></Button>}
           {s.privileges.canCreate && canCreateFromLine(row.original) && <Button color="primary" size="xs" title={t('page.bankStatements.button.createDocument')} onClick={() => s.fnOpenCreate(row.original)}><i className="bi bi-plus-lg" /></Button>}
+          {s.privileges.canDelete && canUndoLine(row.original) && <Button color="danger" size="xs" title={t('page.bankStatements.button.undoDocument')} onClick={() => s.fnAskUndo(row.original)}><i className="bi bi-arrow-counterclockwise" /></Button>}
         </div>
       )
     }
@@ -145,6 +146,7 @@ const Content = ({ setLoading }) => {
         </Colxx>
       </Row>
       <Confirmation {...s.propsToMsgDelete} />
+      <Confirmation {...s.propsToMsgUndo} />
       <Confirmation open={Boolean(r.deleteRule)} setOpen={(open) => { if (!open) r.setDeleteRule(null); }} fnOnOk={r.fnConfirmDelete} setCurrentItem={() => {}} title="page.bankStatements.rules.msg.deleteConfirm" textLegend={r.deleteRule ? r.deleteRule.name : ''} />
       <Modal open={r.rulesOpen} setOpen={(open) => { if (!open) r.fnCloseRules(); }} title="page.bankStatements.rules.title" maxWidth="xl" ModalContent={ModalRules} data={r} />
       <Modal open={r.batchOpen} setOpen={(open) => { if (!open) r.fnCloseBatch(); }} title="page.bankStatements.rules.batch.title" maxWidth="xl" ModalContent={ModalBatch} data={r} />
