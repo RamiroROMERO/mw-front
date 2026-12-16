@@ -8203,6 +8203,8 @@ const enLang = {
   "page.deferrals.col.validTo": "Valid to",
   "page.deferrals.confirm.cancel": "The item will stop generating entries. Entries already posted are kept. Cancel it?",
   "page.deferrals.confirm.cancelTitle": "Cancel item",
+  "page.deferrals.confirm.run": "The pending entries of the month will be posted. Continue?",
+  "page.deferrals.confirm.runTitle": "Post month",
   "page.deferrals.confirm.void": "The journal entry will be deleted and left pending. Undo it?",
   "page.deferrals.confirm.voidTitle": "Undo entry",
   "page.deferrals.empty": "No records.",

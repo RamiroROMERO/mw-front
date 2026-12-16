@@ -116,7 +116,7 @@ const Content = ({ setLoading }) => {
       <Row className="align-items-end">
         <Colxx xxs="12" md="3"><MonthPicker label="page.deferrals.field.period" value={h.period} onChange={h.changePeriod} error={h.periodError} /></Colxx>
         <Colxx xxs="12" md="9" className="mb-3">
-          <Button color="primary" disabled={!!h.periodError || h.pendingCount === 0} onClick={h.runMonth}>{tx('page.deferrals.button.run')} ({h.pendingCount})</Button>
+          <Button color="primary" disabled={!!h.periodError || h.pendingCount === 0} onClick={() => h.setConfirmRun(true)}>{tx('page.deferrals.button.run')} ({h.pendingCount})</Button>
         </Colxx>
       </Row>
       {h.result && (
@@ -173,6 +173,13 @@ const Content = ({ setLoading }) => {
         </CardBody></Card>
       </Colxx>
       {editModal}
+      {h.confirmRun && (
+        <Modal isOpen toggle={() => h.setConfirmRun(false)}>
+          <ModalHeader>{tx('page.deferrals.confirm.runTitle')}</ModalHeader>
+          <ModalBody>{tx('page.deferrals.confirm.run')} <b>{String(h.period).split('-').reverse().join('/')}</b> ({h.pendingCount})</ModalBody>
+          <ModalFooter><Button color="secondary" outline onClick={() => h.setConfirmRun(false)}>{tx('page.deferrals.button.no')}</Button><Button color="primary" onClick={() => { h.setConfirmRun(false); h.runMonth(); }}>{tx('page.deferrals.button.yes')}</Button></ModalFooter>
+        </Modal>
+      )}
       {h.confirm && (
         <Modal isOpen toggle={() => h.setConfirm(null)}>
           <ModalHeader>{tx('page.deferrals.confirm.cancelTitle')}</ModalHeader>

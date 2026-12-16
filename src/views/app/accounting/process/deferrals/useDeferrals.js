@@ -13,7 +13,8 @@ export const useDeferrals = ({ setLoading }) => {
   const [deferred, setDeferred] = useState([]);
   const [provisions, setProvisions] = useState([]);
   const [editing, setEditing] = useState(null); // { kind, form, errors, sent }
-  const [confirm, setConfirm] = useState(null); // { kind, row }
+  const [confirm, setConfirm] = useState(null);
+  const [confirmRun, setConfirmRun] = useState(false); // { kind, row }
   const [period, setPeriod] = useState(lastClosedMonth());
   const [periodError, setPeriodError] = useState('');
   const [preview, setPreview] = useState([]);
@@ -85,5 +86,5 @@ export const useDeferrals = ({ setLoading }) => {
 
   const pendingCount = preview.filter((item) => item.state === 'PENDING' || item.state === 'FAILED').length;
 
-  return { tab, setTab, accounts, deferred, provisions, editing, setEditing, openNew, openEdit, changeField, save, confirm, setConfirm, cancelElement, canDelete, period, changePeriod, periodError, preview, runs, pendingCount, result, runMonth, voiding, setVoiding, voidRun };
+  return { confirmRun, setConfirmRun, tab, setTab, accounts, deferred, provisions, editing, setEditing, openNew, openEdit, changeField, save, confirm, setConfirm, cancelElement, canDelete, period, changePeriod, periodError, preview, runs, pendingCount, result, runMonth, voiding, setVoiding, voidRun };
 };

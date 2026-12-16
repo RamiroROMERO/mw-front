@@ -8200,6 +8200,8 @@ const esLang = {
   "page.deferrals.col.validTo": "Vigente hasta",
   "page.deferrals.confirm.cancel": "El elemento dejará de generar asientos. Los asientos ya contabilizados se conservan. ¿Desea anularlo?",
   "page.deferrals.confirm.cancelTitle": "Anular elemento",
+  "page.deferrals.confirm.run": "Se contabilizarán los asientos pendientes del mes. ¿Desea continuar?",
+  "page.deferrals.confirm.runTitle": "Contabilizar mes",
   "page.deferrals.confirm.void": "Se eliminará la partida de este asiento y quedará pendiente de contabilizar. ¿Desea deshacerlo?",
   "page.deferrals.confirm.voidTitle": "Deshacer asiento",
   "page.deferrals.empty": "No hay registros.",
