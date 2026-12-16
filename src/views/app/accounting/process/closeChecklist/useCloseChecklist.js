@@ -72,7 +72,9 @@ export const useCloseChecklist = ({ setLoading }) => {
     if (tplForm.form.id) request.PUT(`${BASE_PATH}/template/${tplForm.form.id}`, payload, done, () => { }, { showMessage: false });
     else request.POST(`${BASE_PATH}/template`, payload, done, () => { }, { showMessage: false });
   };
+  const [templateToDelete, setTemplateToDelete] = useState(null);
   const removeTemplate = (row) => request.DELETE(`${BASE_PATH}/template/${row.id}`, () => loadTemplate(), () => { });
+  const confirmRemoveTemplate = () => { const row = templateToDelete; setTemplateToDelete(null); if (row) removeTemplate(row); };
 
   const exportReport = (format) => {
     const { url, params, fileName } = reportRequest(period, format);
@@ -81,5 +83,5 @@ export const useCloseChecklist = ({ setLoading }) => {
     request.GETPdf(url, params, fileName, () => setLoading(false), 'GET', () => setLoading(false));
   };
 
-  return { userId, isManager, canReopen, period, changePeriod, move, data, users, tab, setTab, template, moduleLog, taskForm, setTaskForm, changeTask, saveTask, tplForm, setTplForm, changeTemplate, saveTemplate, openTemplate, removeTemplate, openTask, generate, setState, exportReport, propsToModalViewPdf, buildUrl };
+  return { userId, isManager, canReopen, period, changePeriod, move, data, users, tab, setTab, template, moduleLog, taskForm, setTaskForm, changeTask, saveTask, tplForm, setTplForm, changeTemplate, saveTemplate, openTemplate, removeTemplate, templateToDelete, setTemplateToDelete, confirmRemoveTemplate, openTask, generate, setState, exportReport, propsToModalViewPdf, buildUrl };
 };

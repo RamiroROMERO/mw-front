@@ -5,6 +5,7 @@ import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
 import ViewModal from '@Components/modal';
+import Confirmation from '@Containers/ui/confirmationMsg';
 import { showDate } from '@Helpers/companyDate';
 import { CHECK_CODES, actionKey, stateColor, taskActions } from './closeChecklistRules';
 import { useCloseChecklist } from './useCloseChecklist';
@@ -104,7 +105,7 @@ const Content = ({ setLoading }) => {
               <tbody>
                 {h.template.map((r) => (
                   <tr key={r.id}><td>{r.name}</td><td>{userName(r.responsibleId)}</td><td>{userName(r.reviewerId)}</td><td>{r.dueDays}</td><td>{r.checkCode ? tx(`page.closeChecklist.checkCode.${r.checkCode}`) : '—'}</td>
-                    <td className="text-end text-nowrap"><Button size="xs" outline className="me-1" onClick={() => h.openTemplate(r)}>{tx('page.closeChecklist.button.edit')}</Button><Button size="xs" outline color="danger" onClick={() => h.removeTemplate(r)}>{tx('page.closeChecklist.button.delete')}</Button></td></tr>
+                    <td className="text-end text-nowrap"><Button size="xs" outline className="me-1" onClick={() => h.openTemplate(r)}>{tx('page.closeChecklist.button.edit')}</Button><Button size="xs" outline color="danger" onClick={() => h.setTemplateToDelete(r)}>{tx('page.closeChecklist.button.delete')}</Button></td></tr>
                 ))}
               </tbody>
             </Table>
@@ -147,6 +148,7 @@ const Content = ({ setLoading }) => {
           <ModalFooter><Button color="secondary" outline onClick={() => h.setTplForm(null)}>{tx('page.closeChecklist.button.cancel')}</Button><Button color="primary" onClick={h.saveTemplate}>{tx('page.closeChecklist.button.save')}</Button></ModalFooter>
         </Modal>
       )}
+      <Confirmation open={Boolean(h.templateToDelete)} setOpen={(value) => { if (!value) h.setTemplateToDelete(null); }} textLegend={h.templateToDelete ? h.templateToDelete.name : ''} fnOnOk={h.confirmRemoveTemplate} />
       <ViewModal {...h.propsToModalViewPdf} />
     </Row>
   );
