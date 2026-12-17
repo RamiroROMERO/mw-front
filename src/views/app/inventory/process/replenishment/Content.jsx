@@ -179,8 +179,8 @@ const Replenishment = ({ setLoading }) => {
           <Button color="primary" disabled={s.reorderSel.size === 0 || !s.canEditLimits} onClick={() => s.setReorderConfirm(true)}>{t('replenishment.reorder.apply')} ({s.reorderSel.size})</Button>
         </ModalFooter>
       </Modal>
-      <Confirmation open={s.reorderConfirm} setOpen={s.setReorderConfirm} fnOnOk={s.applyReorder} title={t('replenishment.reorder.confirm')} />
-      <Confirmation open={s.confirm} setOpen={s.setConfirm} fnOnOk={s.createOrders} title={t('replenishment.confirm')} />
+      <Confirmation open={s.reorderConfirm} setOpen={s.setReorderConfirm} fnOnOk={s.applyReorder} title="replenishment.reorder.confirm" />
+      <Confirmation open={s.confirm} setOpen={s.setConfirm} fnOnOk={s.createOrders} title="replenishment.confirm" />
     </Row>
   );
 };
