@@ -1,5 +1,6 @@
 import { useIntl } from 'react-intl';
 import { Card, CardBody, CardTitle, Row } from 'reactstrap';
+import { showDate } from '@Helpers/companyDate';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { quoteStatusColor, quoteStatusId, stageColor, stageId } from '../pipeline/pipelineRules';
 import { agingBars, alertView, contactsOf, salesBars, timelineTypeId } from './customer360Rules';
@@ -39,7 +40,7 @@ export const ProfileCard = ({ profile }) => {
         <Field label={t('page.customer360.profile.phone')} value={[profile.phone, profile.phone2].filter(Boolean).join(' / ')} />
         <Field label={t('page.customer360.profile.email')} value={profile.email} />
         <Field label={t('page.customer360.profile.address')} value={[profile.address, profile.municipality, profile.department].filter(Boolean).join(', ')} />
-        <Field label={t('page.customer360.profile.since')} value={profile.entryDate} />
+        <Field label={t('page.customer360.profile.since')} value={showDate(profile.entryDate)} />
         {contacts.map((c) => (
           <div key={c.key} className="mt-3 pt-2 border-top">
             <div className="fw-bold mb-1">{t(`page.customer360.contact.${c.key}`)}</div>
@@ -109,7 +110,7 @@ export const BalanceCard = ({ balance, format }) => {
               <tbody>
                 {balance.overdue.map((d) => (
                   <tr key={d.id}>
-                    <td>{d.documentCode}</td><td>{d.date}</td><td>{d.dueDate}</td>
+                    <td>{d.documentCode}</td><td>{showDate(d.date)}</td><td>{showDate(d.dueDate)}</td>
                     <td className="text-end">{money(d.balance, format)}</td><td className="text-end">{d.status.days}</td>
                   </tr>
                 ))}
@@ -170,7 +171,7 @@ export const QuotesCard = ({ quotes, format }) => {
         {quotes.recent.length === 0 ? <div className="text-muted">{t('page.customer360.quotes.none')}</div> : (
           <table className="table table-sm mb-0">
             <tbody>
-              {quotes.recent.map((q) => <tr key={q.id}><td>#{q.id}</td><td>{q.date}</td><td className="text-end">{money(q.total, format)}</td></tr>)}
+              {quotes.recent.map((q) => <tr key={q.id}><td>#{q.id}</td><td>{showDate(q.date)}</td><td className="text-end">{money(q.total, format)}</td></tr>)}
             </tbody>
           </table>
         )}
@@ -192,7 +193,7 @@ export const TimelineCard = ({ recent, format }) => {
               <tbody>
                 {recent.map((r) => (
                   <tr key={`${r.type}-${r.id}`}>
-                    <td className="text-nowrap">{r.date}</td>
+                    <td className="text-nowrap">{showDate(r.date)}</td>
                     <td>{t(timelineTypeId(r.type))}</td>
                     <td>{r.number}</td>
                     <td className={`text-end ${r.value < 0 ? 'text-danger' : ''}`}>{money(r.value, format)}</td>
@@ -229,7 +230,7 @@ export const PipelineCard = ({ pipeline, format }) => {
             <div className="fw-bold mb-1">{t('page.customer360.pipeline.quotes')}</div>
             <table className="table table-sm mb-0"><tbody>
               {pipeline.quotes.slice(0, 8).map((q) => (
-                <tr key={q.id}><td>#{q.id}</td><td>{q.date}</td><td className="text-end">{money(q.total, format)}</td><td><span className={`badge bg-${quoteStatusColor(q.status)}`}>{t(quoteStatusId(q.status))}</span></td></tr>
+                <tr key={q.id}><td>#{q.id}</td><td>{showDate(q.date)}</td><td className="text-end">{money(q.total, format)}</td><td><span className={`badge bg-${quoteStatusColor(q.status)}`}>{t(quoteStatusId(q.status))}</span></td></tr>
               ))}
             </tbody></table>
           </Colxx>
