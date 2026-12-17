@@ -3,6 +3,7 @@ import { request, buildUrl } from '@Helpers/core';
 import { getPrivilegeData } from '@Helpers/Utils';
 import createNotification from '@Containers/ui/Notifications';
 import { buildAccountOption } from '@Helpers/accountOptions';
+import { formatAccountCode } from '@Helpers/accountFormat';
 import { BASE_PATH, ACCOUNTS_PATH, EMPTY_DEFERRED, EMPTY_PROVISION, validateDeferred, validateProvision, buildDeferredPayload, buildProvisionPayload, formFromDeferred, formFromProvision, isLocked, validatePeriod, lastClosedMonth, normalizeList, normalizePreview, normalizeRun, runVoidKind } from './deferralRules';
 
 // Diferidos y Provisiones (SPEC v2-201-sr): catálogos de diferidos y provisiones, y el proceso mensual (vista previa, generar y anular).
@@ -10,6 +11,8 @@ export const useDeferrals = ({ setLoading }) => {
   const canDelete = !!getPrivilegeData('03.02.009')?.fnDelete;
   const [tab, setTab] = useState('deferred');
   const [accounts, setAccounts] = useState([]);
+  const [accountFormat, setAccountFormat] = useState('');
+  const [accountNames, setAccountNames] = useState({});
   const [deferred, setDeferred] = useState([]);
   const [provisions, setProvisions] = useState([]);
   const [editing, setEditing] = useState(null); // { kind, form, errors, sent }
@@ -38,7 +41,12 @@ export const useDeferrals = ({ setLoading }) => {
   };
 
   useEffect(() => {
-    request.GET(ACCOUNTS_PATH, (resp) => setAccounts((resp.data || []).map((item) => buildAccountOption(item))), () => { });
+    request.GET('accounting/settings/accountants/format', (resp) => setAccountFormat(resp.data?.format || ''), () => { });
+    request.GET(ACCOUNTS_PATH, (resp) => {
+      const items = resp.data || [];
+      setAccounts(items.map((item) => buildAccountOption(item)));
+      setAccountNames(Object.fromEntries(items.map((item) => [item.cta, item.nombre])));
+    }, () => { });
     loadLists();
     loadMonth();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -86,5 +94,7 @@ export const useDeferrals = ({ setLoading }) => {
 
   const pendingCount = preview.filter((item) => item.state === 'PENDING' || item.state === 'FAILED').length;
 
-  return { confirmRun, setConfirmRun, tab, setTab, accounts, deferred, provisions, editing, setEditing, openNew, openEdit, changeField, save, confirm, setConfirm, cancelElement, canDelete, period, changePeriod, periodError, preview, runs, pendingCount, result, runMonth, voiding, setVoiding, voidRun };
+  const accountOptions = accounts.map((option) => ({ ...option, label: `${option.blocked ? '🔒 ' : ''}${formatAccountCode(option.value, accountFormat)} - ${accountNames[option.value] || ''}` }));
+
+  return { accountFormat, accountNames, accountOptions, confirmRun, setConfirmRun, tab, setTab, accounts, deferred, provisions, editing, setEditing, openNew, openEdit, changeField, save, confirm, setConfirm, cancelElement, canDelete, period, changePeriod, periodError, preview, runs, pendingCount, result, runMonth, voiding, setVoiding, voidRun };
 };

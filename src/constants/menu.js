@@ -486,6 +486,11 @@ const data = [
             to: `${adminRoot}/inventory/process/purchaseReceipts`,
           },
           {
+            icon: 'bi bi-arrow-repeat',
+            label: 'menu.replenishment',
+            to: `${adminRoot}/inventory/process/replenishment`,
+          },
+          {
             icon: 'bi bi-cart-plus',
             label: 'menu.otherPurchases',
             to: `${adminRoot}/inventory/process/otherPurchases`,

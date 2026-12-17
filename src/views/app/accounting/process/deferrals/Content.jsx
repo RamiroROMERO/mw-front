@@ -9,6 +9,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DateCalendar from '@Components/dateCalendar';
 import { companyDateCode, showDate } from '@Helpers/companyDate';
 import { formatNumber } from '@Helpers/Utils';
+import { formatAccountCode } from '@Helpers/accountFormat';
 import { useDeferrals } from './useDeferrals';
 import { KIND_LABEL, canCancel, stateColor } from './deferralRules';
 
@@ -40,6 +41,10 @@ const Content = ({ setLoading }) => {
   const err = (name) => (e?.errors?.[name] ? e.errors[name] : undefined);
   const set = (event) => h.changeField(event.target.name, event.target.value);
 
+  // Cuenta con el formato del catálogo y su nombre como leyenda debajo.
+  const acct = (code) => (code ? (<><div>{formatAccountCode(code, h.accountFormat)}</div><small className="text-muted">{h.accountNames[code] || ''}</small></>) : null);
+  const legend = (code) => (code && h.accountNames[code] ? <small className="text-muted d-block mb-2">{h.accountNames[code]}</small> : null);
+
   const listTable = (kind, rows) => (
     <Table size="sm" responsive hover>
       <thead>
@@ -58,8 +63,8 @@ const Content = ({ setLoading }) => {
         {rows.map((row) => (
           <tr key={row.id}>
             <td>{row.name}</td>
-            <td>{row.expenseCta}</td>
-            <td>{kind === 'deferred' ? row.assetCta : row.liabilityCta}</td>
+            <td>{acct(row.expenseCta)}</td>
+            <td>{acct(kind === 'deferred' ? row.assetCta : row.liabilityCta)}</td>
             {kind === 'deferred' ? <><td>{showDate(row.startDate)}</td><td className="text-end">{row.months}</td><td className="text-end">{money(row.total)}</td></>
               : <><td>{showDate(row.validFrom)}</td><td>{showDate(row.validTo)}</td><td className="text-end">{money(row.monthlyAmount)}</td></>}
             <td><Badge color={stateColor(row.state)}>{row.state}</Badge></td>
@@ -83,11 +88,11 @@ const Content = ({ setLoading }) => {
           <Colxx xxs="12" md="6"><InputField name="description" label="page.deferrals.field.description" value={e.form.description} onChange={set} maxLength={200} feedbackText={err('description')} /></Colxx>
         </Row>
         <Row>
-          <Colxx xxs="12" md="6"><SearchSelect label="page.deferrals.col.expense" name="expenseCta" inputValue={e.form.expenseCta} options={h.accounts} onChange={set} isDisabled={e.locked} feedbackText={err('expenseCta')} /></Colxx>
+          <Colxx xxs="12" md="6"><SearchSelect label="page.deferrals.col.expense" name="expenseCta" inputValue={e.form.expenseCta} options={h.accountOptions} onChange={set} isDisabled={e.locked} feedbackText={err('expenseCta')} />{legend(e.form.expenseCta)}</Colxx>
           <Colxx xxs="12" md="6">
             {e.kind === 'deferred'
-              ? <SearchSelect label="page.deferrals.col.asset" name="assetCta" inputValue={e.form.assetCta} options={h.accounts} onChange={set} isDisabled={e.locked} feedbackText={err('assetCta')} />
-              : <SearchSelect label="page.deferrals.col.liability" name="liabilityCta" inputValue={e.form.liabilityCta} options={h.accounts} onChange={set} isDisabled={e.locked} feedbackText={err('liabilityCta')} />}
+              ? <SearchSelect label="page.deferrals.col.asset" name="assetCta" inputValue={e.form.assetCta} options={h.accountOptions} onChange={set} isDisabled={e.locked} feedbackText={err('assetCta')} />
+              : <SearchSelect label="page.deferrals.col.liability" name="liabilityCta" inputValue={e.form.liabilityCta} options={h.accountOptions} onChange={set} isDisabled={e.locked} feedbackText={err('liabilityCta')} />}{legend(e.kind === 'deferred' ? e.form.assetCta : e.form.liabilityCta)}
           </Colxx>
         </Row>
         {e.kind === 'deferred' ? (

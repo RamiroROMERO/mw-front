@@ -7,6 +7,7 @@ const Providers = React.lazy(() => import('@Views/app/inventory/process/provider
 const PurchaseOrders = React.lazy(() => import('@Views/app/inventory/process/purchaseOrders'));
 const Purchases = React.lazy(() => import('@Views/app/inventory/process/purchases'));
 const PurchaseReceipts = React.lazy(() => import('@Views/app/inventory/process/purchaseReceipts'));
+const Replenishment = React.lazy(() => import('@Views/app/inventory/process/replenishment'));
 const OtherPurchases = React.lazy(() => import('@Views/app/inventory/process/otherPurchases'));
 const FuelPurchases = React.lazy(() => import('@Views/app/inventory/process/fuelPurchases'));
 const TicketPurchase = React.lazy(() => import('@Views/app/inventory/process/ticketPurchase'));
@@ -42,6 +43,10 @@ const InventoryProcessRoutes = (props) => {
       index
       path="/purchaseReceipts"
       element={<PurchaseReceipts setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      index
+      path="/replenishment"
+      element={<Replenishment setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/otherPurchases"

@@ -1,0 +1,63 @@
+// Ayuda de Inventario > Proceso > Reabastecimiento. Reglas de replenishmentRules.js y del back (SPEC v2-209-sr).
+export default {
+  es: {
+    title: 'Reabastecimiento',
+    purpose: 'Sugiere qué comprar para cada producto y almacén según su mínimo y máximo, descontando lo que ya está pedido en órdenes de compra abiertas, y crea las órdenes de compra por proveedor en un solo paso. También permite ajustar los mínimos y máximos.',
+    steps: [
+      'En Sugerido de Compra, filtre por Almacén, Proveedor o Buscar producto.',
+      'Marque las líneas que desea pedir; las que no tienen proveedor no se pueden marcar.',
+      'Ajuste la Cantidad a pedir si no quiere pedir lo sugerido y elija la Forma de Pago.',
+      'Pulse Crear órdenes de compra y confirme: se crea una orden por proveedor.',
+      'En Mínimos y Máximos, edite los valores de las líneas necesarias y pulse Guardar mínimos y máximos.',
+      'Para calcular los mínimos y máximos a partir del consumo, pulse Calcular puntos de reorden, elija el período (6 o 12 meses) y los días, pulse Calcular, marque las líneas con cambio y pulse Aplicar seleccionados.',
+    ],
+    fields: [
+      { label: 'Almacén', required: 'no', description: 'Limita la lista a un almacén.' },
+      { label: 'Proveedor', required: 'no', description: 'Limita la lista a un proveedor sugerido.' },
+      { label: 'Buscar producto', required: 'no', description: 'Busca por código o nombre del producto.' },
+      { label: 'Forma de Pago', required: 'yes', description: 'Forma de pago de las órdenes que se crean.' },
+      { label: 'Mínimo', required: 'yes', description: 'Existencia mínima del producto en el almacén.', note: 'Número mayor o igual a 0 con máximo 2 decimales.' },
+      { label: 'Máximo', required: 'yes', description: 'Existencia máxima deseada; el sugerido es máximo menos existencia menos lo que está en tránsito.', note: 'No puede ser menor que el mínimo (0 significa sin máximo).' },
+      { label: 'Existencia', required: 'no', description: 'Existencia actual. Solo se muestra.' },
+      { label: 'En tránsito', required: 'no', description: 'Cantidad pedida en órdenes abiertas de los últimos 90 días. Solo se muestra.' },
+      { label: 'Sugerido', required: 'no', description: 'Cantidad que el sistema recomienda pedir. Solo se muestra.' },
+      { label: 'Cantidad a pedir', required: 'yes', description: 'Cantidad de la línea marcada; por defecto el sugerido.', note: 'Mayor que 0, con máximo 5 decimales.' },
+    ],
+    tips: [
+      'El proveedor sugerido es el de la última compra del producto o el asignado en Productos por almacén.',
+      'Para guardar mínimos y máximos necesita el permiso "Mínimos y Máximos de Existencias"; para crear órdenes, el de Órdenes de Compra.',
+      'Puntos de reorden: consumo diario = ventas y requisiciones del período (menos anulaciones) entre los días; mínimo = consumo diario x (días de entrega + días de seguridad); máximo = consumo diario x (entrega + seguridad + días de ciclo). Los resultados son enteros: el mínimo sube al entero siguiente (entre 0 y 1 queda en 1) y el máximo se redondea al entero más próximo. Los traslados no cuentan.',
+      'Cada día el sistema envía por correo un resumen de lo sugerido a quienes tienen acceso a esta pantalla.',
+    ],
+  },
+  en: {
+    title: 'Replenishment',
+    purpose: 'Suggests what to buy for each product and warehouse based on its minimum and maximum, discounting what is already on open purchase orders, and creates the purchase orders by provider in one step. It also lets you adjust the minimums and maximums.',
+    steps: [
+      'In Purchase Suggestion, filter by Warehouse, Provider or Search product.',
+      'Check the lines you want to order; lines without a provider cannot be checked.',
+      'Adjust the Quantity to order if you do not want the suggested amount and choose the Payment Type.',
+      'Click Create purchase orders and confirm: one order is created per provider.',
+      'In Minimums and Maximums, edit the values you need and click Save minimums and maximums.',
+      'To calculate minimums and maximums from consumption, click Calculate reorder points, choose the period (6 or 12 months) and the days, click Calculate, check the lines with changes and click Apply selected.',
+    ],
+    fields: [
+      { label: 'Warehouse', required: 'no', description: 'Limits the list to one warehouse.' },
+      { label: 'Provider', required: 'no', description: 'Limits the list to a suggested provider.' },
+      { label: 'Search product', required: 'no', description: 'Searches by product code or name.' },
+      { label: 'Payment Type', required: 'yes', description: 'Payment type of the orders that are created.' },
+      { label: 'Minimum', required: 'yes', description: 'Minimum stock of the product in the warehouse.', note: 'Number greater than or equal to 0 with up to 2 decimals.' },
+      { label: 'Maximum', required: 'yes', description: 'Desired maximum stock; the suggestion is maximum minus stock minus what is in transit.', note: 'It cannot be less than the minimum (0 means no maximum).' },
+      { label: 'Stock', required: 'no', description: 'Current stock. Display only.' },
+      { label: 'In transit', required: 'no', description: 'Quantity ordered on open orders from the last 90 days. Display only.' },
+      { label: 'Suggested', required: 'no', description: 'Quantity the system recommends ordering. Display only.' },
+      { label: 'Quantity to order', required: 'yes', description: 'Quantity of the checked line; defaults to the suggestion.', note: 'Greater than 0, with up to 5 decimals.' },
+    ],
+    tips: [
+      'The suggested provider is the one from the last purchase of the product or the one set in Products by warehouse.',
+      'To save minimums and maximums you need the "Stock Minimums and Maximums" permission; to create orders, the Purchase Orders one.',
+      'Reorder points: daily consumption = sales and requisitions in the period (minus cancellations) divided by the days; minimum = daily consumption x (lead days + safety days); maximum = daily consumption x (lead + safety + cycle days). Results are whole numbers: the minimum rounds up to the next integer (between 0 and 1 becomes 1) and the maximum rounds to the nearest integer. Transfers do not count.',
+      'Every day the system emails a summary of the suggestions to those with access to this screen.',
+    ],
+  },
+};

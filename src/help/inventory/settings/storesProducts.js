@@ -22,6 +22,7 @@ export default {
       { label: 'Activo', required: 'no', description: 'Si está desmarcado la asignación sigue existiendo pero el producto no se ofrece en ese almacén.' },
     ],
     tips: [
+      'La tabla muestra, además del código y nombre, la Unidad de Entrada y la Unidad de Salida del producto (solo lectura; se cambian en el Catálogo de productos).',
       'No se puede eliminar la asignación de un producto que ya tiene movimientos (kardex) en ese almacén; desactívela con Activo.',
       'La existencia solo cambia con documentos (compras, ventas, traslados, ajustes), no se digita aquí.',
     ],
@@ -48,6 +49,7 @@ export default {
       { label: 'Active', required: 'no', description: 'When unchecked the assignment still exists but the product is not offered in that warehouse.' },
     ],
     tips: [
+      'Besides the code and name, the table shows the product\'s Input Unit and Output Unit (read only; they are changed in the Product Catalog).',
       'The assignment of a product that already has movements (kardex) in that warehouse cannot be deleted; deactivate it with Active.',
       'Stock only changes through documents (purchases, sales, transfers, adjustments); it is not typed here.',
     ],

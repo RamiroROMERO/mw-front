@@ -159,6 +159,17 @@ const Process = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 17,
+    icon: "large-icon bi bi-arrow-repeat",
+    title: "menu.replenishment",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/inventory/process/replenishment`,
+        { replace: true }
+      );
+    }
   }
   ]
   return (

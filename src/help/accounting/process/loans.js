@@ -29,6 +29,7 @@ export default {
       'Los asientos respetan los períodos cerrados y las cuentas bloqueadas, sin excepción. Un préstamo con error queda visible y los demás continúan.',
       'Con cuotas contabilizadas la tabla queda congelada: solo se puede cambiar el nombre y los datos informativos.',
       'Solo Lempiras, tasa fija y cuotas mensuales.',
+      'Saldos del mes: además del monto actual muestra las cuotas pagadas con su valor y las cuotas pendientes con su saldo (también en el PDF y el Excel).',
     ],
   },
   en: {
@@ -60,6 +61,7 @@ export default {
       'Entries respect closed periods and locked accounts, without exception. A loan with an error stays visible and the others continue.',
       'Once installments are posted the table is frozen: only the name and informative data can be changed.',
       'Local currency only, fixed rate and monthly installments.',
+      'Month balances: besides the current amount it shows paid installments with their value and pending installments with their balance (also in the PDF and Excel).',
     ],
   },
 };

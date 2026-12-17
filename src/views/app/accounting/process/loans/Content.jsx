@@ -24,7 +24,7 @@ const Content = ({ setLoading }) => {
 
   const scheduleTable = (rows) => (
     <Table size="sm" responsive>
-      <thead><tr><th>#</th><th>{tx('page.loans.col.dueDate')}</th><th className="text-end">{tx('page.loans.col.principal')}</th><th className="text-end">{tx('page.loans.col.interest')}</th><th className="text-end">{tx('page.loans.col.total')}</th><th className="text-end">{tx('page.loans.col.balance')}</th>{rows[0]?.state !== undefined && <th>{tx('page.loans.col.state')}</th>}</tr></thead>
+      <thead><tr><th>#</th><th>{tx('page.loans.col.dueDate')}</th><th className="text-end">{tx('page.loans.col.principal')}</th><th className="text-end">{tx('page.loans.col.interest')}</th><th className="text-end">{tx('page.loans.col.total')}</th><th className="text-end">{tx('page.loans.col.installmentsPaid')}</th><th className="text-end">{tx('page.loans.col.paidValue')}</th><th className="text-end">{tx('page.loans.col.installmentsPending')}</th><th className="text-end">{tx('page.loans.col.pendingValue')}</th><th className="text-end">{tx('page.loans.col.balance')}</th>{rows[0]?.state !== undefined && <th>{tx('page.loans.col.state')}</th>}</tr></thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.number}>
@@ -82,7 +82,7 @@ const Content = ({ setLoading }) => {
       <Table size="sm" responsive>
         <thead><tr><th>{tx('page.loans.col.type')}</th><th>{tx('page.loans.col.name')}</th><th>#</th><th>{tx('page.loans.col.date')}</th><th className="text-end">{tx('page.loans.col.principal')}</th><th className="text-end">{tx('page.loans.col.interest')}</th><th className="text-end">{tx('page.loans.col.amount')}</th></tr></thead>
         <tbody>
-          {h.preview.length === 0 && <tr><td colSpan={7} className="text-center text-muted">{tx('page.loans.empty')}</td></tr>}
+          {h.preview.length === 0 && <tr><td colSpan={11} className="text-center text-muted">{tx('page.loans.empty')}</td></tr>}
           {h.preview.map((item, i) => (
             <tr key={`${item.kind}-${item.loanId}-${i}`}>
               <td>{tx(KIND_LABEL[item.kind])}</td><td>{item.name}</td><td>{item.number || ''}</td><td>{showDate(item.date)}</td>
@@ -97,7 +97,7 @@ const Content = ({ setLoading }) => {
         <tbody>
           {h.report.length === 0 && <tr><td colSpan={7} className="text-center text-muted">{tx('page.loans.empty')}</td></tr>}
           {h.report.map((r) => (
-            <tr key={r.id}><td>{r.name}</td><td className="text-end">{money(r.principal)}</td><td className="text-end">{money(r.paidCapital)}</td><td className="text-end">{money(r.paidInterest)}</td><td className="text-end">{money(r.balance)}</td><td className="text-end">{money(r.shortTerm)}</td><td className="text-end">{money(r.longTerm)}</td></tr>
+            <tr key={r.id}><td>{r.name}</td><td className="text-end">{money(r.principal)}</td><td className="text-end">{money(r.paidCapital)}</td><td className="text-end">{money(r.paidInterest)}</td><td className="text-end">{r.installmentsPaid || 0}</td><td className="text-end">{money(r.paidValue)}</td><td className="text-end">{r.installmentsPending || 0}</td><td className="text-end">{money(r.pendingValue)}</td><td className="text-end">{money(r.balance)}</td><td className="text-end">{money(r.shortTerm)}</td><td className="text-end">{money(r.longTerm)}</td></tr>
           ))}
         </tbody>
       </Table>

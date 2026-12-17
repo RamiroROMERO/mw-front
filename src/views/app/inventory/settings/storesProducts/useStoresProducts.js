@@ -109,7 +109,9 @@ export const useStoresProducts = ({ setLoading }) => {
         classes: 'd-xs-none-table-cell', headerClasses: 'd-xs-none-table-cell'
       },
       { text: IntlMessages("page.storesProducts.table.code"), dataField: "code", headerStyle: { 'width': '20%' } },
-      { text: IntlMessages("page.storesProducts.table.nameProduct"), dataField: "nameProduct", headerStyle: { 'width': '35%' } },
+      { text: IntlMessages("page.storesProducts.table.nameProduct"), dataField: "nameProduct", headerStyle: { 'width': '25%' } },
+      { text: IntlMessages("page.storesProducts.table.inputUnit"), dataField: "inputUnit", headerStyle: { 'width': '8%' } },
+      { text: IntlMessages("page.storesProducts.table.outputUnit"), dataField: "outputUnit", headerStyle: { 'width': '8%' } },
       { text: IntlMessages("page.storesProducts.table.status"), dataField: "status", type: 'boolean', headerStyle: { 'width': '10%' } }
     ],
     actions: [{
@@ -145,7 +147,9 @@ export const useStoresProducts = ({ setLoading }) => {
         ...item,
         storeName: item.storeData ? item.storeData.name : '',
         code: item.productCode,
-        nameProduct: item.productData ? item.productData.name : ''
+        nameProduct: item.productData ? item.productData.name : '',
+        inputUnit: item.productData ? item.productData.inputUnit : '',
+        outputUnit: item.productData ? item.productData.outputUnit : ''
       })));
       setPagination(parsed.pagination);
       setLoading(false);
