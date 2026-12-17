@@ -5,6 +5,7 @@ const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
 const BillingAreas = React.lazy(() => import("@Views/app/billing/settings/billingAreas"));
 const CashBoxes = React.lazy(() => import("@Views/app/billing/settings/cashBoxes"));
 const PaymentMethods = React.lazy(() => import("@Views/app/billing/settings/paymentMethods"));
+const DiscountPolicy = React.lazy(() => import("@Views/app/billing/settings/discountPolicy"));
 const Discounts = React.lazy(() => import("@Views/app/billing/settings/discounts"));
 
 const BillingSettings = React.lazy(() =>
@@ -34,6 +35,10 @@ const BillingSettingsRoutes = (props) => {
       index
       path="/discounts"
       element={<Discounts setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      index
+      path="/discountPolicy"
+      element={<DiscountPolicy setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route path={`/*`} element={<PageNotFound />} />
   </Routes>
 }

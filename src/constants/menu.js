@@ -285,6 +285,11 @@ const data = [
             label: 'menu.discounts',
             to: `${adminRoot}/billing/settings/discounts`,
           },
+          {
+            icon: 'bi bi-shield-check',
+            label: 'menu.discountPolicy',
+            to: `${adminRoot}/billing/settings/discountPolicy`,
+          },
         ],
       },
       {
@@ -446,6 +451,11 @@ const data = [
             icon: 'iconsminds-coins',
             label: 'menu.costsAndPrices',
             to: `${adminRoot}/inventory/settings/costsAndPrices`,
+          },
+          {
+            icon: 'iconsminds-calculator',
+            label: 'menu.priceSimulator',
+            to: `${adminRoot}/inventory/settings/priceSimulator`,
           }
         ],
       },
