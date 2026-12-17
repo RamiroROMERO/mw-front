@@ -3,7 +3,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import { IntlMessages } from "@Helpers/Utils";
 
 const Modal = (props) => {
-  const { data, setOpen } = props;
+  const { setOpen } = props;
 
   return (
     <>

@@ -1,9 +1,8 @@
-import { Button, Card, CardBody, Col, Row } from 'reactstrap'
+import { Button, Card, CardBody, Row } from 'reactstrap'
 import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import { Checkbox } from '@Components/checkbox'
 import { Colxx } from '@Components/common/CustomBootstrap'
 import { InputField } from '@Components/inputFields'
-import { RadioGroup } from '@Components/radioGroup'
 import { IntlMessages } from '@Helpers/Utils'
 import { SimpleSelect } from '@Components/simpleSelect'
 
@@ -11,7 +10,7 @@ export const Detail = ({formState, accountList, onInputChange, onCompanyChange, 
 
   const {companyId, name, accDepreciation, accCost, status} = formState;
 
-  const {companyIdValid, nameValid, accDepreciationValid, accCostValid} = formValidation;
+  const {companyIdValid, nameValid} = formValidation;
 
   return (
     <>

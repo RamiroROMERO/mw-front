@@ -35,6 +35,7 @@ export default {
       'La orden necesita al menos una línea y un total mayor que 0; máximo 500 líneas.',
       'Una orden más antigua que el límite de días de edición se abre solo para consulta.',
       'Facturación carga la orden desde la pantalla de Facturación; Eliminar exige además el permiso de anular documentos.',
+      'Si una línea tiene un descuento mayor al límite de la Política de Descuentos, debajo del formulario aparece el estado de la aprobación; la orden no se puede facturar hasta que esté aprobada, y editarla la libera.',
     ],
   },
   en: {
@@ -46,6 +47,7 @@ export default {
       'Choose the Payment Method and, if the order is tax exempt, tick Tax-Exempt Order and enter the Exemption No.',
       'In the detail tab press Add to add products, with their quantity, price and discount.',
       'Review the Totals and press Save. Use Print, Send by Email or Search to open a saved order.',
+      'If a line has a discount above the Discount Policy limit, the approval status appears below the form; the order cannot be invoiced until it is approved, and editing it releases the approval.',
       'Delete cancels the order if you have the permission.',
     ],
     fields: [

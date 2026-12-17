@@ -31,7 +31,7 @@ export const useModalNewCustomer = ({ setLoading, setOpen, setCustomer }) => {
       setListCustomerTypes(data);
       console.info(data);
       setLoading(false);
-    }, err => {
+    }, () => {
 
       setLoading(false);
     })

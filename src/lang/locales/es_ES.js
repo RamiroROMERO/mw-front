@@ -7298,6 +7298,8 @@ const esLang = {
   "approval.type.PO": "Orden de compra",
   "approval.type.FUEL": "Orden de combustible",
   "approval.type.TICKET": "Boleta de compra",
+  "approval.type.QUOTE": "Cotización",
+  "approval.type.CPO": "Orden de compra de cliente",
   "approval.waiting": "Esperando al nivel {level} de {levels}: {name}",
   "approval.rejectedReason": "Motivo del rechazo: {reason}",
   "approval.notRequestedYet": "Este monto exige {levels} nivel(es) de aprobación",

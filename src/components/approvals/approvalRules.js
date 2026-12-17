@@ -1,5 +1,5 @@
 // Reglas puras de la interfaz de aprobaciones de compras (SPEC ERP-CRM-18). El servidor es quien decide; esto solo calcula qué botones y textos mostrar.
-export const DOCUMENT_TYPES = ['PO', 'FUEL', 'TICKET'];
+export const DOCUMENT_TYPES = ['PO', 'FUEL', 'TICKET', 'QUOTE', 'CPO'];
 export const REASON_MAX = 200;
 
 const STATUS_COLOR = { pending: 'warning', approved: 'success', rejected: 'danger', none: 'secondary' };

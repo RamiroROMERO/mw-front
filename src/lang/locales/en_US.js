@@ -7301,6 +7301,8 @@ const enLang = {
   "approval.type.PO": "Purchase order",
   "approval.type.FUEL": "Fuel order",
   "approval.type.TICKET": "Purchase ticket",
+  "approval.type.QUOTE": "Quote",
+  "approval.type.CPO": "Customer purchase order",
   "approval.waiting": "Waiting for level {level} of {levels}: {name}",
   "approval.rejectedReason": "Rejection reason: {reason}",
   "approval.notRequestedYet": "This amount requires {levels} approval level(s)",

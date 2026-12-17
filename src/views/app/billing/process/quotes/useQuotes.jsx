@@ -25,6 +25,7 @@ const NO_SETTINGS = { canEditPrice: false, timeQuote: 0, limitDate: null, hasDat
 export const useQuotes = ({ setLoading, setActiveTab, screenControl = {}, canDelete = false }) => {
 
   const [sendForm, setSendForm] = useState(false);
+  const [approvalVersion, setApprovalVersion] = useState(0);
   const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
   const [openMsgDeleteItem, setOpenMsgDeleteItem] = useState(false);
   const [openSeekCustomer, setOpenSeekCustomer] = useState(false);
@@ -131,10 +132,11 @@ export const useQuotes = ({ setLoading, setActiveTab, screenControl = {}, canDel
     if (validInt(id) === 0) {
       request.POST(QUOTES_URL, payload, ({ data }) => {
         onInputChange({ target: { name: 'id', value: data.id } });
+        setApprovalVersion((v) => v + 1);
         setLoading(false);
       }, () => setLoading(false));
     } else {
-      request.PUT(`${QUOTES_URL}/${id}`, payload, () => setLoading(false), () => setLoading(false));
+      request.PUT(`${QUOTES_URL}/${id}`, payload, () => { setApprovalVersion((v) => v + 1); setLoading(false); }, () => setLoading(false));
     }
   };
 
@@ -413,6 +415,7 @@ export const useQuotes = ({ setLoading, setActiveTab, screenControl = {}, canDel
   }, [])
 
   return {
+    approvalVersion,
     formState,
     sellerList,
     storeList,

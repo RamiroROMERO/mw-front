@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AttachmentsPanel from '@Components/attachments/AttachmentsPanel';
+import ApprovalPanel from '@Components/approvals/ApprovalPanel';
 import { Alert, Button, Card, CardBody, Nav, NavItem, NavLink, Row, TabContent, TabPane } from 'reactstrap';
 import classnames from 'classnames';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
@@ -21,7 +22,7 @@ const Content = (props) => {
   // IntlMessages es un hook: se pide siempre arriba, nunca dentro de una condición.
   const lockedText = IntlMessages('page.billingPurchaseOrders.msg.locked');
 
-  const { propsToControlPanel, formState, errors, totals, isLocked, onInputChange, propsToMsgDelete, propsToMsgLoadQuote, propsToMsgDeleteItem, columnDetails, dataDetails, fnAddItem, propsToModalSeekCustomers, propsToModalNewCustomer, propsToModalSeekProducts, propsToModalEditCurrentProduct, propsToModalSeekQuoteToLoad, sellerList, storeList, paymentTypeList, sendForm, propsToModalSeekDocuments, propsToModalSendEmail, propsToModalViewPdf } = usePurchaseOrders({ setLoading, setActiveTab, screenControl, canDelete });
+  const { approvalVersion, propsToControlPanel, formState, errors, totals, isLocked, onInputChange, propsToMsgDelete, propsToMsgLoadQuote, propsToMsgDeleteItem, columnDetails, dataDetails, fnAddItem, propsToModalSeekCustomers, propsToModalNewCustomer, propsToModalSeekProducts, propsToModalEditCurrentProduct, propsToModalSeekQuoteToLoad, sellerList, storeList, paymentTypeList, sendForm, propsToModalSeekDocuments, propsToModalSendEmail, propsToModalViewPdf } = usePurchaseOrders({ setLoading, setActiveTab, screenControl, canDelete });
 
   const { id, date, customerId, customerCode, customerName, customerPhone, customerEmail, customerAddress, sellerId, storeId, paymentTypeId, notes, deliveryTime, isExonerated, exonerationNumber } = formState;
   const { subtotal, discountValue, exoneratedValue, exemptValue, taxedValue, taxValue, total } = totals;
@@ -316,6 +317,7 @@ const Content = (props) => {
                   </ContainerWithLabel>
                 </Colxx>
               </Row>
+              <div className="mt-3"><ApprovalPanel documentType="CPO" documentId={id} refreshKey={approvalVersion} /></div>
               <div className="mt-3"><AttachmentsPanel documentType="CUSTOMER_PO" documentId={id} canUpload={Boolean(screenControl.fnUpdate)} canDelete={Boolean(screenControl.fnDelete)} /></div>
             </CardBody>
           </Card>

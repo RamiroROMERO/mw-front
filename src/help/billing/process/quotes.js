@@ -38,6 +38,7 @@ export default {
       'Si la empresa fija un límite de días de edición, una cotización más antigua se abre solo para consulta (se puede imprimir y enviar, no editar ni eliminar).',
       'Eliminar exige además el permiso de anular documentos.',
       'Puede adjuntar archivos a la cotización una vez guardada, si la empresa tiene conectado Google Drive.',
+      'Si una línea tiene un descuento mayor al límite de la Política de Descuentos, debajo del formulario aparece el estado de la aprobación (pendiente, aprobada o rechazada); la cotización no se puede facturar hasta que esté aprobada. Editarla después de aprobada la libera y hay que pedir la aprobación de nuevo.',
     ],
   },
   en: {
@@ -78,6 +79,7 @@ export default {
       'If the company sets a limit of edit days, an older quote opens for consultation only (it can be printed and sent, not edited or deleted).',
       'Delete also requires the permission to cancel documents.',
       'You can attach files to the quote once it is saved, if the company has Google Drive connected.',
+      'If a line has a discount above the Discount Policy limit, the approval status (pending, approved or rejected) appears below the form; the quote cannot be invoiced until it is approved. Editing it after approval releases it and approval must be requested again.',
     ],
   },
 };
