@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useIntl } from 'react-intl';
 import { Button, Card, CardBody, Input, Modal, ModalBody, ModalFooter, ModalHeader, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
@@ -5,6 +6,8 @@ import { InputField } from '@Components/inputFields';
 import DateCalendar from '@Components/dateCalendar';
 import { getPrivilegeData } from '@Helpers/Utils';
 import { useCollections } from './useCollections';
+import { useReminders } from './useReminders';
+import RemindersPanel from './RemindersPanel';
 import { TYPES, canCancel, canResolve, rowPromise, statusId, typeId } from './collectionRules';
 
 // Cobranza asistida (SPEC ERP-CRM-16). Un solo `useIntl` por componente: los textos nunca se piden dentro de condiciones.
@@ -18,6 +21,8 @@ const Collections = ({ setLoading }) => {
   const intl = useIntl();
   const t = (id, values) => intl.formatMessage({ id }, values);
   const c = useCollections({ setLoading });
+  const rem = useReminders({ setLoading });
+  useEffect(() => { rem.loadDso(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const money = (v) => c.formatNumber(Number(v) || 0);
   const canRegister = Boolean(getPrivilegeData('01.02.014')?.fnCreate);
   const canChange = Boolean(getPrivilegeData('01.02.014')?.fnUpdate);
@@ -35,6 +40,7 @@ const Collections = ({ setLoading }) => {
         <Stat label={t('page.collections.summary.pending')} value={summary.promisesPending} />
         <Stat label={t('page.collections.summary.today')} value={summary.actionsToday} />
       </Row>
+      <RemindersPanel r={rem} money={money} />
       <Row className="mb-3">
         <Colxx xxs="12" md="5"><InputField name="search" label="page.collections.input.search" value={c.filters.search} onChange={c.onFilterChange} maxLength={60} /></Colxx>
         <Colxx xxs="6" md="3"><InputField name="minDays" label="page.collections.input.minDays" value={c.filters.minDays} onChange={c.onFilterChange} type="number" min="0" /></Colxx>

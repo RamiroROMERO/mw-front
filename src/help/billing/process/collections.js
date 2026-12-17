@@ -27,6 +27,9 @@ export default {
       'La lista se ordena por el saldo vencido de cada tramo, dando más peso a los más antiguos.',
       'Las promesas vencidas se marcan como cumplidas o incumplidas al consultar, según lo cobrado entre la gestión y la fecha prometida.',
       'Una gestión anulada queda visible en la bitácora pero deja de contar.',
+      'Recordatorios de cobro: en el botón «Recordatorios de cobro» se configuran 3 niveles por días de atraso, se ve la vista previa de lo que se enviará hoy y la bitácora. Se envía al correo de pagos del cliente (o al principal) y no se envía a quien tiene promesa de pago vigente.',
+      'El correo automático sale cada día a las 8:00 si los recordatorios están activos; «Enviar ahora» exige el permiso Enviar Recordatorios de Cobro. Un cliente puede marcarse como «No enviar correos».',
+      'El DSO mide los días promedio que tarda la cartera en cobrarse; el DSO vencido considera solo lo vencido.',
     ],
   },
   en: {
@@ -56,6 +59,9 @@ export default {
       'The list is sorted by the overdue balance of each aging bucket, giving more weight to the oldest.',
       'Overdue promises are marked kept or broken when consulted, according to what was collected between the action and the promised date.',
       'A cancelled action stays visible in the log but stops counting.',
+      'Collection reminders: use the «Collection reminders» button to set up 3 levels by days overdue, see today\'s preview and the log. Mail goes to the customer\'s payment email (or the main one) and is not sent to customers with an open payment promise.',
+      'The automatic email goes out every day at 8:00 when reminders are on; «Send now» requires the Send Collection Reminders permission. A customer can be marked «Do not email».',
+      'DSO measures the average days the receivables take to be collected; overdue DSO considers only what is overdue.',
     ],
   },
 };
