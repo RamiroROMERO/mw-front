@@ -15,6 +15,8 @@ const useDiscountPolicy = ({ setLoading }) => {
   const [sellerId, setSellerId] = useState(0);
   const [percent, setPercent] = useState('');
   const [sendForm, setSendForm] = useState(false);
+  const [toRemove, setToRemove] = useState(null);
+  const [openConfirm, setOpenConfirm] = useState(false);
 
   const fnGet = () => {
     setLoading(true);
@@ -39,12 +41,18 @@ const useDiscountPolicy = ({ setLoading }) => {
 
   const fnEdit = (row) => { setSellerId(Number(row.sellerId)); setPercent(String(row.maxPercent)); setSendForm(false); };
 
-  const fnRemove = (row) => {
+  const fnAskRemove = (row) => { setToRemove(row); setOpenConfirm(true); };
+
+  const fnRemove = () => {
+    if (!toRemove) return;
+    setOpenConfirm(false);
     setLoading(true);
-    request.DELETE(`billing/settings/discountPolicy/${row.sellerId}`, () => fnGet(), () => setLoading(false));
+    request.DELETE(`billing/settings/discountPolicy/${toRemove.sellerId}`, () => { setToRemove(null); fnGet(); }, () => setLoading(false));
   };
 
-  return { rows, sellers, sellerId, setSellerId, percent, setPercent, sendForm, fnSave, fnEdit, fnRemove };
+  const propsToMsgDelete = { open: openConfirm, setOpen: setOpenConfirm, fnOnOk: fnRemove, title: 'alert.question.title' };
+
+  return { rows, sellers, sellerId, setSellerId, percent, setPercent, sendForm, fnSave, fnEdit, fnAskRemove, propsToMsgDelete };
 };
 
 export default useDiscountPolicy;

@@ -1,6 +1,7 @@
 import { useIntl } from 'react-intl';
 import { Card, CardBody, Row, Button, Table, Input } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
+import Confirmation from '@Containers/ui/confirmationMsg';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import useDiscountPolicy, { validatePolicy } from './useDiscountPolicy';
 
@@ -8,7 +9,7 @@ import useDiscountPolicy, { validatePolicy } from './useDiscountPolicy';
 const DiscountPolicy = ({ setLoading }) => {
   const intl = useIntl();
   const t = (id) => intl.formatMessage({ id });
-  const { rows, sellers, sellerId, setSellerId, percent, setPercent, sendForm, fnSave, fnEdit, fnRemove } = useDiscountPolicy({ setLoading });
+  const { rows, sellers, sellerId, setSellerId, percent, setPercent, sendForm, fnSave, fnEdit, fnAskRemove, propsToMsgDelete } = useDiscountPolicy({ setLoading });
   const error = sendForm ? validatePolicy(percent) : null;
   const options = [{ value: 0, label: t('discountPolicy.global') }, ...sellers];
 
@@ -42,7 +43,7 @@ const DiscountPolicy = ({ setLoading }) => {
                   <td className="text-end">{Number(r.maxPercent).toFixed(2)}</td>
                   <td className="text-end">
                     <Button size="xs" color="warning" className="me-1" onClick={() => fnEdit(r)}><i className="simple-icon-pencil" /></Button>
-                    <Button size="xs" color="danger" onClick={() => fnRemove(r)}><i className="simple-icon-trash" /></Button>
+                    <Button size="xs" color="danger" onClick={() => fnAskRemove(r)}><i className="simple-icon-trash" /></Button>
                   </td>
                 </tr>
               ))}
@@ -50,6 +51,7 @@ const DiscountPolicy = ({ setLoading }) => {
           </Table>
         </CardBody></Card>
       </Colxx>
+      <Confirmation {...propsToMsgDelete} />
     </Row>
   );
 };
