@@ -39,7 +39,7 @@ const usePriceSimulator = ({ setLoading }) => {
     setLoading(true);
     request.GET(`inventory/settings/priceSimulator/simulate?${qs(buildParams(form))}`, (resp) => {
       setResult(resp.data); setExcluded(new Set()); setLoading(false);
-    }, () => setLoading(false));
+    }, (err) => { setLoading(false); notifyError(err); });
   };
 
   const toggleExcluded = (distId) => setExcluded((s) => { const n = new Set(s); if (n.has(distId)) n.delete(distId); else n.add(distId); return n; });

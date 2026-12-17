@@ -19,7 +19,7 @@ const DiscountPolicy = ({ setLoading }) => {
           <p className="text-muted">{t('discountPolicy.note')}</p>
           <Row>
             <Colxx xxs="12" md="5">
-              <SearchSelect label={t('discountPolicy.seller')} name="sellerId" inputValue={sellerId} options={options} onChange={(e) => setSellerId(Number(e.target.value) || 0)} />
+              <SearchSelect label="discountPolicy.seller" name="sellerId" inputValue={sellerId} options={options} onChange={(e) => setSellerId(Number(e.target.value) || 0)} />
             </Colxx>
             <Colxx xxs="12" md="4">
               <label className="form-label">{t('discountPolicy.percent')} *</label>

@@ -23,10 +23,10 @@ const PriceSimulator = ({ setLoading }) => {
         <Card className="mb-3"><CardBody>
           <Row>
             <Colxx xxs="12" md="3">
-              <SearchSelect label={t('priceSimulator.type')} name="typeId" inputValue={form.typeId} options={typeOptions} onChange={(e) => s.onChange('typeId', Number(e.target.value) || 0)} />
+              <SearchSelect label="priceSimulator.type" name="typeId" inputValue={form.typeId} options={typeOptions} onChange={(e) => s.onChange('typeId', Number(e.target.value) || 0)} />
             </Colxx>
             <Colxx xxs="12" md="3">
-              <SearchSelect label={t('priceSimulator.brand')} name="tradeId" inputValue={form.tradeId} options={tradeOptions} onChange={(e) => s.onChange('tradeId', Number(e.target.value) || 0)} />
+              <SearchSelect label="priceSimulator.brand" name="tradeId" inputValue={form.tradeId} options={tradeOptions} onChange={(e) => s.onChange('tradeId', Number(e.target.value) || 0)} />
             </Colxx>
             <Colxx xxs="12" md="3">
               <FormGroup><Label>{t('priceSimulator.product')}</Label>
