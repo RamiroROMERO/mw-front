@@ -688,6 +688,11 @@ const data = [
             to: `${adminRoot}/accounting/process/loans`,
           },
           {
+            icon: 'bi bi-graph-up-arrow',
+            label: 'menu.cashFlowProjection',
+            to: `${adminRoot}/accounting/process/cashFlowProjection`,
+          },
+          {
             icon: 'bi bi-clipboard-check',
             label: 'menu.accountReconciliation',
             to: `${adminRoot}/accounting/process/accountReconciliation`,

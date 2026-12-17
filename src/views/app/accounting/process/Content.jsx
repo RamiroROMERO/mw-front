@@ -103,6 +103,16 @@ const Process = () => {
           { replace: true }
         );
       }
+    },{
+      id: 11,
+      icon: "large-icon bi bi-graph-up-arrow",
+      title: "menu.cashFlowProjection",
+      fnOnclick: () => {
+        navigate(
+          `${adminRoot}/accounting/process/cashFlowProjection`,
+          { replace: true }
+        );
+      }
     }
   ]
   return (
