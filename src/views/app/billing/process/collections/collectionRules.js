@@ -67,3 +67,28 @@ export const typeId = (type) => `page.collections.type.${TYPES.includes(type) ? 
 export const statusId = (status) => `page.collections.status.${['open', 'kept', 'broken', 'cancelled'].includes(status) ? status : 'open'}`;
 export const canCancel = (action) => action.status !== 'cancelled';
 export const canResolve = (action) => action.type === 'promise' && action.status === 'open';
+
+// Contacto del cliente (mismas reglas del back: modules/billing/collections/collectionRules.js).
+export const CONTACT_FIELDS = {
+  phone: 60, phone2: 45, address: 200,
+  purchaseContactName: 50, purchaseContactPosition: 50, purchaseContactPhone: 50, purchaseContactMobile: 50, purchaseContactEmail: 50,
+  paymentContactName: 50, paymentContactPosition: 50, paymentContactPhone: 50, paymentContactMobile: 50, paymentContactEmail: 50,
+};
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const emptyContact = () => Object.keys(CONTACT_FIELDS).reduce((acc, k) => ({ ...acc, [k]: '' }), {});
+export const formFromContact = (data = {}) => Object.keys(CONTACT_FIELDS).reduce((acc, k) => ({ ...acc, [k]: String(data?.[k] ?? '') }), {});
+export const validateContact = (form = {}) => {
+  const errors = {};
+  Object.entries(CONTACT_FIELDS).forEach(([field, max]) => {
+    const value = String(form[field] ?? '').trim();
+    if (value.length > max) errors[field] = 'page.collections.contact.error.max';
+    else if (field.endsWith('Email') && value && !EMAIL_RE.test(value)) errors[field] = 'page.collections.contact.error.email';
+  });
+  return errors;
+};
+// Solo se envían los campos que cambiaron respecto a lo cargado.
+export const buildContactPayload = (form = {}, original = {}) => Object.keys(CONTACT_FIELDS).reduce((acc, k) => {
+  const value = String(form[k] ?? '').trim();
+  return value === String(original?.[k] ?? '').trim() ? acc : { ...acc, [k]: value };
+}, {});
+export const hasContactInfo = (data = {}) => Object.keys(CONTACT_FIELDS).some((k) => String(data?.[k] ?? '').trim() !== '');

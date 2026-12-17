@@ -305,6 +305,7 @@
     "closing.notLast",
     "collection.alreadyCancelled",
     "collection.cancel.reason.required",
+    "collection.contact.invalid",
     "collection.notFound",
     "collection.notes.invalid",
     "collection.promise.invalid",

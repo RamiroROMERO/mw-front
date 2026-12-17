@@ -6,7 +6,8 @@ export default {
     steps: [
       'Revise los indicadores de arriba: clientes a cobrar, saldo vencido, promesas incumplidas, para hoy y pendientes, y gestiones de hoy.',
       'Si lo necesita, filtre la lista por cliente (nombre o RTN), días mínimos de atraso o código de vendedor y pulse Actualizar.',
-      'Pulse Gestionar en el cliente al que va a cobrar; se abre su bitácora.',
+      'Pulse Gestionar en el cliente al que va a cobrar; se abre su bitácora, con un resumen de sus datos de contacto (teléfonos, contactos de compras y de pagos, correos y dirección).',
+      'Pulse Cliente para ver y corregir los datos de contacto del cliente (teléfonos, personas de contacto, correos y dirección) sin salir de Cobranza; necesita permiso de modificar.',
       'Elija el tipo de gestión, la fecha, la persona contactada y escriba una nota; si es una promesa de pago indique la fecha y el monto prometidos.',
       'Pulse Registrar gestión. Cuando llegue la fecha de una promesa abierta puede marcarla Cumplida o Incumplida (el sistema también la marca solo según lo cobrado).',
       'Para corregir un error use Anular en la gestión e indique el motivo: las gestiones no se borran.',
@@ -38,7 +39,8 @@ export default {
     steps: [
       'Review the indicators at the top: customers to collect, overdue balance, broken promises, promises due today and pending, and actions today.',
       'If needed, filter the list by customer (name or tax ID), minimum days overdue or seller code and press Refresh.',
-      'Press Manage on the customer you are going to collect from; their log opens.',
+      'Press Manage on the customer you are going to collect from; their log opens, with a summary of their contact data (phones, purchasing and payments contacts, emails and address).',
+      'Press Customer to view and correct the customer contact data (phones, contact persons, emails and address) without leaving Collections; it needs the update permission.',
       'Choose the action type, the date, the person contacted and write a note; for a payment promise enter the promised date and amount.',
       'Press Register action. When the date of an open promise arrives you can mark it Kept or Broken (the system also marks it by itself according to what was collected).',
       'To fix a mistake use Cancel action on the entry and give the reason: actions are never deleted.',

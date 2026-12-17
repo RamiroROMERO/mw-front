@@ -61,3 +61,20 @@ describe('cola', () => {
     expect(canResolve({ type: 'promise', status: 'kept' })).toBe(false);
   });
 });
+
+import { buildContactPayload, hasContactInfo, validateContact } from './collectionRules';
+
+describe('contacto del cliente', () => {
+  test('valida correo y largo', () => {
+    expect(validateContact({ purchaseContactEmail: 'malo' }).purchaseContactEmail).toBeTruthy();
+    expect(validateContact({ phone: 'x'.repeat(61) }).phone).toBeTruthy();
+    expect(validateContact({ paymentContactEmail: 'a@b.com', phone: '2222' })).toEqual({});
+  });
+  test('solo envía lo que cambió', () => {
+    expect(buildContactPayload({ phone: '3333', phone2: ' ' }, { phone: '2222', phone2: '' })).toEqual({ phone: '3333' });
+  });
+  test('hasContactInfo', () => {
+    expect(hasContactInfo({ phone: '' })).toBe(false);
+    expect(hasContactInfo({ phone: '1' })).toBe(true);
+  });
+});

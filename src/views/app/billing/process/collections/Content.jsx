@@ -5,10 +5,13 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import DateCalendar from '@Components/dateCalendar';
 import { getPrivilegeData } from '@Helpers/Utils';
+import { showDate } from '@Helpers/companyDate';
 import { useCollections } from './useCollections';
 import { useReminders } from './useReminders';
 import RemindersPanel from './RemindersPanel';
-import { TYPES, canCancel, canResolve, rowPromise, statusId, typeId } from './collectionRules';
+import CustomerContactModal from './CustomerContactModal';
+import { useCustomerContact } from './useCustomerContact';
+import { TYPES, hasContactInfo, canCancel, canResolve, rowPromise, statusId, typeId } from './collectionRules';
 
 // Cobranza asistida (SPEC ERP-CRM-16). Un solo `useIntl` por componente: los textos nunca se piden dentro de condiciones.
 const Stat = ({ label, value, level }) => (
@@ -22,6 +25,7 @@ const Collections = ({ setLoading }) => {
   const t = (id, values) => intl.formatMessage({ id }, values);
   const c = useCollections({ setLoading });
   const rem = useReminders({ setLoading });
+  const contact = useCustomerContact({ setLoading, onSaved: () => c.fnRefresh() });
   useEffect(() => { rem.loadDso(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const money = (v) => c.formatNumber(Number(v) || 0);
   const canRegister = Boolean(getPrivilegeData('01.02.014')?.fnCreate);
@@ -69,12 +73,15 @@ const Collections = ({ setLoading }) => {
                       <td className="text-end fw-bold">{money(row.overdueTotal)}</td>
                       <td className="text-end">{row.overdueCount}</td>
                       <td className="text-end">{row.maxDays}</td>
-                      <td>{row.lastActionDate || '-'}{row.actions > 0 && <small className="text-muted"> ({row.actions})</small>}</td>
+                      <td>{row.lastActionDate ? showDate(row.lastActionDate) : '-'}{row.actions > 0 && <small className="text-muted"> ({row.actions})</small>}</td>
                       <td>
                         <span className={`badge bg-${promise.level}`}>{t(`page.collections.promise.${promise.code}`)}</span>
-                        {promise.code === 'open' && <div className="small">{promise.date} · {money(promise.amount)}</div>}
+                        {promise.code === 'open' && <div className="small">{showDate(promise.date)} · {money(promise.amount)}</div>}
                       </td>
-                      <td className="text-end"><Button color="primary" size="xs" onClick={() => c.openCustomer(row)}>{t('page.collections.button.manage')}</Button></td>
+                      <td className="text-end text-nowrap">
+                        <Button color="primary" size="xs" className="me-1" onClick={() => { c.openCustomer(row); contact.load(row.customerId); }}>{t('page.collections.button.manage')}</Button>
+                        <Button color="info" size="xs" title={t('page.collections.button.customer')} onClick={() => contact.load(row.customerId, { edit: true })}><i className="bi bi-person-lines-fill" /> {t('page.collections.button.customer')}</Button>
+                      </td>
                     </tr>
                   );
                 })}
@@ -122,9 +129,9 @@ const Collections = ({ setLoading }) => {
                 {c.actions.length === 0 && <tr><td className="text-muted">{t('page.collections.modal.none')}</td></tr>}
                 {c.actions.map((a) => (
                   <tr key={a.id} className={a.status === 'cancelled' ? 'text-muted text-decoration-line-through' : ''}>
-                    <td className="text-nowrap">{a.actionDate}</td>
+                    <td className="text-nowrap">{showDate(a.actionDate)}</td>
                     <td>{t(typeId(a.type))}</td>
-                    <td>{a.notes}{a.contactName ? <small className="text-muted"> · {a.contactName}</small> : null}{a.type === 'promise' && <div className="small">{a.promiseDate} · {money(a.promiseAmount)} · <b>{t(statusId(a.status))}</b></div>}</td>
+                    <td>{a.notes}{a.contactName ? <small className="text-muted"> · {a.contactName}</small> : null}{a.type === 'promise' && <div className="small">{showDate(a.promiseDate)} · {money(a.promiseAmount)} · <b>{t(statusId(a.status))}</b></div>}</td>
                     <td className="text-muted small">{a.userName}</td>
                     <td className="text-end text-nowrap">
                       {canChange && canResolve(a) && (<>
@@ -138,9 +145,37 @@ const Collections = ({ setLoading }) => {
               </tbody>
             </table>
           </div>
+          <div className="border p-2 mt-3 small" style={{ borderRadius: '3px' }}>
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <b>{t('page.collections.contact.title')}</b>
+              {contact.info && <Button color="link" size="xs" className="p-0" onClick={contact.openEdit}><i className="bi bi-pencil" /> {t('page.collections.contact.edit')}</Button>}
+            </div>
+            {!contact.info && <span className="text-muted">...</span>}
+            {contact.info && !hasContactInfo(contact.info) && <span className="text-muted">{t('page.collections.contact.empty')}</span>}
+            {contact.info && hasContactInfo(contact.info) && (
+              <Row>
+                <Colxx xxs="12" md="4">
+                  {contact.info.phone && <div><i className="bi bi-telephone" /> {contact.info.phone}</div>}
+                  {contact.info.phone2 && <div><i className="bi bi-telephone" /> {contact.info.phone2}</div>}
+                  {contact.info.address && <div className="text-muted">{contact.info.address}</div>}
+                </Colxx>
+                {[['purchase', 'purchaseContact'], ['payment', 'paymentContact']].map(([key, p]) => (contact.info[`${p}Name`] || contact.info[`${p}Phone`] || contact.info[`${p}Mobile`] || contact.info[`${p}Email`]) && (
+                  <Colxx xxs="12" md="4" key={key}>
+                    <div className="fw-bold">{t(`page.collections.contact.group.${key}`)}</div>
+                    <div>{contact.info[`${p}Name`]}{contact.info[`${p}Position`] ? ` (${contact.info[`${p}Position`]})` : ''}</div>
+                    {contact.info[`${p}Phone`] && <div><i className="bi bi-telephone" /> {contact.info[`${p}Phone`]}</div>}
+                    {contact.info[`${p}Mobile`] && <div><i className="bi bi-phone" /> {contact.info[`${p}Mobile`]}</div>}
+                    {contact.info[`${p}Email`] && <div><i className="bi bi-envelope" /> {contact.info[`${p}Email`]}</div>}
+                  </Colxx>
+                ))}
+              </Row>
+            )}
+          </div>
         </ModalBody>
         <ModalFooter><Button color="secondary" onClick={c.closeCustomer}>{t('page.collections.button.close')}</Button></ModalFooter>
       </Modal>
+
+      <CustomerContactModal contact={contact} canChange={canChange} />
 
       <Modal isOpen={Boolean(c.cancelTarget)} toggle={() => c.setCancelTarget(null)}>
         <ModalHeader toggle={() => c.setCancelTarget(null)}>{t('page.collections.cancel.title')}</ModalHeader>
