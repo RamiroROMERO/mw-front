@@ -314,6 +314,11 @@ const data = [
             to: `${adminRoot}/billing/process/pipeline`,
           },
           {
+            icon: 'iconsminds-coins',
+            label: 'menu.commissions',
+            to: `${adminRoot}/billing/process/commissions`,
+          },
+          {
             icon: 'iconsminds-box-with-folders',
             label: 'menu.quotes',
             to: `${adminRoot}/billing/process/quotes`,

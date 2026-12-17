@@ -5,6 +5,7 @@ const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
 const Customers = React.lazy(() => import("@Views/app/billing/process/customers"));
 const Customer360 = React.lazy(() => import("@Views/app/billing/process/customer360"));
 const Collections = React.lazy(() => import("@Views/app/billing/process/collections"));
+const Commissions = React.lazy(() => import("@Views/app/billing/process/commissions"));
 const Pipeline = React.lazy(() => import("@Views/app/billing/process/pipeline"));
 const Invoicing = React.lazy(() => import("@Views/app/billing/process/invoicing"));
 const PointSales = React.lazy(() => import("@Views/app/billing/process/pointSales"));
