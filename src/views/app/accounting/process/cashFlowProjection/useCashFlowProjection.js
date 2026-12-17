@@ -13,6 +13,7 @@ export const useCashFlowProjection = ({ setLoading }) => {
   const [tab, setTab] = useState('projection');
   const [date, setDate] = useState(todayLocal());
   const [dateError, setDateError] = useState('');
+  const [accountFormat, setAccountFormat] = useState(''); // formato del catálogo de cuentas (cont_ctas_set)
   const [projection, setProjection] = useState(normalizeProjection(null));
   const [adjustments, setAdjustments] = useState([]);
   const [comparison, setComparison] = useState([]);
@@ -34,6 +35,7 @@ export const useCashFlowProjection = ({ setLoading }) => {
   };
 
   useEffect(() => {
+    request.GET('accounting/settings/accountants/format', (resp) => setAccountFormat(resp.data?.format || ''), () => { });
     load(date);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -78,5 +80,5 @@ export const useCashFlowProjection = ({ setLoading }) => {
     request.GETPdf(`${BASE_PATH}/export`, params, 'Flujo de Caja Proyectado.xlsx', (err) => { setLoading(false); notifyError(err, 'page.cashFlowProjection.msg.exportError'); }, 'GET', () => setLoading(false));
   };
 
-  return { tab, setTab, date, setDate, dateError, projection, adjustments, comparison, load, documents, setDocuments, openDocuments, editing, setEditing, openNew, openEdit, changeField, saveAdjustment, confirmDelete, setConfirmDelete, deleteAdjustment, takeSnapshot, exportReport, canAdjust, propsToModalViewPdf };
+  return { accountFormat, tab, setTab, date, setDate, dateError, projection, adjustments, comparison, load, documents, setDocuments, openDocuments, editing, setEditing, openNew, openEdit, changeField, saveAdjustment, confirmDelete, setConfirmDelete, deleteAdjustment, takeSnapshot, exportReport, canAdjust, propsToModalViewPdf };
 };

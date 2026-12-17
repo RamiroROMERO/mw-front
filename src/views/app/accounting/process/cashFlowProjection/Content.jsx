@@ -8,6 +8,7 @@ import DateCalendar from '@Components/dateCalendar';
 import ViewModal from '@Components/modal';
 import { showDate } from '@Helpers/companyDate';
 import { formatNumber } from '@Helpers/Utils';
+import { formatAccountCode } from '@Helpers/accountFormat';
 import { useCashFlowProjection } from './useCashFlowProjection';
 import { DIRECTIONS, sourceTotalClass, isNegative } from './cashFlowProjectionRules';
 
@@ -89,7 +90,7 @@ const CashFlowProjection = ({ setLoading }) => {
           <Table size="sm" bordered>
             <thead><tr><th>{tx('page.cashFlowProjection.column.bank')}</th><th>{tx('page.cashFlowProjection.column.account')}</th><th className="text-end">{tx('page.cashFlowProjection.column.balance')}</th></tr></thead>
             <tbody>
-              {projection.banks.map((b) => <tr key={b.code}><td>{b.name}{b.missingAccount && <Badge color="warning" className="ms-2">{tx('page.cashFlowProjection.badge.noAccount')}</Badge>}</td><td>{b.accountNumber}</td><td className={classnames('text-end', sourceTotalClass(b.balance))}>{money(b.balance)}</td></tr>)}
+              {projection.banks.map((b) => <tr key={b.code}><td>{b.name}{b.missingAccount && <Badge color="warning" className="ms-2">{tx('page.cashFlowProjection.badge.noAccount')}</Badge>}</td><td>{formatAccountCode(b.accountNumber, h.accountFormat)}</td><td className={classnames('text-end', sourceTotalClass(b.balance))}>{money(b.balance)}</td></tr>)}
               <tr className="table-secondary"><td colSpan="2"><b>{tx('page.cashFlowProjection.column.total')}</b></td><td className="text-end"><b>{money(projection.bankTotal)}</b></td></tr>
             </tbody>
           </Table>
