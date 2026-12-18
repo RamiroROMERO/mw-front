@@ -77,7 +77,7 @@ const Content = ({ setLoading }) => {
   );
 
   const editModal = e && (
-    <Modal isOpen toggle={() => h.setEditing(null)} size="xl" backdrop="static" style={{ maxWidth: '98vw' }}>
+    <Modal isOpen toggle={() => h.setEditing(null)} fullscreen backdrop="static">
       <ModalHeader toggle={() => h.setEditing(null)}>
         {detail.name} ({detail.year})
         <Badge className="ms-2" color={stateColor(detail.state)}>{tx(`page.budgetPlanning.state.${detail.state}`)}</Badge>
@@ -90,7 +90,7 @@ const Content = ({ setLoading }) => {
           <h6 className="mb-0">{tx('page.budgetPlanning.section.lines')}</h6>
           {editable && <Button size="xs" color="primary" outline onClick={h.addLine}>{tx('page.budgetPlanning.button.addLine')}</Button>}
         </div>
-        <div style={{ overflowX: 'auto' }}>
+        <div style={{ overflowX: 'auto', minHeight: 420 }}>
           <Table size="sm">
             <thead>
               <tr>
