@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { request, buildUrl } from '@Helpers/core';
+import { request, buildUrl, notifyError } from '@Helpers/core';
 import { getPrivilegeData } from '@Helpers/Utils';
 import createNotification from '@Containers/ui/Notifications';
 import { buildAccountOption } from '@Helpers/accountOptions';
-import { BASE_PATH, ACCOUNTS_PATH, EMPTY_VERSION, emptyLine, validateVersion, validateLines, buildCreatePayload, buildLinesPayload, linesFromDetail, filterResultAccounts, normalizeList, normalizeDetail, comparisonRequest } from './budgetPlanningRules';
+import { useReportPdfPreview } from '@Hooks';
+import { BASE_PATH, ACCOUNTS_PATH, EMPTY_VERSION, emptyLine, validateVersion, validateLines, buildCreatePayload, buildLinesPayload, linesFromDetail, filterResultAccounts, normalizeList, normalizeDetail, comparisonRequest, comparisonExportRequest } from './budgetPlanningRules';
 
 // Presupuesto por versiones (SPEC v2-211-sr): lista por año, captura de líneas, flujo enviar / oficializar / reabrir y comparación contra lo real.
 export const useBudgetPlanning = ({ setLoading }) => {
@@ -85,7 +86,18 @@ export const useBudgetPlanning = ({ setLoading }) => {
     setLoading(true);
     request.GET(buildUrl(url, params), (resp) => { setLoading(false); setComparison({ versionId, month, data: resp?.data || null }); }, () => setLoading(false));
   };
+  // PDF con vista previa (visor) y Excel con descarga directa: ambos de la misma comparación, en memoria.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'page.budgetPlanning.msg.reportError' });
+  const printComparison = () => {
+    const { url, params } = comparisonExportRequest('pdf', year, comparison.versionId, comparison.month);
+    previewReport(url, params, 'GET');
+  };
+  const exportComparison = () => {
+    const { url, params } = comparisonExportRequest('xlsx', year, comparison.versionId, comparison.month);
+    setLoading(true);
+    request.GETPdf(url, params, 'PresupuestoVsReal.xlsx', (err) => { setLoading(false); notifyError(err, 'page.budgetPlanning.msg.reportError'); }, 'GET', () => setLoading(false));
+  };
   const openComparison = (row) => runComparison(row.id, new Date().getMonth() + 1);
 
-  return { canOfficial, canDelete, canCompare, year, changeYear, accounts, rows, creating, setCreating, openNew, changeNew, saveNew, editing, setEditing, openDetail, changeLine, addLine, removeLine, saveLines, confirm, setConfirm, doConfirm, comparison, setComparison, runComparison, openComparison };
+  return { canOfficial, canDelete, canCompare, year, changeYear, accounts, rows, creating, setCreating, openNew, changeNew, saveNew, editing, setEditing, openDetail, changeLine, addLine, removeLine, saveLines, confirm, setConfirm, doConfirm, comparison, setComparison, runComparison, openComparison, printComparison, exportComparison, propsToModalViewPdf };
 };

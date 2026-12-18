@@ -64,4 +64,5 @@ export const stateColor = (state) => ({ DRAFT: 'secondary', SUBMITTED: 'warning'
 export const filterResultAccounts = (items) => (items || []).filter((a) => RESULT_TYPES.includes(a.tipocta) && Number(a.opera) === 1);
 export const normalizeList = (resp) => (Array.isArray(resp?.data) ? resp.data : []);
 export const normalizeDetail = (resp) => resp?.data || null;
+export const comparisonExportRequest = (kind, year, versionId, month) => ({ url: `${BASE_PATH}/comparison/${kind}`, params: { year, versionId, month } });
 export const comparisonRequest = (year, versionId, month) => ({ url: `${BASE_PATH}/comparison`, params: { year, versionId, month } });

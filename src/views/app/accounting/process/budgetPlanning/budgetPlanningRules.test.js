@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateVersion, validateLines, lineTotal, linesTotal, emptyLine, buildCreatePayload, buildLinesPayload, canMakeOfficial, canReopen, filterResultAccounts, stateColor } from './budgetPlanningRules';
+import { validateVersion, validateLines, lineTotal, linesTotal, emptyLine, buildCreatePayload, buildLinesPayload, canMakeOfficial, canReopen, filterResultAccounts, stateColor, comparisonExportRequest } from './budgetPlanningRules';
 
 describe('budgetPlanningRules', () => {
   it('valida la versión', () => {
@@ -29,5 +29,9 @@ describe('budgetPlanningRules', () => {
     expect(canReopen({ state: 'APPROVED', isOfficial: true })).toBe(false);
     expect(stateColor('SUPERSEDED')).toBe('dark');
     expect(filterResultAccounts([{ tipocta: 'Gastos', opera: 1 }, { tipocta: 'Activo', opera: 1 }, { tipocta: 'Gastos', opera: 0 }])).toHaveLength(1);
+  });
+  it('arma la petición del PDF y del Excel de la comparación con los mismos filtros', () => {
+    expect(comparisonExportRequest('pdf', 2031, 7, 6)).toEqual({ url: expect.stringMatching(/comparison\/pdf$/), params: { year: 2031, versionId: 7, month: 6 } });
+    expect(comparisonExportRequest('xlsx', 2031, 7, 6).url).toMatch(/comparison\/xlsx$/);
   });
 });

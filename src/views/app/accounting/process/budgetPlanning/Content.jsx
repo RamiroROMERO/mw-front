@@ -3,6 +3,7 @@ import { useIntl } from 'react-intl';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
+import ViewModal from '@Components/modal';
 import { formatNumber } from '@Helpers/Utils';
 import { useBudgetPlanning } from './useBudgetPlanning';
 import { MONTHS, canMakeOfficial, canReopen, canSubmit, isEditable, lineTotal, linesTotal, stateColor } from './budgetPlanningRules';
@@ -153,7 +154,11 @@ const Content = ({ setLoading }) => {
           {cmp.data?.totals && <tfoot><tr><th>{tx('page.budgetPlanning.col.total')}</th><th className="text-end">{money(cmp.data.totals.budget)}</th><th className="text-end">{money(cmp.data.totals.real)}</th><th className="text-end">{money(cmp.data.totals.variance)}</th><td /></tr></tfoot>}
         </Table>
       </ModalBody>
-      <ModalFooter><Button color="secondary" outline onClick={() => h.setComparison(null)}>{tx('page.budgetPlanning.button.close')}</Button></ModalFooter>
+      <ModalFooter>
+        <Button color="primary" outline onClick={h.printComparison}>{tx('page.budgetPlanning.button.pdf')}</Button>
+        <Button color="success" outline onClick={h.exportComparison}>{tx('page.budgetPlanning.button.excel')}</Button>
+        <Button color="secondary" outline onClick={() => h.setComparison(null)}>{tx('page.budgetPlanning.button.close')}</Button>
+      </ModalFooter>
     </Modal>
   );
 
@@ -163,6 +168,7 @@ const Content = ({ setLoading }) => {
       {newModal}
       {editModal}
       {compareModal}
+      <ViewModal {...h.propsToModalViewPdf} />
       {h.confirm && (
         <Modal isOpen toggle={() => h.setConfirm(null)}>
           <ModalHeader>{tx(`page.budgetPlanning.confirm.${h.confirm.kind}Title`)}</ModalHeader>

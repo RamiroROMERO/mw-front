@@ -8,7 +8,7 @@ export default {
       'Abra la versión, agregue las cuentas y escriba el monto de cada mes; Guardar conserva el borrador.',
       'Enviar a aprobación guarda las líneas y deja la versión sin edición hasta que se apruebe.',
       'Con la versión aprobada, quien tenga el permiso especial la oficializa (la oficial anterior queda reemplazada) o la reabre para corregirla.',
-      'Vs real compara presupuesto y real de la versión hasta el mes elegido.',
+      'Vs real compara presupuesto y real de la versión hasta el mes elegido. Desde esa ventana, PDF abre el reporte en el visor (para imprimirlo o descargarlo) y Excel lo descarga directamente.',
     ],
     fields: [
       { label: 'Año', required: 'yes', description: 'Año del presupuesto (2000 a 2100).' },
@@ -28,7 +28,7 @@ export default {
       'Open the version, add accounts and type each month amount; Save keeps the draft.',
       'Submit for approval saves the lines and locks the version until it is approved.',
       'Once approved, whoever has the special permission makes it official (the previous official one is superseded) or reopens it to fix it.',
-      'Vs actual compares budget and actuals of the version up to the chosen month.',
+      'Vs actual compares budget and actuals of the version up to the chosen month. From that window, PDF opens the report in the viewer (to print or download it) and Excel downloads it directly.',
     ],
     fields: [
       { label: 'Year', required: 'yes', description: 'Budget year (2000 to 2100).' },
