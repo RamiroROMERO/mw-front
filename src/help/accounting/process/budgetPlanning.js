@@ -9,6 +9,7 @@ export default {
       'Enviar a aprobación guarda las líneas y deja la versión sin edición hasta que se apruebe.',
       'Con la versión aprobada, quien tenga el permiso especial la oficializa (la oficial anterior queda reemplazada) o la reabre para corregirla.',
       'Vs real compara presupuesto y real de la versión hasta el mes elegido. Desde esa ventana, PDF abre el reporte en el visor (para imprimirlo o descargarlo) y Excel lo descarga directamente.',
+      'Adjuntos: en el editor de la versión, el panel de adjuntos guarda en Drive el soporte (acta, supuestos, hoja de trabajo); aparece solo con Drive configurado.',
     ],
     fields: [
       { label: 'Año', required: 'yes', description: 'Año del presupuesto (2000 a 2100).' },
@@ -29,6 +30,7 @@ export default {
       'Submit for approval saves the lines and locks the version until it is approved.',
       'Once approved, whoever has the special permission makes it official (the previous official one is superseded) or reopens it to fix it.',
       'Vs actual compares budget and actuals of the version up to the chosen month. From that window, PDF opens the report in the viewer (to print or download it) and Excel downloads it directly.',
+      'Attachments: in the version editor, the attachments panel stores the support (minutes, assumptions, worksheet) in Drive; it only appears when Drive is configured.',
     ],
     fields: [
       { label: 'Year', required: 'yes', description: 'Budget year (2000 to 2100).' },

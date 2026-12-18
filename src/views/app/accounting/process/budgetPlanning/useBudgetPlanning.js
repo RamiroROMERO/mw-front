@@ -11,6 +11,9 @@ export const useBudgetPlanning = ({ setLoading }) => {
   const canOfficial = !!getPrivilegeData('99.03.011')?.active;
   const canDelete = !!getPrivilegeData('03.02.014')?.fnDelete;
   const canCompare = !!getPrivilegeData('03.03.013')?.active;
+  // Adjuntos (Drive) de la versión: subir con fn_update y eliminar con fn_delete de la pantalla (el back valida igual).
+  const screen = getPrivilegeData('03.02.014');
+  const attachAccess = { canUpload: !!screen?.fnUpdate, canDelete: !!screen?.fnDelete };
   const [year, setYear] = useState(new Date().getFullYear() + 1);
   const [accounts, setAccounts] = useState([]);
   const [rows, setRows] = useState([]);
@@ -99,5 +102,5 @@ export const useBudgetPlanning = ({ setLoading }) => {
   };
   const openComparison = (row) => runComparison(row.id, new Date().getMonth() + 1);
 
-  return { canOfficial, canDelete, canCompare, year, changeYear, accounts, rows, creating, setCreating, openNew, changeNew, saveNew, editing, setEditing, openDetail, changeLine, addLine, removeLine, saveLines, confirm, setConfirm, doConfirm, comparison, setComparison, runComparison, openComparison, printComparison, exportComparison, propsToModalViewPdf };
+  return { canOfficial, canDelete, canCompare, attachAccess, year, changeYear, accounts, rows, creating, setCreating, openNew, changeNew, saveNew, editing, setEditing, openDetail, changeLine, addLine, removeLine, saveLines, confirm, setConfirm, doConfirm, comparison, setComparison, runComparison, openComparison, printComparison, exportComparison, propsToModalViewPdf };
 };

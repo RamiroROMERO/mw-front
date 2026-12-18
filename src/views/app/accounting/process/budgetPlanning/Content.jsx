@@ -4,6 +4,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import ViewModal from '@Components/modal';
+import AttachmentsPanel from '@Components/attachments/AttachmentsPanel';
 import { formatNumber } from '@Helpers/Utils';
 import { useBudgetPlanning } from './useBudgetPlanning';
 import { MONTHS, canMakeOfficial, canReopen, canSubmit, isEditable, lineTotal, linesTotal, stateColor } from './budgetPlanningRules';
@@ -120,6 +121,7 @@ const Content = ({ setLoading }) => {
             <tfoot><tr><th>{tx('page.budgetPlanning.col.total')}</th><td colSpan={12} /><th className="text-end">{money(linesTotal(e.lines))}</th><td /></tr></tfoot>
           </Table>
         </div>
+        <AttachmentsPanel documentType="BUDGET_VERSION" documentId={detail.id} canUpload={h.attachAccess.canUpload} canDelete={h.attachAccess.canDelete} />
       </ModalBody>
       <ModalFooter className="flex-wrap">
         {h.canDelete && editable && <Button color="danger" outline className="me-auto" onClick={() => h.setConfirm({ kind: 'delete' })}>{tx('page.budgetPlanning.button.delete')}</Button>}
