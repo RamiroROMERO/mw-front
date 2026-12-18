@@ -693,6 +693,11 @@ const data = [
             to: `${adminRoot}/accounting/process/cashFlowProjection`,
           },
           {
+            icon: 'bi bi-pie-chart',
+            label: 'menu.budgetPlanning',
+            to: `${adminRoot}/accounting/process/budgetPlanning`,
+          },
+          {
             icon: 'bi bi-clipboard-check',
             label: 'menu.accountReconciliation',
             to: `${adminRoot}/accounting/process/accountReconciliation`,
