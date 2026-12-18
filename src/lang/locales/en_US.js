@@ -928,6 +928,8 @@ const enLang = {
   "modal.viewDocument.transferAccount": "Transfer Between Accounts #",
   "modal.viewDocument.variousDeposit": "Miscellaneous Deposit #",
   "modal.viewDocument.cashWithdrawal": "Cash Withdrawal #",
+  "modal.viewDocument.littleCash": "Petty Cash Receipt #",
+  "modal.viewDocument.littleCashSettlement": "Petty Cash Settlement #",
   "modal.viewDocument.customerDeposit": "Customer Payment Receipt #",
   "modal.viewDocument.debCredNote": "Bank Note #",
   "modal.viewDocument.report": "Report",

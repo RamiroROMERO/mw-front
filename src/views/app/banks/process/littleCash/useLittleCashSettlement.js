@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { IntlMessages, formatNumber } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import { request, buildUrl } from '@Helpers/core';
-import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 
 export const useLittleCashSettlement = ({ idCch, setLoading }) => {
@@ -50,8 +49,10 @@ export const useLittleCashSettlement = ({ idCch, setLoading }) => {
   }
 
   // Imprime lo guardado en DB (SPEC v2-21).
-  const fnPrintSettlement = (row) => printDocument({
-    path: 'banks/process/littleCash/settlements', id: row.id, fileName: 'Liquidacion de Caja Chica.pdf', setLoading
+  // Vista previa en pantalla (PDF en memoria); desde el visor se imprime o se descarga.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading, title: 'modal.viewDocument.littleCashSettlement' });
+  const fnPrintSettlement = (row) => previewPdf({
+    path: 'banks/process/littleCash/settlements', id: row.id, valueTitle: row.id
   });
 
   const fnAskClose = (row) => {
@@ -143,6 +144,6 @@ export const useLittleCashSettlement = ({ idCch, setLoading }) => {
       valueCash: formatNumber(totals.valueCash)
     },
     fnCalculate, fnSaveSettlement,
-    propsToMsgClose, propsToMsgDelete
+    propsToMsgClose, propsToMsgDelete, propsToModalViewPdf
   }
 }

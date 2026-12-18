@@ -936,6 +936,8 @@ const esLang = {
   "modal.viewDocument.transferAccount": "Traslado entre Cuentas #",
   "modal.viewDocument.variousDeposit": "Depósito Vario #",
   "modal.viewDocument.cashWithdrawal": "Retiro de Efectivo #",
+  "modal.viewDocument.littleCash": "Recibo de Caja Chica #",
+  "modal.viewDocument.littleCashSettlement": "Liquidación de Caja Chica #",
   "modal.viewDocument.customerDeposit": "Recibo de Pago Clientes #",
   "modal.viewDocument.debCredNote": "Nota Bancaria #",
   "modal.viewDocument.report": "Reporte",

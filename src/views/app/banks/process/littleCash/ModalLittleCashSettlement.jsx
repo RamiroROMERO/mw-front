@@ -4,6 +4,7 @@ import DateCalendar from '@Components/dateCalendar';
 import { InputField } from '@Components/inputFields';
 import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import ReactTable from "@Components/reactTable";
+import Modal from "@Components/modal";
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { IntlMessages } from "@Helpers/Utils";
 import { useLittleCashSettlement } from './useLittleCashSettlement';
@@ -15,7 +16,7 @@ export const ModalLittleCashSettlement = (props) => {
   const {
     dateIn, dateOut, bankCode, documentCode, onInputChange,
     listBanks, listDocto, table, totals,
-    fnCalculate, fnSaveSettlement, propsToMsgClose, propsToMsgDelete
+    fnCalculate, fnSaveSettlement, propsToMsgClose, propsToMsgDelete, propsToModalViewPdf
   } = useLittleCashSettlement({ idCch, setLoading });
 
   return (
@@ -85,6 +86,7 @@ export const ModalLittleCashSettlement = (props) => {
       </ModalFooter>
       <Confirmation {...propsToMsgClose} />
       <Confirmation {...propsToMsgDelete} />
+      <Modal {...propsToModalViewPdf} />
     </>
   )
 }

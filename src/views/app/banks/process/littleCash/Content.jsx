@@ -21,7 +21,7 @@ const LittleCash = (props) => {
   const {
     propsToControlPanel, formStateIndex, onInputChangeIndex, listDocto, listAccount, listFunds,
     formValidationIndex, sendForm, openModalView, setOpenModalView, fnViewLittleCash,
-    propsToMsgDelete, openModalSettlement, setOpenModalSettlement, idCch
+    propsToMsgDelete, openModalSettlement, setOpenModalSettlement, idCch, propsToModalViewPdf
   } = useLittleCash({ setLoading });
 
   const propsToForm = {
@@ -61,6 +61,7 @@ const LittleCash = (props) => {
       </Row>
       <Modal {...propsToModalView} />
       <Modal {...propsToModalSettlement} />
+      <Modal {...propsToModalViewPdf} />
       <Confirmation {...propsToMsgDelete} />
     </>
   );
