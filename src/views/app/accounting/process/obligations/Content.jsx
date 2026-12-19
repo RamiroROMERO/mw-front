@@ -8,7 +8,7 @@ import AttachmentsPanel from '@Components/attachments/AttachmentsPanel';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { showDate } from '@Helpers/companyDate';
 import { formatNumber } from '@Helpers/Utils';
-import { CATEGORIES, RECURRENCES, SITUATIONS, daysText, situationColor } from './obligationRules';
+import { CATEGORIES, RECURRENCES, SITUATIONS, daysText, situationColor, todayText } from './obligationRules';
 import { useObligations } from './useObligations';
 
 const WEEK_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -26,7 +26,9 @@ const Content = ({ setLoading }) => {
   const situationBadge = (row) => <Badge color={situationColor(row.situation)}>{tx(`page.obligations.situation.${row.situation}`)}</Badge>;
   const dueText = (row) => { const d = daysText(row.daysLeft); return tx(d.id, d.values); };
   const [yy, mm] = h.month.split('-').map(Number);
-  const monthTitle = new Date(yy, mm - 1, 1).toLocaleDateString(t.locale, { month: 'long', year: 'numeric' });
+  const rawMonthTitle = new Date(yy, mm - 1, 1).toLocaleDateString(t.locale, { month: 'long', year: 'numeric' });
+  const monthTitle = rawMonthTitle.charAt(0).toUpperCase() + rawMonthTitle.slice(1);
+  const todayKey = todayText();
 
   return (
     <Row>
@@ -89,7 +91,7 @@ const Content = ({ setLoading }) => {
           <Card><CardBody>
             <div className="d-flex align-items-center gap-2 mb-2">
               <Button outline size="sm" onClick={() => h.moveMonth(-1)}>‹</Button>
-              <strong className="text-capitalize" style={{ minWidth: 170, textAlign: 'center' }}>{monthTitle}</strong>
+              <strong style={{ minWidth: 170, textAlign: 'center' }}>{monthTitle}</strong>
               <Button outline size="sm" onClick={() => h.moveMonth(1)}>›</Button>
               <Button outline size="sm" onClick={h.goToday}>{tx('page.obligations.button.today')}</Button>
             </div>
@@ -99,8 +101,8 @@ const Content = ({ setLoading }) => {
                 {h.grid.map((week) => (
                   <tr key={week[0].date}>
                     {week.map((cell) => (
-                      <td key={cell.date} style={{ height: 96, verticalAlign: 'top', opacity: cell.inMonth ? 1 : 0.45 }}>
-                        <div className="small text-muted">{cell.day}</div>
+                      <td key={cell.date} style={{ height: 96, verticalAlign: 'top', opacity: cell.inMonth ? 1 : 0.45, background: cell.date === todayKey ? 'rgba(13,110,253,0.08)' : undefined }}>
+                        <div className={`small ${cell.date === todayKey ? 'fw-bold text-primary' : 'text-muted'}`}>{cell.day}</div>
                         {(h.byDate[cell.date] || []).map((e) => (
                           <div key={`${e.id}-${e.date}`} className="small mb-1" title={`${e.name}${e.counterparty ? ` · ${e.counterparty}` : ''}`}>
                             <Badge color={e.projected ? 'light' : situationColor(e.situation)} className={e.projected ? 'text-dark border' : ''} style={{ whiteSpace: 'normal', textAlign: 'left' }}>{e.name}</Badge>

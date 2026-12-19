@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { request, buildUrl } from '@Helpers/core';
+import { request, buildUrl, notifyError } from '@Helpers/core';
 import { getPrivilegeData } from '@Helpers/Utils';
 import createNotification from '@Containers/ui/Notifications';
 import { BASE_PATH, EMPTY_FORM, PRIVILEGE, buildFulfillPayload, buildMonthGrid, buildPayload, groupByDate, gridRange, monthKey, shiftMonth, toForm, todayText, userOptions, validateForm, validateFulfill } from './obligationRules';
@@ -19,6 +19,8 @@ export const useObligations = ({ setLoading }) => {
   const [fulfill, setFulfill] = useState(null); // { row, form, errors, sent }
   const [detail, setDetail] = useState(null);
   const [toDelete, setToDelete] = useState(null);
+
+  const fail = (err) => notifyError(err, 'msg.save.record.error');
 
   const loadList = (f = filters) => {
     const url = buildUrl(BASE_PATH, { situation: f.situation || undefined, category: f.category || undefined, search: f.search || undefined });
@@ -53,9 +55,9 @@ export const useObligations = ({ setLoading }) => {
     const errors = validateForm(form.form);
     if (Object.keys(errors).length) { setForm({ ...form, errors, sent: true }); return; }
     const payload = buildPayload(form.form);
-    const done = () => { setForm(null); createNotification('success', 'page.obligations.msg.saved'); reload(); };
-    if (form.form.id) request.PUT(`${BASE_PATH}/${form.form.id}`, payload, done, () => { }, { showMessage: false });
-    else request.POST(BASE_PATH, payload, done, () => { }, { showMessage: false });
+    const done = () => { setForm(null); createNotification('success', 'page.obligations.msg.saved', 'alert.success.title'); reload(); };
+    if (form.form.id) request.PUT(`${BASE_PATH}/${form.form.id}`, payload, done, fail, false);
+    else request.POST(BASE_PATH, payload, done, fail, false);
   };
 
   // Cumplir
@@ -69,11 +71,11 @@ export const useObligations = ({ setLoading }) => {
     if (Object.keys(errors).length) { setFulfill({ ...fulfill, errors, sent: true }); return; }
     request.POST(`${BASE_PATH}/${fulfill.row.id}/fulfill`, buildFulfillPayload(fulfill.form), (resp) => {
       setFulfill(null);
-      createNotification('success', resp?.data?.closed ? 'page.obligations.msg.closed' : 'page.obligations.msg.fulfilled');
+      createNotification('success', resp?.data?.closed ? 'page.obligations.msg.closed' : 'page.obligations.msg.fulfilled', 'alert.success.title');
       reload();
-    }, () => { }, { showMessage: false });
+    }, fail, false);
   };
-  const reopen = (row) => request.POST(`${BASE_PATH}/${row.id}/reopen`, {}, () => { createNotification('success', 'page.obligations.msg.reopened'); reload(); }, () => { });
+  const reopen = (row) => request.POST(`${BASE_PATH}/${row.id}/reopen`, {}, () => { createNotification('success', 'page.obligations.msg.reopened', 'alert.success.title'); reload(); }, fail, false);
 
   // Detalle (bitácora y adjuntos)
   const openDetail = (row) => request.GET(`${BASE_PATH}/${row.id}`, (resp) => setDetail(resp?.data || null), () => { });

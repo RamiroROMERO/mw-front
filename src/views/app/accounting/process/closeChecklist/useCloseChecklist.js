@@ -42,7 +42,7 @@ export const useCloseChecklist = ({ setLoading }) => {
   const move = (delta) => changePeriod(shiftPeriod(period, delta));
 
   const generate = () => request.POST(`${BASE_PATH}/period/${period}`, {}, () => {
-    createNotification('success', 'page.closeChecklist.msg.generated');
+    createNotification('success', 'page.closeChecklist.msg.generated', 'alert.success.title');
     load();
   }, () => { }, { showMessage: false });
 
