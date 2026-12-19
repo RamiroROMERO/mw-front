@@ -34,7 +34,7 @@ const VarianceModal = ({ versionId, canConfig, onClose, setLoading }) => {
           <Table size="sm" responsive>
             <thead>
               <tr>
-                <th>{tx('page.budgetPlanning.field.month')}</th><th>{tx('page.budgetPlanning.col.account')}</th>
+                <th>{tx('page.budgetVariance.col.month')}</th><th>{tx('page.budgetPlanning.col.account')}</th>
                 <th className="text-end">{tx('page.budgetPlanning.col.budget')}</th><th className="text-end">{tx('page.budgetPlanning.col.real')}</th>
                 <th className="text-end">{tx('page.budgetVariance.col.over')}</th><th>{tx('page.budgetVariance.col.justification')}</th><th />
               </tr>

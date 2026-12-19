@@ -8997,6 +8997,7 @@ const esLang = {
   "page.budgetVariance.pending": "sin justificar",
   "page.budgetVariance.justified": "justificadas",
   "page.budgetVariance.unjustified": "Sin justificar",
+  "page.budgetVariance.col.month": "Mes",
   "page.budgetVariance.col.over": "En contra",
   "page.budgetVariance.col.justification": "Justificación",
   "page.budgetVariance.empty": "No hay variaciones en contra que superen el umbral en los meses cerrados.",

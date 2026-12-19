@@ -9000,6 +9000,7 @@ const enLang = {
   "page.budgetVariance.pending": "unjustified",
   "page.budgetVariance.justified": "justified",
   "page.budgetVariance.unjustified": "Unjustified",
+  "page.budgetVariance.col.month": "Month",
   "page.budgetVariance.col.over": "Adverse",
   "page.budgetVariance.col.justification": "Justification",
   "page.budgetVariance.empty": "No adverse variances above the threshold in the closed months.",
