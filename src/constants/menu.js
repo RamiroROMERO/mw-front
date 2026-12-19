@@ -708,6 +708,11 @@ const data = [
             to: `${adminRoot}/accounting/process/closeChecklist`,
           },
           {
+            icon: 'bi bi-calendar-event',
+            label: 'menu.obligations',
+            to: `${adminRoot}/accounting/process/obligations`,
+          },
+          {
             icon: 'bi bi-cash-coin',
             label: 'menu.cashFlow',
             to: `${adminRoot}/accounting/process/cashFlow`,

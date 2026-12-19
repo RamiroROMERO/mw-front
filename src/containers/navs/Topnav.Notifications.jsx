@@ -9,7 +9,8 @@ import {
 } from 'reactstrap';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { request } from '@Helpers/core';
-import { CHECKLIST_NAV, CHECKLIST_PATH, canSeeChecklist, normalizeChecklistPending, PROJECT_ALERTS_NAV, PROJECT_ALERTS_PATH, REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeProjectAlerts, canSeeReminders, hasProjectAlerts, hasReminderNotice, normalizeBellSummary, normalizeProjectAlerts, reminderNavigation } from '@Helpers/reminderBell';
+import { showDate } from '@Helpers/companyDate';
+import { OBLIGATIONS_NAV, OBLIGATIONS_PATH, canSeeObligations, normalizeObligationsPending, CHECKLIST_NAV, CHECKLIST_PATH, canSeeChecklist, normalizeChecklistPending, PROJECT_ALERTS_NAV, PROJECT_ALERTS_PATH, REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeProjectAlerts, canSeeReminders, hasProjectAlerts, hasReminderNotice, normalizeBellSummary, normalizeProjectAlerts, reminderNavigation } from '@Helpers/reminderBell';
 import ApprovalInboxModal from '@Components/approvals/ApprovalInboxModal';
 import { normalizeSummary } from '@Components/approvals/approvalRules';
 import { APPROVALS_PATH } from '@Components/approvals/useApproval';
@@ -70,6 +71,23 @@ const ChecklistNotice = ({ summary, setOpen }) => {
   );
 };
 
+// Obligaciones del calendario por atender del usuario (SPEC v2-213-sr).
+const ObligationsNotice = ({ summary, setOpen }) => {
+  const navigate = useNavigate();
+  const intl = useIntl();
+  return (
+    <div className="d-flex flex-row mb-3 pb-3 border-bottom">
+      <div className="ps-3 pe-2">
+        <NavLink onClick={() => { navigate(OBLIGATIONS_NAV); setOpen(false); }} href="#">
+          <p className="font-weight-medium mb-1">{intl.formatMessage({ id: 'topnav.obligations.title' })}</p>
+          <p className="text-muted mb-1 text-small">{intl.formatMessage({ id: 'topnav.obligations.detail' }, { count: summary.count, overdue: summary.overdue })}</p>
+          {summary.first.map((a) => <p key={a.id} className="text-muted mb-0 text-small">{showDate(a.dueDate)} · {a.name}</p>)}
+        </NavLink>
+      </div>
+    </div>
+  );
+};
+
 // Aprobaciones de compras que esperan la decisión del usuario (SPEC ERP-CRM-18): abre la bandeja.
 const ApprovalNotice = ({ pending, onOpen, setOpen }) => {
   const intl = useIntl();
@@ -119,6 +137,14 @@ const TopnavNotifications = () => {
     const timer = setInterval(loadChecklist, REFRESH_MS);
     return () => clearInterval(timer);
   }, []);
+  const [obligations, setObligations] = useState({ count: 0, overdue: 0, first: [] });
+  const loadObligations = () => request.GET(`${OBLIGATIONS_PATH}/pending`, (resp) => setObligations(normalizeObligationsPending(resp?.data)), () => { });
+  useEffect(() => {
+    if (!canSeeObligations()) return undefined;
+    loadObligations();
+    const timer = setInterval(loadObligations, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, []);
   const loadProjectAlerts = () => request.GET(`${PROJECT_ALERTS_PATH}/pending`, (resp) => setProjectAlerts(normalizeProjectAlerts(resp?.data)), () => { });
   useEffect(() => {
     if (!canSeeProjectAlerts()) return undefined;
@@ -136,7 +162,7 @@ const TopnavNotifications = () => {
           color="empty"
         >
           <i className="simple-icon-bell" />
-          <span className="count">{bellCount(reminderSummary, 0, approvals.pending, projectAlerts.unread, checklist.count)}</span>
+          <span className="count">{bellCount(reminderSummary, 0, approvals.pending, projectAlerts.unread, checklist.count, obligations.count)}</span>
         </DropdownToggle>
         <DropdownMenu
           className="position-absolute mt-3 scroll"
@@ -148,6 +174,7 @@ const TopnavNotifications = () => {
           >
             {approvals.pending > 0 && <ApprovalNotice pending={approvals.pending} onOpen={() => setInboxOpen(true)} setOpen={setOpenNotifications} />}
             {checklist.count > 0 && <ChecklistNotice summary={checklist} setOpen={setOpenNotifications} />}
+            {obligations.count > 0 && <ObligationsNotice summary={obligations} setOpen={setOpenNotifications} />}
             {hasProjectAlerts(projectAlerts) && <ProjectAlertsNotice summary={projectAlerts} setOpen={setOpenNotifications} onRead={markProjectAlertsRead} />}
             {hasReminderNotice(reminderSummary) && <ReminderNotice summary={reminderSummary} setOpen={setOpenNotifications} />}
           </PerfectScrollbar>
