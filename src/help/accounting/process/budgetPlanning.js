@@ -9,6 +9,7 @@ export default {
       'Enviar a aprobación guarda las líneas y deja la versión sin edición hasta que se apruebe.',
       'Con la versión aprobada, quien tenga el permiso especial la oficializa (la oficial anterior queda reemplazada) o la reabre para corregirla.',
       'Vs real compara presupuesto y real de la versión hasta el mes elegido. Desde esa ventana, PDF abre el reporte en el visor (para imprimirlo o descargarlo) y Excel lo descarga directamente.',
+      'Variaciones (desde Vs real): lista las variaciones en contra de los meses ya cerrados que superan el umbral (ingresos por debajo de lo presupuestado; costos y gastos por encima). Pulse Justificar y explique cada una (10 a 500 caracteres). Quien edita el presupuesto define el Umbral (%), el Monto mínimo y el Responsable, que recibe un correo diario mientras queden variaciones sin justificar.',
       'Adjuntos: en el editor de la versión, el panel de adjuntos guarda en Drive el soporte (acta, supuestos, hoja de trabajo); aparece solo con Drive configurado.',
     ],
     fields: [
@@ -30,6 +31,7 @@ export default {
       'Submit for approval saves the lines and locks the version until it is approved.',
       'Once approved, whoever has the special permission makes it official (the previous official one is superseded) or reopens it to fix it.',
       'Vs actual compares budget and actuals of the version up to the chosen month. From that window, PDF opens the report in the viewer (to print or download it) and Excel downloads it directly.',
+      'Variances (from Vs actual): lists the adverse variances of already closed months above the threshold (income below budget; costs and expenses above it). Press Justify and explain each one (10 to 500 characters). Whoever edits the budget sets the Threshold (%), the Minimum amount and the Owner, who gets a daily email while variances remain unjustified.',
       'Attachments: in the version editor, the attachments panel stores the support (minutes, assumptions, worksheet) in Drive; it only appears when Drive is configured.',
     ],
     fields: [

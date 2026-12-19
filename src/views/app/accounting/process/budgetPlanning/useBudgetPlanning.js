@@ -11,6 +11,7 @@ export const useBudgetPlanning = ({ setLoading }) => {
   const canOfficial = !!getPrivilegeData('99.03.011')?.active;
   const canDelete = !!getPrivilegeData('03.02.014')?.fnDelete;
   const canCompare = !!getPrivilegeData('03.03.013')?.active;
+  const canConfigVariance = !!getPrivilegeData('03.02.014')?.fnUpdate;
   // Adjuntos (Drive) de la versión: subir con fn_update y eliminar con fn_delete de la pantalla (el back valida igual).
   const screen = getPrivilegeData('03.02.014');
   const attachAccess = { canUpload: !!screen?.fnUpdate, canDelete: !!screen?.fnDelete };
@@ -21,6 +22,7 @@ export const useBudgetPlanning = ({ setLoading }) => {
   const [editing, setEditing] = useState(null); // { detail, lines, error }
   const [confirm, setConfirm] = useState(null); // { kind }
   const [comparison, setComparison] = useState(null); // { versionId, month, data }
+  const [variance, setVariance] = useState(null); // { versionId }: justificación de variaciones (SPEC v2-214-sr)
 
   const load = (value = year) => {
     if (!value) return;
@@ -102,5 +104,5 @@ export const useBudgetPlanning = ({ setLoading }) => {
   };
   const openComparison = (row) => runComparison(row.id, new Date().getMonth() + 1);
 
-  return { canOfficial, canDelete, canCompare, attachAccess, year, changeYear, accounts, rows, creating, setCreating, openNew, changeNew, saveNew, editing, setEditing, openDetail, changeLine, addLine, removeLine, saveLines, confirm, setConfirm, doConfirm, comparison, setComparison, runComparison, openComparison, printComparison, exportComparison, propsToModalViewPdf };
+  return { canConfigVariance, variance, setVariance, canOfficial, canDelete, canCompare, attachAccess, year, changeYear, accounts, rows, creating, setCreating, openNew, changeNew, saveNew, editing, setEditing, openDetail, changeLine, addLine, removeLine, saveLines, confirm, setConfirm, doConfirm, comparison, setComparison, runComparison, openComparison, printComparison, exportComparison, propsToModalViewPdf };
 };

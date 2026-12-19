@@ -7,6 +7,7 @@ import ViewModal from '@Components/modal';
 import AttachmentsPanel from '@Components/attachments/AttachmentsPanel';
 import { formatNumber } from '@Helpers/Utils';
 import { useBudgetPlanning } from './useBudgetPlanning';
+import VarianceModal from './VarianceModal';
 import { MONTHS, canMakeOfficial, canReopen, canSubmit, isEditable, lineTotal, linesTotal, stateColor } from './budgetPlanningRules';
 
 const money = (value) => formatNumber(Number(value || 0), '', 2);
@@ -157,6 +158,7 @@ const Content = ({ setLoading }) => {
         </Table>
       </ModalBody>
       <ModalFooter>
+        <Button color="warning" outline className="me-auto" onClick={() => h.setVariance({ versionId: cmp.versionId })}>{tx('page.budgetVariance.button.open')}</Button>
         <Button color="primary" outline onClick={h.printComparison}>{tx('page.budgetPlanning.button.pdf')}</Button>
         <Button color="success" outline onClick={h.exportComparison}>{tx('page.budgetPlanning.button.excel')}</Button>
         <Button color="secondary" outline onClick={() => h.setComparison(null)}>{tx('page.budgetPlanning.button.close')}</Button>
@@ -170,6 +172,7 @@ const Content = ({ setLoading }) => {
       {newModal}
       {editModal}
       {compareModal}
+      {h.variance && <VarianceModal versionId={h.variance.versionId} canConfig={h.canConfigVariance} onClose={() => h.setVariance(null)} setLoading={setLoading} />}
       <ViewModal {...h.propsToModalViewPdf} />
       {h.confirm && (
         <Modal isOpen toggle={() => h.setConfirm(null)}>
