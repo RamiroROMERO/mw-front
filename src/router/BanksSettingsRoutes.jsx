@@ -6,6 +6,7 @@ const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
 const BanksSettings = React.lazy(() => import('@Views/app/banks/settings'));
 const BanksAccounts = React.lazy(() => import('@Views/app/banks/settings/banksAccounts'));
 const Scheduling = React.lazy(() => import('@Views/app/banks/settings/scheduling'));
+const ExpenseCategories = React.lazy(() => import('@Views/app/banks/settings/expenseCategories'));
 
 const BanksSettingsRoutes = (props) => {
   const { setLoading } = props;
@@ -22,6 +23,10 @@ const BanksSettingsRoutes = (props) => {
       index
       path="/scheduling"
       element={<Scheduling setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      index
+      path="/expenseCategories"
+      element={<ExpenseCategories setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route path={`/*`} element={<PageNotFound />} />
   </Routes>
 }

@@ -115,6 +115,17 @@ const Process = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 12,
+    icon: "large-icon bi bi-wallet2",
+    title: "menu.employeeAdvances",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/banks/process/employeeAdvances`,
+        { replace: true }
+      );
+    }
   }
   ]
   return (

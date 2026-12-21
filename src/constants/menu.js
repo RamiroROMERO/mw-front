@@ -1061,6 +1061,11 @@ const data = [
             icon: 'bi bi-calendar4-week',
             label: 'menu.scheduling',
             to: `${adminRoot}/banks/settings/scheduling`,
+          },
+          {
+            icon: 'bi bi-tags',
+            label: 'menu.expenseCategories',
+            to: `${adminRoot}/banks/settings/expenseCategories`,
           }
         ],
       },
@@ -1079,6 +1084,11 @@ const data = [
             icon: 'bi bi-journal-check',
             label: 'menu.payPromise',
             to: `${adminRoot}/banks/process/payPromise`,
+          },
+          {
+            icon: 'bi bi-wallet2',
+            label: 'menu.employeeAdvances',
+            to: `${adminRoot}/banks/process/employeeAdvances`,
           },
           {
             icon: 'bi bi-card-text',

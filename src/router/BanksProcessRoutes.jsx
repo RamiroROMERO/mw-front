@@ -6,6 +6,7 @@ const PageNotFound = React.lazy(() => import("@Views/pageNotFound"));
 const BanksProcess = React.lazy(() => import('@Views/app/banks/process'));
 const CheckRequest = React.lazy(() => import('@Views/app/banks/process/checkRequest'));
 const PayPromise = React.lazy(() => import('@Views/app/banks/process/payPromise'));
+const EmployeeAdvances = React.lazy(() => import('@Views/app/banks/process/employeeAdvances'));
 const Checks = React.lazy(() => import('@Views/app/banks/process/checks'));
 const Transfers = React.lazy(() => import('@Views/app/banks/process/transfers'));
 const TransBetweenAccounts = React.lazy(() => import('@Views/app/banks/process/transBetweenAccounts'));
@@ -30,6 +31,10 @@ const BanksProcessRoutes = (props) => {
       index
       path="/payPromise"
       element={<PayPromise setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      index
+      path="/employeeAdvances"
+      element={<EmployeeAdvances setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/checks"

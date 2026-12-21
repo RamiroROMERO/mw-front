@@ -4,8 +4,7 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import IconCard from '@Components/cards/IconCard';
 import { adminRoot } from '@Constants/defaultValues';
 
-const Settings = (props) => {
-  const { match } = props;
+const Settings = () => {
   const history = useNavigate();
   const propsToCard = [{
     id: 1,
@@ -25,6 +24,17 @@ const Settings = (props) => {
     fnOnclick: () => {
       history(
         `${adminRoot}/banks/settings/scheduling`,
+        { replace: true }
+      );
+    }
+  },
+  {
+    id: 3,
+    icon: "large-icon bi bi-tags",
+    title: "menu.expenseCategories",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/banks/settings/expenseCategories`,
         { replace: true }
       );
     }
