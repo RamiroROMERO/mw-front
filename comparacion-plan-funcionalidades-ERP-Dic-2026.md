@@ -77,25 +77,25 @@ La matriz de arriba es la de **antes** de construir. Lo implementado desde enton
 
 | Código | Spec | Estado | Revisado en pantalla | Antes de usarlo en una base |
 | --- | --- | --- | --- | --- |
-| (base) | v2-200 Ejecutor de tareas programadas | Implementado, back y front | No (solo dobles; falta verificación real) | Script por base; `20.01.015`, `99.20.012` |
-| B-04 | v2-201 Diferidos y provisiones | Implementado, back y front | No | Script por base; `03.02.009` y afines |
-| B-22 | v2-202 Préstamos bancarios | Implementado, back y front | No | Script por base; `03.02.010`, `03.03.011` |
-| B-02 | v2-203 Conciliación de cuentas de balance | Implementado, back y front | No | Script por base; `03.02.011`, `03.03.012` |
+| (base) | v2-200 Ejecutor de tareas programadas | Implementado, back y front | Sí (2026-12-21: 12 tareas con estado, historial y ejecución; los avisos fallan en dev por no haber correo configurado) | Script por base; `20.01.015`, `99.20.012` |
+| B-04 | v2-201 Diferidos y provisiones | Implementado, back y front | Sí (2026-12-21, listado y estados; corregida la traducción del estado) | Script por base; `03.02.009` y afines |
+| B-22 | v2-202 Préstamos bancarios | Implementado, back y front | Sí (2026-12-21, listado y estados; corregida la traducción del estado) | Script por base; `03.02.010`, `03.03.011` |
+| B-02 | v2-203 Conciliación de cuentas de balance | Implementado, back y front | Parcial (2026-12-21: carga; sin conciliaciones en la fecha de prueba) | Script por base; `03.02.011`, `03.03.012` |
 | B-01 | v2-204 Checklist de cierre mensual | Implementado, back y front | Sí (2026-12-16) | Script por base; `03.02.012`, `03.01.018`, `99.03.009` |
-| B-15 | v2-205 Recordatorios de cobro y DSO | Implementado (2026-12-17) | Parcial | `99.01.007`; correo real sin probar |
-| B-13 | v2-206 Motor de comisiones | Implementado, back verificado en `fc_dipharma` | No | Script por base; `01.02.016`, `99.01.008`, `99.01.009` |
-| B-14 | v2-207 Contratos y facturación recurrente | Implementado, back verificado en `fc_dipharma` | No | Script por base; `01.02.017`, `99.01.010` |
-| B-16 | v2-208 Simulador de precios y política de descuentos | Implementado, back y front | No | Script por base; `02.01.012`, `01.01.015`, `99.01.011` |
+| B-15 | v2-205 Recordatorios de cobro y DSO | Implementado (2026-12-17) | Sí (2026-12-21: indicadores, DSO y cola) | `99.01.007`; correo real sin probar |
+| B-13 | v2-206 Motor de comisiones | Implementado, back verificado en `fc_dipharma` | Sí (2026-12-21; corregido el estado de cuenta por vendedor) | Script por base; `01.02.016`, `99.01.008`, `99.01.009` |
+| B-14 | v2-207 Contratos y facturación recurrente | Implementado, back verificado en `fc_dipharma` | Sí (2026-12-21: lista, formulario, validaciones y detalle) | Script por base; `01.02.017`, `99.01.010` |
+| B-16 | v2-208 Simulador de precios y política de descuentos | Implementado, back y front | Sí (2026-12-21: ambas pantallas cargan; historial de cambios real) | Script por base; `02.01.012`, `01.01.015`, `99.01.011` |
 | B-20 | v2-209 Reabastecimiento | Implementado, back y front | Sí (2026-12-17) | `02.02.016` |
 | B-09 | v2-210 Flujo de caja proyectado | Implementado; HTTP, SQL y reparto semanal de CxC cruzados | Sí (2026-12-17) | Script por base; `03.02.013`, `99.03.010` |
-| B-07 | v2-211 Presupuesto con versión y aprobación | Implementado; 32 verificaciones HTTP | No (front) | Script por base; `03.02.014`, `03.03.013`, `99.03.011` |
+| B-07 | v2-211 Presupuesto con versión y aprobación | Implementado; 32 verificaciones HTTP | Sí (2026-12-21: lista de versiones y estados) | Script por base; `03.02.014`, `03.03.013`, `99.03.011` |
 | B-21 | v2-213 Calendario de obligaciones | Implementado | Sí (2026-12-18/21) | Script por base; probar adjunto real en Drive (OAuth) |
 | B-08 | v2-214 Justificación de variaciones | Implementado | Sí (2026-12-19/21) | Script por base |
 | B-24 | v2-215 y v2-216 Declaraciones fiscales y cuadre libros / mayor / declarado | Implementado, back y front | Sí (2026-12-21) | Script por base; `04.01.006`, `04.01.007`, `04.02.002`; Contabilidad confirma vencimientos |
 
 **Sin construir:** B-03 (extractos bancarios, espera los documentos reales del usuario), B-05 (prorrateo), B-10 (escenarios), B-11 (reportes flexibles), B-12 (rentabilidad por capas), B-17 (flujos de aprobación para cheques, pagos y gastos: el motor `apr_*` ya sirve a presupuesto, descuentos, compras), B-18 (anticipos y viáticos) y B-23 (adjuntos en compras, cheques y partidas). **Fuera de alcance:** B-06 y B-19.
 
-**Pendiente transversal:** revisar en pantalla las pantallas marcadas "No" (9), correr los scripts en cada base y asignar los privilegios (ya están en el catálogo para sembrarse).
+**Pendiente transversal:** la revisión del 2026-12-21 fue de carga, listados, formularios y los flujos de lectura y descarga; no se ejecutaron liquidaciones, pagos ni corridas nuevas para no alterar los datos de prueba. Falta correr los scripts en cada base y asignar los privilegios (ya están en el catálogo para sembrarse).
 
 ---
 
