@@ -17,6 +17,17 @@ const Process = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 2,
+    icon: "large-icon bi bi-calendar2-check",
+    title: "menu.declarations",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/taxes/process/declarations`,
+        { replace: true }
+      );
+    }
   }
   ]
   return (

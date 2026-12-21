@@ -15,7 +15,7 @@ export const canSeeReminders = () => {
 export const normalizeBellSummary = (data) => ({ overdue: Math.max(Number(data?.overdue) || 0, 0), today: Math.max(Number(data?.today) || 0, 0) });
 
 // Lo que suma a la campana (el aviso cuenta como un solo elemento) y si hay algo que mostrar.
-export const bellCount = (summary, otherCount = 0, approvals = 0, projectAlerts = 0, checklist = 0, obligations = 0) => (Number(otherCount) || 0) + summary.overdue + summary.today + (Number(approvals) || 0) + (Number(projectAlerts) || 0) + (Number(checklist) || 0) + (Number(obligations) || 0);
+export const bellCount = (summary, otherCount = 0, approvals = 0, projectAlerts = 0, checklist = 0, obligations = 0, taxDeclarations = 0) => (Number(otherCount) || 0) + summary.overdue + summary.today + (Number(approvals) || 0) + (Number(projectAlerts) || 0) + (Number(checklist) || 0) + (Number(obligations) || 0) + (Number(taxDeclarations) || 0);
 
 // Tareas del checklist de cierre mensual asignadas al usuario (SPEC v2-204-sr): `GET .../closeChecklist/pending` responde `{ data: [...] }`.
 export const CHECKLIST_PRIVILEGE = '03.02.012';
@@ -39,6 +39,18 @@ export const canSeeObligations = () => {
 export const normalizeObligationsPending = (data) => {
   const rows = Array.isArray(data) ? data : [];
   return { count: rows.length, overdue: rows.filter((r) => r.situation === 'OVERDUE').length, first: rows.slice(0, 3).map((r) => ({ id: Number(r.id) || 0, name: String(r.name || ''), dueDate: String(r.dueDate || '') })) };
+};
+
+// Declaraciones fiscales por presentar, vencidas o dentro de la ventana de aviso de su tipo (SPEC v2-215-sr): `GET .../declarations/pending` responde `{ data: [...] }`.
+export const TAX_DECLARATIONS_PRIVILEGE = '04.02.002';
+export const TAX_DECLARATIONS_PATH = 'tax/process/declarations';
+export const TAX_DECLARATIONS_NAV = `${adminRoot}/taxes/process/declarations`;
+export const canSeeTaxDeclarations = () => {
+  try { return Boolean(getPrivilegeData(TAX_DECLARATIONS_PRIVILEGE)?.active); } catch { return false; }
+};
+export const normalizeTaxDeclarationsPending = (data) => {
+  const rows = Array.isArray(data) ? data : [];
+  return { count: rows.length, overdue: rows.filter((r) => r.situation === 'OVERDUE').length, first: rows.slice(0, 3).map((r) => ({ id: Number(r.id) || 0, name: String(r.typeName || ''), dueDate: String(r.dueDate || '') })) };
 };
 
 // Alertas de presupuesto de los proyectos a cargo del usuario (SPEC v2-177-sr): sin leer, con el privilegio de la pantalla de Proyectos (`09.02.001`) activo. `GET .../budgetAlerts/pending` responde

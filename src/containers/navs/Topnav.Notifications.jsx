@@ -10,7 +10,7 @@ import {
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import { request } from '@Helpers/core';
 import { showDate } from '@Helpers/companyDate';
-import { OBLIGATIONS_NAV, OBLIGATIONS_PATH, canSeeObligations, normalizeObligationsPending, CHECKLIST_NAV, CHECKLIST_PATH, canSeeChecklist, normalizeChecklistPending, PROJECT_ALERTS_NAV, PROJECT_ALERTS_PATH, REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeProjectAlerts, canSeeReminders, hasProjectAlerts, hasReminderNotice, normalizeBellSummary, normalizeProjectAlerts, reminderNavigation } from '@Helpers/reminderBell';
+import { TAX_DECLARATIONS_NAV, TAX_DECLARATIONS_PATH, canSeeTaxDeclarations, normalizeTaxDeclarationsPending, OBLIGATIONS_NAV, OBLIGATIONS_PATH, canSeeObligations, normalizeObligationsPending, CHECKLIST_NAV, CHECKLIST_PATH, canSeeChecklist, normalizeChecklistPending, PROJECT_ALERTS_NAV, PROJECT_ALERTS_PATH, REFRESH_MS, REMINDERS_PATH, REMINDERS_SUMMARY_PATH, bellCount, canSeeProjectAlerts, canSeeReminders, hasProjectAlerts, hasReminderNotice, normalizeBellSummary, normalizeProjectAlerts, reminderNavigation } from '@Helpers/reminderBell';
 import ApprovalInboxModal from '@Components/approvals/ApprovalInboxModal';
 import { normalizeSummary } from '@Components/approvals/approvalRules';
 import { APPROVALS_PATH } from '@Components/approvals/useApproval';
@@ -65,6 +65,23 @@ const ChecklistNotice = ({ summary, setOpen }) => {
           <p className="font-weight-medium mb-1">{intl.formatMessage({ id: 'topnav.checklist.title' })}</p>
           <p className="text-muted mb-1 text-small">{intl.formatMessage({ id: 'topnav.checklist.detail' }, { count: summary.count, overdue: summary.overdue })}</p>
           {summary.first.map((a) => <p key={a.id} className="text-muted mb-0 text-small">{a.period} · {a.name}</p>)}
+        </NavLink>
+      </div>
+    </div>
+  );
+};
+
+// Declaraciones fiscales por presentar del usuario (SPEC v2-215-sr).
+const TaxDeclarationsNotice = ({ summary, setOpen }) => {
+  const navigate = useNavigate();
+  const intl = useIntl();
+  return (
+    <div className="d-flex flex-row mb-3 pb-3 border-bottom">
+      <div className="ps-3 pe-2">
+        <NavLink onClick={() => { navigate(TAX_DECLARATIONS_NAV); setOpen(false); }} href="#">
+          <p className="font-weight-medium mb-1">{intl.formatMessage({ id: 'topnav.taxDeclarations.title' })}</p>
+          <p className="text-muted mb-1 text-small">{intl.formatMessage({ id: 'topnav.taxDeclarations.detail' }, { count: summary.count, overdue: summary.overdue })}</p>
+          {summary.first.map((a) => <p key={a.id} className="text-muted mb-0 text-small">{showDate(a.dueDate)} · {a.name}</p>)}
         </NavLink>
       </div>
     </div>
@@ -145,6 +162,14 @@ const TopnavNotifications = () => {
     const timer = setInterval(loadObligations, REFRESH_MS);
     return () => clearInterval(timer);
   }, []);
+  const [taxDeclarations, setTaxDeclarations] = useState({ count: 0, overdue: 0, first: [] });
+  const loadTaxDeclarations = () => request.GET(`${TAX_DECLARATIONS_PATH}/pending`, (resp) => setTaxDeclarations(normalizeTaxDeclarationsPending(resp?.data)), () => { });
+  useEffect(() => {
+    if (!canSeeTaxDeclarations()) return undefined;
+    loadTaxDeclarations();
+    const timer = setInterval(loadTaxDeclarations, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, []);
   const loadProjectAlerts = () => request.GET(`${PROJECT_ALERTS_PATH}/pending`, (resp) => setProjectAlerts(normalizeProjectAlerts(resp?.data)), () => { });
   useEffect(() => {
     if (!canSeeProjectAlerts()) return undefined;
@@ -162,7 +187,7 @@ const TopnavNotifications = () => {
           color="empty"
         >
           <i className="simple-icon-bell" />
-          <span className="count">{bellCount(reminderSummary, 0, approvals.pending, projectAlerts.unread, checklist.count, obligations.count)}</span>
+          <span className="count">{bellCount(reminderSummary, 0, approvals.pending, projectAlerts.unread, checklist.count, obligations.count, taxDeclarations.count)}</span>
         </DropdownToggle>
         <DropdownMenu
           className="position-absolute mt-3 scroll"
@@ -174,6 +199,7 @@ const TopnavNotifications = () => {
           >
             {approvals.pending > 0 && <ApprovalNotice pending={approvals.pending} onOpen={() => setInboxOpen(true)} setOpen={setOpenNotifications} />}
             {checklist.count > 0 && <ChecklistNotice summary={checklist} setOpen={setOpenNotifications} />}
+            {taxDeclarations.count > 0 && <TaxDeclarationsNotice summary={taxDeclarations} setOpen={setOpenNotifications} />}
             {obligations.count > 0 && <ObligationsNotice summary={obligations} setOpen={setOpenNotifications} />}
             {hasProjectAlerts(projectAlerts) && <ProjectAlertsNotice summary={projectAlerts} setOpen={setOpenNotifications} onRead={markProjectAlertsRead} />}
             {hasReminderNotice(reminderSummary) && <ReminderNotice summary={reminderSummary} setOpen={setOpenNotifications} />}

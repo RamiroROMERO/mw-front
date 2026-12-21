@@ -38,6 +38,17 @@ const Settings = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 4,
+    icon: "large-icon bi bi-calendar-check",
+    title: "menu.declarationTypes",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/taxes/settings/declarationTypes`,
+        { replace: true }
+      );
+    }
   }
   ]
   return (

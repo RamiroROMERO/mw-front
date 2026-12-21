@@ -984,6 +984,11 @@ const data = [
             icon: 'bi bi-list-stars',
             label: 'menu.typesRetention',
             to: `${adminRoot}/taxes/settings/typeRetentions`,
+          },
+          {
+            icon: 'bi bi-calendar-check',
+            label: 'menu.declarationTypes',
+            to: `${adminRoot}/taxes/settings/declarationTypes`,
           }
         ],
       },
@@ -997,6 +1002,11 @@ const data = [
             icon: 'bi bi-receipt',
             label: 'menu.retentionReceipt',
             to: `${adminRoot}/taxes/process/retentionReceipt`,
+          },
+          {
+            icon: 'bi bi-calendar2-check',
+            label: 'menu.declarations',
+            to: `${adminRoot}/taxes/process/declarations`,
           }
         ],
       },
