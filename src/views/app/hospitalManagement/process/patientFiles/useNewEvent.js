@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useForm } from '@Hooks';
+import { useForm, usePdfPreview } from '@Hooks';
 import { validInt } from '@Helpers/Utils';
 import { request } from '@Helpers/core';
 import DateHelper from '@Helpers/DateHelper';
 import notification from '@Containers/ui/Notifications';
-import { printDocument } from '@Helpers/printDocument';
 import { printEventOptions } from './patientRules';
 import { validateEvent, buildEventPayload } from '../events/eventRules';
 
@@ -78,11 +77,13 @@ export const useNewEvent = ({ idPatientFile, setLoading, fnGetEvents, currentIte
     }
   }
 
+  // El PDF se muestra en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading });
   const fnPrintDocument = () => {
     if (idEvent === 0) {
       return
     }
-    printDocument({ ...printEventOptions(fatherId, idEvent), setLoading });
+    previewPdf({ ...printEventOptions(fatherId, idEvent) });
   }
 
   // Aseguradoras, términos y tipos de asegurado del formulario.
@@ -114,6 +115,7 @@ export const useNewEvent = ({ idPatientFile, setLoading, fnGetEvents, currentIte
       insuranceOptions,
       fnSaveDocument,
       fnPrintDocument,
+      propsToModalViewPdf,
       onPatientChange
     }
   )

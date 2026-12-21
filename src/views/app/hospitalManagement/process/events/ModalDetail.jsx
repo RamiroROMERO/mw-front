@@ -16,7 +16,7 @@ const ModalDetail = ({data, setOpen}) => {
   const {currentItem, setLoading, listStores} = data;
 
   const {
-    data: detailRows, fnEditItem, fnDeleteItem, totals, listBillingAreas, closed, canEditPrice, fnAddProduct, fnAddService, fnPrintDocument, openModalAddProduct, setOpenModalAddProduct,
+    data: detailRows, fnEditItem, fnDeleteItem, totals, listBillingAreas, closed, canEditPrice, fnAddProduct, fnAddService, fnPrintDocument, propsToModalViewPdf, openModalAddProduct, setOpenModalAddProduct,
     openModalAddService, setOpenModalAddService, openModalEditProduct, setOpenModalEditProduct,
     openModalEditService, setOpenModalEditService,
     currentDetailItem, fnSaveEditProduct, propsToMsgDelete, fnGetDataDetail
@@ -178,6 +178,7 @@ const ModalDetail = ({data, setOpen}) => {
       <Modal {...propsToModalAddService}/>
       <Modal {...propsToModalEditProduct}/>
       <Modal {...propsToModalEditService}/>
+      <Modal {...propsToModalViewPdf}/>
       <Confirmation {...propsToMsgDelete}/>
     </>
   )

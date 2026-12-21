@@ -6,12 +6,13 @@ import { ContainerWithLabel } from '@Components/containerWithLabel'
 import DateCalendar from '@Components/dateCalendar'
 import SearchSelect from '@Components/SearchSelect/SearchSelect'
 import { RadioGroup } from '@Components/radioGroup'
+import Modal from '@Components/modal'
 import { useNewEvent } from './useNewEvent'
 
 const ModalEvents = ({data, setOpen}) => {
   const {setLoading, idPatientFile, codeFile, dni, namePatient, listAreas, listDoctors, fnGetEvents, listPatients=[], typeEvent=1, currentItem={}} = data;
 
-  const {idEvent, codeFilePhysic, formState, formValidation, sendForm, insuranceOptions, onInputChange, fnSaveDocument, fnPrintDocument, onPatientChange} = useNewEvent({IntlMessages, idPatientFile, setLoading, fnGetEvents, setOpen, currentItem, listPatients, codeFile});
+  const {idEvent, codeFilePhysic, formState, formValidation, sendForm, insuranceOptions, onInputChange, fnSaveDocument, fnPrintDocument, propsToModalViewPdf, onPatientChange} = useNewEvent({IntlMessages, idPatientFile, setLoading, fnGetEvents, setOpen, currentItem, listPatients, codeFile});
 
   const {id, fatherId, date, areaId, attendingSpecialistId, responsibleName, responsiblePhone, notes, eventType, insuranceId, termsId, secureTypeId, coverVal, contractor, poliza, certificate, valDeduc} = formState;
 
@@ -189,6 +190,7 @@ const ModalEvents = ({data, setOpen}) => {
         <i className="bi bi-box-arrow-right"/>{` ${IntlMessages('button.exit')}`}
       </Button>
     </ModalFooter>
+    <Modal {...propsToModalViewPdf}/>
     </>
   )
 }

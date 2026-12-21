@@ -2,6 +2,7 @@ import { Button, Card, CardBody, Row } from 'reactstrap';
 import { useIntl } from 'react-intl';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable';
+import Modal from '@Components/modal';
 import { SimpleSelect } from '@Components/simpleSelect';
 import DateCalendar from '@Components/dateCalendar';
 import { formatNumber } from '@Helpers/Utils';
@@ -10,7 +11,7 @@ import { REPORT_TYPES, typeTitleId } from './restaurantReportRules';
 
 const Content = ({ setLoading }) => {
   const intl = useIntl();
-  const { formState, errors, sendForm, downloading, report, searched, table, onInputChange, onTypeChange, fnSearch, fnDownload } = useRestaurantReports({ setLoading });
+  const { formState, errors, sendForm, downloading, report, searched, table, onInputChange, onTypeChange, fnSearch, fnDownload, propsToModalViewPdf } = useRestaurantReports({ setLoading });
   const show = (field) => (sendForm ? errors[field] : undefined);
   const options = REPORT_TYPES.map((r) => ({ id: r.type, name: intl.formatMessage({ id: typeTitleId(r.type) }) }));
   const totalKeys = Object.keys(report.totals);
@@ -52,6 +53,7 @@ const Content = ({ setLoading }) => {
           )}
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 };

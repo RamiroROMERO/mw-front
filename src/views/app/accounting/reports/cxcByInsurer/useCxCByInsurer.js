@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { IntlMessages } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm, useExportExcel } from '@Hooks';
-import { request, buildUrl, notifyError } from '@Helpers/core';
+import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
+import { request, buildUrl } from '@Helpers/core';
 import { NotificationManager } from '@Components/common/react-notifications';
 import { BASE_PATH, normalizeInsurer, validateInsurer } from '../cxcShared/cxcReportsRules';
 import { useCxcCustomers } from '../cxcShared/useCxcCustomers';
@@ -113,14 +113,15 @@ export const useCxCByInsurer = ({ setLoading }) => {
     fnExport(`${BASE_PATH}/byInsurer/exportXLSX`, { insurerId, customerId: Number(customerId) === 0 ? undefined : customerId, insurerName: insurer?.label }, 'CuentasPorCobrarAseguradora.xlsx');
   }
 
+  // El PDF se muestra en el visor antes de imprimirlo o descargarlo; el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'msg.export.record.error' });
   const fnPrint = () => {
     if (!checkInsurer()) return;
-    setLoading(true);
     const insurer = listCustomers.find((c) => c.value === Number(insurerId));
-    request.GETPdf(`${BASE_PATH}/byInsurer/exportPDF`, { insurerId, customerId: Number(customerId) === 0 ? undefined : customerId, insurerName: insurer?.label }, 'CuentasPorCobrarAseguradora.pdf', (err) => { setLoading(false); notifyError(err, 'msg.export.record.error'); }, 'POST', () => setLoading(false));
+    previewReport(`${BASE_PATH}/byInsurer/exportPDF`, { insurerId, customerId: Number(customerId) === 0 ? undefined : customerId, insurerName: insurer?.label }, 'POST');
   }
 
   const propsToHeader = { insurerId, customerId, listCustomers, onInputChange, fnSearch, fnExportXlsx, fnPrint };
 
-  return { table, totalsTable, propsToHeader };
+  return { propsToModalViewPdf, table, totalsTable, propsToHeader };
 }

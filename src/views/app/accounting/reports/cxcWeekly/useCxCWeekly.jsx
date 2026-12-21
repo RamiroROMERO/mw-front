@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { IntlMessages } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm, useExportExcel } from '@Hooks';
-import { request, buildUrl, notifyError } from '@Helpers/core';
+import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
+import { request, buildUrl } from '@Helpers/core';
 import { NotificationManager } from '@Components/common/react-notifications';
 import ModalDetail from '../../process/accountsReceivable/ModalDetail';
 import { DETAIL_PATH, buildQuery as buildDetailQuery, normalizeDetail } from '../../process/accountsReceivable/accountsReceivableRules';
@@ -57,10 +57,11 @@ export const useCxCWeekly = ({ setLoading }) => {
     }, () => { setLoading(false); });
   };
 
+  // El PDF se muestra en el visor antes de imprimirlo o descargarlo; el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'msg.export.record.error' });
   const fnPrintDetail = () => {
     if (!detailData) return;
-    setLoading(true);
-    request.GETPdf(`${DETAIL_PATH}/exportPDF`, detailBody(detailData), 'DetalleCuentaPorCobrar.pdf', (err) => { setLoading(false); notifyError(err, 'msg.export.record.error'); }, 'POST', () => setLoading(false));
+    previewReport(`${DETAIL_PATH}/exportPDF`, detailBody(detailData), 'POST');
   };
   const fnExportDetailXlsx = () => { if (detailData) fnExport(`${DETAIL_PATH}/exportXLSX`, detailBody(detailData), 'DetalleCuentaPorCobrar.xlsx'); };
   const fnExportXlsx = () => { if (isValid()) fnExport(`${BASE_PATH}/weekly/exportXLSX`, buildAsOfQuery({ date, currency }, settings), 'CuentasPorCobrarSemanal.xlsx'); };
@@ -105,5 +106,5 @@ export const useCxCWeekly = ({ setLoading }) => {
     }
   };
 
-  return { table, totalsTable, propsToHeader, propsToModalDetail };
+  return { propsToModalViewPdf, table, totalsTable, propsToHeader, propsToModalDetail };
 };

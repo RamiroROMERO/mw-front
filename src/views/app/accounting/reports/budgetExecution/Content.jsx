@@ -3,9 +3,10 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import HeaderReport from './HeaderReport';
 import { useBudgetExecution } from './useBudgetExecution';
 import { activeNotices, noticeItemText, percentText } from './budgetExecutionRules';
+import Modal from '@Components/modal';
 
 const BudgetExecution = ({ setLoading }) => {
-  const { table, notices, propsToHeader, formatNumber, t } = useBudgetExecution({ setLoading });
+  const { table, notices, propsToHeader, formatNumber, t, propsToModalViewPdf } = useBudgetExecution({ setLoading });
   const shownNotices = activeNotices(notices);
 
   return (
@@ -58,6 +59,7 @@ const BudgetExecution = ({ setLoading }) => {
           </Colxx>
         </Row>
       )}
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

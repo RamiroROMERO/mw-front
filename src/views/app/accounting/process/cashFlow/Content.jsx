@@ -9,7 +9,7 @@ import AgingTab from './AgingTab';
 import { useCashFlow } from './useCashFlow';
 
 const CashFlow = ({ setLoading }) => {
-  const { activeTab, setActiveTab, propsToHeader, propsToResumenTab, propsToPayableTab, propsToReceivableTab, propsToModalByType, propsToModalDocuments } = useCashFlow({ setLoading });
+  const { activeTab, setActiveTab, propsToHeader, propsToResumenTab, propsToPayableTab, propsToReceivableTab, propsToModalByType, propsToModalDocuments, propsToModalViewPdf } = useCashFlow({ setLoading });
   const { date, errors, sendForm, onInputChange, fnSearch, fnPrint, fnExportXlsx } = propsToHeader;
 
   return (
@@ -74,6 +74,7 @@ const CashFlow = ({ setLoading }) => {
       </TabContent>
       <Modal {...propsToModalByType} />
       <Modal {...propsToModalDocuments} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 };

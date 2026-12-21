@@ -833,6 +833,7 @@ setLoading(false);
       currency,
       documentType,
       setLoading,
+      previewPdf,
       onInputChangeIndex
     }
   }

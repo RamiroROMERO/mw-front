@@ -8,7 +8,7 @@ export default {
       'Agregue los productos con Agregar Producto, o cargue las líneas de una Cotización o de una Orden de Compra con los botones del mismo nombre; con Descuento global puede aplicar un porcentaje a todas las líneas.',
       'Revise los totales y pulse Guardar: queda como borrador (ya tiene número interno pero todavía no es factura fiscal).',
       'Pulse Factura para generar el documento fiscal: se pide el CAI y rango, y en Contado las formas de pago, que deben sumar el total. El sistema numera, genera la partida contable, descuenta el inventario y crea la cuenta por cobrar si es crédito.',
-      'Use Factura Proforma para imprimir antes de generar el documento fiscal, Entrega para el documento de entrega, Imprimir para la factura y Enviar por Correo para mandarla al cliente.',
+      'Use Factura Proforma para imprimir antes de generar el documento fiscal, Entrega para el documento de entrega, Imprimir para la factura y Enviar por Correo para mandarla al cliente. Todo PDF se abre en un visor para imprimirlo o descargarlo, incluida la factura recién generada.',
       'En Opciones, Editar Información y Editar Costo/Distribución corrigen datos de una factura ya generada (piden un motivo); Anular revierte una factura generada (pide motivo).',
     ],
     fields: [
@@ -50,7 +50,7 @@ export default {
       'Add products with Add Product, or load the lines of a Quotation or of a Purchase Order with the buttons of the same name; with Global discount you can apply a percentage to all lines.',
       'Review the totals and press Save: it stays as a draft (it has an internal number but is not yet a fiscal invoice).',
       'Press Invoice to generate the fiscal document: the CAI and range are requested and, for Cash, the payment methods, which must add up to the total. The system numbers it, creates the accounting entry, deducts inventory and creates the receivable if it is credit.',
-      'Use Proforma Invoice to print before generating the fiscal document, Deliver for the delivery document, Print for the invoice and Send by Email to send it to the customer.',
+      'Use Proforma Invoice to print before generating the fiscal document, Deliver for the delivery document, Print for the invoice and Send by Email to send it to the customer. Every PDF opens in a viewer to print or download it, including the invoice just generated.',
       'In Options, Edit Information and Edit Cost/Distribution correct data of an already generated invoice (a reason is requested); Cancel reverses a generated invoice (a reason is requested).',
     ],
     fields: [

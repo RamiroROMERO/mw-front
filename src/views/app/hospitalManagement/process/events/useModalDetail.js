@@ -3,7 +3,7 @@ import { validInt } from '@Helpers/Utils';
 import { request, buildUrl } from '@Helpers/core';
 import { detailPath, isClosed, buildUpdatePayload, validateUpdate } from './eventDetailRules';
 import notification from '@Containers/ui/Notifications';
-import { printDocument } from '@Helpers/printDocument';
+import { usePdfPreview } from '@Hooks';
 import { printEventOptions } from '../patientFiles/patientRules';
 
 export const useModalDetail = ({ setLoading, currentItem }) => {
@@ -96,8 +96,10 @@ export const useModalDetail = ({ setLoading, currentItem }) => {
   }
 
   // El registro de atención se imprime por GET desde lo guardado (SPEC v2-150-sr); la ruta vieja `exportPDFFileEvent` ya no existe.
+  // El PDF se muestra en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading });
   const fnPrintDocument = () => {
-    printDocument({ ...printEventOptions(currentItem.fatherId, currentItem.id), setLoading });
+    previewPdf({ ...printEventOptions(currentItem.fatherId, currentItem.id) });
   }
 
   useEffect(() => {
@@ -126,6 +128,7 @@ export const useModalDetail = ({ setLoading, currentItem }) => {
       fnAddProduct,
       fnAddService,
       fnPrintDocument,
+      propsToModalViewPdf,
       openModalAddProduct,
       setOpenModalAddProduct,
       openModalAddService,

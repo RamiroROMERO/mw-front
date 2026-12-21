@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { IntlMessages, validInt } from '@Helpers/Utils';
 import { request, buildUrl } from '@Helpers/core';
-import { useForm } from '@Hooks';
-import { printDocument } from '@Helpers/printDocument';
+import { useForm, usePdfPreview } from '@Hooks';
 import notification from '@Containers/ui/Notifications';
 import { isValidDni, isValidBirthDate, validatePhones, printFileOptions } from './patientRules';
 import DateHelper from '@Helpers/DateHelper';
@@ -127,13 +126,14 @@ export const usePatientFiles = ({ setLoading }) => {
     }
   }
 
+  // GET en memoria (antes POST: exigía fnCreate y escribía un archivo compartido en el servidor); el PDF se muestra en el visor antes de imprimirlo o descargarlo.
+  const { previewPdf, propsToModalViewPdf } = usePdfPreview({ setLoading });
   const fnPrintDocument = () => {
     if (validInt(id) === 0) {
       return;
     }
 
-    // GET en memoria (antes POST: exigía fnCreate y escribía un archivo compartido en el servidor).
-    printDocument({ ...printFileOptions(id), setLoading });
+    previewPdf({ ...printFileOptions(id) });
   }
 
   const fnDeleteDocument = () => {
@@ -316,6 +316,7 @@ export const usePatientFiles = ({ setLoading }) => {
       onBulkForm,
       setListCities,
       propsToMsgDelete,
+      propsToModalViewPdf,
       openModalEvents,
       setOpenModalEvents,
       dataModalEvents,

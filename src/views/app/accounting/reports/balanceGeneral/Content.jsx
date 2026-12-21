@@ -3,11 +3,12 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import HeaderReport from './HeaderReport';
 import { useBalanceGeneral } from './useBalanceGeneral';
 import { activeNotices, isBalanced } from './balanceGeneralRules';
+import Modal from '@Components/modal';
 
 // Tabla plana (no ReactTable): mismo criterio ya usado en incomeStatementReport — el orden
 // jerárquico de las filas (Tipo > Grupo > Cuenta hoja > Total) es semánticamente relevante.
 const BalanceGeneral = ({ setLoading }) => {
-  const { table, totals, notices, resultsSince, propsToHeader, formatNumber, t } = useBalanceGeneral({ setLoading });
+  const { table, totals, notices, resultsSince, propsToHeader, formatNumber, t, propsToModalViewPdf } = useBalanceGeneral({ setLoading });
   const shownNotices = activeNotices(notices);
   const cards = totals ? [
     ['activo', totals.activo], ['pasivo', totals.pasivo], ['capital', totals.capital], ['utility', totals.utility], ['difference', totals.difference]
@@ -88,6 +89,7 @@ const BalanceGeneral = ({ setLoading }) => {
           </Colxx>
         </Row>
       )}
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

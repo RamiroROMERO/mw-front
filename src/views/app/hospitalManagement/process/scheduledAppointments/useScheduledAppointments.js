@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { request, buildUrl, notifyError } from '@Helpers/core';
+import { request, buildUrl } from '@Helpers/core';
+import { useReportPdfPreview } from '@Hooks';
 import DateHelper from '@Helpers/DateHelper';
 import { toCalendarEvent, printParams } from './appointmentRules';
 
@@ -61,13 +62,9 @@ export const useScheduledAppointments = ({ setLoading }) => {
     setOpenModalAppointment(true);
   }
 
-  const fnPrintList = () => {
-    setLoading(true);
-    request.GETPdf('hospital/process/appointments/print', printParams({ date: printDate, specialistId }), `Citas ${printDate}.pdf`, (err) => {
-      setLoading(false);
-      notifyError(err, 'page.appointments.msg.printError');
-    }, 'GET', () => setLoading(false));
-  }
+  // El listado de citas se muestra en el visor antes de imprimirlo o descargarlo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'page.appointments.msg.printError' });
+  const fnPrintList = () => previewReport('hospital/process/appointments/print', printParams({ date: printDate, specialistId }));
 
   useEffect(() => {
     const asOptions = (resp) => resp.data.map((item) => ({ ...item, value: item.id, label: item.name }));
@@ -115,7 +112,8 @@ export const useScheduledAppointments = ({ setLoading }) => {
       fnViewAppointment,
       openModalAppointment,
       setOpenModalAppointment,
-      dataModalAppointment
+      dataModalAppointment,
+      propsToModalViewPdf
     }
   )
 }

@@ -6,7 +6,7 @@ import HeaderReport from './HeaderReport';
 import { useCxCWeekly } from './useCxCWeekly';
 
 const CxCWeekly = ({ setLoading }) => {
-  const { table, totalsTable, propsToHeader, propsToModalDetail } = useCxCWeekly({ setLoading });
+  const { table, totalsTable, propsToHeader, propsToModalDetail, propsToModalViewPdf } = useCxCWeekly({ setLoading });
 
   return (
     <>
@@ -34,6 +34,7 @@ const CxCWeekly = ({ setLoading }) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalDetail} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

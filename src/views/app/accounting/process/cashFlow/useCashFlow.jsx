@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useForm, useExportExcel } from '@Hooks';
+import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
 import { request, notifyError } from '@Helpers/core';
 import createNotification from '@Containers/ui/Notifications';
 import ModalByType from './ModalByType';
@@ -61,14 +61,11 @@ export const useCashFlow = ({ setLoading }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // El PDF se muestra en el visor antes de imprimirlo o descargarlo; el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'page.cashFlow.msg.exportError' });
   const fnPrint = () => {
     if (!validate()) return;
-    const body = { ...buildExport({ date }, activeTab), format: 'pdf' };
-    setLoading(true);
-    request.GETPdf(`${BASE_PATH}/export`, body, exportFileName(activeTab, 'pdf'), (err) => {
-      setLoading(false);
-      notifyError(err, 'page.cashFlow.msg.exportError');
-    }, 'POST', () => setLoading(false));
+    previewReport(`${BASE_PATH}/export`, { ...buildExport({ date }, activeTab), format: 'pdf' }, 'POST');
   };
 
   const fnExportXlsx = () => {
@@ -141,6 +138,7 @@ export const useCashFlow = ({ setLoading }) => {
     propsToPayableTab,
     propsToReceivableTab,
     propsToModalByType,
-    propsToModalDocuments
+    propsToModalDocuments,
+    propsToModalViewPdf
   };
 };

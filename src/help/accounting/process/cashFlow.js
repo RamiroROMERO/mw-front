@@ -8,7 +8,7 @@ export default {
       'En la pestaña Resumen vea el Saldo en Bancos, el Resumen Semanal y el Resumen por Antigüedad con el saldo proyectado.',
       'Use las pestañas Cuenta por Pagar y Cuenta por Cobrar para ver el detalle por proveedor o cliente, por semana (Por Semana) o por antigüedad (Comercial).',
       'Pulse Ver Documentos en una fila para ver las facturas que la componen, o Por Tipo para verlas agrupadas por tipo.',
-      'Pulse Imprimir (PDF) o Exportar XLS para sacar la pestaña en la que está.',
+      'Pulse Imprimir (PDF en el visor) o Exportar XLS (Excel) para sacar la pestaña en la que está.',
     ],
     fields: [
       { label: 'Fecha', required: 'yes', description: 'Fecha de corte del flujo.', note: 'Debe ser una fecha real.' },
@@ -28,7 +28,7 @@ export default {
       'On the Summary tab see the Bank Balances, the Weekly Summary and the Aging Summary with the projected balance.',
       'Use the Accounts Payable and Accounts Receivable tabs to see detail by supplier or customer, by week (By Week) or by aging (By Aging).',
       'Press View Documents on a row to see the invoices that make it up, or By Type to see them grouped by type.',
-      'Press Print (PDF) or Export XLS to produce the tab you are on.',
+      'Press Print (PDF in the viewer) or Export XLS (Excel) to produce the tab you are on.',
     ],
     fields: [
       { label: 'Date', required: 'yes', description: 'Cutoff date of the flow.', note: 'Must be a real date.' },

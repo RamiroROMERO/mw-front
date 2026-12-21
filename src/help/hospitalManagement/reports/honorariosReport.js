@@ -7,7 +7,7 @@ export default {
       'Elija el tipo de reporte: Honorarios en facturas, Recibos de honorarios o Total por médico.',
       'Elija Fecha Inicio y Hasta.',
       'Pulse Actualizar para ver el reporte en pantalla; use Buscar para filtrar las filas ya cargadas.',
-      'Pulse Imprimir para el PDF o Exportar para el archivo de Excel.',
+      'Pulse Imprimir para ver el PDF en un visor (desde ahí se imprime o se descarga) o Exportar para bajar el archivo de Excel.',
     ],
     fields: [
       { label: 'Honorarios en facturas', required: 'yes', description: 'Tipo de reporte: honorarios de médicos incluidos en facturas, con paciente, aseguradora, producto, cantidad, precio, total y valor del hospital.' },
@@ -30,7 +30,7 @@ export default {
       'Choose the report type: Fees on invoices, Fee receipts or Total per doctor.',
       'Choose Start Date and End Date.',
       'Press Update to see the report on screen; use Search to filter the rows already loaded.',
-      'Press Print for the PDF or Export for the Excel file.',
+      'Press Print to see the PDF in a viewer (from there you print or download it) or Export to download the Excel file.',
     ],
     fields: [
       { label: 'Fees on invoices', required: 'yes', description: 'Report type: doctor fees included in invoices, with patient, insurer, product, quantity, price, total and hospital value.' },

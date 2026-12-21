@@ -19,7 +19,7 @@ const Content = (props) => {
   const {
     propsToControlPanel, listAppointments, specialistId, listDoctors, printDate, setPrintDate, onSpecialistChange, onDatesSet,
     fnAddAppointmentOnDate, fnViewAppointment, openModalAppointment, setOpenModalAppointment,
-    dataModalAppointment
+    dataModalAppointment, propsToModalViewPdf
   } = useScheduledAppointments({ setLoading });
 
   const propsToModalAppointment = {
@@ -67,6 +67,7 @@ const Content = (props) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalAppointment} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

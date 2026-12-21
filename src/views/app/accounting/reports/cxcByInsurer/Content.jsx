@@ -3,9 +3,10 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import ReactTable from '@Components/reactTable';
 import HeaderReport from './HeaderReport';
 import { useCxCByInsurer } from './useCxCByInsurer';
+import Modal from '@Components/modal';
 
 const CxCByInsurer = ({ setLoading }) => {
-  const { table, totalsTable, propsToHeader } = useCxCByInsurer({ setLoading });
+  const { table, totalsTable, propsToHeader, propsToModalViewPdf } = useCxCByInsurer({ setLoading });
 
   return (
     <>
@@ -32,6 +33,7 @@ const CxCByInsurer = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

@@ -11,7 +11,7 @@ import { usePatientFiles } from './usePatientFiles';
 const Content = (props) => {
   const {setLoading} = props;
 
-  const {propsToControlPanel, propsToDetail, openModalSearch, setOpenModalSearch, onBulkForm, setListCities, propsToMsgDelete, openModalEvents, setOpenModalEvents, dataModalEvents, fnGetEvents} = usePatientFiles({setLoading});
+  const {propsToControlPanel, propsToDetail, openModalSearch, setOpenModalSearch, onBulkForm, setListCities, propsToMsgDelete, openModalEvents, setOpenModalEvents, dataModalEvents, fnGetEvents, propsToModalViewPdf} = usePatientFiles({setLoading});
 
   const propsToModalSearch = {
     ModalContent: ModalSearch,
@@ -51,6 +51,7 @@ const Content = (props) => {
       </Row>
       <Modal {...propsToModalSearch}/>
       <Modal {...propsToModalEvents}/>
+      <Modal {...propsToModalViewPdf}/>
       <Confirmation {...propsToMsgDelete}/>
     </>
   );

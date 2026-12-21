@@ -7,7 +7,7 @@ export default {
       'Pulse Nueva Cita (o haga clic en un día del calendario) y elija si es Paciente con expediente o Persona sin expediente.',
       'Llene paciente o nombre, médico, Fecha de la Cita y Hora de la Cita; pulse Guardar.',
       'Para ver una cita haga clic sobre ella en el calendario. Desde ahí puede editar teléfono y notas, Reprogramar o Cancelar Cita.',
-      'Para filtrar el calendario elija un Médico; para el listado impreso elija la Fecha del listado y pulse Imprimir Listado.',
+      'Para filtrar el calendario elija un Médico; para el listado impreso elija la Fecha del listado y pulse Imprimir Listado: el PDF se abre en un visor para imprimirlo o descargarlo.',
     ],
     fields: [
       { label: 'Paciente', required: 'conditional', description: 'Paciente de la cita.', note: 'Obligatorio con tipo Paciente con expediente.' },
@@ -35,7 +35,7 @@ export default {
       'Press New Appointment (or click a day on the calendar) and choose Patient with file or Person without file.',
       'Fill in patient or name, doctor, Appointment Date and Appointment Time; press Save.',
       'To see an appointment click it on the calendar. From there you can edit phone and notes, Reschedule or Cancel Appointment.',
-      'To filter the calendar choose a Doctor; for the printed list choose the List date and press Print List.',
+      'To filter the calendar choose a Doctor; for the printed list choose the List date and press Print List: the PDF opens in a viewer to print or download it.',
     ],
     fields: [
       { label: 'Patient', required: 'conditional', description: 'Patient of the appointment.', note: 'Required with the type Patient with file.' },

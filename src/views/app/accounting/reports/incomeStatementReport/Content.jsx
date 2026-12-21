@@ -3,13 +3,14 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import HeaderReport from './HeaderReport';
 import { useIncomeStatementReport } from './useIncomeStatementReport';
 import { activeNotices } from './incomeStatementRules';
+import Modal from '@Components/modal';
 
 // Tabla plana (no ReactTable): un Estado de Resultado es un documento ESTRUCTURADO donde
 // el orden de las filas (secciones/subtotales) importa — paginar o reordenar rompería su
 // sentido, a diferencia de un listado tabular normal. Mismo criterio ya usado para los
 // modales de detalle de partida (ModalPdaDetail/ModalViewEntry).
 const IncomeStatementReport = ({ setLoading }) => {
-  const { table, notices, propsToHeader, formatNumber, t } = useIncomeStatementReport({ setLoading });
+  const { table, notices, propsToHeader, formatNumber, t, propsToModalViewPdf } = useIncomeStatementReport({ setLoading });
   const shownNotices = activeNotices(notices);
 
   return (
@@ -61,6 +62,7 @@ const IncomeStatementReport = ({ setLoading }) => {
           </Colxx>
         </Row>
       )}
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 };

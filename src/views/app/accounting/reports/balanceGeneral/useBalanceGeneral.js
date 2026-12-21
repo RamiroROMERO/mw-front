@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { formatNumber } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm, useExportExcel } from '@Hooks';
+import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
 import { request, buildUrl } from '@Helpers/core';
 import { NotificationManager } from '@Components/common/react-notifications';
 import { BASE_PATH, buildQuery, defaultLevel, normalizeBalance, validateFilter } from './balanceGeneralRules';
@@ -42,10 +42,11 @@ export const useBalanceGeneral = ({ setLoading }) => {
     }, () => { setLoading(false); });
   };
 
+  // El PDF se muestra en el visor antes de imprimirlo o descargarlo; el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'msg.export.record.error' });
   const fnPrint = () => {
     if (!isValid()) return;
-    setLoading(true);
-    request.GETPdf(`${BASE_PATH}/exportPDF`, buildQuery({ date, level }), 'BalanceGeneral.pdf', () => setLoading(false), 'POST', () => setLoading(false));
+    previewReport(`${BASE_PATH}/exportPDF`, buildQuery({ date, level }), 'POST');
   };
 
   const fnExportXlsx = () => {
@@ -67,5 +68,5 @@ export const useBalanceGeneral = ({ setLoading }) => {
 
   const propsToHeader = { date, level, levels, onInputChange, fnSearch, fnPrint, fnExportXlsx };
 
-  return { table, totals: data.totals, notices: data.notices, resultsSince: data.resultsSince, propsToHeader, formatNumber, t };
+  return { propsToModalViewPdf, table, totals: data.totals, notices: data.notices, resultsSince: data.resultsSince, propsToHeader, formatNumber, t };
 };

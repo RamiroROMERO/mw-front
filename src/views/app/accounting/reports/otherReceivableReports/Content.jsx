@@ -2,10 +2,11 @@ import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import HeaderReport from './HeaderReport';
 import { useOtherReceivableReports } from './useOtherReceivableReports';
+import Modal from '@Components/modal';
 
 // Tabla plana (no ReactTable): el estado de cuenta lleva un subtotal después de los documentos de cada cliente y un total general; el orden de las filas es parte del documento.
 const OtherReceivableReports = ({ setLoading }) => {
-  const { propsToHeader, rows, totals, counts, formatNumber, formatDate, statusText, t } = useOtherReceivableReports({ setLoading });
+  const { propsToHeader, rows, totals, counts, formatNumber, formatDate, statusText, t, propsToModalViewPdf } = useOtherReceivableReports({ setLoading });
   const num = (value) => formatNumber(value);
   const columns = ['customer', 'document', 'date', 'originalValue', 'payments', 'creditNotes', 'debitNotes', 'balance', 'dueDate', 'status'];
 
@@ -75,6 +76,7 @@ const OtherReceivableReports = ({ setLoading }) => {
           </Card>
         </Colxx>
       </Row>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

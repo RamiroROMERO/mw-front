@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { formatNumber, formatDate } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm, useExportExcel } from '@Hooks';
+import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
 import { request, buildUrl } from '@Helpers/core';
 import { NotificationManager } from '@Components/common/react-notifications';
 import { normalizeSettings } from '../cxcShared/cxcReportsRules';
@@ -38,10 +38,11 @@ export const useOtherReceivableReports = ({ setLoading }) => {
     }, () => { setLoading(false); });
   };
 
+  // El PDF se muestra en el visor antes de imprimirlo o descargarlo; el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'msg.export.record.error' });
   const fnPrint = () => {
     if (!isValid()) return;
-    setLoading(true);
-    request.GETPdf(`${BASE_PATH}/exportPDF`, query(), 'EstadoDeCuentaClientes.pdf', () => setLoading(false), 'POST', () => setLoading(false));
+    previewReport(`${BASE_PATH}/exportPDF`, query(), 'POST');
   };
 
   const fnExportXlsx = () => { if (isValid()) fnExport(`${BASE_PATH}/exportXLSX`, query(), 'EstadoDeCuentaClientes.xlsx'); };
@@ -65,5 +66,5 @@ export const useOtherReceivableReports = ({ setLoading }) => {
     date, currency, hasDualCurrency: settings.hasDualCurrency, customerTypeId, customerId, expiry, expiryOptions, listCustomerTypes, listCustomers, onInputChange, fnSearch, fnPrint, fnExportXlsx
   };
 
-  return { propsToHeader, rows: data.rows, totals: data.totals, counts: data.counts, formatNumber, formatDate, statusText, t };
+  return { propsToModalViewPdf, propsToHeader, rows: data.rows, totals: data.totals, counts: data.counts, formatNumber, formatDate, statusText, t };
 };

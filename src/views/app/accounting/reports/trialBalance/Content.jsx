@@ -3,9 +3,10 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import HeaderReport from './HeaderReport';
 import { useTrialBalance } from './useTrialBalance';
 import { activeNotices, isBalanced } from './trialBalanceRules';
+import Modal from '@Components/modal';
 
 const TrialBalance = ({ setLoading }) => {
-  const { table, totals, notices, propsToHeader, formatNumber, t } = useTrialBalance({ setLoading });
+  const { table, totals, notices, propsToHeader, formatNumber, t, propsToModalViewPdf } = useTrialBalance({ setLoading });
   const shownNotices = activeNotices(notices);
   const cards = totals ? [
     ['debit', totals.debit, null], ['credit', totals.credit, null], ['difference', totals.difference, totals.difference],
@@ -80,6 +81,7 @@ const TrialBalance = ({ setLoading }) => {
           </Colxx>
         </Row>
       )}
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

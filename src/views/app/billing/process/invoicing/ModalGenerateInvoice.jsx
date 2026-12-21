@@ -8,7 +8,6 @@ import { RadioGroup } from "@Components/radioGroup";
 import { ContainerWithLabel } from "@Components/containerWithLabel";
 import { InputField } from "@Components/inputFields";
 import DateCalendar from '@Components/dateCalendar';
-import { printDocument } from '@Helpers/printDocument';
 import notification from '@Containers/ui/Notifications';
 import { useDocumentCostCenters } from '@Components/costCenter/useDocumentCostCenters';
 import CostCenterFields from '@Components/costCenter/CostCenterFields';
@@ -22,7 +21,7 @@ const ModalGenerateInvoice = (props) => {
   const intl = useIntl();
   const { data, setOpen } = props;
   const { id, subTotalValue, discount, subTotExeValue, subTotExoValue, subtotTaxValue, taxValueInvoice, total, currency, documentType,
-    setLoading, onInputChangeIndex } = data;
+    setLoading, previewPdf, onInputChangeIndex } = data;
 
   // SPEC ERP-CRM-14 (entrega D): con el control activo las líneas de ingresos exigen un centro: el del documento o, si no se elige, el del área de facturación.
   // Se envía solo lo elegido (vacío = que decida el área); si ninguno existe, el back responde cuál falta.
@@ -92,8 +91,8 @@ const ModalGenerateInvoice = (props) => {
       setDocumentGenerated(true);
       onInputChangeIndex({ target: { name: 'documentId', value: resp.data.documentId } });
       onInputChangeIndex({ target: { name: 'numcai', value: resp.data.numcai } });
-      // La factura recién generada se descarga por el GET de impresión del back (SPEC v2-74-sr).
-      printDocument({ ...invoicePrintOptions({ id }), setLoading });
+      // La factura recién generada se muestra en el visor (GET de impresión del back, SPEC v2-74-sr) antes de imprimirla o descargarla.
+      previewPdf({ ...invoicePrintOptions({ id }), valueTitle: resp.data.numcai || id });
     }, (err) => {
       // Existencias insuficientes (fnValidExist del legacy): la descripción del back trae el listado de faltantes como texto JSON (equivalente a
       // fac_pos_no_exist.scx). Cualquier otro rechazo muestra su mensaje real (período cerrado, cuenta bloqueada, factura anulada, ...).

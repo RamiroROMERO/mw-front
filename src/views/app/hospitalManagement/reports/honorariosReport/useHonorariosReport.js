@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { formatNumber } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm } from '@Hooks';
+import { useForm, useReportPdfPreview } from '@Hooks';
 import { request, notifyError } from '@Helpers/core';
 import { TYPES, validateRange, buildRequest, toTotal } from './honorariosRules';
 
@@ -88,12 +88,16 @@ export const useHonorariosReport = ({ setLoading }) => {
     });
   };
 
-  // Descarga el MISMO reporte en PDF o Excel; el back lo arma en memoria con los filtros elegidos.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'page.honorariosReport.msg.exportError' });
+
+  // Muestra el MISMO reporte en PDF (visor) o lo descarga en Excel; el back lo arma en memoria con los filtros elegidos.
   const fnDownload = (format) => {
     const invalid = validateRange({ dateStart, dateEnd });
     setError(invalid);
     if (invalid) return;
     const { url, params } = buildRequest({ type, dateStart, dateEnd }, format);
+    // El PDF se muestra en el visor antes de imprimirlo o descargarlo; el Excel se descarga directo.
+    if (format === 'pdf') { previewReport(url, params); return; }
     setLoading(true);
     request.GETPdf(url, params, `${type}.${format}`, (err) => {
       setLoading(false);
@@ -120,5 +124,5 @@ export const useHonorariosReport = ({ setLoading }) => {
 
   const propsToTotals = { total: formatNumber(total) };
 
-  return { table, propsToHeaderReport, propsToTotals };
+  return { table, propsToHeaderReport, propsToTotals, propsToModalViewPdf };
 };

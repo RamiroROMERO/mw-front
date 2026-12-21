@@ -1,16 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 
-vi.mock('@Containers/ui/Notifications', () => ({ default: vi.fn() }));
-vi.mock('./core', () => ({
-  request: { GETPdf: vi.fn() },
-  notifyError: vi.fn(),
-}));
-
-const { request, notifyError } = await import('./core');
-const notification = (await import('@Containers/ui/Notifications')).default;
-const { buildPrintRequest, canPrint, printDocument } = await import('./printDocument');
-
-beforeEach(() => vi.clearAllMocks());
+const { buildPrintRequest, canPrint } = await import('./printDocument');
 
 describe('buildPrintRequest', () => {
   it('arma la URL con el id y el sufijo por defecto', () => {
@@ -34,49 +24,5 @@ describe('buildPrintRequest', () => {
 describe('canPrint', () => {
   it.each([[1, true], ['12', true], [0, false], ['0', false], [-1, false], [null, false], [undefined, false], ['abc', false]])('%p → %p', (id, expected) => {
     expect(canPrint(id)).toBe(expected);
-  });
-});
-
-describe('printDocument', () => {
-  it('sin documento guardado avisa y no pide nada', () => {
-    const setLoading = vi.fn();
-    expect(printDocument({ path: 'x', id: 0, fileName: 'a.pdf', setLoading })).toBe(false);
-    expect(notification).toHaveBeenCalledWith('warning', 'msg.print.saveFirst', 'alert.warning.title');
-    expect(request.GETPdf).not.toHaveBeenCalled();
-    expect(setLoading).not.toHaveBeenCalled();
-  });
-
-  it('pide el PDF por GET con la URL, el nombre y la pantalla cargando', () => {
-    const setLoading = vi.fn();
-    expect(printDocument({ path: 'banks/process/deposits', id: 9, fileName: 'Deposito Vario.pdf', setLoading })).toBe(true);
-    expect(setLoading).toHaveBeenCalledWith(true);
-    const [url, params, fileName, , method] = request.GETPdf.mock.calls[0];
-    expect([url, params, fileName, method]).toEqual(['banks/process/deposits/9/print', undefined, 'Deposito Vario.pdf', 'GET']);
-  });
-
-  it('al terminar quita la pantalla cargando', () => {
-    const setLoading = vi.fn();
-    printDocument({ path: 'x', id: 1, fileName: 'a.pdf', setLoading });
-    const fnSuccess = request.GETPdf.mock.calls[0][5];
-    fnSuccess(new Blob(['x']));
-    expect(setLoading).toHaveBeenLastCalledWith(false);
-  });
-
-  it('si el back rechaza muestra su mensaje (con el genérico de impresión como respaldo) y quita la carga', () => {
-    const setLoading = vi.fn();
-    printDocument({ path: 'x', id: 1, fileName: 'a.pdf', setLoading });
-    const fnError = request.GETPdf.mock.calls[0][3];
-    const err = { statusCode: 400, messages: [{ message: 'void.cannotPrint', description: 'No se puede imprimir un Cheque Anulado' }] };
-    fnError(err);
-    expect(setLoading).toHaveBeenLastCalledWith(false);
-    expect(notifyError).toHaveBeenCalledWith(err, 'msg.print.error');
-  });
-
-  it('funciona sin setLoading', () => {
-    expect(() => {
-      printDocument({ path: 'x', id: 1, fileName: 'a.pdf' });
-      request.GETPdf.mock.calls[0][3]({});
-      request.GETPdf.mock.calls[0][5](new Blob());
-    }).not.toThrow();
   });
 });

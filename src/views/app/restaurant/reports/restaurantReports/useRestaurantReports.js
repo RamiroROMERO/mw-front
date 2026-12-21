@@ -3,7 +3,7 @@ import { useIntl } from 'react-intl';
 import { request, buildUrl, notifyError } from '@Helpers/core';
 import { formatNumber } from '@Helpers/Utils';
 import { showDate } from '@Helpers/companyDate';
-import { useForm } from '@Hooks';
+import { useForm, useReportPdfPreview } from '@Hooks';
 import * as rules from './restaurantReportRules';
 
 // Reportes de restaurante (SPEC ERP-CRM-22, entrega 5): una lectura `GET restaurant/reports/restaurantReports/:type` y la descarga del mismo reporte en PDF (visor) o Excel.
@@ -38,9 +38,12 @@ export const useRestaurantReports = ({ setLoading }) => {
     });
   };
 
+  // El PDF se muestra en el visor antes de imprimirlo o descargarlo; el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setDownloading, errorId: 'page.restaurantReports.msg.error' });
   const fnDownload = (format) => {
     if (!check()) return;
     const { url, params } = rules.buildRequest(formState, format);
+    if (format === 'pdf') { previewReport(url, params); return; }
     const title = intl.formatMessage({ id: rules.typeTitleId(formState.type) });
     setDownloading(true);
     request.GETPdf(url, params, rules.fileName(title, format), (err) => {
@@ -59,5 +62,5 @@ export const useRestaurantReports = ({ setLoading }) => {
   const table = { title: '', columns, data: report.rows };
   const onTypeChange = (e) => { onInputChange(e); setReport(rules.normalizeReport()); setSearched(false); };
 
-  return { formState, errors, sendForm, downloading, report, searched, table, onInputChange, onTypeChange, fnSearch, fnDownload };
+  return { formState, errors, sendForm, downloading, report, searched, table, onInputChange, onTypeChange, fnSearch, fnDownload, propsToModalViewPdf };
 };

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { formatNumber } from '@Helpers/Utils';
 import DateHelper from '@Helpers/DateHelper';
-import { useForm, useExportExcel } from '@Hooks';
+import { useForm, useExportExcel, useReportPdfPreview } from '@Hooks';
 import { request, buildUrl } from '@Helpers/core';
 import { NotificationManager } from '@Components/common/react-notifications';
 import { BASE_PATH, buildQuery, normalizeReport, validateFilter } from './budgetExecutionRules';
@@ -55,10 +55,11 @@ export const useBudgetExecution = ({ setLoading }) => {
     }, () => { setLoading(false); });
   };
 
+  // El PDF se muestra en el visor antes de imprimirlo o descargarlo; el Excel se descarga directo.
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'msg.export.record.error' });
   const fnPrint = () => {
     if (!isValid()) return;
-    setLoading(true);
-    request.GETPdf(`${BASE_PATH}/exportPDF`, { ...buildQuery({ mode, year, month, monthEnd }), summaryOnly }, 'PresupuestoEjecutado.pdf', () => setLoading(false), 'POST', () => setLoading(false));
+    previewReport(`${BASE_PATH}/exportPDF`, { ...buildQuery({ mode, year, month, monthEnd }), summaryOnly }, 'POST');
   };
 
   const fnExportXlsx = () => {
@@ -80,5 +81,5 @@ export const useBudgetExecution = ({ setLoading }) => {
 
   const propsToHeader = { mode, modeOptions: MODE_OPTIONS, onModeChange, year, month, monthEnd, months: MONTHS, summaryOnly, onInputChange, fnSearch, fnPrint, fnExportXlsx };
 
-  return { table, notices: data.notices, propsToHeader, formatNumber, t };
+  return { propsToModalViewPdf, table, notices: data.notices, propsToHeader, formatNumber, t };
 };

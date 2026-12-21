@@ -7,7 +7,7 @@ export default {
       'Pulse Nuevo y llene los Datos Generales. Si el paciente no tiene identidad, marque "Paciente sin documento" (solo al crear): el sistema le asigna al guardar un número propio que empieza con SD.',
       'Complete el Domicilio y los Contactos de Emergencia.',
       'Pulse Guardar. Para encontrar un paciente ya registrado pulse Buscar y elíjalo de la lista.',
-      'Con el paciente cargado, pulse Evento para abrir una atención nueva, o Imprimir para sacar su expediente.',
+      'Con el paciente cargado, pulse Evento para abrir una atención nueva, o Imprimir para ver su expediente en un visor (desde ahí se imprime o se descarga).',
       'Para quitar un paciente pulse Eliminar y confirme.',
     ],
     fields: [
@@ -48,7 +48,7 @@ export default {
       'Press New and fill in the General Data. If the patient has no id, check "Patient without document" (only when creating): on save the system assigns its own number starting with SD.',
       'Complete the Address and the Emergency Contacts.',
       'Press Save. To find an already registered patient press Search and pick it from the list.',
-      'With the patient loaded, press Event to open a new care visit, or Print to print the patient file.',
+      'With the patient loaded, press Event to open a new care visit, or Print to see the patient file in a viewer (from there you print or download it).',
       'To remove a patient press Delete and confirm.',
     ],
     fields: [
