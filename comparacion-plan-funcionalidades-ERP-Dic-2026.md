@@ -92,13 +92,14 @@ La matriz de arriba es la de **antes** de construir. Lo implementado desde enton
 | B-21 | v2-213 Calendario de obligaciones | Implementado | Sí (2026-12-18/21) | Script por base; probar adjunto real en Drive (OAuth) |
 | B-08 | v2-214 Justificación de variaciones | Implementado | Sí (2026-12-19/21) | Script por base |
 | B-17 (pagos) | v2-219 Aprobación de la Solicitud de Pago por monto y nivel (cheque y transferencia la exigen) y delegación por ausencia | Implementado, back y front | Sí (2026-12-21) | Script por base ANTES del back; configurar reglas |
+| B-05 | v2-221 Distribución y prorrateo de gastos entre centros de costo (D1 a D6 aprobadas) | Implementado, back y front | Sí (2026-12-21, en español) | Script por base; `03.02.016` |
 | B-12 | v2-220 Rentabilidad por capas: margen bruto, contribución y neto por cliente y producto | Implementado, back y front | Sí (2026-12-21) | Script por base; `01.03.004`, `01.01.016`; elegir cuentas de gasto |
 | B-18 | v2-218 Anticipos y viáticos de empleados: solicitud, aprobación, pago vinculado a Bancos, gastos con comprobante, liquidación contable y devolución o reembolso | Implementado (sin topes por monto) | Sí (2026-12-21) | Script por base; `05.02.014`, `05.01.010`; Contabilidad configura cuenta y categorías |
 | B-23 (parte) | Adjuntos en Drive: compras, otras compras, cheques, transferencias, solicitudes de pago y notas de crédito de proveedores | Implementado (sin Partidas de Diario) | Sí (2026-12-21) | Solo falta la prueba real con Drive |
 | B-17 (parte) | v2-217 Promesa de Pago: facturas de CxP prometidas, firmadas y convertidas en Solicitudes de Pago | Implementado, back y front | Sí (2026-12-21) | Script por base; `05.02.013`, `99.05.004` |
 | B-24 | v2-215 y v2-216 Declaraciones fiscales y cuadre libros / mayor / declarado | Implementado, back y front | Sí (2026-12-21) | Script por base; `04.01.006`, `04.01.007`, `04.02.002`; Contabilidad confirma vencimientos |
 
-**Sin construir:** B-03 (extractos bancarios, espera los documentos reales del usuario), B-05 (prorrateo), B-10 (escenarios), B-11 (reportes flexibles), B-12 (rentabilidad por capas), B-17 (flujos de aprobación para cheques, pagos y gastos: el motor `apr_*` ya sirve a presupuesto, descuentos, compras), B-18 (anticipos y viáticos) y B-23 (adjuntos en compras, cheques y partidas). **Fuera de alcance:** B-06 y B-19.
+**Sin construir:** B-03 (extractos bancarios, espera los documentos reales del usuario), B-10 (escenarios), B-11 (reportes flexibles), N-13 (multimoneda completa), B-15 por WhatsApp y, de B-23, los adjuntos en Partidas de Diario y las solicitudes entre áreas. **Fuera de alcance:** B-06 y B-19.
 
 **Pendiente transversal:** la revisión del 2026-12-21 fue de carga, listados, formularios y los flujos de lectura y descarga; no se ejecutaron liquidaciones, pagos ni corridas nuevas para no alterar los datos de prueba. Falta correr los scripts en cada base y asignar los privilegios (ya están en el catálogo para sembrarse).
 
