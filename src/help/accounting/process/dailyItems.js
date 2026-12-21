@@ -10,6 +10,7 @@ export default {
       'Si lo necesita, use CxC, CxP, Anticipo o Aplicar Anticipo para asociar auxiliares a la partida y Act. Aux. para actualizarlos.',
       'Pulse Guardar. El sistema asigna el número de asiento y de documento.',
       'Use Buscar para abrir una partida existente, Exportar para sacarla a Excel y Eliminar para borrarla.',
+      'En una partida manual ya guardada puede adjuntar sus soportes (archivos en Drive) al final de la pantalla.',
     ],
     fields: [
       { label: 'Tipo de Documento', required: 'yes', description: 'Tipo del documento contable de la partida. No se puede cambiar al editar.' },
@@ -25,7 +26,7 @@ export default {
     tips: [
       'No se guarda una partida sin líneas, con más de 1000 líneas o descuadrada.',
       'Las partidas creadas por otros módulos se ven solo en lectura; editarlas exige un permiso especial y no se eliminan desde aquí.',
-      'Eliminar una partida exige un permiso especial y se rechaza si tiene anticipos originados o pagos aplicados.',
+      'Eliminar una partida exige un permiso especial y se rechaza si tiene anticipos originados, pagos aplicados o adjuntos (quítelos primero).',
     ],
   },
   en: {
@@ -38,6 +39,7 @@ export default {
       'If needed, use AR, AP, Advance or Apply Advance to attach auxiliaries to the entry and Apply Aux. to update them.',
       'Press Save. The system assigns the entry and document numbers.',
       'Use Search to open an existing entry, Export to take it to Excel and Delete to remove it.',
+      'On a saved manual entry you can attach its supporting files (stored in Drive) at the bottom of the screen.',
     ],
     fields: [
       { label: 'Document Type', required: 'yes', description: 'Type of the accounting document of the entry. It cannot be changed when editing.' },
@@ -53,7 +55,7 @@ export default {
     tips: [
       'An entry without lines, with more than 1000 lines or unbalanced is not saved.',
       'Entries created by other modules are read-only; editing them requires a special permission and they cannot be deleted from here.',
-      'Deleting an entry requires a special permission and is rejected if it has originated advances or applied payments.',
+      'Deleting an entry requires a special permission and is rejected if it has originated advances, applied payments or attachments (remove them first).',
     ],
   },
 };

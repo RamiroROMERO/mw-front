@@ -505,6 +505,7 @@
     "dailyItem.date.invalid",
     "dailyItem.detailAux.required",
     "dailyItem.document.invalid",
+    "dailyItem.hasAttachments",
     "dailyItem.hasPayments",
     "dailyItem.header.invalid",
     "dailyItem.line.invalid",

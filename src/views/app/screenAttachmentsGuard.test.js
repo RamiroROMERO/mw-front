@@ -9,9 +9,10 @@ const SCREENS = [
   ['inventory/process/creditNotesProv/Content.jsx', 'SUPPLIER_CREDIT_NOTE', '02.02.009'],
   ['banks/process/checks/Content.jsx', 'BANK_CHECK', '05.02.003'],
   ['banks/process/transfers/Content.jsx', 'BANK_TRANSFER', '05.02.005'],
-  ['banks/process/checkRequest/Content.jsx', 'PAYMENT_REQUEST', '05.02.004']
+  ['banks/process/checkRequest/Content.jsx', 'PAYMENT_REQUEST', '05.02.004'],
+  ['accounting/process/dailyItems/Content.jsx', 'JOURNAL_ENTRY', '03.02.003']
 ];
-const HELP = ['inventory/process/purchases', 'inventory/process/otherPurchases', 'inventory/process/creditNotesProv', 'banks/process/checks', 'banks/process/transfers', 'banks/process/checkRequest'];
+const HELP = ['inventory/process/purchases', 'inventory/process/otherPurchases', 'inventory/process/creditNotesProv', 'banks/process/checks', 'banks/process/transfers', 'banks/process/checkRequest', 'accounting/process/dailyItems'];
 
 describe('adjuntos en compras y pagos', () => {
   test.each(SCREENS)('%s muestra el panel del tipo %s con el privilegio %s', (file, type, privilege) => {

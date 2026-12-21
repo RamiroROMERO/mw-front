@@ -10,7 +10,7 @@ import { useIntl } from 'react-intl';
 import { useCostCenterSettings } from '@Components/costCenter/useCostCenterSettings';
 import { centerProblem, centersPayload, linesNeedingCenters } from '@Components/costCenter/costCenterRules';
 import {
-  DEFAULT_CURRENCY, todayLocal, lineProblem, saveProblem, totalsOf, isReadOnly, canDeleteEntry
+  DEFAULT_CURRENCY, todayLocal, lineProblem, saveProblem, totalsOf, isManualEntry, isReadOnly, canDeleteEntry
 } from './dailyItemRules';
 
 const today = todayLocal;
@@ -566,6 +566,7 @@ export const useDailyItems = ({ setLoading }) => {
 
   return {
     formState, onInputChange, onDocumentCodeChange, readOnly, canDelete, t,
+    attachableId: Number(id) > 0 && isManualEntry(formState) ? Number(id) : 0,
     costCenters, accountTypeOf,
     lines, totals,
     listAccounts, listCurrencies, listDocuments, listCustomers, listProviders,

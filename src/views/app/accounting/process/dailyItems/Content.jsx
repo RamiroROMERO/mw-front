@@ -22,6 +22,7 @@ import ModalRecurringSelect from './ModalRecurringSelect';
 import ModalConceptsSelect from './ModalConceptsSelect';
 import ModalAdminExpensesSelect from './ModalAdminExpensesSelect';
 import { useIntl } from 'react-intl';
+import ScreenAttachments from '@Components/attachments/ScreenAttachments';
 
 const SEARCH_COLUMNS = [
   { label: 'page.dailyItems.input.numberPDA', field: 'numberPDA', width: '15%' },
@@ -35,7 +36,7 @@ const emptyLine = { accountNumber: '', description: '', reference: '', valueDebi
 const DailyItems = ({ setLoading }) => {
   const intl = useIntl();
   const {
-    formState, onInputChange, onDocumentCodeChange, readOnly,
+    formState, onInputChange, onDocumentCodeChange, readOnly, attachableId,
     costCenters, accountTypeOf,
     lines, totals,
     listAccounts, listDocuments, listCustomers, listProviders,
@@ -391,6 +392,7 @@ const DailyItems = ({ setLoading }) => {
             </tr>
           </tfoot>
         </Table>
+        <ScreenAttachments documentType="JOURNAL_ENTRY" documentId={attachableId} privilege="03.02.003" />
       </CardBody>
 
       <Modal {...propsToModalSearch} />
