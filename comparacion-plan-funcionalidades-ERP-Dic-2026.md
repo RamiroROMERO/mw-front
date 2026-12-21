@@ -91,6 +91,7 @@ La matriz de arriba es la de **antes** de construir. Lo implementado desde enton
 | B-07 | v2-211 Presupuesto con versión y aprobación | Implementado; 32 verificaciones HTTP | Sí (2026-12-21: lista de versiones y estados) | Script por base; `03.02.014`, `03.03.013`, `99.03.011` |
 | B-21 | v2-213 Calendario de obligaciones | Implementado | Sí (2026-12-18/21) | Script por base; probar adjunto real en Drive (OAuth) |
 | B-08 | v2-214 Justificación de variaciones | Implementado | Sí (2026-12-19/21) | Script por base |
+| B-23 (parte) | Adjuntos en Drive: compras, otras compras, cheques, transferencias, solicitudes de pago y notas de crédito de proveedores | Implementado (sin Partidas de Diario) | Sí (2026-12-21) | Solo falta la prueba real con Drive |
 | B-17 (parte) | v2-217 Promesa de Pago: facturas de CxP prometidas, firmadas y convertidas en Solicitudes de Pago | Implementado, back y front | Sí (2026-12-21) | Script por base; `05.02.013`, `99.05.004` |
 | B-24 | v2-215 y v2-216 Declaraciones fiscales y cuadre libros / mayor / declarado | Implementado, back y front | Sí (2026-12-21) | Script por base; `04.01.006`, `04.01.007`, `04.02.002`; Contabilidad confirma vencimientos |
 

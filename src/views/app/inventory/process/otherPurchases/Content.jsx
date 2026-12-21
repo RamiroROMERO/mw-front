@@ -8,6 +8,7 @@ import DateCalendar from '@Components/dateCalendar';
 import { RadioGroup } from '@Components/radioGroup';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import ControlPanel from '@Components/controlPanel';
+import ScreenAttachments from '@Components/attachments/ScreenAttachments';
 import { Separator } from '@Components/common/CustomBootstrap';
 import Modal from "@Components/modal";
 import Confirmation from '@Containers/ui/confirmationMsg';
@@ -332,6 +333,7 @@ const OtherPurchases = (props) => {
                   </Row>
                 </Colxx>
               </Row>
+              <ScreenAttachments documentType="PURCHASE" documentId={id} privilege="02.02.003" />
             </CardBody>
           </Card>
         </Colxx>

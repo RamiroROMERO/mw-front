@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Card, CardBody, Row } from 'reactstrap';
 import ControlPanel from '@Components/controlPanel';
+import ScreenAttachments from '@Components/attachments/ScreenAttachments';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { useChecks } from './useChecks';
@@ -150,6 +151,7 @@ const Checks = (props) => {
               <UseChecksForm {...propsToChecksForm} />
               <UseDetailForm {...propsToDetailForm} />
               <FooterForm {...propsToFoterForm} />
+              <ScreenAttachments documentType="BANK_CHECK" documentId={formStateIndex.id} privilege="05.02.003" />
             </CardBody>
           </Card>
         </Colxx>

@@ -41,6 +41,7 @@ export default {
       { label: 'Numero de Registro SAG', required: 'no', description: 'En Información Fiscal Adicional: registro SAG.', note: 'Máximo 100 caracteres.' },
     ],
     tips: [
+      'Con la compra guardada puede adjuntar los soportes (factura, comprobante, escaneo) en Adjuntos: se guardan en Drive y los permisos son los de esta pantalla (adjuntar y eliminar). Solo aparece si la empresa tiene Drive configurado.',
       'Los importes al guardar deben cuadrar con el total; el sistema rechaza una factura cuyo desglose no coincida.',
       'Si la factura ya tiene pagos o anticipos, no se pueden cambiar proveedor, número, fechas, forma de pago ni importes.',
       'Contabilizar y Re-contabilizar exigen permisos especiales; Re-contabilizar solo se usa en facturas ya contabilizadas.',
@@ -88,6 +89,7 @@ export default {
       { label: 'Numero de Registro SAG', required: 'no', description: 'In Additional Tax Information: SAG registration.', note: 'Maximum 100 characters.' },
     ],
     tips: [
+      'Once the purchase is saved you can attach the supporting files (invoice, receipt, scan) under Attachments: they are stored in Drive and the permissions are those of this screen (attach and delete). It only appears if the company has Drive configured.',
       'When saving, the amounts must match the total; the system rejects an invoice whose breakdown does not match.',
       'If the invoice already has payments or advances, the provider, number, dates, payment type and amounts cannot be changed.',
       'Count and Re-post require special permissions; Re-post is only used on invoices already accounted.',

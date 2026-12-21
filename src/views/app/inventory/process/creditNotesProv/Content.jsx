@@ -1,6 +1,7 @@
 import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import ControlPanel from '@Components/controlPanel';
+import ScreenAttachments from '@Components/attachments/ScreenAttachments';
 import Modal from '@Components/modal';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import ModalVoidInvoice from '@Views/app/billing/process/pointSales/ModalVoidInvoice';
@@ -175,6 +176,7 @@ const CreditNotesProv = ({ setLoading }) => {
               {!isReturn && <CreditNoteInvoicesTable {...propsToCreditNoteInvoicesTable} />}
               {/* Mixta de descuento, anulación u otros: además de las compras aplicadas, los productos que salen del inventario. */}
               {isMixed && !isReturn && <CreditNoteMixedTable {...propsToCreditNoteMixedTable} returnMode={false} />}
+              <ScreenAttachments documentType="SUPPLIER_CREDIT_NOTE" documentId={formState.id} privilege="02.02.009" />
             </CardBody>
           </Card>
         </Colxx>

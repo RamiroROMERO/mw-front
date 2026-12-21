@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Card, CardBody, Row } from 'reactstrap';
 import ControlPanel from '@Components/controlPanel';
+import ScreenAttachments from '@Components/attachments/ScreenAttachments';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { useTransfers } from './useTransfers';
@@ -114,6 +115,7 @@ const Transfers = (props) => {
               <UseTransfersForm {...propsToTransfersForm} />
               <UseDetailForm {...propsToDetailForm} />
               <FooterForm {...propsToFoterForm} />
+              <ScreenAttachments documentType="BANK_TRANSFER" documentId={formStateIndex.id} privilege="05.02.005" />
             </CardBody>
           </Card>
         </Colxx>

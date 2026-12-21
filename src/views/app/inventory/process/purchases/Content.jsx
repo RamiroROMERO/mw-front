@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import ControlPanel from '@Components/controlPanel';
+import ScreenAttachments from '@Components/attachments/ScreenAttachments';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from "@Components/modal";
 import ModalViewProd from '../../settings/productsCatalog/ModalViewProd';
@@ -266,6 +267,7 @@ const Purchases = (props) => {
               <DetailProduct {...propsToDetailProduct} />
               <DetailTable {...propsToDetailTable} />
               <Totals {...propsToTotals} />
+              <ScreenAttachments documentType="PURCHASE" documentId={formState.id} privilege="02.02.003" />
             </CardBody>
           </Card>
         </Colxx>

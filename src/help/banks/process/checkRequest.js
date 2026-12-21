@@ -29,6 +29,7 @@ export default {
       { label: 'Otros Recargos', required: 'no', description: 'Hasta dos recargos adicionales, cada uno con su descripción y su Valor.' },
     ],
     tips: [
+      'Con la solicitud guardada puede adjuntar los soportes (factura, comprobante, escaneo) en Adjuntos: se guardan en Drive y los permisos son los de esta pantalla (adjuntar y eliminar). Solo aparece si la empresa tiene Drive configurado.',
       'La solicitud no tiene efecto contable: no genera partida ni mueve saldos del banco.',
       'El Estado de la solicitud es de solo lectura.',
       'Total Detalle muestra la suma de las facturas y recargos del detalle.',
@@ -63,6 +64,7 @@ export default {
       { label: 'Other Charges', required: 'no', description: 'Up to two additional charges, each with its description and its Value.' },
     ],
     tips: [
+      'Once the request is saved you can attach the supporting files (invoice, receipt, scan) under Attachments: they are stored in Drive and the permissions are those of this screen (attach and delete). It only appears if the company has Drive configured.',
       'The request has no accounting effect: it creates no journal entry and moves no bank balance.',
       'The request Status is read-only.',
       'Detail Total shows the sum of the invoices and charges in the detail.',

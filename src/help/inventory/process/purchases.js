@@ -42,6 +42,7 @@ export default {
       { label: 'Número de DUA', required: 'no', description: 'En el botón Importación: DUA de la importación. También Boleta, CIF, DAI e ISV Importación.' },
     ],
     tips: [
+      'Con la compra guardada puede adjuntar los soportes (factura, comprobante, escaneo) en Adjuntos: se guardan en Drive y los permisos son los de esta pantalla (adjuntar y eliminar). Solo aparece si la empresa tiene Drive configurado.',
       'Una compra ya contabilizada, aplicada a inventario o con cuenta por pagar queda bloqueada: solo puede cambiar el CAI, el solicitante, la descripción y los datos de exoneración e importación. Para corregir importes anule la compra y créela de nuevo.',
       'No se puede anular una compra con pagos, anticipos distribuidos o ingresos ya validados.',
       'Contabilizar exige que el proveedor tenga sus cuentas contables y que el almacén tenga cuenta de inventario.',
@@ -90,6 +91,7 @@ export default {
       { label: 'DUA Number', required: 'no', description: 'In the Importation button: DUA of the import. Also Ticket, CIF, DAI and Import ISV.' },
     ],
     tips: [
+      'Once the purchase is saved you can attach the supporting files (invoice, receipt, scan) under Attachments: they are stored in Drive and the permissions are those of this screen (attach and delete). It only appears if the company has Drive configured.',
       'A purchase that is already accounted, applied to inventory or has an account payable becomes locked: only the CAI, applicant, description and exemption and import data can change. To correct amounts cancel the purchase and create it again.',
       'A purchase with payments, distributed advances or validated receipts cannot be cancelled.',
       'Counting requires the provider to have its ledger accounts and the store an inventory account.',

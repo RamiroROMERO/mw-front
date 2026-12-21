@@ -35,6 +35,7 @@ export default {
       { label: 'Producto', required: 'yes', description: 'En la nota mixta: producto que sale. No se puede repetir con el mismo almacén y lote.' },
     ],
     tips: [
+      'Con la nota de crédito guardada puede adjuntar los soportes (factura, comprobante, escaneo) en Adjuntos: se guardan en Drive y los permisos son los de esta pantalla (adjuntar y eliminar). Solo aparece si la empresa tiene Drive configurado.',
       'Una nota de devolución exige que haya existencias suficientes al contabilizar; si no, no se contabiliza.',
       'Una nota ya contabilizada o anulada no se edita; use Re-contabilizar para regenerar la partida con el mismo número.',
       'No se puede anular una nota con pagos aplicados.',
@@ -76,6 +77,7 @@ export default {
       { label: 'Product', required: 'yes', description: 'In the mixed note: product leaving. It cannot repeat with the same store and lot.' },
     ],
     tips: [
+      'Once the credit note is saved you can attach the supporting files (invoice, receipt, scan) under Attachments: they are stored in Drive and the permissions are those of this screen (attach and delete). It only appears if the company has Drive configured.',
       'A devolution note requires enough stock when counting; otherwise it is not accounted.',
       'A note already accounted or cancelled cannot be edited; use Repost to regenerate the entry with the same number.',
       'A note with payments applied cannot be cancelled.',

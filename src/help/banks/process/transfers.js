@@ -35,6 +35,7 @@ export default {
       { label: 'Sinopsis', required: 'no', description: 'Descripción de la línea contable.' },
     ],
     tips: [
+      'Con la transferencia guardada puede adjuntar los soportes (factura, comprobante, escaneo) en Adjuntos: se guardan en Drive y los permisos son los de esta pantalla (adjuntar y eliminar). Solo aparece si la empresa tiene Drive configurado.',
       'El valor de la transferencia puede ser menor que el total de débitos (por ejemplo, por retenciones); lo que debe coincidir es el valor con el crédito al banco.',
       'Editar una transferencia que ya tiene partida exige un permiso especial (99.20.006).',
       'Con el período de Bancos cerrado no se puede crear, editar ni eliminar, salvo con el permiso de operar fuera de cierre (99.20.008).',
@@ -76,6 +77,7 @@ export default {
       { label: 'Synopsis', required: 'no', description: 'Description of the accounting line.' },
     ],
     tips: [
+      'Once the transfer is saved you can attach the supporting files (invoice, receipt, scan) under Attachments: they are stored in Drive and the permissions are those of this screen (attach and delete). It only appears if the company has Drive configured.',
       'The transfer value can be lower than the total debits (for example, because of withholdings); what must match is the value with the credit to the bank.',
       'Editing a transfer that already has an entry requires a special permission (99.20.006).',
       'With the Banks period closed you cannot create, edit or delete, except with the permission to operate outside the closing (99.20.008).',
