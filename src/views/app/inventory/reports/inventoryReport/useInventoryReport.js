@@ -17,7 +17,7 @@ export const useInventoryReport = ({ setLoading }) => {
   const { options: listProducts, onInputChange: onProductSearch } = useProductOptions();
 
   const { formState, onInputChange } = useForm({ storeId: 0, destinationId: 0, productCode: 0, dateStart: '', dateEnd: '' });
-  const { report, errors, sendForm, downloading, fnSearch, fnDownload } = useInventoryReportData({ setLoading });
+  const { report, errors, sendForm, downloading, propsToModalViewPdf, fnSearch, fnDownload } = useInventoryReportData({ setLoading });
 
   const table = useMemo(() => ({
     title: '',
@@ -47,5 +47,5 @@ export const useInventoryReport = ({ setLoading }) => {
     fnOtherReport: () => setOpenModalOtherReport(true)
   };
 
-  return { table, propsToHeaderReport, listStores, listDestinations, listProducts, onProductSearch, openModalOtherReport, setOpenModalOtherReport };
+  return { table, propsToHeaderReport, propsToModalViewPdf, listStores, listDestinations, listProducts, onProductSearch, openModalOtherReport, setOpenModalOtherReport };
 };

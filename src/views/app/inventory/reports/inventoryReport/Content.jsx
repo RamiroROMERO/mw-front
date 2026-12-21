@@ -8,7 +8,7 @@ import { useInventoryReport } from './useInventoryReport';
 
 const InventoryReport = ({ setLoading }) => {
 
-  const { table, propsToHeaderReport, listStores, listDestinations, listProducts, onProductSearch, openModalOtherReport, setOpenModalOtherReport } = useInventoryReport({ setLoading });
+  const { table, propsToHeaderReport, propsToModalViewPdf, listStores, listDestinations, listProducts, onProductSearch, openModalOtherReport, setOpenModalOtherReport } = useInventoryReport({ setLoading });
 
   const propsToModalOtherReports = {
     ModalContent: ModalOtherReports,
@@ -36,6 +36,7 @@ const InventoryReport = ({ setLoading }) => {
         </Colxx>
       </Row>
       <Modal {...propsToModalOtherReports} />
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 }

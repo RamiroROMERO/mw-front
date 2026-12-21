@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { request, buildUrl, notifyError } from '@Helpers/core';
+import { useReportPdfPreview } from '@Hooks';
 import { getPrivilegeData } from '@Helpers/Utils';
 import createNotification from '@Containers/ui/Notifications';
 import {
@@ -14,6 +15,7 @@ const canDeleteMemos = (privilege) => {
 // servidor); la selección se conserva entre páginas. Crear, agregar y eliminar piden confirmación; el back valida todo y un rechazo muestra su
 // mensaje real. `POST`/`DELETE` van con `showMessage = false` y el aviso de éxito es propio (con el número del memorándum).
 export const useMemoScreen = ({ setLoading, kind }) => {
+  const { previewReport, propsToModalViewPdf } = useReportPdfPreview({ setBusy: setLoading, errorId: 'page.memos.msg.printError' });
   const config = MEMO_KINDS[kind];
   const canDelete = useMemo(() => canDeleteMemos(config.privilege), [config.privilege]);
 
@@ -72,7 +74,9 @@ export const useMemoScreen = ({ setLoading, kind }) => {
     setReloadKey((k) => k + 1);
   };
 
+  // El PDF del memorándum se muestra en el visor antes de imprimirlo o descargarlo; el Excel se descarga directo.
   const downloadMemo = (memo, format) => {
+    if (format === 'pdf') { previewReport(`${config.basePath}/${memo.id}/print`, { format }); return; }
     request.GETPdf(`${config.basePath}/${memo.id}/print`, { format }, memoFileName(kind, memo, format), (err) => notifyError(err, 'page.memos.msg.printError'), 'GET');
   };
 
@@ -134,6 +138,6 @@ export const useMemoScreen = ({ setLoading, kind }) => {
     config, canDelete, form, errors, sendForm, onFormChange, filter, filterErrors, onFilterChange, fnSearch, onSearchText,
     page, setPage, pending, selection, fnToggleRow, fnTogglePage,
     fnMarkReported, fnAddToReport, fnPrintPrevious, fnDeleteReport,
-    confirm, setConfirmOpen, fnConfirmOk, modalMode, setModalMode, fnChooseMemo, fnAskDelete, downloadMemo
+    confirm, setConfirmOpen, fnConfirmOk, modalMode, setModalMode, fnChooseMemo, fnAskDelete, downloadMemo, propsToModalViewPdf
   };
 };

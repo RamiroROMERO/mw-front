@@ -9,7 +9,7 @@ export default {
       'Si el combustible entra a inventario, elija también el Almacén y el Producto.',
       'Pulse Guardar. Mientras no se contabilice puede editar la orden.',
       'Pulse Contabilizar para generar la compra, la partida y la cuenta por pagar.',
-      'Botones adicionales: Automóviles y Conductores (catálogos de vehículos y motoristas), Facturas de Combustible (listado por fechas en PDF o Excel) e Imprimir (la orden).',
+      'Botones adicionales: Automóviles y Conductores (catálogos de vehículos y motoristas), Facturas de Combustible (listado por fechas: el PDF se abre en un visor para imprimirlo o descargarlo y el Excel se descarga) e Imprimir (la orden).',
       'Eliminar anula la orden y deshace lo que generó, siempre que no tenga pagos aplicados.',
     ],
     fields: [
@@ -56,7 +56,7 @@ export default {
       'If the fuel goes into inventory, also choose the Store and the Product.',
       'Press Save. While it is not accounted you can edit the order.',
       'Press Count to generate the purchase, the journal entry and the account payable.',
-      'Additional buttons: Cars and Drivers (vehicle and driver catalogs), Fuel Invoices (list by dates in PDF or Excel) and Print (the order).',
+      'Additional buttons: Cars and Drivers (vehicle and driver catalogs), Fuel Invoices (list by dates: the PDF opens in a viewer to print or download it and the Excel downloads) and Print (the order).',
       'Delete cancels the order and undoes what it generated, as long as it has no payments applied.',
     ],
     fields: [

@@ -9,7 +9,7 @@ export default {
       'Pulse Guardar.',
       'Pulse Gen CAI para asignar el número fiscal de la boleta; el número consumido no se puede devolver.',
       'Pulse Contabilizar para generar la partida, la cuenta por pagar y el movimiento de inventario.',
-      'Botones adicionales: Imprimir (boleta), Boleta Proforma (sin datos fiscales), Boleta vacía (formato en blanco para llenar a mano), Cargar O.C., Ajustes (límites de compras), Reporte y Exportar (listado por fechas en PDF o Excel).',
+      'Botones adicionales: Imprimir (boleta), Boleta Proforma (sin datos fiscales), Boleta vacía (formato en blanco para llenar a mano), Cargar O.C., Ajustes (límites de compras), Reporte y Exportar (listado por fechas: el PDF se abre en un visor para imprimirlo o descargarlo y el Excel se descarga).',
       'Eliminar anula la boleta y deshace lo que generó, si no tiene pagos aplicados.',
     ],
     fields: [
@@ -47,7 +47,7 @@ export default {
       'Press Save.',
       'Press Gen CAI to assign the fiscal number of the ticket; the consumed number cannot be returned.',
       'Press Count to generate the journal entry, the account payable and the inventory movement.',
-      'Additional buttons: Print (ticket), Proforma Ticket (without fiscal data), Blank Ticket (blank format to fill by hand), Load P. Orders, Settings (purchase limits), Report and Export (list by dates in PDF or Excel).',
+      'Additional buttons: Print (ticket), Proforma Ticket (without fiscal data), Blank Ticket (blank format to fill by hand), Load P. Orders, Settings (purchase limits), Report and Export (list by dates: the PDF opens in a viewer to print or download it and the Excel downloads).',
       'Delete cancels the ticket and undoes what it generated, if it has no payments applied.',
     ],
     fields: [

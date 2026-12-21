@@ -7,9 +7,9 @@ export default {
       'Si lo desea, filtre las compras sin reportar con Fecha Inicio y Hasta y pulse Buscar; también puede buscar por texto en la tabla.',
       'Marque los documentos que irán en el memorándum (la selección se conserva al cambiar de página).',
       'Llene los datos del memorándum: Para, De, fecha, asunto y, si lo desea, quién lo crea y quién lo revisa.',
-      'Pulse Marcar Reportadas: se crea el memorándum con un número consecutivo, se marcan los documentos y se imprime el PDF.',
+      'Pulse Marcar Reportadas: se crea el memorándum con un número consecutivo, se marcan los documentos y se abre el PDF en un visor para imprimirlo o descargarlo.',
       'Pulse Agregar a Reporte para sumar los documentos marcados a un memorándum anterior que elija.',
-      'Pulse Imprimir Anteriores para reimprimir un memorándum en PDF o Excel, o eliminarlo; al eliminarlo, sus compras vuelven a quedar sin reportar.',
+      'Pulse Imprimir Anteriores para reimprimir un memorándum (el PDF se abre en un visor; el Excel se descarga), o eliminarlo; al eliminarlo, sus compras vuelven a quedar sin reportar.',
     ],
     fields: [
       { label: 'Fecha Inicio', required: 'no', description: 'Primera fecha de las compras sin reportar a mostrar.', note: 'Si la escribe, debe ser una fecha válida.' },
@@ -39,9 +39,9 @@ export default {
       'If you wish, filter the unreported purchases with Start Date and End Date and press Search; you can also search by text in the table.',
       'Check the documents that will go in the memo (the selection is kept when changing page).',
       'Fill in the memo data: For, From, date, subject and, if you wish, who creates it and who reviews it.',
-      'Press Mark Reported: the memo is created with a consecutive number, the documents are marked and the PDF is printed.',
+      'Press Mark Reported: the memo is created with a consecutive number, the documents are marked and the PDF opens in a viewer to print or download it.',
       'Press Add to Report to add the checked documents to a previous memo you choose.',
-      'Press Print Previous to reprint a memo as PDF or Excel, or delete it; when deleted, its purchases become unreported again.',
+      'Press Print Previous to reprint a memo (the PDF opens in a viewer; the Excel downloads), or delete it; when deleted, its purchases become unreported again.',
     ],
     fields: [
       { label: 'Start Date', required: 'no', description: 'First date of the unreported purchases to show.', note: 'If you type it, it must be a valid date.' },

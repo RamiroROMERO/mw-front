@@ -7,7 +7,7 @@ export default {
       'Elija el Almacén (obligatorio) y escriba el rango de fechas (Fecha Inicio y Hasta).',
       'Si lo desea, limite por Destino (centro de destino) y/o por Producto.',
       'Pulse Buscar para ver el Reporte Detallado por Centro de Destino con sus totales.',
-      'Use los íconos de la tabla para Exportar a Excel o Imprimir en PDF.',
+      'Use los íconos de la tabla para Exportar a Excel (se descarga) o Imprimir en PDF (se abre en un visor donde puede imprimirlo o descargarlo).',
       'Pulse Otros Reportes para elegir otro de los 8 reportes: Detallado o Resumido por Centro de Destino, Detallado o Resumido de Gasto Mensual, Salidas por Bodega Resumido por Producto, General de Productos, General de Documentos e Ingresos y Reintegros. Cada uno pide solo los filtros que usa.',
     ],
     fields: [
@@ -31,7 +31,7 @@ export default {
       'Choose the Store (required) and enter the date range (Start Date and End Date).',
       'If you wish, limit by Destination (destination center) and/or by Product.',
       'Press Search to see the Detailed Report by Destination Center with its totals.',
-      'Use the table icons to Export to Excel or Print as PDF.',
+      'Use the table icons to Export to Excel (it downloads) or Print as PDF (it opens in a viewer where you can print or download it).',
       'Press Other Reports to choose another of the 8 reports: Detailed or Summarized by Destination Center, Detailed or Summarized Monthly Expense, Exits by Store Summarized by Product, General Products, General Documents and Incomes and Reintegrations. Each one asks only for the filters it uses.',
     ],
     fields: [

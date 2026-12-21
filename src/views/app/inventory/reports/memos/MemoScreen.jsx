@@ -159,6 +159,7 @@ const MemoScreen = ({ setLoading, kind }) => {
         </Colxx>
       </Row>
       <Modal {...propsToModal} />
+      <Modal {...s.propsToModalViewPdf} />
       <Confirmation open={s.confirm.open} setOpen={s.setConfirmOpen} fnOnOk={s.fnConfirmOk} title={CONFIRM_TITLES[s.confirm.type] || CONFIRM_TITLES.create} textLegend={confirmLegend} />
     </>
   );

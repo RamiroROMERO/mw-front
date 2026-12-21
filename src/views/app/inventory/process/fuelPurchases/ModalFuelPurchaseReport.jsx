@@ -2,11 +2,12 @@ import { Button, ModalBody, ModalFooter, Row } from 'reactstrap';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import DateCalendar from '@Components/dateCalendar';
 import { IntlMessages } from '@Helpers/Utils';
+import Modal from '@Components/modal';
 import { localToday } from './fuelPurchaseRules';
 import { useModalFuelPurchaseReport } from './useModalFuelPurchaseReport';
 
 const ModalFuelPurchaseReport = ({ setOpen }) => {
-  const { range, errors, sendForm, downloading, onInputChange, fnDownload, fnCancel } = useModalFuelPurchaseReport({ setOpen });
+  const { range, errors, sendForm, downloading, propsToModalViewPdf, onInputChange, fnDownload, fnCancel } = useModalFuelPurchaseReport({ setOpen });
   const showError = (field) => (sendForm ? errors[field] : undefined);
   const maxDate = new Date(`${localToday()}T12:00:00`);
 
@@ -50,6 +51,7 @@ const ModalFuelPurchaseReport = ({ setOpen }) => {
           <i className="bi bi-box-arrow-right"></i> {` ${IntlMessages('button.cancel')}`}
         </Button>
       </ModalFooter>
+      <Modal {...propsToModalViewPdf} />
     </>
   );
 };
