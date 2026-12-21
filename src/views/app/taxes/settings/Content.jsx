@@ -49,6 +49,17 @@ const Settings = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 5,
+    icon: "large-icon bi bi-journal-check",
+    title: "menu.fiscalAccounts",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/taxes/settings/fiscalAccounts`,
+        { replace: true }
+      );
+    }
   }
   ]
   return (

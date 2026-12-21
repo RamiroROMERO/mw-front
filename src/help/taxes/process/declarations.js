@@ -9,7 +9,7 @@ export default {
       'Las tarjetas de arriba filtran por situación; la pestaña Calendario muestra los vencimientos del mes.',
       'Cuando llegue el momento, pulse "Presentar": use "Usar el borrador de los libros" para traer las cifras, corríjalas con lo que realmente declaró y registre la fecha, el número de acuse y el monto a pagar.',
       'Si hay que pagar, pulse "Pagar" y registre la fecha y el monto pagado.',
-      'En "Detalle" compare lo declarado con los libros del período y adjunte el acuse y el comprobante de pago.',
+      'En "Detalle" compare lo declarado con los libros del período y, si configuró Ajustes > Cuentas Fiscales, vea el "Cuadre con el mayor" (libros, mayor y declarado); adjunte el acuse y el comprobante de pago.',
       '"Reabrir" devuelve una declaración presentada o pagada a pendiente (se borran la fecha, el acuse y el pago).'
     ],
     fields: [
@@ -29,6 +29,7 @@ export default {
     ],
     tips: [
       'El borrador se calcula en el momento con los libros de la SAR (ventas, compras y retenciones); la diferencia es libros menos declarado.',
+      'El cuadre compara el haber (ISV de ventas, retenciones) o el debe (ISV de compras) de las cuentas fiscales con los libros; una diferencia suele ser un asiento manual, una factura sin contabilizar o un período mal cerrado.',
       'Una declaración presentada o pagada solo permite cambiar las notas y las cifras; para cambiar el período o el vencimiento hay que reabrirla.',
       'Solo se elimina una declaración pendiente. Cada tipo y período existe una sola vez.',
       'El correo diario sale a las 7:00 por defecto; la hora se cambia en Ajustes > Tareas Programadas (tarea TAX_DECLARATIONS).'
@@ -43,7 +44,7 @@ export default {
       'The cards at the top filter by situation; the Calendar tab shows the due dates of the month.',
       'When the time comes, press "File": use "Use the books draft" to bring the figures, correct them with what was really declared and record the date, the receipt number and the amount payable.',
       'If there is something to pay, press "Pay" and record the date and the amount paid.',
-      'In "Detail" compare what was declared with the period books and attach the receipt and the payment proof.',
+      'In "Detail" compare what was declared with the period books and, if you set up Settings > Fiscal Accounts, see the "Ledger reconciliation" (books, ledger and declared); attach the receipt and the payment proof.',
       '"Reopen" returns a filed or paid declaration to pending (the date, receipt and payment are cleared).'
     ],
     fields: [
@@ -63,6 +64,7 @@ export default {
     ],
     tips: [
       'The draft is calculated on the spot from the tax books (sales, purchases and withholdings); the difference is books minus declared.',
+      'The reconciliation compares the credit (sales VAT, withholdings) or the debit (purchases VAT) of the fiscal accounts with the books; a difference is usually a manual entry, an unposted invoice or a badly closed period.',
       'A filed or paid declaration only allows changing the notes and figures; to change the period or the due date it must be reopened.',
       'Only a pending declaration can be deleted. Each type and period exists only once.',
       'The daily email goes out at 7:00 by default; change the time in Settings > Scheduled Tasks (task TAX_DECLARATIONS).'

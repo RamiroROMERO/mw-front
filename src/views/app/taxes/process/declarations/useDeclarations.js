@@ -114,9 +114,12 @@ export const useDeclarations = ({ setLoading }) => {
 
   // Detalle: cifras declaradas frente al borrador de los libros, y adjuntos.
   const openDetail = (row) => {
-    setDetail({ row, draft: null, loading: fieldsOf(row.source).length > 0 });
+    setDetail({ row, draft: null, reconcile: null, loading: fieldsOf(row.source).length > 0 });
     if (!fieldsOf(row.source).length) return;
-    request.GET(`${BASE_PATH}/${row.id}/draft`, (resp) => setDetail({ row, draft: resp?.data || null, loading: false }), () => setDetail({ row, draft: null, loading: false }));
+    request.GET(`${BASE_PATH}/${row.id}/draft`, (resp) => {
+      setDetail((prev) => (prev && prev.row.id === row.id ? { ...prev, draft: resp?.data || null, loading: false } : prev));
+    }, () => setDetail((prev) => (prev ? { ...prev, loading: false } : prev)));
+    request.GET(`${BASE_PATH}/${row.id}/reconcile`, (resp) => setDetail((prev) => (prev && prev.row.id === row.id ? { ...prev, reconcile: resp?.data || null } : prev)), () => { });
   };
 
   const confirmRemove = () => {

@@ -19,10 +19,10 @@ const taxStart = menu.indexOf("label: 'menu.tax'");
 const taxMenu = menu.slice(taxStart, menu.indexOf("label: 'menu.banks'", taxStart));
 
 describe('las rutas de Impuestos existen en el router', () => {
-  test('el router declara las 9 pantallas y las 3 portadas', () => {
+  test('el router declara las 10 pantallas y las 3 portadas', () => {
     expect(routePaths.sort()).toEqual([
       'process', 'process/declarations', 'process/retentionReceipt', 'reports', 'reports/purchaseReport', 'reports/retentionReport', 'reports/salesReport', 'settings',
-      'settings/declarationTypes', 'settings/fiscalPeriods', 'settings/typeRetentions', 'settings/typesTaxes'
+      'settings/declarationTypes', 'settings/fiscalAccounts', 'settings/fiscalPeriods', 'settings/typeRetentions', 'settings/typesTaxes'
     ].sort());
   });
   test.each(cards)('cada tarjeta de %s lleva a una ruta existente', (file) => {
@@ -32,7 +32,7 @@ describe('las rutas de Impuestos existen en el router', () => {
   });
   test('cada entrada del menú de Impuestos lleva a una ruta existente', () => {
     const found = targets(taxMenu).filter((target) => target !== '');
-    expect(found.length).toBe(9 + 3);
+    expect(found.length).toBe(10 + 3);
     found.forEach((target) => expect(routePaths, `menu -> /taxes/${target}`).toContain(target));
   });
 });

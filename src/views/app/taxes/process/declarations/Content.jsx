@@ -8,7 +8,7 @@ import AttachmentsPanel from '@Components/attachments/AttachmentsPanel';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import { showDate } from '@Helpers/companyDate';
 import { formatNumber } from '@Helpers/Utils';
-import { SITUATIONS, STATES, daysText, fieldsOf, situationColor, stateColor, todayText, yearOptions } from './declarationRules';
+import { SITUATIONS, STATES, daysText, fieldsOf, reconcileColor, situationColor, stateColor, todayText, yearOptions } from './declarationRules';
 import { useDeclarations } from './useDeclarations';
 
 const WEEK_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -254,6 +254,32 @@ const Content = ({ setLoading }) => {
                     <tbody>{h.detail.draft.draft.detail.map((d) => <tr key={d.taxName}><td>{d.taxName}</td><td className="text-end">{money(d.base)}</td><td className="text-end">{money(d.total)}</td></tr>)}</tbody>
                   </Table>
                 )}
+              </>
+            )}
+            {h.detail.reconcile?.reconcilable && (
+              <>
+                <h6 className="mt-3">{tx('page.declarations.reconcile.title')} {h.detail.reconcile.balanced && <Badge color="success">{tx('page.declarations.reconcile.balanced')}</Badge>}</h6>
+                <p className="small text-muted">{tx('page.declarations.reconcile.help')}</p>
+                <Table size="sm" responsive>
+                  <thead><tr>
+                    <th /><th className="text-end">{tx('page.declarations.draft.books')}</th><th className="text-end">{tx('page.declarations.reconcile.ledger')}</th><th className="text-end">{tx('page.declarations.draft.declared')}</th>
+                    <th className="text-end">{tx('page.declarations.reconcile.diffLedger')}</th><th className="text-end">{tx('page.declarations.reconcile.diffDeclared')}</th><th />
+                  </tr></thead>
+                  <tbody>
+                    {h.detail.reconcile.rows.map((r) => (
+                      <tr key={r.key}>
+                        <td>{tx(`page.declarations.field.${r.key}`)}</td>
+                        <td className="text-end">{money(r.books)}</td>
+                        <td className="text-end">{money(r.ledger)}{r.ledgerOther ? <div className="small text-muted">{tx(`page.declarations.reconcile.other.${r.role === 'ISV_PURCHASES' ? 'credit' : 'debit'}`)}: {money(r.ledgerOther)}</div> : null}</td>
+                        <td className="text-end">{money(r.declared)}</td>
+                        <td className={`text-end ${r.diffBooksLedger ? 'text-danger fw-bold' : ''}`}>{money(r.diffBooksLedger)}</td>
+                        <td className={`text-end ${r.diffBooksDeclared ? 'text-danger fw-bold' : ''}`}>{money(r.diffBooksDeclared)}</td>
+                        <td><Badge color={reconcileColor(r.state)}>{tx(`page.declarations.reconcile.state.${r.state}`)}</Badge></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+                {h.detail.reconcile.rows.some((r) => r.state === 'NO_ACCOUNTS') && <p className="small text-muted">{tx('page.declarations.reconcile.noAccounts')}</p>}
               </>
             )}
             <AttachmentsPanel documentType="TAX_DECLARATION" documentId={h.detail.row.id} canUpload={h.attachAccess.canUpload} canDelete={h.attachAccess.canDelete} />

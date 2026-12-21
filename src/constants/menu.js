@@ -989,6 +989,11 @@ const data = [
             icon: 'bi bi-calendar-check',
             label: 'menu.declarationTypes',
             to: `${adminRoot}/taxes/settings/declarationTypes`,
+          },
+          {
+            icon: 'bi bi-journal-check',
+            label: 'menu.fiscalAccounts',
+            to: `${adminRoot}/taxes/settings/fiscalAccounts`,
           }
         ],
       },

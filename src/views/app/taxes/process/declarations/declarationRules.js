@@ -128,3 +128,11 @@ export const buildTypePayload = (form) => ({
 
 export const userOptions = (rows) => (Array.isArray(rows) ? rows : []).map((r) => ({ value: Number(r.id), label: r.name }));
 export const yearOptions = (now = new Date(), span = 2) => Array.from({ length: span * 2 + 1 }, (_, i) => now.getFullYear() - span + i);
+
+// ---- Cuentas fiscales y cuadre (SPEC v2-216-sr) ----
+export const ACCOUNTS_PATH = 'tax/settings/fiscalAccounts';
+export const ACCOUNTS_PRIVILEGE = '04.01.007';
+export const FISCAL_ROLES = ['ISV_SALES', 'ISV_PURCHASES', 'WITHHELD'];
+export const reconcileColor = (state) => ({ OK: 'success', DIFF: 'danger', NO_ACCOUNTS: 'secondary' }[String(state || '')] || 'secondary');
+export const accountOptions = (rows) => (Array.isArray(rows) ? rows : []).map((r) => ({ value: String(r.cta), label: `${r.cta} - ${r.nombre}` }));
+export const validateAccount = (form) => (String(form.accountCode || '').trim() ? {} : { accountCode: 'page.fiscalAccounts.error.account' });
