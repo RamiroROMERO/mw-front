@@ -76,4 +76,6 @@ export const normalizeRun = (resp) => ({ posted: resp?.data?.posted || [], exist
 
 export const KIND_LABEL = { DEFERRED: 'page.deferrals.kind.deferred', PROVISION: 'page.deferrals.kind.provision', PROVISION_ACCRUAL: 'page.deferrals.kind.accrual', PROVISION_REVERSAL: 'page.deferrals.kind.reversal' };
 export const runVoidKind = (kind) => (kind === 'DEFERRED' ? 'DEFERRED' : 'PROVISION');
+// Clave de idioma del estado (la base guarda ACTIVO/ANULADO/TERMINADO y las corridas PENDING/POSTED/FAILED/VOIDED); un estado desconocido se muestra tal cual.
+export const stateLabelId = (state) => { const key = String(state || '').toLowerCase(); return ['activo', 'active', 'terminado', 'anulado', 'voided', 'pending', 'posted', 'failed'].includes(key) ? `page.deferrals.state.${key}` : ''; };
 export const stateColor = (state) => ({ PENDING: 'secondary', POSTED: 'success', ACTIVE: 'success', ACTIVO: 'success', FAILED: 'danger', VOIDED: 'warning', ANULADO: 'warning', TERMINADO: 'info' }[String(state || '').toUpperCase()] || 'secondary');

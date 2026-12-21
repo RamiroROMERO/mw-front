@@ -11,7 +11,7 @@ import { companyDateCode, showDate } from '@Helpers/companyDate';
 import { formatNumber } from '@Helpers/Utils';
 import { formatAccountCode } from '@Helpers/accountFormat';
 import { useDeferrals } from './useDeferrals';
-import { KIND_LABEL, canCancel, stateColor } from './deferralRules';
+import { KIND_LABEL, canCancel, stateColor, stateLabelId } from './deferralRules';
 
 const renderInBody = ({ children }) => createPortal(children, document.body);
 // Formato del selector de mes según el formato de fecha de la empresa.
@@ -67,7 +67,7 @@ const Content = ({ setLoading }) => {
             <td>{acct(kind === 'deferred' ? row.assetCta : row.liabilityCta)}</td>
             {kind === 'deferred' ? <><td>{showDate(row.startDate)}</td><td className="text-end">{row.months}</td><td className="text-end">{money(row.total)}</td></>
               : <><td>{showDate(row.validFrom)}</td><td>{showDate(row.validTo)}</td><td className="text-end">{money(row.monthlyAmount)}</td></>}
-            <td><Badge color={stateColor(row.state)}>{row.state}</Badge></td>
+            <td><Badge color={stateColor(row.state)}>{stateLabelId(row.state) ? tx(stateLabelId(row.state)) : row.state}</Badge></td>
             <td className="text-end text-nowrap">
               <Button size="xs" color="primary" outline className="me-1" onClick={() => h.openEdit(kind, row)}>{tx('page.deferrals.button.edit')}</Button>
               {h.canDelete && canCancel(row) && <Button size="xs" color="danger" outline onClick={() => h.setConfirm({ kind, row })}>{tx('page.deferrals.button.cancel')}</Button>}
@@ -140,7 +140,7 @@ const Content = ({ setLoading }) => {
               <td>{tx(KIND_LABEL[item.kind])}</td><td>{item.name}</td>
               <td>{showDate(item.date)}{item.reversalDate ? ` → ${showDate(item.reversalDate)}` : ''}</td>
               <td className="text-end">{money(item.amount)}</td>
-              <td><Badge color={stateColor(item.state)}>{item.state}</Badge></td>
+              <td><Badge color={stateColor(item.state)}>{stateLabelId(item.state) ? tx(stateLabelId(item.state)) : item.state}</Badge></td>
               <td>{item.pdaNumber || ''}</td>
             </tr>
           ))}
@@ -154,7 +154,7 @@ const Content = ({ setLoading }) => {
           {h.runs.map((run) => (
             <tr key={`${run.kind}-${run.runId}`}>
               <td>{tx(KIND_LABEL[run.kind])}</td><td>{run.name}</td><td className="text-end">{money(run.amount)}</td><td>{run.pdaNumber || ''}</td>
-              <td><Badge color={stateColor(run.state)}>{run.state}</Badge></td>
+              <td><Badge color={stateColor(run.state)}>{stateLabelId(run.state) ? tx(stateLabelId(run.state)) : run.state}</Badge></td>
               <td className="text-end">{h.canDelete && run.state === 'POSTED' && run.kind !== 'PROVISION_REVERSAL' && <Button size="xs" color="danger" outline onClick={() => h.setVoiding(run)}>{tx('page.deferrals.button.void')}</Button>}</td>
             </tr>
           ))}

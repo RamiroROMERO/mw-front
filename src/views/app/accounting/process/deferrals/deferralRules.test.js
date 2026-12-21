@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateDeferred, validateProvision, buildDeferredPayload, buildProvisionPayload, validatePeriod, lastClosedMonth, isLocked, canCancel, runVoidKind, EMPTY_DEFERRED, EMPTY_PROVISION } from './deferralRules';
+import { validateDeferred, validateProvision, buildDeferredPayload, buildProvisionPayload, validatePeriod, lastClosedMonth, isLocked, canCancel, stateLabelId, runVoidKind, EMPTY_DEFERRED, EMPTY_PROVISION } from './deferralRules';
 
 const okDeferred = { ...EMPTY_DEFERRED, name: 'Seguro anual', expenseCta: '6010101', assetCta: '1010201', startDate: '2026-10-01', months: '12', total: '1200.50' };
 const okProvision = { ...EMPTY_PROVISION, name: 'Vacaciones', expenseCta: '6010101', liabilityCta: '2010301', validFrom: '2026-01-01', monthlyAmount: '500' };
@@ -62,5 +62,13 @@ describe('estado', () => {
     expect(runVoidKind('PROVISION_ACCRUAL')).toBe('PROVISION');
     expect(runVoidKind('PROVISION_REVERSAL')).toBe('PROVISION');
     expect(runVoidKind('DEFERRED')).toBe('DEFERRED');
+  });
+
+  it('traduce el estado de la base (ACTIVO/ANULADO/TERMINADO y PENDING/POSTED/FAILED) y deja pasar uno desconocido', () => {
+    expect(stateLabelId('ACTIVO')).toBe('page.deferrals.state.activo');
+    expect(stateLabelId('anulado')).toBe('page.deferrals.state.anulado');
+    expect(stateLabelId('POSTED')).toBe('page.deferrals.state.posted');
+    expect(stateLabelId('OTRO')).toBe('');
+    expect(stateLabelId(undefined)).toBe('');
   });
 });

@@ -10,7 +10,7 @@ import { showDate } from '@Helpers/companyDate';
 import { formatNumber } from '@Helpers/Utils';
 import { MonthPicker } from '../deferrals/Content';
 import { useLoans } from './useLoans';
-import { KIND_LABEL, METHODS, canCancel, canDisburse, stateColor } from './loanRules';
+import { KIND_LABEL, METHODS, canCancel, canDisburse, stateColor, stateLabelId } from './loanRules';
 
 const money = (value) => formatNumber(Number(value || 0), '', 2);
 
@@ -29,7 +29,7 @@ const Content = ({ setLoading }) => {
         {rows.map((r) => (
           <tr key={r.number}>
             <td>{r.number}</td><td>{showDate(r.dueDate)}</td><td className="text-end">{money(r.principal)}</td><td className="text-end">{money(r.interest)}</td><td className="text-end">{money(r.total)}</td><td className="text-end">{money(r.balanceAfter)}</td>
-            {r.state !== undefined && <td><Badge color={stateColor(r.state)}>{r.state}</Badge>{r.pdaNumber ? ` ${r.pdaNumber}` : ''}</td>}
+            {r.state !== undefined && <td><Badge color={stateColor(r.state)}>{stateLabelId(r.state) ? tx(stateLabelId(r.state)) : r.state}</Badge>{r.pdaNumber ? ` ${r.pdaNumber}` : ''}</td>}
           </tr>
         ))}
       </tbody>
@@ -48,7 +48,7 @@ const Content = ({ setLoading }) => {
           {h.loans.map((row) => (
             <tr key={row.id}>
               <td>{row.name}</td><td>{row.lender}</td><td className="text-end">{money(row.principal)}</td><td className="text-end">{row.annualRate}%</td><td className="text-end">{row.termMonths}</td><td>{showDate(row.firstDueDate)}</td>
-              <td><Badge color={stateColor(row.state)}>{row.state}</Badge></td>
+              <td><Badge color={stateColor(row.state)}>{stateLabelId(row.state) ? tx(stateLabelId(row.state)) : row.state}</Badge></td>
               <td className="text-end text-nowrap">
                 <Button size="xs" color="info" outline className="me-1" onClick={() => h.openDetail(row)}>{tx('page.loans.button.detail')}</Button>
                 <Button size="xs" color="primary" outline className="me-1" onClick={() => h.openEdit(row)}>{tx('page.loans.button.edit')}</Button>
@@ -161,7 +161,7 @@ const Content = ({ setLoading }) => {
             {h.detail.runs.map((run) => (
               <tr key={run.id}>
                 <td>{tx(KIND_LABEL[run.kind] || 'page.loans.kind.installment')}</td><td>{run.periodKey}</td><td>{run.installmentNumber || ''}</td><td className="text-end">{money(run.amount)}</td><td>{run.pdaNumber || ''}</td>
-                <td><Badge color={stateColor(run.state)}>{run.state}</Badge></td>
+                <td><Badge color={stateColor(run.state)}>{stateLabelId(run.state) ? tx(stateLabelId(run.state)) : run.state}</Badge></td>
                 <td className="text-end">{h.canDelete && run.state === 'POSTED' && <Button size="xs" color="danger" outline onClick={() => h.setVoiding({ ...run, runId: run.id, name: h.detail.loan?.name })}>{tx('page.loans.button.void')}</Button>}</td>
               </tr>
             ))}

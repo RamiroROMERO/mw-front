@@ -78,5 +78,7 @@ export const normalizeRun = (resp) => ({ posted: resp?.data?.posted || [], exist
 export const normalizeReport = (resp) => (Array.isArray(resp?.data?.loans) ? resp.data.loans : []);
 
 export const KIND_LABEL = { INSTALLMENT: 'page.loans.kind.installment', RECLASS: 'page.loans.kind.reclass', DISBURSE: 'page.loans.kind.disbursement' };
+// Clave de idioma del estado (la base guarda ACTIVO/TERMINADO/ANULADO y las cuotas y corridas PENDING/POSTED/FAILED/VOIDED); un estado desconocido se muestra tal cual.
+export const stateLabelId = (state) => { const key = String(state || '').toLowerCase(); return ['activo', 'active', 'terminado', 'anulado', 'voided', 'pending', 'posted', 'failed', 'pagado'].includes(key) ? `page.loans.state.${key}` : ''; };
 export const stateColor = (state) => ({ PENDING: 'secondary', POSTED: 'success', ACTIVE: 'success', ACTIVO: 'success', FAILED: 'danger', VOIDED: 'warning', ANULADO: 'warning', TERMINADO: 'info', PAGADO: 'info' }[String(state || '').toUpperCase()] || 'secondary');
 export const reportRequest = (period, format) => ({ url: `${BASE_PATH}/report`, params: { period, format }, fileName: format === 'xlsx' ? 'Prestamos.xlsx' : 'Prestamos.pdf' });

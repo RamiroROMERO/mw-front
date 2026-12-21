@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest';
-import { validateLoan, buildLoanPayload, EMPTY_LOAN, validatePeriod, lastClosedMonth, isLocked, canDisburse, canCancel, normalizeReport, reportRequest } from './loanRules';
+import { describe, expect, it, test } from 'vitest';
+import { validateLoan, buildLoanPayload, EMPTY_LOAN, validatePeriod, lastClosedMonth, isLocked, canDisburse, canCancel, normalizeReport, reportRequest, stateLabelId } from './loanRules';
 
 const valid = { ...EMPTY_LOAN, name: 'Banco BAC', lender: 'BAC', principal: '12000', annualRate: '12', termMonths: '12', method: 'LEVEL', disbursementDate: '2026-10-01', firstDueDate: '2026-11-01', bankCta: '1', shortCta: '2', longCta: '3', interestCta: '4' };
 
@@ -29,5 +29,16 @@ describe('loanRules', () => {
   test('reporte', () => {
     expect(normalizeReport({ data: { loans: [{ id: 1 }] } })).toHaveLength(1);
     expect(reportRequest('2026-11', 'xlsx').fileName).toBe('Prestamos.xlsx');
+  });
+});
+
+describe('stateLabelId', () => {
+  it('traduce el estado de la base y deja pasar uno desconocido', () => {
+    expect(stateLabelId('ACTIVO')).toBe('page.loans.state.activo');
+    expect(stateLabelId('ANULADO')).toBe('page.loans.state.anulado');
+    expect(stateLabelId('PENDING')).toBe('page.loans.state.pending');
+    expect(stateLabelId('PAGADO')).toBe('page.loans.state.pagado');
+    expect(stateLabelId('OTRO')).toBe('');
+    expect(stateLabelId(null)).toBe('');
   });
 });
