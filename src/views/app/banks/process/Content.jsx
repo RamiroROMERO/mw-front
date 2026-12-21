@@ -104,6 +104,17 @@ const Process = () => {
         { replace: true }
       );
     }
+  },
+  {
+    id: 11,
+    icon: "large-icon bi bi-journal-check",
+    title: "menu.payPromise",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/banks/process/payPromise`,
+        { replace: true }
+      );
+    }
   }
   ]
   return (

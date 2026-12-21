@@ -1076,6 +1076,11 @@ const data = [
             to: `${adminRoot}/banks/process/checkRequest`,
           },
           {
+            icon: 'bi bi-journal-check',
+            label: 'menu.payPromise',
+            to: `${adminRoot}/banks/process/payPromise`,
+          },
+          {
             icon: 'bi bi-card-text',
             label: 'menu.checks',
             to: `${adminRoot}/banks/process/checks`,
