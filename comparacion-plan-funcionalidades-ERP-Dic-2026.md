@@ -92,6 +92,7 @@ La matriz de arriba es la de **antes** de construir. Lo implementado desde enton
 | B-21 | v2-213 Calendario de obligaciones | Implementado | Sí (2026-12-18/21) | Script por base; probar adjunto real en Drive (OAuth) |
 | B-08 | v2-214 Justificación de variaciones | Implementado | Sí (2026-12-19/21) | Script por base |
 | B-17 (pagos) | v2-219 Aprobación de la Solicitud de Pago por monto y nivel (cheque y transferencia la exigen) y delegación por ausencia | Implementado, back y front | Sí (2026-12-21) | Script por base ANTES del back; configurar reglas |
+| B-12 | v2-220 Rentabilidad por capas: margen bruto, contribución y neto por cliente y producto | Implementado, back y front | Sí (2026-12-21) | Script por base; `01.03.004`, `01.01.016`; elegir cuentas de gasto |
 | B-18 | v2-218 Anticipos y viáticos de empleados: solicitud, aprobación, pago vinculado a Bancos, gastos con comprobante, liquidación contable y devolución o reembolso | Implementado (sin topes por monto) | Sí (2026-12-21) | Script por base; `05.02.014`, `05.01.010`; Contabilidad configura cuenta y categorías |
 | B-23 (parte) | Adjuntos en Drive: compras, otras compras, cheques, transferencias, solicitudes de pago y notas de crédito de proveedores | Implementado (sin Partidas de Diario) | Sí (2026-12-21) | Solo falta la prueba real con Drive |
 | B-17 (parte) | v2-217 Promesa de Pago: facturas de CxP prometidas, firmadas y convertidas en Solicitudes de Pago | Implementado, back y front | Sí (2026-12-21) | Script por base; `05.02.013`, `99.05.004` |

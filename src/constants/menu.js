@@ -372,6 +372,11 @@ const data = [
             to: `${adminRoot}/billing/reports/salesReports`,
           },
           {
+            icon: 'bi bi-graph-up-arrow',
+            label: 'menu.profitability',
+            to: `${adminRoot}/billing/reports/profitability`,
+          },
+          {
             icon: 'simple-icon-chart',
             label: 'menu.generalInvoice',
             to: `${adminRoot}/billing/reports/generalInvoice`,

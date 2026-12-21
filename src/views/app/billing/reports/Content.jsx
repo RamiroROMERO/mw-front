@@ -4,9 +4,20 @@ import { Colxx } from '@Components/common/CustomBootstrap';
 import IconCard from '@Components/cards/IconCard';
 import { adminRoot } from '@Constants/defaultValues';
 
-const Reports = (props) => {
+const Reports = () => {
   const history = useNavigate();
   const propsToCard = [{
+    id: 99,
+    icon: "large-icon bi bi-graph-up-arrow",
+    title: "menu.profitability",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/billing/reports/profitability`,
+        { replace: true }
+      );
+    }
+  },
+  {
     id: 1,
     icon: "large-icon simple-icon-chart",
     title: "menu.salesReport",
