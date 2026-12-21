@@ -7162,6 +7162,7 @@ const enLang = {
   "page.commissions.confirm.pay": "Pay the settlement? Each seller payable and the journal entry will be created.",
   "page.commissions.confirm.undo": "Undo the settlement?",
   "page.commissions.preview.existing": "A settlement already exists for this period.",
+  "page.commissions.preview.duplicateCodes": "Cannot settle: these seller codes are shared by several users; fix them in Users:",
   "page.commissions.table.seller": "Seller",
   "page.commissions.table.sales": "Sales",
   "page.commissions.table.returns": "Returns",

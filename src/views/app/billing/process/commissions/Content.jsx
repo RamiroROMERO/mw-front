@@ -66,6 +66,7 @@ const Commissions = ({ setLoading }) => {
         {c.preview.lines.length > 0 && (
           <div className="table-responsive mt-3">
             {c.preview.existing && <div className="text-warning mb-2">{t('page.commissions.preview.existing')}</div>}
+            {c.preview.duplicateCodes.length > 0 && <div className="text-danger mb-2">{t('page.commissions.preview.duplicateCodes')} {c.preview.duplicateCodes.map((x) => `${x.sellerCode} (${x.names})`).join('; ')}</div>}
             <table className="table table-sm"><thead>{lineHead}</thead><tbody>{c.preview.lines.map(lineRow)}</tbody>
               <tfoot><tr><td colSpan="5" className="text-end fw-bold">{t('page.commissions.table.total')}</td><td className="text-end fw-bold">{money(c.preview.total)}</td></tr></tfoot>
             </table>

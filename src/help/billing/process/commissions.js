@@ -25,6 +25,7 @@ export default {
       'Solo comisionan los productos marcados para pagar comisión y el porcentaje sale del tipo de precio de cada línea.',
       'Aprobar, pagar y deshacer exigen un permiso especial; el estado de cuenta de todos los vendedores también.',
       'Las liquidaciones se hacen en orden: no se liquida un mes si ya hay uno posterior.',
+      'Cada código de vendedor debe ser de un solo usuario: si dos vendedores comparten código, la vista previa lo avisa y no se puede liquidar hasta corregirlo en Usuarios.',
     ],
   },
   en: {
@@ -52,6 +53,7 @@ export default {
       'Only products flagged to pay commission count and the percent comes from each line price type.',
       'Approve, pay and undo need a special permission; so does the statement of all sellers.',
       'Settlements are done in order: a month cannot be settled if a later one exists.',
+      'Each seller code must belong to one user: if two sellers share a code, the preview warns and the settlement is blocked until it is fixed in Users.',
     ],
   },
 };

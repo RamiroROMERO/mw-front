@@ -23,7 +23,7 @@ describe('commissionRules', () => {
     expect(runActions({ state: 'DRAFT' }, { canManage: false }).approve).toBe(false);
   });
   it('normaliza y arma consultas', () => {
-    expect(normalizePreview(undefined)).toEqual({ period: '', lines: [], total: 0, existing: null });
+    expect(normalizePreview(undefined)).toEqual({ period: '', lines: [], total: 0, existing: null, duplicateCodes: [] });
     expect(buildStatementQuery('pdf', 'KARL')).toEqual({ format: 'pdf', sellerCode: 'KARL' });
   });
 });

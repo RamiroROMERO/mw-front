@@ -37,7 +37,8 @@ export const normalizePreview = (data) => ({
   period: data?.period || '',
   lines: Array.isArray(data?.lines) ? data.lines : [],
   total: Number(data?.total) || 0,
-  existing: data?.existing || null
+  existing: data?.existing || null,
+  duplicateCodes: Array.isArray(data?.duplicateCodes) ? data.duplicateCodes : []
 });
 
 export const stateLabelId = (state) => `page.commissions.state.${String(state || 'DRAFT').toLowerCase()}`;

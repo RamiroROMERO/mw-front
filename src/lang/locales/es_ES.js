@@ -7159,6 +7159,7 @@ const esLang = {
   "page.commissions.confirm.pay": "¿Pagar la liquidación? Se creará la cuenta por pagar de cada vendedor y la partida contable.",
   "page.commissions.confirm.undo": "¿Deshacer la liquidación?",
   "page.commissions.preview.existing": "Ya existe una liquidación de este período.",
+  "page.commissions.preview.duplicateCodes": "No se puede liquidar: estos códigos de vendedor los comparten varios usuarios; corríjalos en Usuarios:",
   "page.commissions.table.seller": "Vendedor",
   "page.commissions.table.sales": "Ventas",
   "page.commissions.table.returns": "Devoluciones",
