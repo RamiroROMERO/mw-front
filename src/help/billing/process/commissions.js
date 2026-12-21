@@ -8,7 +8,7 @@ export default {
       'Pulse Generar liquidación para guardarla en Borrador.',
       'Abra la liquidación, revise el detalle y pulse Aprobar.',
       'Con la liquidación aprobada pulse Pagar: se crea una cuenta por pagar por vendedor (contra su proveedor) y una partida al gasto de comisiones.',
-      'Use PDF o Excel para entregar el estado de cuenta de comisiones.',
+      'Al abrir una liquidación, use PDF o Excel en la fila de cada vendedor para su estado de cuenta (el PDF se abre en un visor; quien solo ve lo suyo tiene un botón general con su propio estado).',
       'Una liquidación en Borrador o Aprobada se puede Deshacer; una Pagada ya no.',
     ],
     fields: [
@@ -35,7 +35,7 @@ export default {
       'Press Generate settlement to save it as Draft.',
       'Open the settlement, review the detail and press Approve.',
       'With the settlement approved press Pay: one payable per seller (against their provider) and one entry to the commissions expense are created.',
-      'Use PDF or Excel to deliver the commissions statement.',
+      'When you open a settlement, use PDF or Excel on each seller row for their statement (the PDF opens in a viewer; a user who only sees their own has one general button with their own statement).',
       'A Draft or Approved settlement can be undone; a Paid one cannot.',
     ],
     fields: [

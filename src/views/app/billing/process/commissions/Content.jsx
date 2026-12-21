@@ -33,6 +33,26 @@ const Commissions = ({ setLoading }) => {
     </tr>
   );
 
+  // El estado de cuenta es de UN vendedor: con ver-todo cada fila trae sus botones; sin ese permiso el back usa el código del propio usuario.
+  const detailHead = (
+    <tr>
+      {lineHead.props.children}
+      {canAll && <th />}
+    </tr>
+  );
+  const detailRow = (l) => (
+    <tr key={l.sellerCode + l.sellerName}>
+      <td>{l.sellerName}</td><td className="text-end">{money(l.sales)}</td><td className="text-end">{money(l.returnsAmount)}</td>
+      <td className="text-end">{money(Number(l.linesCommission) - Number(l.returnsCommission || 0))}</td><td className="text-end">{money(l.tierCommission)}</td><td className="text-end fw-bold">{money(l.total)}</td>
+      {canAll && (
+        <td className="text-nowrap">
+          <Button size="sm" color="secondary" className="me-1" title={t('page.commissions.button.pdf')} onClick={() => c.statement(detail, l.sellerCode, 'pdf')}><i className="bi bi-file-earmark-pdf" /></Button>
+          <Button size="sm" color="secondary" title={t('page.commissions.button.excel')} onClick={() => c.statement(detail, l.sellerCode, 'xlsx')}><i className="bi bi-file-earmark-excel" /></Button>
+        </td>
+      )}
+    </tr>
+  );
+
   return (
     <>
       <Card className="mb-3"><CardBody>
@@ -96,7 +116,7 @@ const Commissions = ({ setLoading }) => {
           <thead><tr><th>{t('page.commissions.table.seller')}</th><th>{t('page.commissions.sellers.percents')}</th><th style={{ minWidth: 260 }}>{t('page.commissions.sellers.provider')}</th><th /></tr></thead>
           <tbody>
             {c.sellers.map((s) => (
-              <tr key={s.sellerCode}><td>{s.sellerName}</td><td>{s.percent1}% / {s.percent2}% / {s.percent3}%</td>
+              <tr key={s.userId || s.sellerCode}><td>{s.sellerName}</td><td>{s.percent1}% / {s.percent2}% / {s.percent3}%</td>
                 <td><SearchSelect name={`prov${s.sellerCode}`} inputValue={Number(s.providerId) || 0} options={c.providers} onChange={(e) => c.linkProvider(s.sellerCode, e.target.value)} isClearable /></td>
                 <td className="text-end">{priv.fnCreate && !s.providerId && <Button size="xs" color="secondary" onClick={() => c.openQuick(s)}>{t('page.commissions.button.createProvider')}</Button>}</td></tr>
             ))}
@@ -107,11 +127,11 @@ const Commissions = ({ setLoading }) => {
       <Modal isOpen={Boolean(detail)} toggle={() => c.setDetail(null)} size="xl">
         <ModalHeader toggle={() => c.setDetail(null)}>{t('page.commissions.detail.title')}: {detail?.period} · {detail ? t(stateLabelId(detail.state)) : ''}</ModalHeader>
         <ModalBody>
-          <table className="table table-sm"><thead>{lineHead}</thead><tbody>{(detail?.lines || []).map(lineRow)}</tbody>
+          <table className="table table-sm"><thead>{detailHead}</thead><tbody>{(detail?.lines || []).map(detailRow)}</tbody>
             <tfoot><tr><td colSpan="5" className="text-end fw-bold">{t('page.commissions.table.total')}</td><td className="text-end fw-bold">{money(detail?.total)}</td></tr></tfoot></table>
           <div>
-            {canAll && <Button size="sm" color="secondary" className="me-2" onClick={() => c.statement(detail, '', 'pdf')}><i className="bi bi-file-earmark-pdf" /> {t('page.commissions.button.pdf')}</Button>}
-            {canAll && <Button size="sm" color="secondary" className="me-2" onClick={() => c.statement(detail, '', 'xlsx')}><i className="bi bi-file-earmark-excel" /> {t('page.commissions.button.excel')}</Button>}
+            {!canAll && <Button size="sm" color="secondary" className="me-2" onClick={() => c.statement(detail, '', 'pdf')}><i className="bi bi-file-earmark-pdf" /> {t('page.commissions.button.pdf')}</Button>}
+            {!canAll && <Button size="sm" color="secondary" className="me-2" onClick={() => c.statement(detail, '', 'xlsx')}><i className="bi bi-file-earmark-excel" /> {t('page.commissions.button.excel')}</Button>}
           </div>
         </ModalBody>
         <ModalFooter>
