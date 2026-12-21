@@ -688,6 +688,11 @@ const data = [
             to: `${adminRoot}/accounting/process/deferrals`,
           },
           {
+            icon: 'bi bi-diagram-3',
+            label: 'menu.allocations',
+            to: `${adminRoot}/accounting/process/allocations`,
+          },
+          {
             icon: 'bi bi-bank',
             label: 'menu.loans',
             to: `${adminRoot}/accounting/process/loans`,

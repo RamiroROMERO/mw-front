@@ -294,6 +294,10 @@ const Deferrals = React.lazy(() =>
   import('./accounting/process/deferrals')
 );
 
+const Allocations = React.lazy(() =>
+  import('./accounting/process/allocations')
+);
+
 const Loans = React.lazy(() =>
   import('./accounting/process/loans')
 );

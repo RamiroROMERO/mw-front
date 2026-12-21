@@ -1,0 +1,61 @@
+// Ayuda de Contabilidad > Proceso > Distribución de Gastos. Reglas de allocationRules.js y del módulo allocations del back.
+export default {
+  es: {
+    title: 'Distribución de Gastos',
+    purpose: 'Reparte gastos comunes (alquiler, energía, gerencia, TI) entre centros de costo según una base, y genera el asiento de cada mes.',
+    steps: [
+      'En Reglas pulse Nueva, elija la dimensión, el centro origen, las cuentas a repartir, la base y los centros destino.',
+      'Si la base es capturada (metros, empleados, horas), créela en Bases y registre los valores del mes con Valores.',
+      'En Generar mes elija el mes terminado, revise el reparto y pulse Contabilizar mes. Lo ya generado no se repite.',
+      'Si llegaron gastos tarde, la vista previa avisa la diferencia: anule la corrida y vuelva a contabilizar.',
+    ],
+    fields: [
+      { label: 'Nombre', required: 'yes', description: 'Nombre de la regla.', note: '' },
+      { label: 'Dimensión', required: 'yes', description: 'Dimensión de centros de costo donde se reparte.', note: 'Departamento, Sucursal, etc.' },
+      { label: 'Centro origen', required: 'no', description: 'Centro común cuyo gasto se reparte.', note: 'Vacío = las líneas sin centro. Con el control de centro de costo activo debe elegir un centro.' },
+      { label: 'Agregar cuenta', required: 'yes', description: 'Cuentas de costo o gasto que se reparten.', note: 'De 1 a 100.' },
+      { label: 'Base', required: 'yes', description: 'Cómo se pesa cada centro destino.', note: 'Porcentaje fijo, base capturada, ventas o gastos directos del mes.' },
+      { label: 'Base capturada', required: 'conditional', description: 'Datos registrados por mes.', note: 'Solo con base capturada.' },
+      { label: 'Centros destino', required: 'yes', description: 'Centros que reciben el gasto.', note: 'Con porcentaje fijo deben sumar 100.' },
+      { label: 'Vigencia desde', required: 'yes', description: 'Primer mes en que aplica.', note: '' },
+      { label: 'Vigencia hasta', required: 'no', description: 'Último mes en que aplica.', note: '' },
+      { label: 'Prioridad', required: 'yes', description: 'Orden de cálculo, de 1 a 999.', note: 'La menor se genera primero; una regla posterior puede repartir lo que dejó una anterior.' },
+      { label: 'Contabilizar automáticamente cada mes', required: 'no', description: 'El sistema genera el mes anterior a partir del día indicado.', note: '' },
+    ],
+    tips: [
+      'El asiento usa la misma cuenta: cambia el centro, no el total del Estado de Resultado.',
+      'Respeta los períodos cerrados y las cuentas bloqueadas, sin excepción.',
+      'Los valores capturados se arrastran a los meses siguientes hasta que registre otros.',
+      'Para anular una regla de la que otra repartió, anule primero la posterior.',
+    ],
+  },
+  en: {
+    title: 'Expense Allocation',
+    purpose: 'Spreads shared expenses (rent, power, management, IT) across cost centers using a basis, and creates each month entry.',
+    steps: [
+      'On Rules press New, choose the dimension, the source center, the accounts to spread, the basis and the target centers.',
+      'If the basis is captured (square meters, headcount, hours), create it on Bases and record the month values with Values.',
+      'On Run month choose a finished month, review the spread and press Post month. What was already posted is not repeated.',
+      'If expenses arrived late, the preview shows the difference: void the run and post again.',
+    ],
+    fields: [
+      { label: 'Name', required: 'yes', description: 'Rule name.', note: '' },
+      { label: 'Dimension', required: 'yes', description: 'Cost center dimension used for the spread.', note: 'Department, Branch, etc.' },
+      { label: 'Source center', required: 'no', description: 'Shared center whose expense is spread.', note: 'Empty = lines without center. With cost center control on you must choose a center.' },
+      { label: 'Add account', required: 'yes', description: 'Cost or expense accounts to spread.', note: '1 to 100.' },
+      { label: 'Basis', required: 'yes', description: 'How each target center is weighted.', note: 'Fixed percentage, captured basis, sales or direct expenses of the month.' },
+      { label: 'Captured basis', required: 'conditional', description: 'Values recorded by month.', note: 'Captured basis only.' },
+      { label: 'Target centers', required: 'yes', description: 'Centers that receive the expense.', note: 'Fixed percentages must add up to 100.' },
+      { label: 'Valid from', required: 'yes', description: 'First month it applies.', note: '' },
+      { label: 'Valid to', required: 'no', description: 'Last month it applies.', note: '' },
+      { label: 'Priority', required: 'yes', description: 'Calculation order, 1 to 999.', note: 'Lowest runs first; a later rule can spread what an earlier one left.' },
+      { label: 'Post automatically every month', required: 'no', description: 'The system posts the previous month from the given day.', note: '' },
+    ],
+    tips: [
+      'The entry uses the same account: it moves the center, not the Income Statement total.',
+      'Closed periods and locked accounts are respected, with no exception.',
+      'Captured values carry over to later months until you record new ones.',
+      'To void a rule that another one spread from, void the later one first.',
+    ],
+  },
+};

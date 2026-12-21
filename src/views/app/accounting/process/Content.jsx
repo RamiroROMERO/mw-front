@@ -94,6 +94,16 @@ const Process = () => {
         );
       }
     },{
+      id: 12,
+      icon: "large-icon bi bi-diagram-3",
+      title: "menu.allocations",
+      fnOnclick: () => {
+        navigate(
+          `${adminRoot}/accounting/process/allocations`,
+          { replace: true }
+        );
+      }
+    },{
       id: 10,
       icon: "large-icon bi bi-bank",
       title: "menu.loans",

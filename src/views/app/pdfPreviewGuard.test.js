@@ -12,6 +12,7 @@ const EXCEL_ONLY = [
   'inventory/settings/typeProducts/useTypeProducts.js',
   'inventory/settings/productsCatalog/useModalExport.js',
   'billing/process/customers/useCustomers.js',
+  'accounting/process/allocations/useAllocations.js',
   'accounting/process/entryBalancing/useEntryBalancing.js',
   'accounting/settings/budgetStructure/useBudget.js',
   'accounting/settings/costCenters/ModalMissingCenters.jsx',
