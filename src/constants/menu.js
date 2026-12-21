@@ -723,6 +723,11 @@ const data = [
             to: `${adminRoot}/accounting/process/obligations`,
           },
           {
+            icon: 'bi bi-chat-left-text',
+            label: 'menu.infoRequests',
+            to: `${adminRoot}/accounting/process/infoRequests`,
+          },
+          {
             icon: 'bi bi-cash-coin',
             label: 'menu.cashFlow',
             to: `${adminRoot}/accounting/process/cashFlow`,

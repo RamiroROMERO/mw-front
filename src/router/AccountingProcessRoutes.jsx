@@ -18,6 +18,7 @@ const BudgetPlanning = React.lazy(() => import('@Views/app/accounting/process/bu
 const AccountReconciliation = React.lazy(() => import('@Views/app/accounting/process/accountReconciliation'));
 const CloseChecklist = React.lazy(() => import('@Views/app/accounting/process/closeChecklist'));
 const Obligations = React.lazy(() => import('@Views/app/accounting/process/obligations'));
+const InfoRequests = React.lazy(() => import('@Views/app/accounting/process/infoRequests'));
 const EntryBalancing = React.lazy(() => import('@Views/app/accounting/process/entryBalancing'));
 const AdminExpenses = React.lazy(() => import('@Views/app/accounting/process/adminExpenses'));
 
@@ -80,6 +81,10 @@ const AccountingProcessRoutes = (props) => {
       index
       path="/closeChecklist"
       element={<CloseChecklist setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
+    <Route
+      index
+      path="/infoRequests"
+      element={<InfoRequests setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
     <Route
       index
       path="/obligations"
