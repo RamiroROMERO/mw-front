@@ -1585,6 +1585,11 @@ const data = [
         to: `${adminRoot}/settings/approvalRules`,
       },
       {
+        icon: 'bi bi-person-lines-fill',
+        label: 'menu.approvalDelegations',
+        to: `${adminRoot}/settings/approvalDelegations`,
+      },
+      {
         icon: 'simple-icon-people',
         label: 'menu.userAccounts',
         to: `${adminRoot}/settings/userAccounts`,

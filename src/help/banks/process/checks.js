@@ -33,6 +33,7 @@ export default {
       { label: 'Sinopsis', required: 'no', description: 'Descripción de la línea contable.' },
     ],
     tips: [
+      'Un cheque creado desde una Solicitud de Pago exige que la solicitud esté aprobada cuando existen reglas de aprobación para ese tipo; un cheque directo, sin solicitud, no se bloquea.',
       'Con el cheque guardado puede adjuntar los soportes (factura, comprobante, escaneo) en Adjuntos: se guardan en Drive y los permisos son los de esta pantalla (adjuntar y eliminar). Solo aparece si la empresa tiene Drive configurado.',
       'Total Debito, Total Credito y Diferencia se muestran al pie; el detalle debe cuadrar para poder guardar.',
       'Editar un cheque que ya tiene partida exige un permiso especial (99.20.006).',
@@ -75,6 +76,7 @@ export default {
       { label: 'Synopsis', required: 'no', description: 'Description of the accounting line.' },
     ],
     tips: [
+      'A check created from a Payment Request requires the request to be approved when approval rules exist for that type; a direct check, without a request, is not blocked.',
       'Once the check is saved you can attach the supporting files (invoice, receipt, scan) under Attachments: they are stored in Drive and the permissions are those of this screen (attach and delete). It only appears if the company has Drive configured.',
       'Total Debit, Total Credit and Difference are shown at the bottom; the detail must balance to save.',
       'Editing a check that already has an entry requires a special permission (99.20.006).',

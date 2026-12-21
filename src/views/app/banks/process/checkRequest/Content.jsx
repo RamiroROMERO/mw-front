@@ -2,6 +2,7 @@ import { Card, CardBody, Row } from 'reactstrap';
 import { Colxx, Separator } from '@Components/common/CustomBootstrap';
 import ControlPanel from '@Components/controlPanel';
 import ScreenAttachments from '@Components/attachments/ScreenAttachments';
+import ApprovalPanel from '@Components/approvals/ApprovalPanel';
 import Confirmation from '@Containers/ui/confirmationMsg';
 import Modal from '@Components/modal';
 import { useCheckRequest } from './useCheckRequest';
@@ -59,6 +60,7 @@ const CheckRequest = ({ setLoading }) => {
               <RequestForm {...propsToRequestForm} />
               <RequestDetail {...propsToRequestDetail} />
               <FooterForm {...propsToFooterForm} />
+              <div className="mt-3"><ApprovalPanel documentType="PAYREQ" documentId={formStateIndex.id} /></div>
               <ScreenAttachments documentType="PAYMENT_REQUEST" documentId={formStateIndex.id} privilege="05.02.004" />
             </CardBody>
           </Card>

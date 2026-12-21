@@ -35,6 +35,7 @@ export default {
       { label: 'Sinopsis', required: 'no', description: 'Descripción de la línea contable.' },
     ],
     tips: [
+      'Una transferencia creada desde una Solicitud de Pago exige que la solicitud esté aprobada cuando existen reglas de aprobación para ese tipo; una transferencia directa, sin solicitud, no se bloquea.',
       'Con la transferencia guardada puede adjuntar los soportes (factura, comprobante, escaneo) en Adjuntos: se guardan en Drive y los permisos son los de esta pantalla (adjuntar y eliminar). Solo aparece si la empresa tiene Drive configurado.',
       'El valor de la transferencia puede ser menor que el total de débitos (por ejemplo, por retenciones); lo que debe coincidir es el valor con el crédito al banco.',
       'Editar una transferencia que ya tiene partida exige un permiso especial (99.20.006).',
@@ -77,6 +78,7 @@ export default {
       { label: 'Synopsis', required: 'no', description: 'Description of the accounting line.' },
     ],
     tips: [
+      'A transfer created from a Payment Request requires the request to be approved when approval rules exist for that type; a direct transfer, without a request, is not blocked.',
       'Once the transfer is saved you can attach the supporting files (invoice, receipt, scan) under Attachments: they are stored in Drive and the permissions are those of this screen (attach and delete). It only appears if the company has Drive configured.',
       'The transfer value can be lower than the total debits (for example, because of withholdings); what must match is the value with the credit to the bank.',
       'Editing a transfer that already has an entry requires a special permission (99.20.006).',

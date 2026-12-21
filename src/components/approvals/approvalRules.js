@@ -1,5 +1,5 @@
 // Reglas puras de la interfaz de aprobaciones de compras (SPEC ERP-CRM-18). El servidor es quien decide; esto solo calcula qué botones y textos mostrar.
-export const DOCUMENT_TYPES = ['PO', 'FUEL', 'TICKET', 'QUOTE', 'CPO', 'EMPADV'];
+export const DOCUMENT_TYPES = ['PO', 'FUEL', 'TICKET', 'QUOTE', 'CPO', 'EMPADV', 'PAYREQ'];
 export const REASON_MAX = 200;
 
 const STATUS_COLOR = { pending: 'warning', approved: 'success', rejected: 'danger', none: 'secondary' };
@@ -21,8 +21,9 @@ export const normalizeState = (data) => ({
 export const canRequest = ({ documentId, state }) => Number(documentId) > 0 && state.required && (state.status === 'none' || state.status === 'rejected');
 // Quien pidió la aprobación puede cancelarla mientras esté pendiente.
 export const canCancel = ({ state, userId }) => state.status === 'pending' && Boolean(state.request) && Number(state.request.requestedBy) === Number(userId);
-// El aprobador del nivel actual ve los botones (el servidor además rechaza al creador y a quien pidió).
-export const canDecide = ({ state, userId }) => state.status === 'pending' && Boolean(state.next) && Number(state.next.approverUserId) === Number(userId) && Number(state.request?.requestedBy) !== Number(userId);
+// El aprobador del nivel actual, o quien tenga una delegación vigente de él (SPEC v2-219-sr), ve los botones (el servidor además rechaza al creador y a quien pidió).
+export const canDecide = ({ state, userId }) => state.status === 'pending' && Boolean(state.next)
+  && (Number(state.next.approverUserId) === Number(userId) || (state.next.delegateUserIds || []).map(Number).includes(Number(userId))) && Number(state.request?.requestedBy) !== Number(userId);
 
 // ¿La pantalla debe avisar que el documento no se puede usar todavía? Solo si el tipo exige aprobación y no está aprobado.
 export const needsApproval = (state) => state.required && state.status !== 'approved';

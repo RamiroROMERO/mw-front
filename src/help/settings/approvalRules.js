@@ -4,7 +4,7 @@ export default {
     title: 'Reglas de Aprobación',
     purpose: 'Define quién debe aprobar las órdenes de compra, las órdenes de combustible y las boletas de compra según su monto. Cada fila es un nivel de aprobación para un rango de montos.',
     steps: [
-      'Elija arriba el tipo de documento: Orden de compra, Orden de combustible o Boleta de compra.',
+      'Elija arriba el tipo de documento: Orden de compra, Orden de combustible, Boleta de compra, Cotización, Orden de compra de cliente, Anticipo de empleado o Solicitud de pago.',
       'Pulse Agregar nivel para añadir una fila.',
       'Indique Monto desde, Monto hasta (excluido) (déjelo vacío para Sin tope), el Nivel y el Aprobador.',
       'Revise el Resumen por monto que aparece abajo.',
@@ -28,7 +28,7 @@ export default {
     title: 'Approval Rules',
     purpose: 'Defines who must approve purchase orders, fuel orders and purchase tickets according to their amount. Each row is an approval level for a range of amounts.',
     steps: [
-      'Choose the document type at the top: Purchase order, Fuel order or Purchase ticket.',
+      'Choose the document type at the top: Purchase order, Fuel order, Purchase ticket, Quote, Customer purchase order, Employee advance or Payment request.',
       'Press Add level to add a row.',
       'Enter Amount from, Amount up to (excluded) (leave empty for No limit), the Level and the Approver.',
       'Review the Summary by amount shown below.',

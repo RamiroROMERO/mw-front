@@ -106,6 +106,17 @@ const Production = () => {
     }
   },
   {
+    id: 99,
+    icon: "large-icon bi bi-person-lines-fill",
+    title: "menu.approvalDelegations",
+    fnOnclick: () => {
+      history(
+        `${adminRoot}/settings/approvalDelegations`,
+        { replace: true }
+      );
+    }
+  },
+  {
     id: 11,
     icon: "large-icon bi bi-alarm",
     title: "menu.scheduledTasks",

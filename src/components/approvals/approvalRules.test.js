@@ -35,6 +35,11 @@ describe('estado y botones', () => {
     expect(canDecide({ state: pending, userId: 7 })).toBe(true);
     expect(canDecide({ state: pending, userId: 8 })).toBe(false);
     expect(canDecide({ state: { ...pending, request: { requestedBy: 7 } }, userId: 7 })).toBe(false);
+    // delegación vigente (SPEC v2-219-sr): el delegado ve los botones, otro no, y quien pidió tampoco aunque sea delegado
+    const delegated = { ...pending, next: { ...pending.next, delegateUserIds: [9] } };
+    expect(canDecide({ state: delegated, userId: 9 })).toBe(true);
+    expect(canDecide({ state: delegated, userId: 10 })).toBe(false);
+    expect(canDecide({ state: { ...delegated, request: { requestedBy: 9 } }, userId: 9 })).toBe(false);
     expect(canDecide({ state: state({ status: 'approved', next: null }), userId: 7 })).toBe(false);
   });
   test('avisa que falta aprobación solo si el tipo la exige', () => {
