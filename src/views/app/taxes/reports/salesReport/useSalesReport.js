@@ -76,7 +76,7 @@ export const useSalesReport = ({ setLoading }) => {
   };
 
   useEffect(() => {
-    request.GET('admin/taxDocuments', (resp) => {
+    request.GET('admin/taxDocuments/getSL', (resp) => {
       const documents = resp.data
         .filter((item) => item.status)
         .map((item) => {

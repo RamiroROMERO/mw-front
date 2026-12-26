@@ -122,7 +122,7 @@ const useBillingAreas = ({ setLoading }) => {
     request.GET('inventory/settings/stores/getSL?type=1', (resp) => {
       setListStores(resp.data.map((item) => ({ label: item.name, value: item.id })));
     });
-    request.GET(buildUrl('admin/documents/', { useBill: 1 }), (resp) => {
+    request.GET(buildUrl('admin/documents/getSL', { useBill: 1 }), (resp) => {
       setListDocument(resp.data.map((item) => ({ label: item.name, value: item.code })));
     });
     if (companyData?.id) {

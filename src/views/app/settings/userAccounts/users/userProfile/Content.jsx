@@ -328,7 +328,7 @@ const UserProfile = (props) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/userTypes', (resp) => {
+    request.GET('admin/userTypes/getSL', (resp) => {
       const listUserTypes = resp.data.map((item) => {
         return {
           label: item.name,

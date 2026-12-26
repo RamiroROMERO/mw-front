@@ -150,7 +150,7 @@ export const useInternalDocuments = ({ setLoading }) => {
 
   useEffect(() => {
     setLoading(true);
-    request.GET('admin/taxDocuments', (resp) => {
+    request.GET('admin/taxDocuments/getSL', (resp) => {
       const setTaxDoc = resp.data;
       setListTaxDoc(setTaxDoc)
       setLoading(false);

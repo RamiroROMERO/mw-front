@@ -158,7 +158,7 @@ const useProductsCatalog = ({ setLoading, canEditCosts = false, canRefreshStock 
   }
 
   useEffect(() => {
-    request.GET('inventory/settings/productsClassifications', (resp) => {
+    request.GET('inventory/settings/productsClassifications/getSL', (resp) => {
       const classifications = resp.data.map((item) => {
         return {
           label: item.name,
@@ -172,7 +172,7 @@ const useProductsCatalog = ({ setLoading, canEditCosts = false, canRefreshStock 
     }, (err) => {
       setLoading(false);
     });
-    request.GET('inventory/settings/measurementUnits', (resp) => {
+    request.GET('inventory/settings/measurementUnits/getSL', (resp) => {
       const measurementUnits = resp.data.map((item) => {
         return {
           label: item.name.toUpperCase(),
@@ -191,7 +191,7 @@ const useProductsCatalog = ({ setLoading, canEditCosts = false, canRefreshStock 
     }, (err) => {
       setLoading(false);
     });
-    request.GET('inventory/settings/trademarks', (resp) => {
+    request.GET('inventory/settings/trademarks/getSL', (resp) => {
       const trademarks = resp.data.map((item) => {
         return {
           label: item.name,

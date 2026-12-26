@@ -21,7 +21,7 @@ const ModalAddTrademarks = ({ setOpen, data }) => {
   const [nameTrademark, setNameTrademark] = useState('')
 
   const fnGetTrademarks = () => {
-    request.GET('inventory/settings/trademarks', (resp) => {
+    request.GET('inventory/settings/trademarks/getSL', (resp) => {
 
       const trademarks = resp.data.map((item) => {
         return {

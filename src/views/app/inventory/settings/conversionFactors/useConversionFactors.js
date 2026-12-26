@@ -142,7 +142,7 @@ export const useConversionFactors = ({ setLoading }) => {
     fnGetData();
 
     setLoading(true);
-    request.GET('inventory/settings/measurementUnits?status=1', (resp) => {
+    request.GET('inventory/settings/measurementUnits/getSL', (resp) => {
       const listUnits = resp.data.map((item) => {
         return {
           label: item.name,
