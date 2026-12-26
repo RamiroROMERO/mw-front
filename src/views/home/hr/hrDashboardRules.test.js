@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { HR_ACCESS_CODE, hasHrAccess, buildMovementBars, buildShares, deltaInfo, turnoverLevel, buildAlerts, SHORTCUTS } from './hrDashboardRules';
+import { HR_ACCESS_CODE, hasHrAccess, hasScheduleAccess, buildMovementBars, buildShares, deltaInfo, turnoverLevel, buildAlerts, SHORTCUTS } from './hrDashboardRules';
 
 describe('hrDashboardRules', () => {
   test('el acceso es la pantalla Empleados asignada Y activa', () => {
@@ -49,4 +49,11 @@ describe('hrDashboardRules', () => {
     SHORTCUTS.forEach((s) => expect(s.id && s.icon && s.to).toBeTruthy());
     expect(new Set(SHORTCUTS.map((s) => s.id)).size).toBe(SHORTCUTS.length);
   });
+});
+
+test('los turnos del inicio solo se muestran con Empleados o Proyectos', () => {
+  expect(hasScheduleAccess({ '07.02.010': { active: 1 } })).toBe(true);
+  expect(hasScheduleAccess({ '07.02.001': { active: '1' } })).toBe(true);
+  expect(hasScheduleAccess({ '07.02.010': { active: 0 }, '07.02.004': { active: 1 } })).toBe(false);
+  expect(hasScheduleAccess(null)).toBe(false);
 });

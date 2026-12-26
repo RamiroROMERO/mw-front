@@ -1,7 +1,7 @@
 import React from 'react';
 import { isAdminUser } from './admin/adminDashboardRules';
 import { hasInventoryAccess } from './inventory/inventoryDashboardRules';
-import { hasHrAccess } from './hr/hrDashboardRules';
+import { hasHrAccess, hasScheduleAccess } from './hr/hrDashboardRules';
 import { hasBanksAccess } from './banks/bankDashboardRules';
 import { hasAccountingAccess } from './accounting/accountingDashboardRules';
 import { hasHospitalAccess } from './hospital/hospitalDashboardRules';
@@ -19,7 +19,7 @@ const readStorage = (key) => {
 };
 
 // El inicio depende del tipo de usuario: el administrador del sistema ve su tablero de indicadores; el personal de inventarios (pantalla Existencias asignada y activa) ve el panel de inventarios; el de RRHH (pantalla Empleados asignada y activa) ve el de RRHH y el de Bancos (pantalla Libro de Bancos asignada y activa) ve el de Bancos y el de Contabilidad (pantalla Partidas de Diario asignada y activa) ve el de Contabilidad;
-// el resto conserva el inicio de siempre (hotel o programación de RRHH).
+// el resto conserva el inicio de siempre: hotel, o la programación de RRHH si tiene Empleados o Proyectos.
 const Content = (props) => {
   const { setLoading } = props;
 
@@ -52,7 +52,9 @@ const Content = (props) => {
     if (companyData.enableHotelMenu) {
       return <ContentHotel setLoading={setLoading} />;
     }
-    return <ContentHR setLoading={setLoading} />;
+    if (hasScheduleAccess(readStorage('mw_current_userModules'))) {
+      return <ContentHR setLoading={setLoading} />;
+    }
   }
 
   return (<></>)

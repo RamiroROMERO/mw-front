@@ -11,6 +11,9 @@ export const hasHrAccess = (modules) => {
   return Boolean(entry) && Number(entry.active) === 1;
 };
 
+// Turnos programados por proyecto (inicio de quien no tiene tablero): solo con Empleados o Proyectos. El back exige lo mismo.
+export const hasScheduleAccess = (modules) => [HR_ACCESS_CODE, '07.02.010'].some((code) => Number(modules?.[code]?.active) === 1);
+
 const hr = (path) => `${adminRoot}/humanResources/${path}`;
 
 // Altas y bajas por mes como pares de barras: alto relativo al mes con más movimiento (mínimo 2 % para que un mes en cero se vea).
