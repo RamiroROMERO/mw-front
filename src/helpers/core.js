@@ -35,6 +35,16 @@ const dispatchLogout = () => {
   }
 };
 
+// Cierra la sesión y lleva al login (también la usan la inactividad y el cambio de contraseña).
+const endSession = () => dispatchLogout();
+
+// El back rechazó la sesión (expirada, cerrada, usuario desactivado o clave cambiada) o exige cambiar la contraseña.
+const handleAuthError = (status, body) => {
+  if (!localStorage.getItem('mw_current_user')) return;
+  if (status === 401) dispatchLogout();
+  else if (status === 403 && body?.messages?.[0]?.message === 'password.change.required') forceNavigateToLogin('/changePassword');
+};
+
 const fnGetToken = () => {
   const dataUser = JSON.parse(localStorage.getItem('mw_current_user'));
   if (!dataUser) {
@@ -94,6 +104,7 @@ const parseResponse = async (response) => {
     body = undefined;
   }
   if (!response.ok) {
+    handleAuthError(response.status, body);
     // statusCode permite a getErrorMessage distinguir un error de negocio (400) de una falla (500).
     if (body && typeof body === 'object' && body.statusCode === undefined) {
       body.statusCode = response.status;
@@ -126,6 +137,7 @@ const parseBlobResponse = async (response) => {
         messages: [{ description: response.statusText || 'Error de red' }],
       };
     }
+    handleAuthError(response.status, errorBody);
     throw errorBody;
   }
   return response.blob();
@@ -527,4 +539,4 @@ const request = {
 
 };
 
-export { request, moveScrollTop, buildUrl, notifyError };
+export { request, moveScrollTop, buildUrl, notifyError, endSession };

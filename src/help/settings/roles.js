@@ -24,6 +24,7 @@ export default {
       'Un rol que tienen usuarios no se puede eliminar: cámbieles el rol primero.',
       'Siempre debe quedar al menos un usuario activo con el acceso para asignar accesos.',
       'Asignar un rol a un usuario se hace en Asignar Accesos.',
+      'Solo un administrador del sistema puede cambiar su propio rol o uno que incluya Asignar Accesos, Usuarios o Roles.',
     ],
   },
   en: {
@@ -50,6 +51,7 @@ export default {
       'A role that has users cannot be deleted: change their role first.',
       'There must always be at least one active user with the access to assign accesses.',
       'Assigning a role to a user is done in Assign Accesses.',
+      'Only a system administrator can change their own role or one that includes Assign Accesses, Users or Roles.',
     ],
   },
 };

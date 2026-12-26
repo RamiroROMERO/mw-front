@@ -8,6 +8,7 @@ import { NotificationManager } from '@Components/common/react-notifications';
 import { loginUser } from '@Redux/actions';
 import { Colxx } from '@Components/common/CustomBootstrap';
 import IntlMessages from '@Helpers/IntlMessages';
+import { PasswordToggle } from '@Components/inputFields/PasswordToggle';
 
 const validatePassword = (value) => {
   let error;
@@ -37,6 +38,7 @@ const Login = ({ loading, error, loginUserAction }) => {
   const [email] = useState('');
   const [password] = useState('');
   const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (error) {
@@ -102,11 +104,12 @@ const Login = ({ loading, error, loginUserAction }) => {
                     </Label>
                     <Field
                       className="form-control"
-                      style={{ resize: "none", boxShadow: "0 0 5px rgba(0, 0, 0, 0.1)" }}
-                      type="password"
+                      style={{ resize: "none", boxShadow: "0 0 5px rgba(0, 0, 0, 0.1)", paddingRight: 36 }}
+                      type={showPassword ? 'text' : 'password'}
                       name="password"
                       validate={validatePassword}
                     />
+                    <PasswordToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />
                     {errors.password && (
                       <div className="invalid-feedback d-block">
                         {errors.password}

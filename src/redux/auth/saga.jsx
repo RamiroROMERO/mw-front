@@ -1,7 +1,8 @@
 import { all, call, fork, put, takeEvery } from 'redux-saga/effects';
 // import { auth } from '@Helpers/Firebase';
 import { adminRoot } from '@Constants/defaultValues';
-import { setCurrentUser } from '@Helpers/Utils';
+import { getCurrentUser, setCurrentUser } from '@Helpers/Utils';
+import { ACTIVITY_KEY } from '@Helpers/sessionRules';
 
 import {
   LOGIN_USER,
@@ -62,6 +63,7 @@ function* loginWithEmailPassword({ payload }) {
         ...dataUser
       };
       const lastUrl = adminRoot;
+      localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
       setCurrentUser(item, companyData, dataUserModules);
       yield put(loginUserSuccess(item));
       <Navigate to={lastUrl} />
@@ -92,19 +94,18 @@ export function* watchLogoutUser() {
   yield takeEvery(LOGOUT_USER, logout);
 }
 
-const logoutAsync = async (history) => {
-  // await auth
-  //   .signOut()
-  //   .then((user) => user)
-  //   .catch((error) => error);
-  history('/#/login', { replace: true });
+// Avisa al back para que el token deje de valer. Si falla (sin red o token ya vencido) se cierra igual aquí.
+const revokeSession = () => {
+  const token = getCurrentUser()?.token;
+  if (!token) return;
+  fetch(`${urlAPI}logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, keepalive: true }).catch(() => { });
 };
 
 function* logout({ payload }) {
   const { history } = payload;
+  revokeSession();
   setCurrentUser();
   history('/login', { replace: true });
-  yield call(logoutAsync, history);
 }
 
 export default function* rootSaga() {

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom"
 import { adminRoot } from '@Constants/defaultValues';
 import { Card, CardBody, Row, Button, Form } from 'reactstrap';
-import { IntlMessages, validInt } from "@Helpers/Utils";
+import { IntlMessages, validInt, getCurrentUser } from "@Helpers/Utils";
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { request } from '@Helpers/core';
 import { InputField } from '@Components/inputFields';
@@ -13,6 +13,7 @@ import SearchSelect from '@Components/SearchSelect/SearchSelect';
 import DataTable from "@Components/reactTable";
 import { PATH_FILES } from '/src/helpers/pathFiles';
 import envs from '@Helpers/envs';
+import { isStrongLength } from '@Helpers/sessionRules';
 
 // Iniciales del nombre: la primera letra de las dos primeras palabras ("Ana Pérez" -> "AP"); con una sola palabra, sus dos primeras letras.
 const getInitials = (name = '') => {
@@ -59,7 +60,7 @@ const Users = (props) => {
     name: [(val) => val !== "", "msg.required.input.name"],
     email: [(val) => val !== "", "msg.required.input.email"],
     typeId: [(val) => validInt(val) > 0, "msg.required.select.userType"],
-    pass: [(val) => val === "" || val.length >= 6, "msg.required.input.password"],
+    pass: [(val) => val === "" || isStrongLength(val), "msg.password.minLength"],
     userName: [(val) => val !== "", "msg.required.input.userName"]
   }
 
@@ -94,6 +95,9 @@ const Users = (props) => {
     setOpenMsgQuestion(true);
   };
 
+  // IntlMessages es un hook: se llama siempre, aunque el botón solo se muestre a administradores.
+  const resetPasswordText = IntlMessages("page.users.button.resetPassword");
+
   const [table, setTable] = useState({
     title: IntlMessages("page.users.table.title"),
     columns: [
@@ -118,6 +122,13 @@ const Users = (props) => {
       columnActions: "options"
     },
     actions: [
+      // Restablecer la contraseña de otro es solo para administradores (el back también lo exige): abre su perfil.
+      ...(Number(getCurrentUser()?.isSystemAdmin) === 1 ? [{
+        color: "info",
+        icon: "key",
+        toolTip: resetPasswordText,
+        onClick: fnEditItem,
+      }] : []),
       {
         color: "warning",
         icon: "pencil",

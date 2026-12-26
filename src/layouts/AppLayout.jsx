@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import { connect } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -6,13 +5,19 @@ import Topnav from '@Containers/navs/Topnav'
 import Footer from '@Containers/navs/Footer'
 import Sidebar from '@Containers/navs/Sidebar'
 import HelpButton from '@Components/help/HelpButton'
+import useIdleLogout from '@Hooks/useIdleLogout'
+import { mustChangePassword } from '@Helpers/sessionRules'
 
 const AppLayout = ({ containerClassnames, children }) => {
 
   const currentUser = JSON.parse(localStorage.getItem('mw_current_user'));
   const { pathname, search } = useLocation();
+  useIdleLogout();
   if (!currentUser) {
     return <Navigate to='/login' />
+  }
+  if (mustChangePassword(currentUser)) {
+    return <Navigate to='/changePassword' />
   }
   const lastPath = pathname + search;
   localStorage.setItem('mw_last_path', lastPath);

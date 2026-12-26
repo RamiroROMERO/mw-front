@@ -7,7 +7,7 @@ export default {
       'Revise o corrija Nombre, Nombre de Usuario, Correo y Tipo de usuario, y pulse Guardar.',
       'En Rol del usuario, elija un rol y pulse Vista previa para ver cuántos accesos se crean, actualizan o quitan; luego pulse Aplicar rol.',
       'Para ajustes propios, en la pestaña Generales o Administrativos agregue un privilegio nuevo o edite uno de la tabla y marque Crear, Actualizar, Eliminar y Activo.',
-      'En Cambiar Contraseña escriba la Contraseña anterior, la nueva y su confirmación, y guarde.',
+      'En Cambiar Contraseña (la propia) escriba la anterior, la nueva y su confirmación, y guarde. En el perfil de otro usuario la pestaña es Restablecer contraseña y no pide la anterior.',
       'En Opciones y Vendedor configure inicio de sesión, cajero, permisos de facturas y comisiones, y guarde.',
     ],
     fields: [
@@ -24,7 +24,7 @@ export default {
       { label: 'Actualizar', required: 'no', description: 'Permite modificar registros en esa pantalla.' },
       { label: 'Eliminar', required: 'no', description: 'Permite eliminar registros en esa pantalla.' },
       { label: 'Contraseña anterior', required: 'yes', description: 'Contraseña actual, en Cambiar Contraseña.', note: 'Debe ser correcta.' },
-      { label: 'Contraseña nueva', required: 'yes', description: 'Nueva contraseña.', note: 'Mínimo 6 caracteres y distinta de la actual.' },
+      { label: 'Contraseña nueva', required: 'yes', description: 'Nueva contraseña.', note: 'Mínimo 12 caracteres, distinta de la actual, sin su usuario ni palabras comunes. Al cambiar la propia se cierra la sesión.' },
       { label: 'Confirme la contraseña nueva', required: 'yes', description: 'Repita la contraseña nueva.', note: 'Debe coincidir.' },
       { label: 'Cajero', required: 'no', description: 'En Opciones: marca al usuario como cajero; con él se elige el Tipo de Cajero (Cajero o Supervisor de Cajas) y los permisos Modificar Facturas, Reimprimir Facturas, Anular Facturas y Editar Precios en Punto de Ventas.' },
       { label: 'Vendedor', required: 'no', description: 'En la pestaña Vendedor: marca al usuario como vendedor, con Supervisor de Ventas y los porcentajes de comisión Mínimo, Medio y Máximo.' },
@@ -32,6 +32,7 @@ export default {
     ],
     tips: [
       'Solo quien tiene el acceso Asignar/Re-Asignar Accesos (99.20.011) puede ver o cambiar accesos; siempre debe quedar al menos un usuario activo con él.',
+      'Si no es administrador del sistema, no puede cambiar sus propios accesos ni los de un administrador, ni dar o quitar Asignar Accesos, Usuarios o Roles.',
       'Un acceso cambiado a mano es un ajuste propio: gana sobre el rol y no cambia cuando el rol se edita. La columna Origen indica si viene del Rol o es un Ajuste.',
       'Los cambios de accesos pueden requerir que el usuario cierre sesión y vuelva a entrar.',
       'Un usuario sin accesos asignados no puede usar las pantallas.',
@@ -44,7 +45,7 @@ export default {
       'Review or correct Name, User Name, Email and User Type, and press Save.',
       'Under User role, choose a role and press Preview to see how many accesses are created, updated or removed; then press Apply role.',
       'For own adjustments, on the Generals or Administratives tab add a new privilege or edit one in the table and check Create, Update, Delete and Active.',
-      'In Change Password enter the Old Password, the new one and its confirmation, and save.',
+      'In Change Password (your own) enter the old one, the new one and its confirmation, and save. On another user\'s profile the tab is Reset password and does not ask for the old one.',
       'In Options and Seller set sign-in, cashier, invoice permissions and commissions, and save.',
     ],
     fields: [
@@ -61,7 +62,7 @@ export default {
       { label: 'Update', required: 'no', description: 'Allows modifying records on that screen.' },
       { label: 'Delete', required: 'no', description: 'Allows deleting records on that screen.' },
       { label: 'Old Password', required: 'yes', description: 'Current password, in Change Password.', note: 'Must be correct.' },
-      { label: 'New Password', required: 'yes', description: 'New password.', note: 'Minimum 6 characters and different from the current one.' },
+      { label: 'New Password', required: 'yes', description: 'New password.', note: 'At least 12 characters, different from the current one, without your user name or common words. Changing your own signs you out.' },
       { label: 'Confirm New Password', required: 'yes', description: 'Repeat the new password.', note: 'Must match.' },
       { label: 'Cashier', required: 'no', description: 'In Options: marks the user as a cashier; with it you choose the Cashier Type (Cashier or Cashier Supervisor) and the permissions Edit Invoice, Reprint Invoice, Null Invoice and Edit Prices at Point of Sale.' },
       { label: 'Seller', required: 'no', description: 'On the Seller tab: marks the user as a seller, with Sales Supervisor and the commission percentages Minimum, Medium and Maximum.' },
@@ -69,6 +70,7 @@ export default {
     ],
     tips: [
       'Only someone with the Assign/Re-Assign Access permission (99.20.011) can view or change accesses; at least one active user must always keep it.',
+      'If you are not a system administrator, you cannot change your own accesses or those of an administrator, nor grant or remove Assign Accesses, Users or Roles.',
       'An access changed by hand is an own adjustment: it wins over the role and does not change when the role is edited. The Origin column shows whether it comes from the Role or is an Adjustment.',
       'Access changes may require the user to sign out and in again.',
       'A user with no assigned accesses cannot use the screens.',

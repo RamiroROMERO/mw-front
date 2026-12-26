@@ -3,7 +3,6 @@
 /* eslint-disable no-use-before-define */
 import IntlMessages from '@Helpers/IntlMessages';
 import { useEffect, useState } from 'react';
-import { setCurrentUser } from '@Helpers/Utils';
 import { useNavigate } from 'react-router-dom';
 import envs from '@Helpers/envs';
 
@@ -154,9 +153,9 @@ const TopNav = ({
     setIsInFullScreen(!isFS);
   };
 
+  // Por la saga: avisa al back para que el token deje de valer y luego limpia el navegador.
   const handleLogout = () => {
-    setCurrentUser(null);
-    navigate('/login', { replace: true });
+    logoutUserAction(navigate);
   };
 
   const menuButtonClick = (e, _clickCount, _conClassnames) => {

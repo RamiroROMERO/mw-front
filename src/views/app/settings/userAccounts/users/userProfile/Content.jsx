@@ -23,6 +23,8 @@ import { RadioGroup } from '@Components/radioGroup';
 import { ContainerWithLabel } from '@Components/containerWithLabel';
 import ProfileImage from '@Components/profileImage/ProfileImage';
 import { PATH_FILES } from '/src/helpers/pathFiles';
+import { isStrongLength } from '@Helpers/sessionRules';
+import { endSession } from '@Helpers/core';
 
 const UserProfile = (props) => {
   const { setLoading } = props;
@@ -33,6 +35,8 @@ const UserProfile = (props) => {
   const [activeFirstTab, setActiveFirstTab] = useState(1);
   const [activeTabPriv, setActiveTabPriv] = useState('1');
   const [activeTabConfig, setActiveTabConfig] = useState('1');
+  // La propia se cambia con la actual; la de otro usuario se restablece sin ella.
+  const isOwn = validInt(userData.id) === validInt(getCurrentUser()?.id);
   const [listModules, setListModules] = useState([]);
   const [listModulesDetail, setListModulesDetail] = useState([]);
   const [listUserModules, setListUserModules] = useState([]);
@@ -408,8 +412,11 @@ const UserProfile = (props) => {
   const fnChangePass = () => {
     setSendFormPass(true);
     // La contraseña propia se cambia con la actual; la de otro usuario la restablece un administrador (SPEC v2-163-sr).
-    const isOwn = validInt(userData.id) === validInt(getCurrentUser()?.id);
-    if (isOwn ? !isFormValidPass : (newPassword.length < 6 || validNewPassword.length < 6)) {
+    if (isOwn && !isFormValidPass) {
+      return;
+    }
+    if (!isStrongLength(newPassword)) {
+      notification('warning', 'msg.password.minLength', 'alert.warning.title');
       return;
     }
     if (newPassword !== validNewPassword) {
@@ -425,6 +432,11 @@ const UserProfile = (props) => {
       setSendFormPass(false);
       onResetFormPass();
       setLoading(false);
+      // Cambiar la propia cierra las sesiones abiertas con la anterior.
+      if (isOwn) {
+        notification('success', 'msg.password.changed', 'alert.success.title');
+        endSession();
+      }
     }, () => {
       setLoading(false);
     });
@@ -539,7 +551,7 @@ const UserProfile = (props) => {
                     })}
                     onClick={() => setActiveTabConfig('1')}
                   >
-                    {IntlMessages("page.users.profile.tab.config.changePass")}
+                    {IntlMessages(isOwn ? "page.users.profile.tab.config.changePass" : "page.users.button.resetPassword")}
                   </NavLink>
                 </NavItem>
                 <NavItem>
@@ -568,17 +580,19 @@ const UserProfile = (props) => {
               <TabContent activeTab={activeTabConfig}>
                 <TabPane tabId="1">
                   <Row className='mt-4'>
-                    <Colxx xxs="12">
-                      <InputField
-                        value={oldPassword}
-                        name="oldPassword"
-                        onChange={onInputChangePass}
-                        type="password"
-                        label="page.users.profile.input.oldPassword"
-                        invalid={sendFormPass && !!oldPasswordValid}
-                        feedbackText={sendFormPass && (oldPasswordValid || null)}
-                      />
-                    </Colxx>
+                    {isOwn && (
+                      <Colxx xxs="12">
+                        <InputField
+                          value={oldPassword}
+                          name="oldPassword"
+                          onChange={onInputChangePass}
+                          type="password"
+                          label="page.users.profile.input.oldPassword"
+                          invalid={sendFormPass && !!oldPasswordValid}
+                          feedbackText={sendFormPass && (oldPasswordValid || null)}
+                        />
+                      </Colxx>
+                    )}
                     <Colxx xxs="12">
                       <InputField
                         value={newPassword}

@@ -1531,6 +1531,8 @@
     "unbalanced",
     "user.admin.forbidden",
     "user.admin.last",
+    "user.admin.target",
+    "user.email.duplicate",
     "user.login.duplicate",
     "user.password.current",
     "user.password.mismatch",
