@@ -15,6 +15,7 @@ const Login = React.lazy(() => import('@Views/authLogin'));
 const ResetPassword = React.lazy(() => import('@Views/authResetPassword'));
 const ForgotPassword = React.lazy(() => import('@Views/authForgotPassword'));
 const ChangePassword = React.lazy(() => import('@Views/authChangePassword'));
+const TwoFactor = React.lazy(() => import('@Views/authTwoFactor'));
 const PageError = React.lazy(() => import('@Views/pageError'));
 const PageNotFound = React.lazy(() => import('@Views/pageNotFound'));
 
@@ -101,6 +102,7 @@ const App = (props) => {
                 <Route path={`${adminRoot}/*`} element={<PageNotFound />} />
               </Route>
               <Route path='/changePassword' element={<ChangePassword />} />
+              <Route path='/twoFactor' element={<TwoFactor />} />
               <Route element={<AuthLayout />}>
                 <Route path='/login' element={<Login />} />
                 <Route path='/resetPassword' element={<ResetPassword />} />

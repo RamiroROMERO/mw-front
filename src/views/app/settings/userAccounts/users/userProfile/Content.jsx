@@ -37,6 +37,7 @@ const UserProfile = (props) => {
   const [activeTabConfig, setActiveTabConfig] = useState('1');
   // La propia se cambia con la actual; la de otro usuario se restablece sin ella.
   const isOwn = validInt(userData.id) === validInt(getCurrentUser()?.id);
+  const twoFactorText = IntlMessages("page.twoFactor.title");
   const [listModules, setListModules] = useState([]);
   const [listModulesDetail, setListModulesDetail] = useState([]);
   const [listUserModules, setListUserModules] = useState([]);
@@ -532,6 +533,7 @@ const UserProfile = (props) => {
               </Row>
               <Row>
                 <Colxx xxs="12" align="right">
+                  {isOwn && <Button color="light" className="me-2" onClick={() => { window.location.hash = '/twoFactor'; }}>{twoFactorText}</Button>}
                   <Button color="primary" onClick={fnUpdateUser}><i className="iconsminds-save" /> {IntlMessages("button.save")}</Button>
                 </Colxx>
               </Row>

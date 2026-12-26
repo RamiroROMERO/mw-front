@@ -33,17 +33,20 @@ const validateEmail = (value) => {
 const Login = ({ loading, error, loginUserAction }) => {
   const history = useNavigate();
 
-  const [companyId, setCompanyId] = useState(1);
-  const [moduleId, setModuleId] = useState(0);
+  const [companyId] = useState(1);
+  const [moduleId] = useState(0);
   const [email] = useState('');
   const [password] = useState('');
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
 
   useEffect(() => {
     if (error) {
       setErrors(error);
-      NotificationManager.warning(error, 'Login Error', 3000, null, null, '');
+      if (String(error).startsWith('totp.')) setNeedsCode(true);
+      const codeKeys = { 'totp.required': 'user.login.codeRequired', 'totp.invalid': 'user.login.codeInvalid' };
+      NotificationManager.warning(codeKeys[error] ? <IntlMessages id={codeKeys[error]} /> : error, 'Login Error', 3000, null, null, '');
     }
   }, [error]);
 
@@ -56,7 +59,7 @@ const Login = ({ loading, error, loginUserAction }) => {
     }
   };
 
-  const initialValues = { companyId, moduleId, email, password };
+  const initialValues = { companyId, moduleId, email, password, code: '' };
 
   return (
     <Row className="h-100">
@@ -116,6 +119,15 @@ const Login = ({ loading, error, loginUserAction }) => {
                       </div>
                     )}
                   </FormGroup>
+                  {needsCode && (
+                    <FormGroup className="form-group has-float-label">
+                      <Label>
+                        <IntlMessages id="page.twoFactor.input.code" />
+                      </Label>
+                      <Field className="form-control" name="code" autoFocus autoComplete="one-time-code" />
+                      <small className="text-muted"><IntlMessages id="user.login.codeHint" /></small>
+                    </FormGroup>
+                  )}
                   <div className='mb-4'>
                     <NavLink to="/forgotPassword">
                       <IntlMessages id="user.forgot-password-question" />

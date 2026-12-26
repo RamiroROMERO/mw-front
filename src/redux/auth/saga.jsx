@@ -31,7 +31,7 @@ export function* watchLoginUser() {
   yield takeEvery(LOGIN_USER, loginWithEmailPassword);
 }
 
-const loginWithEmailPasswordAsync = async (email, password, companyId) =>
+const loginWithEmailPasswordAsync = async (email, password, companyId, code) =>
   fetch(`${urlAPI}login`, {
     async: true,
     crossDomain: true,
@@ -40,16 +40,16 @@ const loginWithEmailPasswordAsync = async (email, password, companyId) =>
       "Content-Type": "application/json",
     },
     contentType: 'JSON',
-    body: JSON.stringify({ email, password, companyId })
+    body: JSON.stringify({ email, password, companyId, code })
   }).then((response) => response.json())
     .then((response) => response)
     .catch((err) => err)
 
 function* loginWithEmailPassword({ payload }) {
-  const { companyId, email, password } = payload.user;
+  const { companyId, email, password, code } = payload.user;
   const { history } = payload;
   try {
-    const loginUser = yield call(loginWithEmailPasswordAsync, email, password, companyId);
+    const loginUser = yield call(loginWithEmailPasswordAsync, email, password, companyId, code);
     if (loginUser.data) {
       const dataUser = loginUser.data[0];
       const companyData = loginUser.dataCompany;
@@ -71,9 +71,8 @@ function* loginWithEmailPassword({ payload }) {
       const { messages } = loginUser;
       if (messages && messages.length > 0) {
         const message = messages[0];
-        yield put(loginUserError(message.description));
-        // messages.map(elem=>{
-        // });
+        // Los de la verificación en dos pasos van por su clave: la pantalla pide el código.
+        yield put(loginUserError(message.message?.startsWith('totp.') ? message.message : message.description));
       }
       // const letNewError = {password:loginUser.messages[0].description};
       // 

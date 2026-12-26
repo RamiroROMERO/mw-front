@@ -43,6 +43,7 @@ const handleAuthError = (status, body) => {
   if (!localStorage.getItem('mw_current_user')) return;
   if (status === 401) dispatchLogout();
   else if (status === 403 && body?.messages?.[0]?.message === 'password.change.required') forceNavigateToLogin('/changePassword');
+  else if (status === 403 && body?.messages?.[0]?.message === 'totp.enroll.required') forceNavigateToLogin('/twoFactor');
 };
 
 const fnGetToken = () => {

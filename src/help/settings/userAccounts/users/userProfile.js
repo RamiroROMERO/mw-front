@@ -8,6 +8,7 @@ export default {
       'En Rol del usuario, elija un rol y pulse Vista previa para ver cuántos accesos se crean, actualizan o quitan; luego pulse Aplicar rol.',
       'Para ajustes propios, en la pestaña Generales o Administrativos agregue un privilegio nuevo o edite uno de la tabla y marque Crear, Actualizar, Eliminar y Activo.',
       'En Cambiar Contraseña (la propia) escriba la anterior, la nueva y su confirmación, y guarde. En el perfil de otro usuario la pestaña es Restablecer contraseña y no pide la anterior.',
+      'En su propio perfil, el botón Verificación en dos pasos la activa o desactiva: con ella, al entrar se pide además un código de su teléfono. Es obligatoria para los administradores.',
       'En Opciones y Vendedor configure inicio de sesión, cajero, permisos de facturas y comisiones, y guarde.',
     ],
     fields: [
@@ -47,6 +48,7 @@ export default {
       'Under User role, choose a role and press Preview to see how many accesses are created, updated or removed; then press Apply role.',
       'For own adjustments, on the Generals or Administratives tab add a new privilege or edit one in the table and check Create, Update, Delete and Active.',
       'In Change Password (your own) enter the old one, the new one and its confirmation, and save. On another user\'s profile the tab is Reset password and does not ask for the old one.',
+      'On your own profile, the Two-step verification button turns it on or off: with it, signing in also asks for a code from your phone. It is mandatory for administrators.',
       'In Options and Seller set sign-in, cashier, invoice permissions and commissions, and save.',
     ],
     fields: [

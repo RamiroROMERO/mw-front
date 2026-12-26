@@ -10,6 +10,9 @@ export const isStrongLength = (value) => String(value ?? '').length >= MIN_PASSW
 
 export const mustChangePassword = (user) => Number(user?.changePass) === 1 || user?.changePass === true;
 
+// Administrador que aún no activa la verificación en dos pasos.
+export const mustEnrollTwoFactor = (user) => !!user?.mustEnrollTwoFactor;
+
 export const isIdleExpired = (lastActivity, now, pathname = '') => {
   if (IDLE_EXEMPT.some((part) => pathname.includes(part))) return false;
   return Number(lastActivity) > 0 && now - Number(lastActivity) >= IDLE_LIMIT_MS;

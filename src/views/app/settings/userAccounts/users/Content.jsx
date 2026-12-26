@@ -5,6 +5,7 @@ import { Card, CardBody, Row, Button, Form } from 'reactstrap';
 import { IntlMessages, validInt, getCurrentUser } from "@Helpers/Utils";
 import { Colxx } from '@Components/common/CustomBootstrap';
 import { request, notifyError } from '@Helpers/core';
+import notification from '@Containers/ui/Notifications';
 import { InputField } from '@Components/inputFields';
 import { Checkbox } from '@Components/checkbox';
 import { useForm } from '@Hooks';
@@ -55,6 +56,7 @@ const Users = (props) => {
   const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
   const [resetItem, setResetItem] = useState(null); // usuario al que se le va a restablecer la contraseña
   const [openMsgReset, setOpenMsgReset] = useState(false);
+  const [openMsgTwoFactor, setOpenMsgTwoFactor] = useState(false);
   const [newPassword, setNewPassword] = useState(null); // contraseña generada, solo mientras se muestra
   const [listUserType, setListUserType] = useState([]);
   const [sendForm, setSendForm] = useState(false);
@@ -111,6 +113,7 @@ const Users = (props) => {
   // IntlMessages es un hook: se llama siempre, aunque el botón solo se muestre a administradores.
   const resetPasswordText = IntlMessages("page.users.button.resetPassword");
   const deactivateLegend = IntlMessages("page.users.alert.deactivate");
+  const resetTwoFactorText = IntlMessages("page.users.button.resetTwoFactor");
 
   const [table, setTable] = useState({
     title: IntlMessages("page.users.table.title"),
@@ -142,6 +145,15 @@ const Users = (props) => {
         icon: "key",
         toolTip: resetPasswordText,
         onClick: fnAskReset,
+      }, {
+        color: "secondary",
+        icon: "mobile",
+        toolTip: resetTwoFactorText,
+        onClick: (item) => {
+          if (validInt(item.id) === validInt(getCurrentUser()?.id)) return;
+          setResetItem(item);
+          setOpenMsgTwoFactor(true);
+        },
       }] : []),
       {
         color: "warning",
@@ -263,6 +275,20 @@ const Users = (props) => {
     });
   }
 
+  const fnResetTwoFactor = () => {
+    setOpenMsgTwoFactor(false);
+    setLoading(true);
+    request.DELETE(`admin/twoFactor/${resetItem.id}`, (resp) => {
+      setLoading(false);
+      notification(resp.data?.removed ? 'success' : 'warning', resp.data?.removed ? 'msg.twoFactor.reset' : 'msg.twoFactor.notEnabled', 'alert.success.title');
+    }, (err) => {
+      setLoading(false);
+      notifyError(err, 'msg.update.record.error');
+    }, false);
+  };
+
+  const propsToMsgTwoFactor = { open: openMsgTwoFactor, setOpen: setOpenMsgTwoFactor, fnOnOk: fnResetTwoFactor, title: "alert.question.resetTwoFactor", textLegend: resetItem ? `${resetItem.name} (${resetItem.userName})` : '' };
+
   const propsToMsgReset = { open: openMsgReset, setOpen: setOpenMsgReset, fnOnOk: fnResetPassword, title: "alert.question.resetPassword", textLegend: resetItem ? `${resetItem.name} (${resetItem.userName})` : '' }
 
   const propsToMsgDelete = { open: openMsgQuestion, setOpen: setOpenMsgQuestion, fnOnOk: fnDelete, title: "alert.question.disable", textLegend: deactivateLegend, setCurrentItem }
@@ -357,6 +383,7 @@ const Users = (props) => {
         </Colxx>
         <Confirmation {...propsToMsgDelete} />
         <Confirmation {...propsToMsgReset} />
+        <Confirmation {...propsToMsgTwoFactor} />
         <ModalNewPassword data={newPassword} onClose={() => setNewPassword(null)} />
       </Row>
     </>

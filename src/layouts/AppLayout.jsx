@@ -6,7 +6,7 @@ import Footer from '@Containers/navs/Footer'
 import Sidebar from '@Containers/navs/Sidebar'
 import HelpButton from '@Components/help/HelpButton'
 import useIdleLogout from '@Hooks/useIdleLogout'
-import { mustChangePassword } from '@Helpers/sessionRules'
+import { mustChangePassword, mustEnrollTwoFactor } from '@Helpers/sessionRules'
 
 const AppLayout = ({ containerClassnames, children }) => {
 
@@ -18,6 +18,9 @@ const AppLayout = ({ containerClassnames, children }) => {
   }
   if (mustChangePassword(currentUser)) {
     return <Navigate to='/changePassword' />
+  }
+  if (mustEnrollTwoFactor(currentUser)) {
+    return <Navigate to='/twoFactor' />
   }
   const lastPath = pathname + search;
   localStorage.setItem('mw_last_path', lastPath);
