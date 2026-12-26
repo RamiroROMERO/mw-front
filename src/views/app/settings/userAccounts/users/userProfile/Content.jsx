@@ -64,7 +64,7 @@ const UserProfile = (props) => {
 
   const { formState, formValidation, isFormValid, onInputChange } = useForm({
     typeId: userData.typeId ? userData.typeId : 0,
-    status: userData.status ? userData.status : true
+    status: userData.status ?? true
   }, userProfileValid);
 
   const { formState: formStatePass, formValidation: formValidationPass, isFormValid: isFormValidPass, onResetForm: onResetFormPass, onInputChange: onInputChangePass } = useForm({

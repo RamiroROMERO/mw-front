@@ -33,6 +33,7 @@ export default {
     tips: [
       'Solo quien tiene el acceso Asignar/Re-Asignar Accesos (99.20.011) puede ver o cambiar accesos; siempre debe quedar al menos un usuario activo con él.',
       'Si no es administrador del sistema, no puede cambiar sus propios accesos ni los de un administrador, ni dar o quitar Asignar Accesos, Usuarios o Roles.',
+      'A un usuario inactivo no se le pueden asignar accesos ni rol; desactivarlo le quita los que tenía.',
       'Un acceso cambiado a mano es un ajuste propio: gana sobre el rol y no cambia cuando el rol se edita. La columna Origen indica si viene del Rol o es un Ajuste.',
       'Los cambios de accesos pueden requerir que el usuario cierre sesión y vuelva a entrar.',
       'Un usuario sin accesos asignados no puede usar las pantallas.',
@@ -71,6 +72,7 @@ export default {
     tips: [
       'Only someone with the Assign/Re-Assign Access permission (99.20.011) can view or change accesses; at least one active user must always keep it.',
       'If you are not a system administrator, you cannot change your own accesses or those of an administrator, nor grant or remove Assign Accesses, Users or Roles.',
+      'Accesses and roles cannot be assigned to an inactive user; deactivating removes the ones they had.',
       'An access changed by hand is an own adjustment: it wins over the role and does not change when the role is edited. The Origin column shows whether it comes from the Role or is an Adjustment.',
       'Access changes may require the user to sign out and in again.',
       'A user with no assigned accesses cannot use the screens.',

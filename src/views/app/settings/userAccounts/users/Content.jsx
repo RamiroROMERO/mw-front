@@ -4,7 +4,7 @@ import { adminRoot } from '@Constants/defaultValues';
 import { Card, CardBody, Row, Button, Form } from 'reactstrap';
 import { IntlMessages, validInt, getCurrentUser } from "@Helpers/Utils";
 import { Colxx } from '@Components/common/CustomBootstrap';
-import { request } from '@Helpers/core';
+import { request, notifyError } from '@Helpers/core';
 import { InputField } from '@Components/inputFields';
 import { Checkbox } from '@Components/checkbox';
 import { useForm } from '@Hooks';
@@ -14,6 +14,7 @@ import DataTable from "@Components/reactTable";
 import { PATH_FILES } from '/src/helpers/pathFiles';
 import envs from '@Helpers/envs';
 import { isStrongLength } from '@Helpers/sessionRules';
+import ModalNewPassword from './ModalNewPassword';
 
 // Iniciales del nombre: la primera letra de las dos primeras palabras ("Ana Pérez" -> "AP"); con una sola palabra, sus dos primeras letras.
 const getInitials = (name = '') => {
@@ -52,6 +53,9 @@ const Users = (props) => {
   const history = useNavigate();
   const [currentItem, setCurrentItem] = useState({});
   const [openMsgQuestion, setOpenMsgQuestion] = useState(false);
+  const [resetItem, setResetItem] = useState(null); // usuario al que se le va a restablecer la contraseña
+  const [openMsgReset, setOpenMsgReset] = useState(false);
+  const [newPassword, setNewPassword] = useState(null); // contraseña generada, solo mientras se muestra
   const [listUserType, setListUserType] = useState([]);
   const [sendForm, setSendForm] = useState(false);
   const urlGetProfiles = `${envs.URL_API}${PATH_FILES.GET.PROFILES}`;
@@ -64,7 +68,7 @@ const Users = (props) => {
     userName: [(val) => val !== "", "msg.required.input.userName"]
   }
 
-  const { formState, formValidation, isFormValid, setBulkForm, onResetForm, onInputChange } = useForm({
+  const { formState, formValidation, isFormValid, onResetForm, onInputChange } = useForm({
     id: 0,
     name: '',
     email: '',
@@ -82,7 +86,6 @@ const Users = (props) => {
     setCurrentItem(item);
     delete item.statusIcon;
     delete item.imgUser;
-    item.status = status;
     item.listUserType = listUserType;
     history(
       `${adminRoot}/settings/userAccounts/users/userProfile`,
@@ -95,8 +98,19 @@ const Users = (props) => {
     setOpenMsgQuestion(true);
   };
 
+  // La propia no se restablece (cerraría su sesión): se cambia en el perfil con la actual.
+  const fnAskReset = (item) => {
+    if (validInt(item.id) === validInt(getCurrentUser()?.id)) {
+      fnEditItem(item);
+      return;
+    }
+    setResetItem(item);
+    setOpenMsgReset(true);
+  };
+
   // IntlMessages es un hook: se llama siempre, aunque el botón solo se muestre a administradores.
   const resetPasswordText = IntlMessages("page.users.button.resetPassword");
+  const deactivateLegend = IntlMessages("page.users.alert.deactivate");
 
   const [table, setTable] = useState({
     title: IntlMessages("page.users.table.title"),
@@ -122,12 +136,12 @@ const Users = (props) => {
       columnActions: "options"
     },
     actions: [
-      // Restablecer la contraseña de otro es solo para administradores (el back también lo exige): abre su perfil.
+      // Restablecer la contraseña de otro es solo para administradores (el back también lo exige): genera una temporal y la muestra.
       ...(Number(getCurrentUser()?.isSystemAdmin) === 1 ? [{
         color: "info",
         icon: "key",
         toolTip: resetPasswordText,
-        onClick: fnEditItem,
+        onClick: fnAskReset,
       }] : []),
       {
         color: "warning",
@@ -158,7 +172,7 @@ const Users = (props) => {
       }
       setTable(tableData);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }
@@ -188,20 +202,20 @@ const Users = (props) => {
 
     if (id > 0) {
       setLoading(true);
-      request.PUT(`admin/users/${id}`, data, (resp) => {
+      request.PUT(`admin/users/${id}`, data, () => {
         fnClearInputs();
         fnGetData();
         setLoading(false);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     } else {
       setLoading(true);
-      request.POST('admin/users', data, (resp) => {
+      request.POST('admin/users', data, () => {
         fnClearInputs();
         fnGetData();
         setLoading(false);
-      }, (err) => {
+      }, () => {
         setLoading(false);
       });
     }
@@ -219,7 +233,7 @@ const Users = (props) => {
       });
       setListUserType(listUserTypes);
       setLoading(false);
-    }, (err) => {
+    }, () => {
       setLoading(false);
     });
   }, []);
@@ -227,16 +241,31 @@ const Users = (props) => {
   const fnDelete = () => {
     setOpenMsgQuestion(false);
     setLoading(true);
-    request.DELETE(`admin/users/${currentItem.id}`, (resp) => {
+    request.DELETE(`admin/users/${currentItem.id}`, () => {
       fnGetData();
       setCurrentItem({});
       setLoading(false);
     }, (err) => {
       setLoading(false);
+      notifyError(err, 'msg.delete.record.error');
     });
   }
 
-  const propsToMsgDelete = { open: openMsgQuestion, setOpen: setOpenMsgQuestion, fnOnOk: fnDelete, title: "alert.question.title", setCurrentItem }
+  const fnResetPassword = () => {
+    setOpenMsgReset(false);
+    setLoading(true);
+    request.PUT(`admin/users/resetPassword/${resetItem.id}`, {}, (resp) => {
+      setNewPassword({ name: resetItem.name, userName: resetItem.userName, password: resp.data?.password });
+      setLoading(false);
+    }, (err) => {
+      setLoading(false);
+      notifyError(err, 'msg.update.record.error');
+    });
+  }
+
+  const propsToMsgReset = { open: openMsgReset, setOpen: setOpenMsgReset, fnOnOk: fnResetPassword, title: "alert.question.resetPassword", textLegend: resetItem ? `${resetItem.name} (${resetItem.userName})` : '' }
+
+  const propsToMsgDelete = { open: openMsgQuestion, setOpen: setOpenMsgQuestion, fnOnOk: fnDelete, title: "alert.question.disable", textLegend: deactivateLegend, setCurrentItem }
 
   return (
     <>
@@ -327,6 +356,8 @@ const Users = (props) => {
           />
         </Colxx>
         <Confirmation {...propsToMsgDelete} />
+        <Confirmation {...propsToMsgReset} />
+        <ModalNewPassword data={newPassword} onClose={() => setNewPassword(null)} />
       </Row>
     </>
   );
