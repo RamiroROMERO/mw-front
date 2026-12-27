@@ -349,6 +349,7 @@ const enLang = {
   /* Other Messages */
   "msg.save.record": "Record Saved Successfully",
   "msg.save.record.error": "Error Saving Record",
+  "error.company.mail.password.required": "When you change the mail server or user, type the password.",
   "error.too.many.requests": "Too many requests. Wait a moment and try again.",
   "error.period.closed.module": "The document date belongs to a period that is closed in Banks",
   "error.affiliate.noCustomer": "The affiliate has no linked customer",
