@@ -17,7 +17,7 @@ const { translated: TRANSLATED_BACK, descriptionOnly: DESCRIPTION_ONLY_BACK } = 
 // ValidUserPermission (con traducción). Todos los ValidError del back, incluidos los de Contabilidad, Facturación e
 // Inventario, están clasificados en validErrorTranslations.json.
 const TRANSLATED_LOCAL = [
-  'user.unauthorized', 'user.forbidden', 'user.create.forbidden', 'user.update.forbidden', 'user.delete.forbidden',
+  'user.unauthorized', 'user.forbidden', 'user.create.forbidden', 'user.update.forbidden', 'user.delete.forbidden', 'too.many.requests',
 ];
 const DESCRIPTION_ONLY_LOCAL = [];
 

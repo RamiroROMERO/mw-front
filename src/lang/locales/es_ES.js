@@ -350,6 +350,7 @@ const esLang = {
   /* Other Messages */
   "msg.save.record": "Registro Guardado Exitosamente",
   "msg.save.record.error": "Error al Guardar el Registro",
+  "error.too.many.requests": "Demasiadas peticiones. Espere un momento e intente de nuevo.",
   "error.period.closed.module": "La fecha del documento pertenece a un período cerrado en Bancos",
   "error.affiliate.noCustomer": "La afiliada no tiene un cliente vinculado",
   "error.bankAccount.code.duplicate": "Ya existe una cuenta bancaria con ese código",
