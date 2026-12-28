@@ -1,22 +1,13 @@
-import { Buffer } from 'buffer';
 import notification from '@Containers/ui/Notifications';
 import getErrorMessage from './errorMessage';
 import { logoutUser } from '@Redux/actions';
 import { getStore } from '@Redux/stores';
 
 import envs from './envs';
+import { SESSION_HEADERS, withSession } from './sessionRequest';
 const urlAPI = envs.URL_API;
 
 import { urlPublic } from './app.json';
-
-function isTokenExpired(token) {
-  const payloadBase64 = token.split('.')[1];
-  const decodedJson = Buffer.from(payloadBase64, 'base64').toString();
-  const decoded = JSON.parse(decodedJson)
-  const { exp } = decoded;
-  const expired = (Date.now() >= exp * 1000)
-  return expired
-}
 
 // La saga de auth (src/redux/auth/saga.js) espera un "history" invocable como
 // react-router's navigate(path, options). Fuera del árbol de React no hay acceso
@@ -46,19 +37,18 @@ const handleAuthError = (status, body) => {
   else if (status === 403 && body?.messages?.[0]?.message === 'totp.enroll.required') forceNavigateToLogin('/twoFactor');
 };
 
-const fnGetToken = () => {
+// El back es quien decide si la sesión vale (responde 401); esto solo evita mandar peticiones con una ya vencida.
+const checkSession = () => {
   const dataUser = JSON.parse(localStorage.getItem('mw_current_user'));
   if (!dataUser) {
     dispatchLogout();
     return;
   }
-  if (isTokenExpired(dataUser.token)) {
+  if (!(Date.now() < Number(dataUser.expiresAt))) {
     localStorage.removeItem('mw_current_user');
     dispatchLogout();
-    return;
   }
-  return dataUser.token;
-}
+};
 
 const moveScrollTop = () => {
   window.scrollTo({
@@ -88,7 +78,7 @@ const DEFAULT_TIMEOUT_MS = 30000;
 const fetchWithTimeout = (url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) => {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-  return fetch(url, { ...options, signal: controller.signal })
+  return fetch(url, { ...withSession(options), signal: controller.signal })
     .finally(() => clearTimeout(timeoutId));
 };
 
@@ -172,13 +162,11 @@ const request = {
     });
   },
   GET: (url, fnSuccess, fnError, fnFinaly = undefined) => {
-    const baseUrl = url.split('?')[0];
-    const token = urlPublic.includes(baseUrl) ? '' : fnGetToken();
+    if (!urlPublic.includes(url.split('?')[0])) checkSession();
     fetchWithTimeout(`${urlAPI}${url}`, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        'Content-Type': 'application/json'
       },
     })
       .then(parseResponse)
@@ -201,8 +189,7 @@ const request = {
       });
   },
   POST: (url, data, success, error, showMessage = true, fnFinaly = undefined) => {
-    const baseUrl = url.split("?")[0];
-    const token = urlPublic.includes(baseUrl) ? '' : fnGetToken();
+    if (!urlPublic.includes(url.split('?')[0])) checkSession();
     if (data) {
       Object.keys(data).map(item => {
         if (data[item] instanceof Date) {
@@ -215,8 +202,7 @@ const request = {
       crossDomain: true,
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        'Content-Type': 'application/json'
       },
       contentType: 'JSON',
       body: JSON.stringify(data),
@@ -244,8 +230,7 @@ const request = {
       });
   },
   PUT: (url, data, fnSuccess, fnError, showMessage = true, fnFinaly = undefined) => {
-    const baseUrl = url.split("?")[0];
-    const token = urlPublic.includes(baseUrl) ? '' : fnGetToken();
+    if (!urlPublic.includes(url.split('?')[0])) checkSession();
     if (data) {
       Object.keys(data).map(item => {
         if (data[item] instanceof Date) {
@@ -258,8 +243,7 @@ const request = {
       crossDomain: true,
       method: 'PUT',
       headers: {
-        "Content-Type": "application/json",
-        'Authorization': `Bearer ${token}`
+        "Content-Type": "application/json"
       },
       contentType: 'JSON',
       body: JSON.stringify(data)
@@ -286,12 +270,11 @@ const request = {
       });
   },
   DELETE: (url, fnSuccess, fnError, showMessage = true, fnFinaly = undefined) => {
-    const token = fnGetToken();
+    checkSession();
     fetchWithTimeout(`${urlAPI}${url}`, {
       method: 'DELETE',
       headers: {
-        "Content-Type": "application/json",
-        'Authorization': `Bearer ${token}`
+        "Content-Type": "application/json"
       }
     })
       .then(parseResponse)
@@ -324,12 +307,11 @@ const request = {
       return acc;
     }, "");
     url = `${urlAPI}${url}` + (strParams.length > 0 ? `?${strParams}` : '');
-    const token = fnGetToken();
+    checkSession();
     let data = await fetchWithTimeout(url, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        'Content-Type': 'application/json'
       },
     })
       .then(parseResponse)
@@ -350,7 +332,7 @@ const request = {
   // `method` 'GET' envía `data` como query string y sin body: sirve para reportes de solo lectura, que así
   // no exigen el permiso de crear del middleware (con 'POST', por defecto, sí).
   GETPdf: (url, data, fileName, fnError, method = 'POST', fnSuccess) => {
-    const token = fnGetToken();
+    checkSession();
     const isGet = method === 'GET';
     const query = isGet && data ? `?${new URLSearchParams(data).toString()}` : '';
     fetchWithTimeout(`${urlAPI}${url}${query}`, {
@@ -358,8 +340,7 @@ const request = {
       crossDomain: true,
       method: isGet ? 'GET' : 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        'Content-Type': 'application/json'
       },
       contentType: 'JSON',
       body: isGet ? undefined : JSON.stringify(data),
@@ -391,7 +372,7 @@ const request = {
   },
   // `method` 'GET' envía `data` como query string y sin body (impresiones de solo lectura que no exigen el permiso de crear).
   GETPdfUrl: (url, data, fnSuccess, fnError, method = 'POST') => {
-    const token = fnGetToken();
+    checkSession();
     const isGet = method === 'GET';
     const query = isGet && data ? `?${new URLSearchParams(data).toString()}` : '';
     fetchWithTimeout(`${urlAPI}${url}${query}`, {
@@ -399,8 +380,7 @@ const request = {
       crossDomain: true,
       method: isGet ? 'GET' : 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+        'Content-Type': 'application/json'
       },
       contentType: 'JSON',
       body: isGet ? undefined : JSON.stringify(data),
@@ -408,10 +388,7 @@ const request = {
       .then(parseBlobResponse)
       .then((response) => {
         const url = createViewUrl(response, PDF_TYPES);
-        if (typeof fnSuccess === 'function') {
-          fnSuccess(url);
-        } else {
-        }
+        if (typeof fnSuccess === 'function') fnSuccess(url);
         return url;
       })
       .catch((err) => {
@@ -422,7 +399,7 @@ const request = {
   },
   fnExportToXLSX: (url, data = {}, fileName) => {
     return new Promise(function (resolve, reject) {
-      const token = fnGetToken();
+      checkSession();
       if (!url) {
         return;
       }
@@ -430,9 +407,10 @@ const request = {
       let xhr = new XMLHttpRequest();
       xhr.open('POST', `${urlAPI}${url}`, true);
       xhr.setRequestHeader("Content-Type", "application/json");
-      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+      xhr.withCredentials = true;
+      Object.entries(SESSION_HEADERS).forEach(([name, value]) => xhr.setRequestHeader(name, value));
       xhr.responseType = 'blob';
-      xhr.onload = function (e) {
+      xhr.onload = function () {
         if (this.status === 200) {
           var blob = this.response;
           if (window.navigator.msSaveOrOpenBlob) {
@@ -465,14 +443,12 @@ const request = {
     // (no recibe fnError, se usa fire-and-forget) — antes de agregar
     // parseBlobResponse esto nunca podía rechazar. Se atrapa acá para no
     // dejar un unhandled promise rejection ante un 401/404/500.
-    const baseUrl = url.split('?')[0];
-    const token = urlPublic.includes(baseUrl) ? '' : fnGetToken();
+    if (!urlPublic.includes(url.split('?')[0])) checkSession();
     try {
       const dataFile = await fetchWithTimeout(`${urlAPI}${url}`, {
         method: 'GET',
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'application/json'
         },
       });
       const fileBlob = await parseBlobResponse(dataFile);
@@ -489,10 +465,9 @@ const request = {
     const formData = new FormData();
     Object.entries(fields).forEach(([key, value]) => formData.append(key, String(value)));
     formData.append('file', file);
-    const token = fnGetToken();
+    checkSession();
     fetchWithTimeout(`${urlAPI}${url}`, {
       method,
-      headers: { 'Authorization': `Bearer ${token}` },
       body: formData
     }, 120000)
       .then(parseResponse)
@@ -522,13 +497,10 @@ const request = {
     files.forEach(item => {
       formData.append('files', item.file);
     });
-    const token = fnGetToken();
+    checkSession();
     // Los uploads pueden tardar más que un request JSON típico en redes lentas.
     fetchWithTimeout(`${urlAPI}${url}`, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`
-      },
       body: formData
     }, 120000)
       .then(parseResponse)

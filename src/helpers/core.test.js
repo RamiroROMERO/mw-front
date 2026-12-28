@@ -16,10 +16,6 @@ vi.mock('@Redux/stores', () => ({
 const { request, buildUrl } = await import('./core');
 const notification = (await import('@Containers/ui/Notifications')).default;
 
-const makeToken = (exp) => {
-  const payload = Buffer.from(JSON.stringify({ exp })).toString('base64');
-  return `header.${payload}.sig`;
-};
 
 const jsonResponse = (body, { ok = true, status = 200, statusText = 'OK' } = {}) => ({
   ok,
@@ -31,12 +27,13 @@ const jsonResponse = (body, { ok = true, status = 200, statusText = 'OK' } = {})
   },
 });
 
-const setStoredUser = (token) => {
-  localStorage.setItem('mw_current_user', JSON.stringify({ id: 1, token }));
+const setStoredUser = (expiresAt) => {
+  localStorage.setItem('mw_current_user', JSON.stringify({ id: 1, expiresAt }));
 };
 
-const futureExp = () => Math.floor(Date.now() / 1000) + 3600;
-const pastExp = () => Math.floor(Date.now() / 1000) - 3600;
+// Vencimiento de la sesión en milisegundos, como lo entrega el login.
+const futureExp = () => Date.now() + 3600000;
+const pastExp = () => Date.now() - 3600000;
 
 describe('core.js — request', () => {
   beforeEach(() => {
@@ -48,7 +45,7 @@ describe('core.js — request', () => {
 
   describe('GET', () => {
     it('llama a fnSuccess con el body cuando el status del body es "success"', async () => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockResolvedValue(jsonResponse({ status: 'success', data: [1, 2] }));
 
       const fnSuccess = vi.fn();
@@ -61,19 +58,20 @@ describe('core.js — request', () => {
       expect(fnError).not.toHaveBeenCalled();
     });
 
-    it('envía el token vigente como header Authorization', async () => {
-      const token = makeToken(futureExp());
-      setStoredUser(token);
+    it('manda la cookie y el encabezado contra CSRF, sin token', async () => {
+      setStoredUser(futureExp());
       global.fetch.mockResolvedValue(jsonResponse({ status: 'success' }));
 
       await new Promise((resolve) => request.GET('some/endpoint', () => {}, () => {}, resolve));
 
       const [, options] = global.fetch.mock.calls[0];
-      expect(options.headers.Authorization).toBe(`Bearer ${token}`);
+      expect(options.credentials).toBe('include');
+      expect(options.headers['X-Requested-With']).toBe('multiwork');
+      expect(options.headers.Authorization).toBeUndefined();
     });
 
     it('arma un error con forma consistente cuando el HTTP status no es 2xx y el body no es JSON', async () => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockResolvedValue(
         jsonResponse(undefined, { ok: false, status: 500, statusText: 'Internal Server Error' })
       );
@@ -93,7 +91,7 @@ describe('core.js — request', () => {
     });
 
     it('llama a fnError ante un fallo de red (fetch rechaza)', async () => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
 
       const fnError = vi.fn();
@@ -105,7 +103,7 @@ describe('core.js — request', () => {
     });
 
     it('invoca fnFinally tanto en éxito como en error (regresión: antes nunca se llamaba)', async () => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockResolvedValueOnce(jsonResponse({ status: 'success' }));
 
       const fnFinallySuccess = vi.fn();
@@ -122,19 +120,17 @@ describe('core.js — request', () => {
       expect(fnFinallyError).toHaveBeenCalledTimes(1);
     });
 
-    it('despacha logout y no manda token si no hay sesión guardada', async () => {
+    it('despacha logout si no hay sesión guardada', async () => {
       global.fetch.mockResolvedValue(jsonResponse({ status: 'success' }));
 
       await new Promise((resolve) => request.GET('some/endpoint', () => {}, () => {}, resolve));
 
       expect(logoutUserMock).toHaveBeenCalled();
       expect(dispatchMock).toHaveBeenCalled();
-      const [, options] = global.fetch.mock.calls[0];
-      expect(options.headers.Authorization).toBe('Bearer undefined');
     });
 
-    it('con token expirado, limpia localStorage y despacha logout', async () => {
-      setStoredUser(makeToken(pastExp()));
+    it('con la sesión vencida, limpia localStorage y despacha logout', async () => {
+      setStoredUser(pastExp());
       global.fetch.mockResolvedValue(jsonResponse({ status: 'success' }));
 
       await new Promise((resolve) => request.GET('some/endpoint', () => {}, () => {}, resolve));
@@ -144,20 +140,18 @@ describe('core.js — request', () => {
       expect(localStorage.getItem('mw_current_user')).toBeNull();
     });
 
-    it('no dispara el chequeo de token para URLs públicas, incluso sin sesión guardada', async () => {
+    it('no dispara el chequeo de sesión para URLs públicas, incluso sin sesión guardada', async () => {
       global.fetch.mockResolvedValue(jsonResponse({ status: 'success' }));
 
       await new Promise((resolve) => request.GET('login', () => {}, () => {}, resolve));
 
       expect(dispatchMock).not.toHaveBeenCalled();
-      const [, options] = global.fetch.mock.calls[0];
-      expect(options.headers.Authorization).toBe('Bearer ');
     });
   });
 
   describe('POST', () => {
     it('llama a success con el body cuando el status del body es "success"', async () => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockResolvedValue(jsonResponse({ status: 'success', id: 10 }));
 
       const success = vi.fn();
@@ -169,7 +163,7 @@ describe('core.js — request', () => {
     });
 
     it('invoca fnFinally incluso cuando falla', async () => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
 
       const fnFinally = vi.fn();
@@ -186,7 +180,7 @@ describe('core.js — request', () => {
       status: 'error', data: [], messages: [{ type: 'error', message, description }],
     });
     const call = (method, response) => new Promise((resolve) => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockResolvedValue(response);
       if (method === 'DELETE') request.DELETE('some/endpoint/1', () => {}, () => {}, true, resolve);
       else request[method]('some/endpoint', {}, () => {}, () => {}, true, resolve);
@@ -231,21 +225,21 @@ describe('core.js — request', () => {
     });
 
     it('un fallo de red mantiene el mensaje genérico', async () => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
       await new Promise((resolve) => { request.POST('some/endpoint', {}, () => {}, () => {}, true, resolve); });
       expect(notification).toHaveBeenCalledWith('error', 'msg.save.record.error', 'alert.error.title');
     });
 
     it('con showMessage false no notifica nada', async () => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockResolvedValue(jsonResponse(businessBody('notFound', 'x'), { ok: false, status: 400 }));
       await new Promise((resolve) => { request.POST('some/endpoint', {}, () => {}, () => {}, false, resolve); });
       expect(notification).not.toHaveBeenCalled();
     });
 
     it('el callback de error recibe el cuerpo con statusCode', async () => {
-      setStoredUser(makeToken(futureExp()));
+      setStoredUser(futureExp());
       global.fetch.mockResolvedValue(jsonResponse(businessBody('notFound', 'x'), { ok: false, status: 400 }));
       const fnError = vi.fn();
       await new Promise((resolve) => { request.POST('some/endpoint', {}, () => {}, fnError, false, resolve); });
@@ -290,7 +284,7 @@ describe('core.js — getFile', () => {
   });
 
   it('devuelve la object URL del blob cuando la respuesta es 2xx', async () => {
-    setStoredUser(makeToken(futureExp()));
+    setStoredUser(futureExp());
     global.fetch.mockResolvedValue({
       ok: true,
       status: 200,
@@ -303,7 +297,7 @@ describe('core.js — getFile', () => {
   });
 
   it('no abre HTML ni SVG: se ejecutarían con la sesión del usuario', async () => {
-    setStoredUser(makeToken(futureExp()));
+    setStoredUser(futureExp());
     for (const type of ['text/html; charset=utf-8', 'image/svg+xml', '']) {
       global.fetch.mockResolvedValue({ ok: true, status: 200, blob: async () => new Blob(['<script></script>'], { type }) });
 
@@ -313,7 +307,7 @@ describe('core.js — getFile', () => {
   });
 
   it('no rechaza (ni tira una excepción no manejada) ante un 401 — devuelve undefined', async () => {
-    setStoredUser(makeToken(futureExp()));
+    setStoredUser(futureExp());
     global.fetch.mockResolvedValue(
       jsonResponse(undefined, { ok: false, status: 401, statusText: 'Unauthorized' })
     );
@@ -334,7 +328,7 @@ describe('core.js — request.GETPdf', () => {
   });
 
   it('por defecto envía POST con el body en JSON (comportamiento previo)', async () => {
-    setStoredUser(makeToken(futureExp()));
+    setStoredUser(futureExp());
     global.fetch.mockResolvedValue(blobResponse());
 
     request.GETPdf('some/report', { type: 'summary' }, 'r.pdf');
@@ -347,7 +341,7 @@ describe('core.js — request.GETPdf', () => {
   });
 
   it("con 'GET' envía los datos como query string y sin body", async () => {
-    setStoredUser(makeToken(futureExp()));
+    setStoredUser(futureExp());
     global.fetch.mockResolvedValue(blobResponse());
 
     request.GETPdf('some/report', { type: 'detailed' }, 'r.pdf', undefined, 'GET');
@@ -357,11 +351,12 @@ describe('core.js — request.GETPdf', () => {
     expect(url).toMatch(/some\/report\?type=detailed$/);
     expect(options.method).toBe('GET');
     expect(options.body).toBeUndefined();
-    expect(options.headers.Authorization).toMatch(/^Bearer /);
+    expect(options.credentials).toBe('include');
+    expect(options.headers['X-Requested-With']).toBe('multiwork');
   });
 
   it('al terminar la descarga llama a fnSuccess con el blob', async () => {
-    setStoredUser(makeToken(futureExp()));
+    setStoredUser(futureExp());
     global.fetch.mockResolvedValue(blobResponse());
     const fnSuccess = vi.fn();
 
@@ -371,7 +366,7 @@ describe('core.js — request.GETPdf', () => {
   });
 
   it('un error JSON del back llega a fnError con su statusCode (para mostrar el mensaje real de un 400)', async () => {
-    setStoredUser(makeToken(futureExp()));
+    setStoredUser(futureExp());
     const body = { status: 'error', data: [], messages: [{ type: 'error', message: 'void.cannotPrint', description: 'No se puede imprimir un Cheque Anulado' }] };
     global.fetch.mockResolvedValue({ ok: false, status: 400, statusText: 'Bad Request', text: async () => JSON.stringify(body) });
     const fnError = vi.fn();
@@ -382,7 +377,7 @@ describe('core.js — request.GETPdf', () => {
   });
 
   it('un error que no es JSON cae al mensaje genérico con el código HTTP', async () => {
-    setStoredUser(makeToken(futureExp()));
+    setStoredUser(futureExp());
     global.fetch.mockResolvedValue({ ok: false, status: 502, statusText: 'Bad Gateway', text: async () => '<html>' });
     const fnError = vi.fn();
 

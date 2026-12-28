@@ -3,6 +3,7 @@ import { all, call, fork, put, takeEvery } from 'redux-saga/effects';
 import { adminRoot } from '@Constants/defaultValues';
 import { getCurrentUser, setCurrentUser } from '@Helpers/Utils';
 import { ACTIVITY_KEY } from '@Helpers/sessionRules';
+import { withSession } from '@Helpers/sessionRequest';
 
 import {
   LOGIN_USER,
@@ -27,12 +28,11 @@ import envs from '@Helpers/envs';
 const urlAPI = envs.URL_API;
 
 export function* watchLoginUser() {
-  // eslint-disable-next-line no-use-before-define
   yield takeEvery(LOGIN_USER, loginWithEmailPassword);
 }
 
 const loginWithEmailPasswordAsync = async (email, password, companyId, code) =>
-  fetch(`${urlAPI}login`, {
+  fetch(`${urlAPI}login`, withSession({
     async: true,
     crossDomain: true,
     method: 'POST',
@@ -41,13 +41,12 @@ const loginWithEmailPasswordAsync = async (email, password, companyId, code) =>
     },
     contentType: 'JSON',
     body: JSON.stringify({ email, password, companyId, code })
-  }).then((response) => response.json())
+  })).then((response) => response.json())
     .then((response) => response)
     .catch((err) => err)
 
 function* loginWithEmailPassword({ payload }) {
   const { companyId, email, password, code } = payload.user;
-  const { history } = payload;
   try {
     const loginUser = yield call(loginWithEmailPasswordAsync, email, password, companyId, code);
     if (loginUser.data) {
@@ -56,7 +55,7 @@ function* loginWithEmailPassword({ payload }) {
       const dataUserModules = loginUser.dataUserModules;
       const item = {
         uid: dataUser.id,
-        token: loginUser.token,
+        expiresAt: loginUser.expiresAt,
         title: loginUser.name,
         date: new Date().toJSON().slice(0, 19),
         role: 1,
@@ -89,18 +88,16 @@ function* loginWithEmailPassword({ payload }) {
 }
 
 export function* watchLogoutUser() {
-  // eslint-disable-next-line no-use-before-define
   yield takeEvery(LOGOUT_USER, logout);
 }
 
-// Avisa al back para que el token deje de valer. Si falla (sin red o token ya vencido) se cierra igual aquí.
+// Avisa al back para que la sesión deje de valer y borre la cookie. Si falla (sin red o ya vencida) se cierra igual aquí.
 const revokeSession = () => {
-  const token = getCurrentUser()?.token;
-  if (!token) return;
-  fetch(`${urlAPI}logout`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, keepalive: true }).catch(() => { });
+  if (!getCurrentUser()) return;
+  fetch(`${urlAPI}logout`, withSession({ method: 'POST', keepalive: true })).catch(() => { });
 };
 
-function* logout({ payload }) {
+function logout({ payload }) {
   const { history } = payload;
   revokeSession();
   setCurrentUser();
