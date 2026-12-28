@@ -5,6 +5,8 @@ import Topnav from '@Containers/navs/Topnav'
 import Footer from '@Containers/navs/Footer'
 import Sidebar from '@Containers/navs/Sidebar'
 import HelpButton from '@Components/help/HelpButton'
+import NoAccess from '@Components/noAccess/NoAccess'
+import { canOpenScreen } from '@Helpers/screenAccess'
 import useIdleLogout from '@Hooks/useIdleLogout'
 import { mustChangePassword, mustEnrollTwoFactor } from '@Helpers/sessionRules'
 
@@ -22,6 +24,7 @@ const AppLayout = ({ containerClassnames, children }) => {
   if (mustEnrollTwoFactor(currentUser)) {
     return <Navigate to='/twoFactor' />
   }
+  const allowed = canOpenScreen(pathname);
   const lastPath = pathname + search;
   localStorage.setItem('mw_last_path', lastPath);
 
@@ -30,9 +33,9 @@ const AppLayout = ({ containerClassnames, children }) => {
       <Topnav />
       <Sidebar />
       <main>
-        <div className="container-fluid">{children ? children : <Outlet />}</div>
+        <div className="container-fluid">{!allowed ? <NoAccess /> : children ? children : <Outlet />}</div>
       </main>
-      <HelpButton />
+      {allowed && <HelpButton />}
       <Footer />
     </div>
   )

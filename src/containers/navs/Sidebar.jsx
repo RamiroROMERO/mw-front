@@ -7,6 +7,7 @@ import classnames from 'classnames';
 import { setContainerClassnames, addContainerClassname, changeSelectedMenuHasSubItems } from '@Redux/actions';
 import IntlMessages from '@Helpers/IntlMessages';
 import menuTesting from '@Constants/menu';
+import { pruneMenu } from '@Helpers/screenAccess';
 import { stripRestaurant } from '@Helpers/restaurantGate';
 
 const fnValidMenuItems = (menuItems) => {
@@ -77,7 +78,7 @@ const fnValidMenuItems = (menuItems) => {
     // Restaurante: sus pantallas (ajustes, pedidos y reportes) solo se ofrecen con la bandera de la empresa.
     menuItems = stripRestaurant(menuItems, Boolean(enableRestaurantMenu));
 
-    return menuItems;
+    return pruneMenu(menuItems);
   }
 
   menuItems = [];
