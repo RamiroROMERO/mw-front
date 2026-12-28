@@ -4,6 +4,11 @@ import { Provider } from 'react-redux';
 import { configureStore } from './redux/stores';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-perfect-scrollbar/dist/css/styles.css';
+import '@fontsource/nunito/300.css';
+import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/400-italic.css';
+import '@fontsource/nunito/600.css';
+import '@fontsource/nunito/700.css';
 import './assets/css/style.css';
 
 import App from './App';

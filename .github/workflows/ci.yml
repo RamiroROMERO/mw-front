@@ -24,6 +24,9 @@ jobs:
         # are gitignored deploy tooling not present in the repo — see
         # CLAUDE.md. CI only needs to prove the app compiles.
         run: npx vite build
+        env:
+          # El build exige https; aquí solo se comprueba que compila.
+          VITE_URL_API: https://api.example.invalid/
 
       - name: Test
         run: npm test

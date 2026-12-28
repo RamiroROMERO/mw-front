@@ -48,7 +48,7 @@ const ProfileImage = ({ initialImage, onUploadFiles = null }) => {
         >
           {/* <img> simple: las reglas de .card-img del tema alteraban el alto y la imagen salía ovalada */}
           <img
-            src={image || 'https://via.placeholder.com/150'}
+            src={image || `${import.meta.env.BASE_URL}assets/users/user.png`}
             alt="Sin Imagen"
             style={{
               display: 'block',

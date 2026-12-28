@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Multiwork 2.0 is a multi-tenant/white-label ERP frontend (React 19 + Vite) covering Billing, Accounting, Tax, Banks, HR, Fixed Assets, Inventory, Hospital, and Hotel modules. It's built per-brand (`demo`, `provasa`, `hiper`, `muna`, `arkitek`, `cum`), each pointing at a different backend via `VITE_URL_API` in `.env.<mode>`.
+Multiwork 2.0 is a multi-tenant/white-label ERP frontend (React 19 + Vite) covering Billing, Accounting, Tax, Banks, HR, Fixed Assets, Inventory, Hospital, and Hotel modules. It's built per-brand (`demo`, `provasa`, `hiper`, `muna`, `arkitek`, `cum`), each pointing at a different backend via `VITE_URL_API` in `.env.<mode>`. El build falla si esa URL no es `https://` (salvo `localhost`; `src/helpers/apiUrlRule.js`).
 
 ## Commands
 

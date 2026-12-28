@@ -144,6 +144,19 @@ const parseBlobResponse = async (response) => {
   return response.blob();
 };
 
+// Lo que se abre en el navegador a partir de una respuesta (visor, <img>) solo puede ser PDF o imagen de mapa de bits:
+// un blob HTML o SVG ejecutaría código con la sesión del usuario.
+const PDF_TYPES = ['application/pdf'];
+const VIEWABLE_TYPES = [...PDF_TYPES, 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp'];
+
+const createViewUrl = (blob, allowedTypes) => {
+  const type = String(blob?.type || '').split(';')[0].trim().toLowerCase();
+  if (!allowedTypes.includes(type)) {
+    throw { status: 'error', messages: [{ description: `Tipo de archivo no permitido: ${type || 'desconocido'}` }] };
+  }
+  return URL.createObjectURL(blob);
+};
+
 // Notifica un error de la API: el mensaje real del back si hay (traducido o su description) y,
 // si no, el genérico de la operación (msg.save.record.error, etc.).
 const notifyError = (err, fallbackKey) => {
@@ -394,7 +407,7 @@ const request = {
     })
       .then(parseBlobResponse)
       .then((response) => {
-        const url = URL.createObjectURL(response);
+        const url = createViewUrl(response, PDF_TYPES);
         if (typeof fnSuccess === 'function') {
           fnSuccess(url);
         } else {
@@ -463,7 +476,7 @@ const request = {
         },
       });
       const fileBlob = await parseBlobResponse(dataFile);
-      return URL.createObjectURL(fileBlob);
+      return createViewUrl(fileBlob, VIEWABLE_TYPES);
     } catch (err) {
       console.error(err);
       return undefined;

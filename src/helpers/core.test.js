@@ -294,12 +294,22 @@ describe('core.js — getFile', () => {
     global.fetch.mockResolvedValue({
       ok: true,
       status: 200,
-      blob: async () => new Blob(['file-content']),
+      blob: async () => new Blob(['file-content'], { type: 'image/png' }),
     });
 
     const url = await request.getFile('rrhh/process/employees/getProfileImage/1');
 
     expect(url).toBe('blob:mock-url');
+  });
+
+  it('no abre HTML ni SVG: se ejecutarían con la sesión del usuario', async () => {
+    setStoredUser(makeToken(futureExp()));
+    for (const type of ['text/html; charset=utf-8', 'image/svg+xml', '']) {
+      global.fetch.mockResolvedValue({ ok: true, status: 200, blob: async () => new Blob(['<script></script>'], { type }) });
+
+      expect(await request.getFile('uploads/x')).toBeUndefined();
+    }
+    expect(global.URL.createObjectURL).not.toHaveBeenCalled();
   });
 
   it('no rechaza (ni tira una excepción no manejada) ante un 401 — devuelve undefined', async () => {
