@@ -1532,6 +1532,7 @@
     "typeProduct.codeSeq.immutable",
     "typeProduct.inUse",
     "unbalanced",
+    "user.admin.create",
     "user.admin.forbidden",
     "user.admin.last",
     "user.admin.sensitive",

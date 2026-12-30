@@ -4,6 +4,7 @@ export default {
     title: 'Usuarios',
     purpose: 'Lista y mantiene las cuentas de las personas que usan el sistema. Aquí se crean los usuarios con su acceso y contraseña inicial; sus permisos, rol y opciones de caja o ventas se configuran en el perfil del usuario.',
     steps: [
+      'Solo un administrador del sistema puede crear usuarios; los demás con la pantalla Usuarios solo editan.',
       'Escriba el Nombre, el Nombre de Usuario (acceso), el Correo, la Contraseña y elija el Tipo de usuario.',
       'Pulse Guardar. El usuario aparece en la tabla.',
       'Para modificar uno, use el lápiz de su fila; deje la Contraseña vacía si no quiere cambiarla.',
@@ -31,6 +32,7 @@ export default {
     title: 'Users',
     purpose: 'Lists and maintains the accounts of the people who use the system. Users are created here with their login and initial password; their permissions, role and cashier or sales options are set in the user profile.',
     steps: [
+      'Only a system administrator can create users; others with the Users screen can only edit.',
       'Enter the Name, User Name (login), Email, Password and choose the User Type.',
       'Press Save. The user appears in the table.',
       'To edit one, use the pencil on its row; leave Password empty if you do not want to change it.',
