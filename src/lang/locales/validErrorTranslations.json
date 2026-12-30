@@ -1540,6 +1540,7 @@
     "user.lastAssigner",
     "user.login.duplicate",
     "user.password.current",
+    "user.password.locked",
     "user.password.mismatch",
     "user.password.same",
     "user.password.selfOnly",
