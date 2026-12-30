@@ -178,6 +178,7 @@ const esLang = {
   "msg.required.input.email": "Por favor ingrese un correo electrónico!",
   "msg.password.minLength": "La contraseña debe tener al menos 12 caracteres",
   "msg.password.changed": "Contraseña cambiada. Inicie sesión de nuevo.",
+  "msg.logout.server.failed": "No se pudo cerrar la sesión en el servidor. Si la PC es compartida, vuelva a entrar y salga de nuevo.",
   "page.changePassword.title": "Cambie su contraseña",
   "page.changePassword.hint": "Debe definir una contraseña nueva, de al menos 12 caracteres, para continuar.",
   "page.changePassword.exit": "Salir",

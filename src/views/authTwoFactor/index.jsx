@@ -8,11 +8,13 @@ import notification from '@Containers/ui/Notifications';
 import { request, endSession, notifyError } from '@Helpers/core';
 import { adminRoot } from '@Constants/defaultValues';
 import IntlMessages from '@Helpers/IntlMessages';
+import useIdleLogout from '../../hooks/useIdleLogout';
 
 const HOME = adminRoot || '/'; // `adminRoot` es '': navigate('') no se mueve de la pantalla
 
 // Verificación en dos pasos del propio usuario. Para los administradores es obligatoria: hasta activarla el back no deja usar nada más.
 const TwoFactor = () => {
+  useIdleLogout(); // fuera de AppLayout: sin esto la sesión quedaba abierta sin límite
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('mw_current_user'));
   const [status, setStatus] = useState(null);

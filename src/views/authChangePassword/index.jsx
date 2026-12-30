@@ -7,11 +7,13 @@ import notification from '@Containers/ui/Notifications';
 import { request, endSession, notifyError } from '@Helpers/core';
 import { isStrongLength } from '@Helpers/sessionRules';
 import IntlMessages from '@Helpers/IntlMessages';
+import useIdleLogout from '../../hooks/useIdleLogout';
 
 const EMPTY = { currentPassword: '', newPassword: '', validNewPassword: '' };
 
 // Cambio obligatorio de contraseña: hasta hacerlo, el back no deja usar nada más.
 const ChangePassword = () => {
+  useIdleLogout(); // fuera de AppLayout: sin esto la sesión quedaba abierta sin límite
   const user = JSON.parse(localStorage.getItem('mw_current_user'));
   const [form, setForm] = useState(EMPTY);
   const [sent, setSent] = useState(false);

@@ -12,6 +12,8 @@ const useIdleLogout = () => {
       const now = Date.now();
       if (now - lastWrite < 10000) return;
       lastWrite = now;
+      // Antes de anotar la actividad: tras suspender el equipo, el primer movimiento no debe revivir una sesión vencida.
+      if (check()) return;
       localStorage.setItem(ACTIVITY_KEY, String(now));
     };
     const check = () => {
@@ -25,15 +27,19 @@ const useIdleLogout = () => {
       if (event.key === 'mw_current_user' && !event.newValue) window.location.hash = '/login';
     };
 
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+
     // Primero se revisa lo anterior: quien vuelve horas después no debe encontrar la sesión abierta.
     if (!check()) touch();
     const timer = setInterval(check, 30000);
     EVENTS.forEach((name) => window.addEventListener(name, touch, { passive: true, capture: true }));
     window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       clearInterval(timer);
       EVENTS.forEach((name) => window.removeEventListener(name, touch, { capture: true }));
       window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
 };

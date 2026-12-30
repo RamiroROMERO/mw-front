@@ -427,6 +427,10 @@ const request = {
             document.body.removeChild(downloadLink);
           }
           resolve(xhr.response);
+        } else {
+          // Sin esto la promesa no terminaba nunca y una sesión ya cerrada seguía mostrando la pantalla.
+          handleAuthError(this.status);
+          reject({ status: this.status, statusText: xhr.statusText });
         }
       };
       xhr.onerror = function () {

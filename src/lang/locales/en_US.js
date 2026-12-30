@@ -177,6 +177,7 @@ const enLang = {
   "msg.required.input.email": "Please enter a email address!",
   "msg.password.minLength": "The password must have at least 12 characters",
   "msg.password.changed": "Password changed. Sign in again.",
+  "msg.logout.server.failed": "The session could not be closed on the server. On a shared computer, sign in and out again.",
   "page.changePassword.title": "Change your password",
   "page.changePassword.hint": "You must set a new password, at least 12 characters long, to continue.",
   "page.changePassword.exit": "Exit",

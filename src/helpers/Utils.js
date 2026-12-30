@@ -227,6 +227,11 @@ export const getCurrentUser = () => {
 export const setCurrentUser = (user, companyData, dataUserModules) => {
   try {
     if (user) {
+      // La caja abierta en este navegador es de quien la abrió: otro usuario no la hereda (el mismo, al volver a entrar, sí).
+      const owner = String(user.uid ?? user.id ?? '');
+      const previous = localStorage.getItem('mw_cashbox_owner');
+      if (previous !== null && previous !== owner) localStorage.removeItem('dataCashBox_current');
+      localStorage.setItem('mw_cashbox_owner', owner);
       localStorage.removeItem("mw_current_user");
       localStorage.setItem('mw_current_user', JSON.stringify(user));
     } else {
