@@ -215,7 +215,8 @@ const Sidebar = () => {
         const newParentMenu = selectedParentNoSubItem.getAttribute('data-flag');
         setSelectedParentMenu(newParentMenu);
         setHasSubItemStatus(newParentMenu);
-      } else if (selectedParentMenu === '') {
+      // Un usuario sin pantallas deja el menú vacío
+      } else if (selectedParentMenu === '' && menuItems.length > 0) {
         const newParentMenu = menuItems[0].id;
         setSelectedParentMenu(newParentMenu);
         setHasSubItemStatus(newParentMenu);

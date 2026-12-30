@@ -14,7 +14,6 @@ import DateHelper from '@Helpers/DateHelper';
 // más abajo); se carga on-demand para no inflar el chunk inicial del bundle.
 
 export const mapOrder = (array, order, key) => {
-  // eslint-disable-next-line func-names
   array.sort(function (a, b) {
     const A = a[key];
     const B = b[key];
@@ -305,7 +304,7 @@ export function formatNumber(number, simbol = '', decimals = 2) {
   const splitLeft = splitStr[0].replace(/\B(?=(\d{3})+(?!\d))/g, separador);
   let splitRight = "".padStart(decimals, '0');
   if (splitStr[1]) {
-    const [a, b] = Number.parseFloat(number).toFixed(decimals).split(".");
+    const [, b] = Number.parseFloat(number).toFixed(decimals).split(".");
     splitRight = b;
   }
   return decimals > 0 ? simbol + splitLeft + sepDecimal + splitRight : simbol + splitLeft;
@@ -470,13 +469,7 @@ export const getExcelData = async (data, requiredColumns, priceCalculateColumns,
 export const getPrivilegeData = (privilegeCode) => {
   const privileges = JSON.parse(localStorage.getItem('mw_current_userModules'));
   const dataPrivileges = Object.values(privileges);
-  let detaPrivilege = dataPrivileges.find(elem => elem.code === privilegeCode);
-  if (detaPrivilege) {
-    detaPrivilege = detaPrivilege;
-  } else {
-    detaPrivilege = { fnCreate: false, fnUpdate: false, fnDelete: false, id: 0, name: '', status: false };
-  }
-  return detaPrivilege;
+  return dataPrivileges.find(elem => elem.code === privilegeCode) || { fnCreate: false, fnUpdate: false, fnDelete: false, id: 0, name: '', status: false };
 }
 
 export const getPrivilegeAdmin = () => {
@@ -485,8 +478,8 @@ export const getPrivilegeAdmin = () => {
   if (privileges) {
     dataPrivileges = Object.values(privileges);
   }
-  let detaPrivilege = dataPrivileges.filter(elem => validInt(elem.type) === 2);
-  return detaPrivilege;
+  // Sin filtrar por tipo: en los permisos v2 todos son de tipo 1 y cada pantalla busca por código
+  return dataPrivileges;
 }
 
 export const fnGetRandomColor = (num) => {
