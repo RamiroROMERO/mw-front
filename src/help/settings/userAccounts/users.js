@@ -26,6 +26,7 @@ export default {
       'Eliminar solo desactiva al usuario; sus registros anteriores se conservan.',
       'Al desactivarlo se le quitan todos los accesos y el rol; si lo activa de nuevo, hay que asignárselos otra vez.',
       'Solo un administrador del sistema puede dar o quitar esa condición, y solo un administrador puede modificar o desactivar a otro.',
+      'Los permisos de caja y ventas de su propio usuario solo los puede cambiar un administrador del sistema.',
     ],
   },
   en: {
@@ -53,6 +54,7 @@ export default {
       'The password is stored encrypted and never shown; the user changes it from their profile and an administrator can reset it.',
       'Delete only deactivates the user; their earlier records are kept.',
       'Only a system administrator can grant or remove that condition, and only an administrator can edit or deactivate another one.',
+      'Only a system administrator can change the register and sales permissions of their own user.',
       'Deactivating a user removes all accesses and the role; if you activate the user again, they must be assigned again.',
     ],
   },

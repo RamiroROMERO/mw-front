@@ -1547,6 +1547,7 @@
     "user.password.selfOnly",
     "user.password.weak",
     "user.self.forbidden",
+    "user.self.register",
     "user.seller.codeDuplicate",
     "user.seller.codeRequired",
     "user.type.invalid",
