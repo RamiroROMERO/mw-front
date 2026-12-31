@@ -203,6 +203,8 @@ const enLang = {
   "user.login.codeInvalid": "Wrong verification code.",
   "user.login.codeHint": "The one from your app, or one of your recovery codes.",
   "page.users.button.resetTwoFactor": "Reset two-step verification",
+  "page.users.input.adminCode": "Your verification code",
+  "msg.required.input.adminCode": "Enter your verification code.",
   "alert.question.resetTwoFactor": "Reset the two-step verification of this user?",
   "msg.required.input.password": "Please enter a password!",
   "msg.required.input.oldPassword": "Please enter the old password!",

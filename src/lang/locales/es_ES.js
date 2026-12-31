@@ -204,6 +204,8 @@ const esLang = {
   "user.login.codeInvalid": "Código de verificación incorrecto.",
   "user.login.codeHint": "El de su aplicación, o uno de sus códigos de recuperación.",
   "page.users.button.resetTwoFactor": "Restablecer verificación en dos pasos",
+  "page.users.input.adminCode": "Su código de verificación",
+  "msg.required.input.adminCode": "Escriba su código de verificación.",
   "alert.question.resetTwoFactor": "¿Restablecer la verificación en dos pasos de este usuario?",
   "msg.required.input.password": "Por favor ingrese una contraseña!",
   "msg.required.input.oldPassword": "Por favor ingrese la contraseña anterior!",

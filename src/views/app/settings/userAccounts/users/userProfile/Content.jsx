@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from "react-router-dom";
 import { useIntl } from 'react-intl';
-import { Card, CardBody, CardTitle, Row, Button, Nav, NavItem, NavLink, TabContent, TabPane } from 'reactstrap';
+import { Card, CardBody, CardTitle, Row, Button, Nav, NavItem, NavLink, TabContent, TabPane, Input } from 'reactstrap';
 import PerfectScrollbar from 'react-perfect-scrollbar';
 import classnames from 'classnames';
 import { IntlMessages, validInt, getCurrentUser, getPrivilegeData } from "@Helpers/Utils";
@@ -68,6 +68,8 @@ const UserProfile = (props) => {
     status: userData.status ?? true
   }, userProfileValid);
 
+  const [adminCode, setAdminCode] = useState('');
+  const adminCodeText = IntlMessages('page.users.input.adminCode');
   const { formState: formStatePass, formValidation: formValidationPass, isFormValid: isFormValidPass, onResetForm: onResetFormPass, onInputChange: onInputChangePass } = useForm({
     oldPassword: '',
     newPassword: '',
@@ -429,7 +431,12 @@ const UserProfile = (props) => {
       newPassword,
       validNewPassword
     }
-    request.PUT(isOwn ? `admin/users/changePassword/${userData.id}` : `admin/users/resetPassword/${userData.id}`, isOwn ? dataPass : { newPassword }, () => {
+    if (!isOwn && !adminCode.trim()) {
+      notification('warning', 'msg.required.input.adminCode', 'alert.warning.title');
+      return;
+    }
+    request.PUT(isOwn ? `admin/users/changePassword/${userData.id}` : `admin/users/resetPassword/${userData.id}`, isOwn ? dataPass : { newPassword, code: adminCode.trim() }, () => {
+      setAdminCode('');
       setSendFormPass(false);
       onResetFormPass();
       setLoading(false);
@@ -617,6 +624,12 @@ const UserProfile = (props) => {
                         feedbackText={sendFormPass && (validNewPasswordValid || null)}
                       />
                     </Colxx>
+                    {!isOwn && (
+                      <Colxx xxs="12">
+                        <label htmlFor="adminCode">{adminCodeText}</label>
+                        <Input id="adminCode" name="adminCode" className="mb-3" value={adminCode} maxLength={20} autoComplete="one-time-code" onChange={(e) => setAdminCode(e.target.value)} />
+                      </Colxx>
+                    )}
                   </Row>
                   <Row>
                     <Colxx xxs="12" align="right">

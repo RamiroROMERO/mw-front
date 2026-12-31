@@ -16,6 +16,7 @@ import { PATH_FILES } from '/src/helpers/pathFiles';
 import envs from '@Helpers/envs';
 import { isStrongLength } from '@Helpers/sessionRules';
 import ModalNewPassword from './ModalNewPassword';
+import ModalAdminCode from './ModalAdminCode';
 
 // Iniciales del nombre: la primera letra de las dos primeras palabras ("Ana Pérez" -> "AP"); con una sola palabra, sus dos primeras letras.
 const getInitials = (name = '') => {
@@ -263,10 +264,10 @@ const Users = (props) => {
     });
   }
 
-  const fnResetPassword = () => {
+  const fnResetPassword = (code) => {
     setOpenMsgReset(false);
     setLoading(true);
-    request.PUT(`admin/users/resetPassword/${resetItem.id}`, {}, (resp) => {
+    request.PUT(`admin/users/resetPassword/${resetItem.id}`, { code }, (resp) => {
       setNewPassword({ name: resetItem.name, userName: resetItem.userName, password: resp.data?.password });
       setLoading(false);
     }, (err) => {
@@ -275,10 +276,10 @@ const Users = (props) => {
     });
   }
 
-  const fnResetTwoFactor = () => {
+  const fnResetTwoFactor = (code) => {
     setOpenMsgTwoFactor(false);
     setLoading(true);
-    request.DELETE(`admin/twoFactor/${resetItem.id}`, (resp) => {
+    request.POST(`admin/twoFactor/reset/${resetItem.id}`, { code }, (resp) => {
       setLoading(false);
       notification(resp.data?.removed ? 'success' : 'warning', resp.data?.removed ? 'msg.twoFactor.reset' : 'msg.twoFactor.notEnabled', 'alert.success.title');
     }, (err) => {
@@ -382,8 +383,8 @@ const Users = (props) => {
           />
         </Colxx>
         <Confirmation {...propsToMsgDelete} />
-        <Confirmation {...propsToMsgReset} />
-        <Confirmation {...propsToMsgTwoFactor} />
+        <ModalAdminCode {...propsToMsgReset} />
+        <ModalAdminCode {...propsToMsgTwoFactor} />
         <ModalNewPassword data={newPassword} onClose={() => setNewPassword(null)} />
       </Row>
     </>
