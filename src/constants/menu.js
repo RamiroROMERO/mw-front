@@ -1585,6 +1585,11 @@ const data = [
         to: `${adminRoot}/settings/changeHistory`,
       },
       {
+        icon: 'bi bi-envelope-paper',
+        label: 'menu.emailLog',
+        to: `${adminRoot}/settings/emailLog`,
+      },
+      {
         icon: 'bi bi-alarm',
         label: 'menu.scheduledTasks',
         to: `${adminRoot}/settings/scheduledTasks`,

@@ -240,6 +240,7 @@ export const SCREEN_PRIVILEGES = {
   'settings/userAccounts/users': P('20.01.008'),
   'settings/userAccounts/modules': P('20.01.010'),
   'settings/changeHistory': P('20.01.012'),
+  'settings/emailLog': P('20.01.016'),
   'settings/roles': P('20.01.013'),
   'settings/approvalRules': P('20.01.014'),
   'settings/scheduledTasks': P('20.01.015'),
