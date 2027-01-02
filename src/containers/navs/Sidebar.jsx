@@ -22,7 +22,7 @@ const fnValidMenuItems = (menuItems) => {
   const companyData = JSON.parse(localStorage.getItem('mw_current_company'));
   if (companyData) {
     const { enableBankMenu, enableContabMenu, enableFixedAssetsMenu, enableHospitalMenu, enableInventoryMenu, enableInvoiceMenu,
-      enableLabMenu, enableLoansMenu, enableRRHHMenu, enableTaxMenu, enableHotelMenu, enableProductionMenu, enableProjectsMenu, enableRestaurantMenu } = companyData;
+      enableLabMenu, enableLoansMenu, enableRRHHMenu, enableTaxMenu, enableProductionMenu, enableProjectsMenu, enableRestaurantMenu } = companyData;
     if (!enableBankMenu) {
       menuItems = menuItems.filter(menu => menu.id !== 'banks');
     }
@@ -67,9 +67,8 @@ const fnValidMenuItems = (menuItems) => {
       menuItems = menuItems.filter(menu => menu.id !== 'projects');
     };
 
-    if (!enableHotelMenu) {
-      menuItems = menuItems.filter(menu => menu.id !== 'hotelManagement');
-    };
+    // Hotel: desactivado el 2027-01-02 (desmontado en el back), aunque la empresa tenga la bandera encendida.
+    menuItems = menuItems.filter(menu => menu.id !== 'hotelManagement');
 
     if (!enableProductionMenu) {
       menuItems = menuItems.filter(menu => menu.id !== 'production');

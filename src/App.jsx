@@ -31,7 +31,6 @@ const FARoutes = React.lazy(() => import('@Router/FARoutes'));
 const SettingsRoutes = React.lazy(() => import('@Router/SettingsRoutes'));
 const HospitalRoutes = React.lazy(() => import('@Router/HospitalRoutes'));
 const DashboardsRoutes = React.lazy(() => import('@Router/DashboardsRoutes'));
-const HotelRoutes = React.lazy(() => import('@Router/HotelRoutes'));
 const ProductionRoutes = React.lazy(() => import('@Router/ProductionRoutes'));
 
 const App = (props) => {
@@ -92,9 +91,6 @@ const App = (props) => {
                 <Route
                   path={`${adminRoot}/settings/*`}
                   element={<SettingsRoutes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
-                <Route
-                  path={`${adminRoot}/hotelManagement/*`}
-                  element={<HotelRoutes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
                 <Route
                   path={`${adminRoot}/production/*`}
                   element={<ProductionRoutes setLoading={setLoading} {...props} match={{ isExact: true, params: {} }} />} />
